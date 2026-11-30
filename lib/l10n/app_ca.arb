@@ -229,7 +229,7 @@
   "settingsTheme": "Tema",
   "themeLight": "Clar",
   "themeDark": "Fosc",
-  "settingsDarkThemeSoon": "Tema fosc disponible properament",
+  "themeSystem": "Automàtic",
   "settingsGroupPrivacy": "PRIVACITAT",
   "settingsShowMyPlans": "Mostrar els meus plans",
   "settingsShowMyPlansHint": "Els amics veuen a què t’apuntes",
