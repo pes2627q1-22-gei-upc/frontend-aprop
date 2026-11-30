@@ -159,6 +159,22 @@ class HttpNotificationRepository implements NotificationRepository {
             isRead: record.isRead,
           ),
         );
+      } else if (types[record.typeId] == NotificationType.socialUpdate &&
+          record.isFriendSignup &&
+          activities[record.activityId]?.activity != null &&
+          people[record.personId] != null) {
+        // #17: a friend joined an activity. Without the activity or the
+        // friend it stays a generic Social notice below.
+        result.add(
+          AppNotification.activity(
+            id: record.id,
+            type: NotificationType.friendEnrolled,
+            receivedAt: record.receivedAt,
+            isRead: record.isRead,
+            activity: activities[record.activityId]!.activity!,
+            person: people[record.personId],
+          ),
+        );
       } else {
         // TODO(DP-070): Social has no structured acceptance subtype. Keep it
         // generic; neither free text nor current friendship proves this event.
