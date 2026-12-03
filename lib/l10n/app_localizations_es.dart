@@ -312,6 +312,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String xpGained(int points) {
+    return '+$points XP';
+  }
+
+  @override
+  String xpLevelUp(int points, String level) {
+    return '+$points XP. Has subido al nivel $level';
+  }
+
+  @override
   String get levelStateCurrent => 'nivel actual';
 
   @override

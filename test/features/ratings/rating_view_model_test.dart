@@ -250,4 +250,28 @@ void main() {
     );
     await demo.rate(userId: 'u1', activityId: 'a1', score: 3);
   });
+
+  test('submit still succeeds when onExperienceAwarded throws and update does not call it', () async {
+    var awardCalls = 0;
+    final vm = RatingViewModel(
+      userId: 'u1',
+      repository: repository,
+      onExperienceAwarded: () async {
+        awardCalls++;
+        throw StateError('refresh failed');
+      },
+    );
+    addTearDown(vm.dispose);
+
+    await vm.submit('a1', 5);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(awardCalls, 1);
+    expect(vm.scoreFor('a1'), 5);
+    expect(vm.hasRated('a1'), isTrue);
+    expect(vm.errorFor('a1'), isNull);
+
+    expect(await vm.update('a1', 4), isTrue);
+    expect(awardCalls, 1);
+  });
 }

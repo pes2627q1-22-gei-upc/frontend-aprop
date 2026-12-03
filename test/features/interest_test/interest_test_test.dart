@@ -653,6 +653,31 @@ void main() {
       expect(await model.savePartialProgress(), isTrue);
       expect(repo.partialSubmitted.single.single.eventId, 7);
     });
+
+    test('Partial save does not call onExperienceAwarded; full submit calls it even if it throws', () async {
+      var awardCalls = 0;
+      final repo = FakeInterestTestRepository(_questions, completed: false);
+      final model = InterestTestViewModel(
+        repository: repo,
+        onExperienceAwarded: () async {
+          awardCalls++;
+          throw StateError('refresh failed');
+        },
+      );
+      addTearDown(model.dispose);
+      await model.load();
+
+      await model.answer(likes: true);
+      expect(await model.savePartialProgress(), isTrue);
+      expect(awardCalls, 0);
+
+      await model.answer(likes: false);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(model.isCompleted, isTrue);
+      expect(model.submitError, isNull);
+      expect(awardCalls, 1);
+    });
   });
 
   group('InterestTestScreen', () {
