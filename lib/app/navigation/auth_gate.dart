@@ -15,6 +15,7 @@ import '../../features/activities/repositories/discovery_repository.dart';
 import '../../features/activities/repositories/enrollment_repository.dart';
 import '../../features/activities/repositories/user_location_repository.dart';
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
+import '../../features/agenda/repositories/google_calendar_export_repository.dart';
 import '../../features/assistant/data/demo_assistant_repository.dart';
 import '../../features/assistant/repositories/assistant_repository.dart';
 import '../../features/attendance/data/demo_attendance_repository.dart';
@@ -76,6 +77,7 @@ class AuthGate extends StatefulWidget {
     this.activityCategoryRepository,
     this.userLocationRepository,
     this.activityChatRepository,
+    this.googleCalendarExportRepository,
     this.localeController,
   });
 
@@ -87,6 +89,9 @@ class AuthGate extends StatefulWidget {
 
   /// Xat de les activitats. Sense, MainShell en fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
+
+  /// Exportació unidireccional de l'Agenda a Google Calendar (#201).
+  final GoogleCalendarExportRepository? googleCalendarExportRepository;
   final ActivityRepository? activityRepository;
   final DateTime Function() activityClock;
   final EnrollmentRepository? enrollmentRepository;
@@ -318,6 +323,7 @@ class _AuthGateState extends State<AuthGate> {
           activityCategoryRepository: widget.activityCategoryRepository,
           userLocationRepository: widget.userLocationRepository,
           activityChatRepository: widget.activityChatRepository,
+          googleCalendarExportRepository: widget.googleCalendarExportRepository,
         );
       },
     );

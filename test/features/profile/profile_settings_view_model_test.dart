@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:aprop/core/l10n/locale_controller.dart';
+import 'package:aprop/features/agenda/models/google_calendar_export.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
 import 'package:aprop/features/profile/presentation/view_models/profile_settings_view_model.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../agenda/fake_google_calendar_export_repository.dart';
 import 'fake_profile_repositories.dart';
 
 void main() {
@@ -303,4 +305,58 @@ void main() {
     await disposable.updatePreference(ProfilePreference.showMyPlans, true);
     expect(repository.updates, hasLength(1));
   });
+
+  test(
+    'Google Calendar export blocks other actions, cancel, and dispose',
+    () async {
+      final exporter = FakeGoogleCalendarExportRepository();
+      var signOuts = 0;
+      final calendar = ProfileSettingsViewModel(
+        userId: 'user-a',
+        repository: repository,
+        googleCalendarExportRepository: exporter,
+        onSignOut: () async => signOuts++,
+      );
+      var disposed = false;
+      void disposeOnce() {
+        if (disposed) return;
+        disposed = true;
+        calendar.dispose();
+      }
+
+      addTearDown(disposeOnce);
+      await calendar.load();
+
+      final pending = Completer<GoogleCalendarExportResult?>();
+      exporter.onExport = () => pending.future;
+      var notifications = 0;
+      calendar.addListener(() => notifications++);
+
+      final first = calendar.exportToGoogleCalendar();
+      expect(calendar.isExportingGoogleCalendar, isTrue);
+      expect(calendar.isBusy, isTrue);
+
+      final second = await calendar.exportToGoogleCalendar();
+      await calendar.signOut();
+      await calendar.updatePreference(ProfilePreference.showMyPlans, true);
+      expect(second, isA<GoogleCalendarExportIgnored>());
+      expect(signOuts, 0);
+      expect(repository.updates, isEmpty);
+      expect(exporter.exportCalls, 1);
+
+      pending.complete(null);
+      expect(await first, isA<GoogleCalendarExportCancelled>());
+      expect(calendar.isExportingGoogleCalendar, isFalse);
+      expect(calendar.isBusy, isFalse);
+
+      final late = Completer<GoogleCalendarExportResult?>();
+      exporter.onExport = () => late.future;
+      final running = calendar.exportToGoogleCalendar();
+      final beforeDispose = notifications;
+      disposeOnce();
+      late.complete(const GoogleCalendarExportResult(exported: 1, skipped: 0));
+      expect(await running, isA<GoogleCalendarExportIgnored>());
+      expect(notifications, beforeDispose);
+    },
+  );
 }

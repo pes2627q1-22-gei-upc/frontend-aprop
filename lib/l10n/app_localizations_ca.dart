@@ -2435,4 +2435,115 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get userBlockedState => 'Has bloquejat aquest usuari.';
+
+  @override
+  String get agendaExportGoogleCalendar => 'Exportar a Google Calendar';
+
+  @override
+  String get agendaExportingGoogleCalendar => 'Exportant a Google Calendar…';
+
+  @override
+  String get googleCalendarExportEmpty =>
+      'No tens cap pla pendent d’exportar a Google Calendar.';
+
+  @override
+  String googleCalendarExportAllSkipped(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other:
+          'Tots els plans ja s’havien exportat a Google Calendar ($skipped omesos).',
+      one: 'El pla ja s’havia exportat a Google Calendar (1 omès).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSuccess(int exported) {
+    String _temp0 = intl.Intl.pluralLogic(
+      exported,
+      locale: localeName,
+      other: 'S’han exportat $exported plans a Google Calendar.',
+      one: 'S’ha exportat 1 pla a Google Calendar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSkippedCount(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped omesos',
+      one: '1 omès',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSuccessWithSkipped(
+    int exported,
+    String skippedText,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      exported,
+      locale: localeName,
+      other: 'S’han exportat $exported plans a Google Calendar ($skippedText).',
+      one: 'S’ha exportat 1 pla a Google Calendar ($skippedText).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarExportCancelled =>
+      'S’ha cancel·lat l’exportació a Google Calendar.';
+
+  @override
+  String get googleCalendarExportInvalidRequest =>
+      'El permís de Google Calendar no és vàlid. Torna-ho a provar.';
+
+  @override
+  String get googleCalendarExportUnauthorized =>
+      'Cal tornar a donar permís a Google Calendar.';
+
+  @override
+  String get googleCalendarExportSessionExpired =>
+      'La sessió ha caducat. Torna a iniciar sessió.';
+
+  @override
+  String googleCalendarExportPartialFailure(
+    int failed,
+    int exported,
+    int skipped,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other:
+          'No s’han pogut exportar $failed plans a Google Calendar. Exportats: $exported. Omesos: $skipped.',
+      one:
+          'No s’ha pogut exportar 1 pla a Google Calendar. Exportats: $exported. Omesos: $skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarExportGoogleUnavailable =>
+      'Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.';
+
+  @override
+  String get googleCalendarExportNetworkError =>
+      'No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get googleCalendarExportAuthError =>
+      'No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get googleCalendarExportUnavailable =>
+      'L’exportació a Google Calendar no està configurada en aquesta plataforma.';
+
+  @override
+  String get googleCalendarExportUnexpectedError =>
+      'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.';
 }

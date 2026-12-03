@@ -6,8 +6,10 @@ import '../../../activities/repositories/activity_repository.dart';
 import '../../../activities/repositories/enrollment_repository.dart';
 import '../../../attendance/presentation/view_models/attendance_view_model.dart';
 import '../../../attendance/presentation/widgets/how_did_it_go_card.dart';
+import '../../repositories/google_calendar_export_repository.dart';
 import '../formatters/agenda_date_formatter.dart';
 import '../view_models/agenda_view_model.dart';
+import '../view_models/google_calendar_export_view_model.dart';
 import '../widgets/agenda_day_sheet.dart';
 import '../widgets/agenda_plan_card.dart';
 import '../widgets/month_calendar.dart';
@@ -19,6 +21,7 @@ class AgendaScreen extends StatefulWidget {
     required this.enrollmentRepository,
     required this.activityRepository,
     required this.onActivitySelected,
+    this.googleCalendarExportRepository,
     this.activitiesChanged,
     this.participationActionBuilder,
     this.ratingBuilder,
@@ -30,6 +33,10 @@ class AgendaScreen extends StatefulWidget {
   final EnrollmentRepository enrollmentRepository;
   final ActivityRepository activityRepository;
   final ValueChanged<String> onActivitySelected;
+
+  /// Optional Google Calendar exporter (#201). When null, the export action is
+  /// hidden.
+  final GoogleCalendarExportRepository? googleCalendarExportRepository;
 
   /// Avisa que alguna activitat ha canviat (p. ex. se n'han desat canvis):
   /// l'Agenda torna a carregar els plans.
@@ -52,6 +59,7 @@ class AgendaScreen extends StatefulWidget {
 
 class _AgendaScreenState extends State<AgendaScreen> {
   late AgendaViewModel _viewModel;
+  GoogleCalendarExportViewModel? _exportViewModel;
   ModalBottomSheetRoute<String>? _activeDaySheetRoute;
   bool _showPastPlans = false;
 
@@ -59,6 +67,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
   void initState() {
     super.initState();
     _viewModel = _createViewModel();
+    _exportViewModel = _createExportViewModel();
     widget.activitiesChanged?.addListener(_reload);
   }
 
@@ -79,6 +88,18 @@ class _AgendaScreenState extends State<AgendaScreen> {
       _viewModel.dispose();
       _viewModel = _createViewModel();
     }
+    if (oldWidget.userId != widget.userId ||
+        oldWidget.googleCalendarExportRepository !=
+            widget.googleCalendarExportRepository) {
+      _exportViewModel?.dispose();
+      _exportViewModel = _createExportViewModel();
+    }
+  }
+
+  GoogleCalendarExportViewModel? _createExportViewModel() {
+    final repository = widget.googleCalendarExportRepository;
+    if (repository == null) return null;
+    return GoogleCalendarExportViewModel(repository: repository);
   }
 
   AgendaViewModel _createViewModel() {
@@ -153,14 +174,31 @@ class _AgendaScreenState extends State<AgendaScreen> {
     _closeDaySheet();
     widget.activitiesChanged?.removeListener(_reload);
     _viewModel.dispose();
+    _exportViewModel?.dispose();
     super.dispose();
+  }
+
+  Future<void> _exportToGoogleCalendar() async {
+    final exporter = _exportViewModel;
+    if (exporter == null) return;
+    final outcome = await exporter.exportToGoogleCalendar();
+    if (!mounted || !identical(exporter, _exportViewModel)) return;
+    final message = GoogleCalendarExportViewModel.formatMessage(
+      context.l10n,
+      outcome,
+    );
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     final attendance = widget.attendanceViewModel;
+    final exporter = _exportViewModel;
     return ListenableBuilder(
-      listenable: Listenable.merge([_viewModel, ?attendance]),
+      listenable: Listenable.merge([_viewModel, ?attendance, ?exporter]),
       builder: (context, child) {
         final theme = Theme.of(context);
         final selectedDay = _viewModel.selectedDay;
@@ -190,6 +228,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
               onPreviousMonth: _viewModel.showPreviousMonth,
               onNextMonth: _viewModel.showNextMonth,
             ),
+            if (exporter != null) ...[
+              const SizedBox(height: 12),
+              _GoogleCalendarExportButton(
+                isExporting: exporter.isExporting,
+                onPressed: exporter.isExporting
+                    ? null
+                    : _exportToGoogleCalendar,
+              ),
+            ],
             const SizedBox(height: 16),
             ..._buildPlansContent(theme),
           ],
@@ -310,6 +357,50 @@ class _AgendaScreenState extends State<AgendaScreen> {
         if (i + 1 < groups.length) const SizedBox(height: 4),
       ],
     ];
+  }
+}
+
+class _GoogleCalendarExportButton extends StatelessWidget {
+  const _GoogleCalendarExportButton({
+    required this.isExporting,
+    required this.onPressed,
+  });
+
+  final bool isExporting;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = isExporting
+        ? context.l10n.agendaExportingGoogleCalendar
+        : context.l10n.agendaExportGoogleCalendar;
+    return OutlinedButton(
+      key: const ValueKey('agenda-export-google-calendar'),
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(double.infinity, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isExporting)
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: label,
+              ),
+            )
+          else
+            const Icon(Icons.event_available_outlined, size: 20),
+          const SizedBox(width: 8),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+        ],
+      ),
+    );
   }
 }
 

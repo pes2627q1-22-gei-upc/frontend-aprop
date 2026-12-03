@@ -27,6 +27,7 @@ import '../../features/activity_chat/data/demo_activity_chat_repository.dart';
 import '../../features/activity_chat/presentation/screens/activity_chat_screen.dart';
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
+import '../../features/agenda/repositories/google_calendar_export_repository.dart';
 import '../../features/assistant/models/assistant_message.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/assistant/presentation/view_models/assistant_view_model.dart';
@@ -87,6 +88,7 @@ class MainShell extends StatefulWidget {
     this.activityCategoryRepository,
     this.userLocationRepository,
     this.activityChatRepository,
+    this.googleCalendarExportRepository,
     this.now,
   });
 
@@ -94,6 +96,9 @@ class MainShell extends StatefulWidget {
 
   /// Xat de les activitats. Si no hi és, se'n fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
+
+  /// Exportació unidireccional de l'Agenda a Google Calendar (#201).
+  final GoogleCalendarExportRepository? googleCalendarExportRepository;
 
   /// On és la persona, per al mapa. Sense, el mapa no la mostra.
   final UserLocationRepository? userLocationRepository;
@@ -713,6 +718,7 @@ class _MainShellState extends State<MainShell> {
           user: widget.user,
           repository: widget.profileSettingsRepository,
           blockingRepository: widget.friendshipRepository,
+          googleCalendarExportRepository: widget.googleCalendarExportRepository,
           onOpenBlockedUsers: widget.friendshipRepository == null
               ? null
               : () {
@@ -1037,6 +1043,8 @@ class _MainShellState extends State<MainShell> {
                   userId: _enrollmentUserId,
                   enrollmentRepository: widget.enrollmentRepository,
                   activityRepository: _activityRepository,
+                  googleCalendarExportRepository:
+                      widget.googleCalendarExportRepository,
                   onActivitySelected: _openActivityDetails,
                   activitiesChanged: _activitiesChanged,
                   participationActionBuilder: (activity) => EnrollmentAction(

@@ -1416,5 +1416,60 @@
       }
     }
   },
-  "userBlockedState": "Has bloquejat aquest usuari."
+  "userBlockedState": "Has bloquejat aquest usuari.",
+  "agendaExportGoogleCalendar": "Exportar a Google Calendar",
+  "agendaExportingGoogleCalendar": "Exportant a Google Calendar…",
+  "googleCalendarExportEmpty": "No tens cap pla pendent d’exportar a Google Calendar.",
+  "googleCalendarExportAllSkipped": "{skipped, plural, =1{El pla ja s’havia exportat a Google Calendar (1 omès).} other{Tots els plans ja s’havien exportat a Google Calendar ({skipped} omesos).}}",
+  "@googleCalendarExportAllSkipped": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarExportSuccess": "{exported, plural, =1{S’ha exportat 1 pla a Google Calendar.} other{S’han exportat {exported} plans a Google Calendar.}}",
+  "@googleCalendarExportSuccess": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarExportSkippedCount": "{skipped, plural, =1{1 omès} other{{skipped} omesos}}",
+  "@googleCalendarExportSkippedCount": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarExportSuccessWithSkipped": "{exported, plural, =1{S’ha exportat 1 pla a Google Calendar ({skippedText}).} other{S’han exportat {exported} plans a Google Calendar ({skippedText}).}}",
+  "@googleCalendarExportSuccessWithSkipped": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      },
+      "skippedText": {
+        "type": "String"
+      }
+    }
+  },
+  "googleCalendarExportCancelled": "S’ha cancel·lat l’exportació a Google Calendar.",
+  "googleCalendarExportInvalidRequest": "El permís de Google Calendar no és vàlid. Torna-ho a provar.",
+  "googleCalendarExportUnauthorized": "Cal tornar a donar permís a Google Calendar.",
+  "googleCalendarExportSessionExpired": "La sessió ha caducat. Torna a iniciar sessió.",
+  "googleCalendarExportPartialFailure": "{failed, plural, =1{No s’ha pogut exportar 1 pla a Google Calendar. Exportats: {exported}. Omesos: {skipped}.} other{No s’han pogut exportar {failed} plans a Google Calendar. Exportats: {exported}. Omesos: {skipped}.}}",
+  "@googleCalendarExportPartialFailure": {
+    "placeholders": {
+      "failed": {"type": "int"},
+      "exported": {"type": "int"},
+      "skipped": {"type": "int"}
+    }
+  },
+  "googleCalendarExportGoogleUnavailable": "Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.",
+  "googleCalendarExportNetworkError": "No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.",
+  "googleCalendarExportAuthError": "No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.",
+  "googleCalendarExportUnavailable": "L’exportació a Google Calendar no està configurada en aquesta plataforma.",
+  "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar."
 }

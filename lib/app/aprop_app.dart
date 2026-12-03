@@ -9,6 +9,7 @@ import '../features/activities/repositories/discovery_repository.dart';
 import '../features/activities/repositories/enrollment_repository.dart';
 import '../features/activities/repositories/user_location_repository.dart';
 import '../features/activity_chat/repositories/activity_chat_repository.dart';
+import '../features/agenda/repositories/google_calendar_export_repository.dart';
 import '../features/assistant/repositories/assistant_repository.dart';
 import '../features/attendance/repositories/attendance_repository.dart';
 import '../features/auth/presentation/screens/language_selection_screen.dart';
@@ -54,6 +55,7 @@ class APropApp extends StatelessWidget {
     this.activityCategoryRepository,
     this.userLocationRepository,
     this.activityChatRepository,
+    this.googleCalendarExportRepository,
     this.localeController,
   });
 
@@ -67,6 +69,9 @@ class APropApp extends StatelessWidget {
 
   /// Xat de les activitats. Sense, se'n fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
+
+  /// Exportació unidireccional de l'Agenda a Google Calendar (#201).
+  final GoogleCalendarExportRepository? googleCalendarExportRepository;
   final ActivityRepository? activityRepository;
   final DateTime Function() activityClock;
   final ActivityMapRepository? activityMapRepository;
@@ -120,6 +125,7 @@ class APropApp extends StatelessWidget {
         activityCategoryRepository,
         userLocationRepository,
         activityChatRepository,
+        googleCalendarExportRepository,
         localeController,
       )),
       authRepository: authRepository,
@@ -146,6 +152,7 @@ class APropApp extends StatelessWidget {
       activityCategoryRepository: activityCategoryRepository,
       userLocationRepository: userLocationRepository,
       activityChatRepository: activityChatRepository,
+      googleCalendarExportRepository: googleCalendarExportRepository,
     );
 
     final controller = localeController;

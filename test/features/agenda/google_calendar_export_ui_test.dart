@@ -1,0 +1,415 @@
+import 'dart:async';
+
+import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/core/l10n/locale_controller.dart';
+import 'package:aprop/features/agenda/models/google_calendar_export.dart';
+import 'package:aprop/features/agenda/presentation/screens/agenda_screen.dart';
+import 'package:aprop/features/profile/models/profile_settings.dart';
+import 'package:aprop/features/profile/presentation/screens/profile_settings_screen.dart';
+import 'package:aprop/features/profile/presentation/view_models/profile_settings_view_model.dart';
+import 'package:aprop/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../activities/fake_activity_repository.dart';
+import '../activities/fake_enrollment_repository.dart';
+import '../profile/fake_profile_repositories.dart';
+import '../profile/profile_test_data.dart';
+import 'agenda_test_data.dart';
+import 'fake_google_calendar_export_repository.dart';
+
+void main() {
+  late FakeEnrollmentRepository enrollments;
+  late FakeActivityRepository activities;
+  late FakeGoogleCalendarExportRepository exporter;
+  late FakeProfileSettingsRepository settingsRepository;
+
+  setUp(() {
+    LocaleController.active = LocaleController.defaultLocale;
+    enrollments = FakeEnrollmentRepository();
+    activities = agendaActivityRepository();
+    exporter = FakeGoogleCalendarExportRepository();
+    settingsRepository = FakeProfileSettingsRepository();
+  });
+
+  tearDown(() => enrollments.dispose());
+
+  Future<void> pumpAgenda(
+    WidgetTester tester, {
+    FakeGoogleCalendarExportRepository? calendarExporter,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+    Locale locale = LocaleController.defaultLocale,
+  }) async {
+    final previous = LocaleController.active;
+    LocaleController.active = locale;
+    addTearDown(() => LocaleController.active = previous);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: AgendaScreen(
+            userId: agendaUserId,
+            enrollmentRepository: enrollments,
+            activityRepository: activities,
+            googleCalendarExportRepository: calendarExporter,
+            onActivitySelected: (_) {},
+            now: agendaToday,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pumpSettings(
+    WidgetTester tester, {
+    FakeGoogleCalendarExportRepository? calendarExporter,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+    Locale locale = LocaleController.defaultLocale,
+  }) async {
+    final previous = LocaleController.active;
+    LocaleController.active = locale;
+    addTearDown(() => LocaleController.active = previous);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: ProfileSettingsScreen(
+          user: profileUser,
+          repository: settingsRepository,
+          googleCalendarExportRepository: calendarExporter,
+          onSignOut: () async {},
+          onBack: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  group('AgendaScreen Google Calendar export', () {
+    testWidgets('Hides export button when repository is not provided', (
+      tester,
+    ) async {
+      enrollments.emit(agendaUserId, {'jazz'});
+      await pumpAgenda(tester, calendarExporter: null);
+
+      expect(
+        find.byKey(const ValueKey('agenda-export-google-calendar')),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'Shows loading state while exporting and Catalan snackbar with result',
+      (tester) async {
+        enrollments.emit(agendaUserId, {'jazz'});
+        final pending = Completer<GoogleCalendarExportResult?>();
+        exporter.onExport = () => pending.future;
+        await pumpAgenda(tester, calendarExporter: exporter);
+
+        final button = find.byKey(
+          const ValueKey('agenda-export-google-calendar'),
+        );
+        expect(button, findsOneWidget);
+        expect(find.text('Exportar a Google Calendar'), findsOneWidget);
+
+        await tester.tap(button);
+        await tester.pump();
+
+        expect(find.text('Exportant a Google Calendar…'), findsOneWidget);
+        expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
+        expect(exporter.exportCalls, 1);
+
+        pending.complete(
+          const GoogleCalendarExportResult(exported: 2, skipped: 1),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('S’han exportat 2 plans a Google Calendar (1 omès).'),
+          findsOneWidget,
+        );
+        expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+        expect(find.text('Jazz'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Shows a non-blocking warning when some plans fail', (
+      tester,
+    ) async {
+      enrollments.emit(agendaUserId, {'jazz'});
+      exporter.result = const GoogleCalendarExportResult(
+        exported: 2,
+        skipped: 1,
+        failed: 1,
+      );
+      await pumpAgenda(tester, calendarExporter: exporter);
+
+      await tester.tap(
+        find.byKey(const ValueKey('agenda-export-google-calendar')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'No s’ha pogut exportar 1 pla a Google Calendar. Exportats: 2. Omesos: 1.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Jazz'), findsOneWidget);
+    });
+
+    testWidgets(
+      'Handles cancel, 400, 401 and 502 while keeping Agenda usable',
+      (tester) async {
+        enrollments.emit(agendaUserId, {'jazz'});
+        await pumpAgenda(tester, calendarExporter: exporter);
+        final button = find.byKey(
+          const ValueKey('agenda-export-google-calendar'),
+        );
+
+        // Cancel
+        exporter.result = null;
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('S’ha cancel·lat l’exportació a Google Calendar.'),
+          findsOneWidget,
+        );
+
+        // 400
+        exporter.onExport = () async =>
+            throw const GoogleCalendarExportException(
+              GoogleCalendarExportErrorCode.invalidRequest,
+            );
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'El permís de Google Calendar no és vàlid. Torna-ho a provar.',
+          ),
+          findsOneWidget,
+        );
+
+        // 401
+        exporter.onExport = () async =>
+            throw const GoogleCalendarExportException(
+              GoogleCalendarExportErrorCode.unauthorized,
+            );
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Cal tornar a donar permís a Google Calendar.'),
+          findsOneWidget,
+        );
+
+        // 502 — CA2: non-blocking notice and internal calendar keeps working.
+        exporter.onExport = () async =>
+            throw const GoogleCalendarExportException(
+              GoogleCalendarExportErrorCode.googleUnavailable,
+            );
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Setembre de 2026'), findsOneWidget);
+        expect(find.text('Jazz'), findsOneWidget);
+      },
+    );
+
+    testWidgets('No overflow on 320px width with 2x text scale', (
+      tester,
+    ) async {
+      enrollments.emit(agendaUserId, {'jazz'});
+      await pumpAgenda(
+        tester,
+        calendarExporter: exporter,
+        size: const Size(320, 640),
+        textScale: 2,
+      );
+
+      expect(
+        find.byKey(const ValueKey('agenda-export-google-calendar')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ProfileSettingsScreen Google Calendar export', () {
+    testWidgets(
+      'Shows interactive Google Calendar tile, progress state and snackbar',
+      (tester) async {
+        final pending = Completer<GoogleCalendarExportResult?>();
+        exporter.onExport = () => pending.future;
+        await pumpSettings(tester, calendarExporter: exporter);
+
+        final tile = find.byKey(
+          const ValueKey('settings-google-calendar-export'),
+        );
+        await tester.scrollUntilVisible(tile, 200);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Google Calendar'), findsOneWidget);
+        expect(find.text('Exportar a Google Calendar'), findsOneWidget);
+        expect(find.text('No connectat'), findsNothing);
+
+        await tester.tap(tile);
+        await tester.pump();
+        expect(find.text('Exportant a Google Calendar…'), findsOneWidget);
+        expect(tester.widget<ListTile>(tile).onTap, isNull);
+
+        pending.complete(
+          const GoogleCalendarExportResult(exported: 1, skipped: 0),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('S’ha exportat 1 pla a Google Calendar.'),
+          findsOneWidget,
+        );
+        expect(tester.widget<ListTile>(tile).onTap, isNotNull);
+      },
+    );
+
+    testWidgets('Shows non-blocking snackbar on 502 error in Settings', (
+      tester,
+    ) async {
+      exporter.onExport = () async => throw const GoogleCalendarExportException(
+        GoogleCalendarExportErrorCode.googleUnavailable,
+      );
+      await pumpSettings(tester, calendarExporter: exporter);
+
+      final tile = find.byKey(
+        const ValueKey('settings-google-calendar-export'),
+      );
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('No overflow on 320px width with 2x text scale', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        calendarExporter: exporter,
+        size: const Size(320, 640),
+        textScale: 2,
+      );
+
+      final tile = find.byKey(
+        const ValueKey('settings-google-calendar-export'),
+      );
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+
+      expect(tile, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ProfileSettingsViewModel Google Calendar export', () {
+    test(
+      'Blocks overlapping actions while exporting and handles cancel/errors',
+      () async {
+        var signOuts = 0;
+        final viewModel = ProfileSettingsViewModel(
+          userId: 'user-a',
+          repository: settingsRepository,
+          googleCalendarExportRepository: exporter,
+          onSignOut: () async => signOuts++,
+        );
+        addTearDown(viewModel.dispose);
+        await viewModel.load();
+
+        final pending = Completer<GoogleCalendarExportResult?>();
+        exporter.onExport = () => pending.future;
+
+        final first = viewModel.exportToGoogleCalendar();
+        expect(viewModel.isExportingGoogleCalendar, isTrue);
+        expect(viewModel.isBusy, isTrue);
+
+        // Concurrent actions are ignored while export is in flight.
+        final second = await viewModel.exportToGoogleCalendar();
+        await viewModel.signOut();
+        await viewModel.updatePreference(ProfilePreference.showMyPlans, true);
+        expect(second, isA<GoogleCalendarExportIgnored>());
+        expect(signOuts, 0);
+        expect(settingsRepository.updates, isEmpty);
+
+        pending.complete(null);
+        final cancelled = await first;
+        expect(cancelled, isA<GoogleCalendarExportCancelled>());
+        expect(viewModel.isExportingGoogleCalendar, isFalse);
+        expect(viewModel.isBusy, isFalse);
+
+        // Error handling
+        exporter.onExport = () async =>
+            throw const GoogleCalendarExportException(
+              GoogleCalendarExportErrorCode.unauthorized,
+            );
+        final failed = await viewModel.exportToGoogleCalendar();
+        expect(
+          failed,
+          isA<GoogleCalendarExportFailure>().having(
+            (f) => f.code,
+            'code',
+            GoogleCalendarExportErrorCode.unauthorized,
+          ),
+        );
+        expect(viewModel.isExportingGoogleCalendar, isFalse);
+      },
+    );
+  });
+}
