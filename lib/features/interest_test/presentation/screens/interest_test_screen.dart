@@ -17,6 +17,7 @@ class InterestTestScreen extends StatefulWidget {
     this.onSkip,
     this.onDone,
     this.onCompleted,
+    this.onExperienceAwarded,
     this.initialAnsweredCount,
   }) : assert(
          onBack != null || onSkip != null || onDone != null,
@@ -38,6 +39,9 @@ class InterestTestScreen extends StatefulWidget {
   /// Notified once answers are saved successfully.
   final VoidCallback? onCompleted;
 
+  /// Refreshes XP after the test is completed. Ignored for «Més tard».
+  final Future<void> Function()? onExperienceAwarded;
+
   /// Previously answered count when already fetched by the caller.
   final int? initialAnsweredCount;
 
@@ -54,6 +58,7 @@ class _InterestTestScreenState extends State<InterestTestScreen> {
     final viewModel = InterestTestViewModel(
       repository: widget.repository,
       initialAnsweredCount: widget.initialAnsweredCount,
+      onExperienceAwarded: widget.onExperienceAwarded,
     );
     _viewModel = viewModel;
     viewModel

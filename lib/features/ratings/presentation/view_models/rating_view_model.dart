@@ -4,13 +4,21 @@ import '../../models/already_rated_exception.dart';
 import '../../models/rating_not_found_exception.dart';
 import '../../repositories/rating_repository.dart';
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../experience/xp_feedback.dart';
 
 /// Ratings of the signed-in user, shared by the details and the agenda.
 class RatingViewModel extends ChangeNotifier {
-  RatingViewModel({required this.userId, required this._repository});
+  RatingViewModel({
+    required this.userId,
+    required this._repository,
+    this.onExperienceAwarded,
+  });
 
   final String userId;
   final RatingRepository _repository;
+
+  /// Called after a new rating is saved. Edits and duplicates do not award.
+  final Future<void> Function()? onExperienceAwarded;
   final Map<String, int> _scores = {};
   final Set<String> _alreadyRated = {};
   final Set<String> _submitting = {};
@@ -42,6 +50,7 @@ class RatingViewModel extends ChangeNotifier {
         score: score,
       );
       _scores[activityId] = score;
+      reportExperienceAward(onExperienceAwarded);
     } on AlreadyRatedException {
       _alreadyRated.add(activityId);
     } catch (_) {

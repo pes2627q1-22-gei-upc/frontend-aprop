@@ -829,6 +829,56 @@ void main() {
       expect(viewModel.startsAt, DateTime(2026, 11, 1));
       expect(viewModel.initialScheduleNote, 'De dimarts a diumenge');
     });
+
+    test(
+      'Editar una activitat no crida onExperienceAwarded; crear-ne una sí',
+      () async {
+        var awardCalls = 0;
+        final editVm = CreateActivityViewModel(
+          repository: repository,
+          locationRepository: const DemoLocationRepository(),
+          creator: creator,
+          now: () => now,
+          editing: fromBackend('19.00 h'),
+          onExperienceAwarded: () async => awardCalls++,
+        );
+        addTearDown(editVm.dispose);
+
+        final updated = await editVm.publish(
+          title: 'Concert',
+          description: 'Música',
+          price: '',
+        );
+
+        expect(updated, isNotNull);
+        expect(awardCalls, 0);
+
+        final createVm = CreateActivityViewModel(
+          repository: repository,
+          locationRepository: const DemoLocationRepository(),
+          creator: creator,
+          now: () => now,
+          onExperienceAwarded: () async {
+            awardCalls++;
+            throw StateError('refresh failed');
+          },
+        );
+        addTearDown(createVm.dispose);
+        createVm
+          ..setCategory('Música')
+          ..setStartsAt(DateTime(2026, 11, 1, 19));
+
+        final created = await createVm.publish(
+          title: 'Concert nou',
+          description: 'Música',
+          price: '',
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(created, isNotNull);
+        expect(awardCalls, 1);
+      },
+    );
   });
 }
 

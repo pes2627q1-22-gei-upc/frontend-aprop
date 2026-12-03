@@ -27,6 +27,7 @@ class CreateActivityScreen extends StatefulWidget {
     this.categoryRepository,
     this.now = DateTime.now,
     this.activity,
+    this.onExperienceAwarded,
   });
 
   final ActivityRepository repository;
@@ -45,6 +46,9 @@ class CreateActivityScreen extends StatefulWidget {
 
   /// Rellotge per validar la data d'inici; les proves el fixen.
   final DateTime Function() now;
+
+  /// Called after a new activity is published, not when an edit is saved.
+  final Future<void> Function()? onExperienceAwarded;
 
   @override
   State<CreateActivityScreen> createState() => _CreateActivityScreenState();
@@ -85,6 +89,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       categoryRepository: widget.categoryRepository,
       now: widget.now,
       editing: widget.activity,
+      onExperienceAwarded: widget.onExperienceAwarded,
     )..loadCategories();
   }
 
