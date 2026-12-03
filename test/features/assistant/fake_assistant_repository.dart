@@ -3,6 +3,7 @@ import 'package:aprop/features/assistant/repositories/assistant_repository.dart'
 
 class FakeAssistantRepository implements AssistantRepository {
   final List<String> receivedQueries = [];
+  final List<bool> receivedByVoice = [];
   Future<AssistantMessage> Function(String query)? onSendMessage;
 
   List<String> suggestions = const [];
@@ -31,8 +32,12 @@ class FakeAssistantRepository implements AssistantRepository {
   }
 
   @override
-  Future<AssistantMessage> sendMessage(String query) async {
+  Future<AssistantMessage> sendMessage(
+    String query, {
+    bool isVoice = false,
+  }) async {
     receivedQueries.add(query);
+    receivedByVoice.add(isVoice);
     if (onSendMessage != null) {
       return onSendMessage!(query);
     }

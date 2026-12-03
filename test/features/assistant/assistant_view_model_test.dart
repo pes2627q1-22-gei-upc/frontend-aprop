@@ -5,18 +5,23 @@ import 'dart:async';
 
 import 'package:aprop/features/assistant/models/assistant_message.dart';
 import 'package:aprop/features/assistant/presentation/view_models/assistant_view_model.dart';
+import 'package:aprop/features/assistant/services/speech_recognizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_assistant_repository.dart';
+import 'fake_speech_recognizer.dart';
 
 void main() {
   late FakeAssistantRepository repository;
   late AssistantViewModel viewModel;
+  late FakeSpeechRecognizer speechRecognizer;
 
   setUp(() {
     repository = FakeAssistantRepository();
+    speechRecognizer = FakeSpeechRecognizer();
     viewModel = AssistantViewModel(
       repository: repository,
+      speechRecognizer: speechRecognizer,
       clock: () => DateTime(2026, 9, 26, 12),
     );
   });
@@ -60,6 +65,104 @@ void main() {
     await viewModel.sendMessage('   ');
     expect(repository.receivedQueries, isEmpty);
     expect(viewModel.messages.length, 1);
+  });
+
+  test(
+    'Dictates in Catalan and sends the reviewed transcript as voice',
+    () async {
+      await viewModel.startListening();
+      expect(viewModel.isListening, isTrue);
+      expect(speechRecognizer.requestedLocale, 'ca_ES');
+
+      speechRecognizer.recognize('Concerts a Girona');
+      await viewModel.stopListening();
+      expect(viewModel.voiceTranscript, 'Concerts a Girona');
+      expect(speechRecognizer.stopped, isTrue);
+
+      await viewModel.sendVoiceTranscript();
+      expect(repository.receivedQueries, ['Concerts a Girona']);
+      expect(repository.receivedByVoice, [true]);
+      expect(viewModel.messages[1].isVoice, isTrue);
+      expect(viewModel.voiceTranscript, isEmpty);
+    },
+  );
+
+  test('Prefers the active language, including a regional locale', () async {
+    final previous = LocaleController.active;
+    addTearDown(() => LocaleController.active = previous);
+    LocaleController.active = const Locale('es');
+    speechRecognizer.locales = const ['en_US', 'es_MX', 'ca_ES'];
+
+    await viewModel.startListening();
+
+    expect(speechRecognizer.requestedLocale, 'es_MX');
+  });
+
+  test('Falls back to Catalan and then device default', () async {
+    final previous = LocaleController.active;
+    addTearDown(() => LocaleController.active = previous);
+    LocaleController.active = const Locale('es');
+    speechRecognizer.locales = const ['ca-ES', 'en_US'];
+    await viewModel.startListening();
+    expect(speechRecognizer.requestedLocale, 'ca-ES');
+
+    speechRecognizer.locales = const ['en_US'];
+    await viewModel.cancelListening();
+    await viewModel.startListening();
+    expect(speechRecognizer.requestedLocale, isNull);
+  });
+
+  test('Cancels dictation and discards its partial transcript', () async {
+    await viewModel.startListening();
+    speechRecognizer.recognize('consulta incompleta');
+
+    await viewModel.cancelListening();
+
+    expect(speechRecognizer.cancelled, isTrue);
+    expect(viewModel.isListening, isFalse);
+    expect(viewModel.voiceTranscript, isEmpty);
+  });
+
+  test(
+    'Reports denied microphone permission without starting recognition',
+    () async {
+      speechRecognizer.available = false;
+      speechRecognizer.permissionGranted = false;
+      await viewModel.startListening();
+      expect(viewModel.microphoneDenied, isTrue);
+      expect(viewModel.voiceError, SpeechRecognitionFailure.permissionDenied);
+      expect(viewModel.isListening, isFalse);
+    },
+  );
+
+  test(
+    'Reports unavailable recognition separately from denied permission',
+    () async {
+      speechRecognizer.available = false;
+      await viewModel.startListening();
+      expect(viewModel.microphoneDenied, isFalse);
+      expect(viewModel.voiceError, SpeechRecognitionFailure.unavailable);
+    },
+  );
+
+  test('Reports no-match recognition errors separately', () async {
+    await viewModel.startListening();
+    speechRecognizer.fail(SpeechRecognitionFailure.noMatch);
+    expect(viewModel.isListening, isFalse);
+    expect(viewModel.voiceError, SpeechRecognitionFailure.noMatch);
+  });
+
+  test('Cancels speech recognition when the view model is disposed', () async {
+    final localRecognizer = FakeSpeechRecognizer();
+    final localViewModel = AssistantViewModel(
+      repository: repository,
+      speechRecognizer: localRecognizer,
+    );
+    await localViewModel.startListening();
+
+    localViewModel.dispose();
+
+    expect(localRecognizer.cancelled, isTrue);
   });
 
   test(

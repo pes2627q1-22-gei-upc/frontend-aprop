@@ -666,11 +666,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:** A, al backend. `fix/resolve-user-id` (PR #36 d'api-aprop, Tasca #237, Wen) i `feature/esdeveniment-no-ofi` (PR #35, Tasca #236, Arnau) tradueixen l'UID de Firebase del token a l'UUID de `users` (`requester.ID`, `EventService.ResolveUserID` amb `GetByFirebaseUID`) a inscripcions, crear esdeveniments, xatbot i preferències. `X-User-ID` només es llegeix quan el backend funciona sense Firebase. Al frontend (2026-10-26, Taiga #82) ja no s'envia `X-User-ID`: l'usuari surt només del token. `AppUser.serverId` (l'`id` de `POST /auth/sync`) es continua fent servir per a `GET /users/{id}/events` i com a clau de les inscripcions.
 
 ### DP-043 · Xatbot: botó `interest-test` i entrada de veu
-- **Estat:** parcialment resolta 2026-11-08 (`interest-test` integrat amb `InterestTestScreen` de la PR #35; entrada de veu pendent de paquet de dictat).
+- **Estat:** resolta 2026-12-02 (`interest-test` integrat amb `InterestTestScreen` de la PR #35; entrada de veu resolta a la tasca #124).
 - **Context:** `AssistantScreenTarget.fromApi` (`assistant_message.dart`), `_openAssistantTarget` (`main_shell.dart`); contracte `api-aprop/api/openapi.yaml` (`AssistantAction`).
 - **Dubte:** el backend pot enviar `screen: interest-test`. A `develop` ja hi ha la pantalla del test d'interessos (PR #35). Entrada de veu: cal triar paquet de dictat.
-- **Provisionalment:** `interest-test` obre la pantalla de test d'interessos (`InterestTestScreen`) des de la secció de Perfil (`_openInterestTest`). La veu continua desactivada.
+- **Provisionalment:** `interest-test` obre la pantalla de test d'interessos (`InterestTestScreen`) des de la secció de Perfil (`_openInterestTest`).
 - **Qui decideix:** equip frontend i l'usuari (paquet de veu).
+- **Resolució:** 2026-12-02 · per la tasca #124 s'adopta `speech_to_text` 7.5.0, amb permisos natius Android/iOS i locale en l'idioma actiu de l'app, després Català i finalment el locale del dispositiu. La pantalla permet revisar, cancel·lar i enviar la transcripció marcada `by-voice`.
 
 ### DP-044 · Assistent: recomanacions amb fila compacta
 - **Estat:** oberta 2026-11-07

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -32,11 +33,13 @@ class AssistantScreen extends StatefulWidget {
   State<AssistantScreen> createState() => _AssistantScreenState();
 }
 
-class _AssistantScreenState extends State<AssistantScreen> {
+class _AssistantScreenState extends State<AssistantScreen>
+    with WidgetsBindingObserver {
   final _scrollController = ScrollController();
   int _lastMessageCount = 0;
   bool _lastIsLoading = false;
   final _showJumpToEnd = ValueNotifier<bool>(false);
+  bool _wasVisible = true;
   // Messages already on screen when the page opened do not animate in.
   late final Set<String> _seen = {for (final m in _viewModel.messages) m.id};
 
@@ -45,6 +48,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _lastMessageCount = _viewModel.messages.length;
     _lastIsLoading = _viewModel.isLoading;
     _viewModel.addListener(_onViewModelChanged);
@@ -52,6 +56,27 @@ class _AssistantScreenState extends State<AssistantScreen> {
     _viewModel.loadSuggestions();
     // Reopening the screen must also land on the newest message.
     _jumpToBottom();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isVisible =
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
+    if (_wasVisible && !isVisible && _viewModel.isListening) {
+      unawaited(_viewModel.cancelListening());
+    }
+    _wasVisible = isVisible;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.paused ||
+            state == AppLifecycleState.inactive) &&
+        _viewModel.isListening) {
+      unawaited(_viewModel.cancelListening());
+    }
   }
 
   @override
@@ -68,7 +93,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _viewModel.removeListener(_onViewModelChanged);
+    if (_viewModel.isListening) unawaited(_viewModel.cancelListening());
     _scrollController.dispose();
     _showJumpToEnd.dispose();
     super.dispose();
@@ -268,6 +295,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 AssistantInputBar(
                   isLoading: isLoading,
                   onSend: _viewModel.sendMessage,
+                  onVoiceSend: _viewModel.sendVoiceTranscript,
+                  voiceTranscript: _viewModel.voiceTranscript,
+                  isListening: _viewModel.isListening,
+                  microphoneDenied: _viewModel.microphoneDenied,
+                  voiceError: _viewModel.voiceError,
+                  onStartListening: _viewModel.startListening,
+                  onStopListening: _viewModel.stopListening,
+                  onCancelListening: _viewModel.cancelListening,
                 ),
               ],
             );
