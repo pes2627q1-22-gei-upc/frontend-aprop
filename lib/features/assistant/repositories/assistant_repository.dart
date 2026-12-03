@@ -7,7 +7,7 @@ import '../models/assistant_message.dart';
 /// criteria (category, municipality, date range) and matching activities.
 /// Throws when the assistant service or catalogue cannot be reached.
 abstract interface class AssistantRepository {
-  Future<AssistantMessage> sendMessage(String query);
+  Future<AssistantMessage> sendMessage(String query, {bool isVoice = false});
 
   /// Quick-reply questions for [lang] (`ca`, `es` or `en`).
   Future<List<String>> getSuggestions(String lang);
