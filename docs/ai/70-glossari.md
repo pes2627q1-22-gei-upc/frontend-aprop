@@ -35,8 +35,8 @@
 | Xat de l'activitat | Chat del evento | `ActivityChatRepository`, `ActivityChatViewModel`, `ActivityChatScreen`, `ActivityMessage` (`Missatge`) | `message_handler` (`/events/{id}/messages`) | Cal inscripció (R11). Sense temps real (DP-062) |
 | Test d'interessos | Test de intereses | `TODO` (interestTest) | `TODO` | 25 esdeveniments |
 | Interès | Interés | `TODO` | `TODO` | /pes derivat |
-| Experiència (XP) | Experiencia | `ProfileProgress.experience` | `TODO` | Projecció de GuanyExperiència; no s’atorguen XP en aquesta tasca |
-| Nivell | Nivel | `ProfileLevel`, `ProfileProgress` | `TODO` | Curiós/a … Ambaixador/a cultural; llindars pendents (DP-032) |
+| Experiència (XP) | Experiencia | `ProfileProgress.experience` | `experience`, `current-level-experience`, `next-level-experience` | La barra del perfil propi és experience / next; sense els camps no s’inventen llindars (DP-040) |
+| Nivell | Nivel | `ProfileLevel`, `ProfileProgress` | `level`, `level-name`, `badges` | Curiós/a … Ambaixador/a cultural; `unlocked` pinta la insígnia |
 | Configuració | Configuración | `ProfileSettings`, `ProfilePreference`, `ProfileSettingsRepository` | `TODO` | Preferències demo per compte (DP-033) |
 | «Mostrar els meus plans» | Mostrar mis planes | `ProfileSettings.showMyPlans` | `show-plans` / `plans-visible` | Valor real de GET/PATCH; Demo inicia fals. Autorització de la consulta d’inscripcions pendent al servidor (DP-078) |
 | Preferències d’avisos | Preferencias de avisos | `NotificationPreferences` | `allowed-notif-types` | Social, Recordatori, Recomanacio i Cancelacio; IDs del catàleg, confirmació per lectura; persistència pendent DP-079 |

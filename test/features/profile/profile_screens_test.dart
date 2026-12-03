@@ -124,16 +124,19 @@ void main() {
   });
 
   testWidgets(
-    'Backend identity is editable and updates only after confirmation without invented progression',
+    'Backend identity is editable and shows the server level progress after confirmation',
     (tester) async {
       profiles.sourceCapabilities = ProfileCapabilities.backend;
-      profiles.profile = profileFromJson(backend.backendProfile(), profileUser);
+      profiles.profile = profileFromJson(
+        backend.backendProfile(withLevelProgress: true),
+        profileUser,
+      );
       await pumpScreen(tester);
       await tester.pumpAndSettle();
       expect(find.text('maria'), findsOneWidget);
-      expect(find.text('340 XP'), findsOneWidget);
-      expect(find.text('340 / 500 XP'), findsNothing);
-      expect(find.text('Explorador/a'), findsNothing);
+      expect(find.text('340 / 500 XP'), findsOneWidget);
+      expect(find.text('Aventurer/a'), findsNWidgets(2));
+      expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
       await tester.tap(find.text('Editar perfil'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextFormField, 'Municipi'), findsNothing);

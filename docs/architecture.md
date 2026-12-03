@@ -224,7 +224,7 @@ compte. Vegeu [el flux i els límits](plan-visibility.md), DP-078.
 
 `ProfileImagePicker` retorna bytes immutables o `null` en cancel·lar. `GalleryProfileImagePicker` encapsula `image_picker`; `MainShell` l’injecta només si el repositori suporta avatar. Un fitxer recuperat després d’una interrupció d’Android no es puja automàticament a un compte diferent. `ApiClient.postMultipart` comprova el límit del cos complet quan s’indica i permet retenir les capçaleres de l’operació. `ContentImage` és el component compartit per portades i avatars, sense enviar tokens al servidor d’imatges.
 
-L’autoria usa IDs, mai noms; crear una activitat i compartir el perfil utilitzen el nom/username confirmats del `ProfileViewModel`. Colors de nivell centralitzats a `AppTheme` mitjançant `ProfilePalette`. HTTP conserva l’XP i l’ID de nivell, però no dibuixa cinc insígnies ni llindars sense contracte. Decisions DP-032/DP-033/DP-040 i guia a `docs/profile-backend.md`.
+L’autoria usa IDs, mai noms; crear una activitat i compartir el perfil utilitzen el nom/username confirmats del `ProfileViewModel`. Colors de nivell centralitzats a `AppTheme` mitjançant `ProfilePalette`. Quan `/users/me` informa el contracte de nivells, el perfil propi dibuixa les cinc insígnies i la barra; sense aquests camps només es mostra l’XP. El perfil aliè no mostra la secció. Decisions DP-032/DP-033/DP-040 i guia a `docs/profile-backend.md`.
 
 ## Filtres d’Inici — Taiga #87
 
