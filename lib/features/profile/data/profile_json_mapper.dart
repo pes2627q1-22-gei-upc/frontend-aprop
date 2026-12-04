@@ -58,6 +58,8 @@ UserProfile userProfileFromJson(
   );
 }
 
+// Fallback only: the backend always sends the numeric `level` (contract #213),
+// which takes precedence; names cover older or partial payloads.
 const _levelNames = <String, ProfileLevel>{
   'curiós/a': ProfileLevel.curious,
   'curios/a': ProfileLevel.curious,
