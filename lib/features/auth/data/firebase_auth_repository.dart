@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/auth/google_sign_in_initializer.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/l10n/pending_language.dart';
 import '../models/app_user.dart';
@@ -48,7 +49,6 @@ class FirebaseAuthRepository implements AuthRepository {
   /// Avisa que l'usuari ha canviat sense que Firebase ho emeti: el nom
   /// d'usuari desat al dispositiu o la verificació del correu en recarregar.
   final StreamController<void> _localChanges = StreamController.broadcast();
-  Future<void>? _googleInitialization;
 
   @override
   Stream<AppUser?> authStateChanges() {
@@ -264,14 +264,8 @@ class FirebaseAuthRepository implements AuthRepository {
   /// El paquet de Google s'ha d'inicialitzar una sola vegada. L'identificador
   /// del client web el llegeix de `google-services.json`. Si falla, es torna a
   /// provar la vegada següent.
-  Future<void> _initializeGoogle() {
-    return _googleInitialization ??= _googleSignIn.initialize().catchError((
-      Object error,
-    ) {
-      _googleInitialization = null;
-      throw error;
-    });
-  }
+  Future<void> _initializeGoogle() =>
+      ensureGoogleSignInInitialized(_googleSignIn);
 
   Future<AppUser?> _toAppUser(User? user) async {
     if (user == null) return null;

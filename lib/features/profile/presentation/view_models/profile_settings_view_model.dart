@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/l10n/pending_language.dart';
+import '../../../../core/calendar_export/google_calendar_export.dart';
+import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../models/profile_settings.dart';
 import '../../models/notification_preferences.dart';
 import '../../repositories/profile_settings_repository.dart';
@@ -17,7 +19,9 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     this.onDeleteAccount,
     this.localeController,
     this.blockingRepository,
+    this.googleCalendarExport,
   }) {
+    googleCalendarExport?.addListener(_onGoogleCalendarExportChanged);
     _blockChanges = blockingRepository?.watchBlocks(userId).listen((_) {
       if (!_isDisposed) notifyListeners();
     });
@@ -54,6 +58,11 @@ class ProfileSettingsViewModel extends ChangeNotifier {
 
   /// Esborra el compte i tanca la sessió (#10). Sense, l'opció és pendent.
   final Future<void> Function()? onDeleteAccount;
+
+  /// Exporta l'agenda personal a Google Calendar (#201). Sense, l'opció és
+  /// pendent.
+  /// Owned by the caller and shared with the Agenda; not disposed here.
+  final GoogleCalendarExportViewModel? googleCalendarExport;
   ProfileSettings? _settings;
   NotificationPreferences? _notifications;
   bool _isLoadingNotifications = false;
@@ -88,11 +97,15 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   bool get isSigningOut => _isSigningOut;
   bool get canDeleteAccount => onDeleteAccount != null;
   bool get isDeletingAccount => _isDeletingAccount;
-  bool get isBusy =>
+  bool get canExportGoogleCalendar => googleCalendarExport != null;
+  bool get isExportingGoogleCalendar =>
+      googleCalendarExport?.isExporting ?? false;
+  bool get _isBusyExceptCalendarExport =>
       _savingPreference != null ||
       _isSigningOut ||
       _isDeletingAccount ||
       _languageWrites > 0;
+  bool get isBusy => _isBusyExceptCalendarExport || isExportingGoogleCalendar;
   ProfilePreference? get savingPreference => _savingPreference;
   String? get errorMessage => _errorMessage;
   String? get actionError => _actionError;
@@ -242,7 +255,8 @@ class ProfileSettingsViewModel extends ChangeNotifier {
         controller == null ||
         _savingPreference != null ||
         _isSigningOut ||
-        _isDeletingAccount) {
+        _isDeletingAccount ||
+        isExportingGoogleCalendar) {
       return;
     }
     final request = ++_languageRequest;
@@ -322,9 +336,24 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     }
   }
 
+  /// Exporta les inscripcions de l'Agenda cap a Google Calendar (#201).
+  /// Si falla Google Calendar API, la resta de Configuració continua operativa.
+  Future<GoogleCalendarExportOutcome> exportToGoogleCalendar() {
+    final exporter = googleCalendarExport;
+    if (_isDisposed || exporter == null || _isBusyExceptCalendarExport) {
+      return Future.value(const GoogleCalendarExportIgnored());
+    }
+    return exporter.exportToGoogleCalendar();
+  }
+
+  void _onGoogleCalendarExportChanged() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   @override
   void dispose() {
     _isDisposed = true;
+    googleCalendarExport?.removeListener(_onGoogleCalendarExportChanged);
     unawaited(_blockChanges?.cancel());
     super.dispose();
   }

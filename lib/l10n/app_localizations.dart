@@ -4083,6 +4083,115 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Has bloquejat aquest usuari.'**
   String get userBlockedState;
+
+  /// No description provided for @agendaExportGoogleCalendar.
+  ///
+  /// In ca, this message translates to:
+  /// **'Exportar a Google Calendar'**
+  String get agendaExportGoogleCalendar;
+
+  /// No description provided for @agendaExportingGoogleCalendar.
+  ///
+  /// In ca, this message translates to:
+  /// **'Exportant a Google Calendar…'**
+  String get agendaExportingGoogleCalendar;
+
+  /// No description provided for @googleCalendarExportEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No tens cap pla pendent d’exportar a Google Calendar.'**
+  String get googleCalendarExportEmpty;
+
+  /// No description provided for @googleCalendarExportAllSkipped.
+  ///
+  /// In ca, this message translates to:
+  /// **'{skipped, plural, =1{El pla ja s’havia exportat a Google Calendar (1 omès).} other{Tots els plans ja s’havien exportat a Google Calendar ({skipped} omesos).}}'**
+  String googleCalendarExportAllSkipped(int skipped);
+
+  /// No description provided for @googleCalendarExportSuccess.
+  ///
+  /// In ca, this message translates to:
+  /// **'{exported, plural, =1{S’ha exportat 1 pla a Google Calendar.} other{S’han exportat {exported} plans a Google Calendar.}}'**
+  String googleCalendarExportSuccess(int exported);
+
+  /// No description provided for @googleCalendarExportSkippedCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{skipped, plural, =1{1 omès} other{{skipped} omesos}}'**
+  String googleCalendarExportSkippedCount(int skipped);
+
+  /// No description provided for @googleCalendarExportSuccessWithSkipped.
+  ///
+  /// In ca, this message translates to:
+  /// **'{exported, plural, =1{S’ha exportat 1 pla a Google Calendar ({skippedText}).} other{S’han exportat {exported} plans a Google Calendar ({skippedText}).}}'**
+  String googleCalendarExportSuccessWithSkipped(
+    int exported,
+    String skippedText,
+  );
+
+  /// No description provided for @googleCalendarExportCancelled.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’ha cancel·lat l’exportació a Google Calendar.'**
+  String get googleCalendarExportCancelled;
+
+  /// No description provided for @googleCalendarExportInvalidRequest.
+  ///
+  /// In ca, this message translates to:
+  /// **'El permís de Google Calendar no és vàlid. Torna-ho a provar.'**
+  String get googleCalendarExportInvalidRequest;
+
+  /// No description provided for @googleCalendarExportUnauthorized.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal tornar a donar permís a Google Calendar.'**
+  String get googleCalendarExportUnauthorized;
+
+  /// No description provided for @googleCalendarExportSessionExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió ha caducat. Torna a iniciar sessió.'**
+  String get googleCalendarExportSessionExpired;
+
+  /// No description provided for @googleCalendarExportPartialFailure.
+  ///
+  /// In ca, this message translates to:
+  /// **'{failed, plural, =1{No s’ha pogut exportar 1 pla a Google Calendar. Exportats: {exported}. Omesos: {skipped}.} other{No s’han pogut exportar {failed} plans a Google Calendar. Exportats: {exported}. Omesos: {skipped}.}}'**
+  String googleCalendarExportPartialFailure(
+    int failed,
+    int exported,
+    int skipped,
+  );
+
+  /// No description provided for @googleCalendarExportGoogleUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.'**
+  String get googleCalendarExportGoogleUnavailable;
+
+  /// No description provided for @googleCalendarExportNetworkError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.'**
+  String get googleCalendarExportNetworkError;
+
+  /// No description provided for @googleCalendarExportAuthError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.'**
+  String get googleCalendarExportAuthError;
+
+  /// No description provided for @googleCalendarExportUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’exportació a Google Calendar no està configurada en aquesta plataforma.'**
+  String get googleCalendarExportUnavailable;
+
+  /// No description provided for @googleCalendarExportUnexpectedError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.'**
+  String get googleCalendarExportUnexpectedError;
 }
 
 class _AppLocalizationsDelegate

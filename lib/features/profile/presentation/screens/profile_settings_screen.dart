@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../../auth/models/app_user.dart';
 import '../../models/profile_settings.dart';
 import '../../repositories/profile_settings_repository.dart';
@@ -21,6 +22,7 @@ class ProfileSettingsScreen extends StatefulWidget {
     this.localeController,
     this.blockingRepository,
     this.onOpenBlockedUsers,
+    this.googleCalendarExport,
   });
   final AppUser user;
   final ProfileSettingsRepository repository;
@@ -29,6 +31,7 @@ class ProfileSettingsScreen extends StatefulWidget {
   final VoidCallback? onOpenInterestTest;
   final UserBlockingRepository? blockingRepository;
   final VoidCallback? onOpenBlockedUsers;
+  final GoogleCalendarExportViewModel? googleCalendarExport;
 
   /// Esborra el compte (#10). Sense, «Eliminar compte» queda pendent.
   final Future<void> Function()? onDeleteAccount;
@@ -48,6 +51,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       userId: widget.user.id,
       repository: widget.repository,
       blockingRepository: widget.blockingRepository,
+      googleCalendarExport: widget.googleCalendarExport,
       onSignOut: widget.onSignOut,
       onDeleteAccount: widget.onDeleteAccount,
       localeController: widget.localeController ?? LocaleScope.maybeOf(context),
@@ -65,7 +69,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.user.id != widget.user.id ||
         oldWidget.repository != widget.repository ||
-        oldWidget.blockingRepository != widget.blockingRepository) {
+        oldWidget.blockingRepository != widget.blockingRepository ||
+        oldWidget.googleCalendarExport != widget.googleCalendarExport) {
       _viewModel.dispose();
       _createViewModel();
     }
@@ -212,12 +217,40 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               SettingsGroup(
                 title: context.l10n.settingsGroupAccount,
                 children: [
-                  PendingSettingsTile(
-                    title: context.l10n.settingsGoogleCalendar,
-                    icon: Icons.event_available_outlined,
-                    subtitle: context.l10n.settingsGoogleCalendarHint,
-                    status: context.l10n.settingsNotConnected,
-                  ),
+                  if (model.canExportGoogleCalendar)
+                    ListTile(
+                      key: const ValueKey('settings-google-calendar-export'),
+                      leading: const SettingsIcon(
+                        icon: Icons.event_available_outlined,
+                      ),
+                      title: Text(context.l10n.settingsGoogleCalendar),
+                      subtitle: Text(
+                        model.isExportingGoogleCalendar
+                            ? context.l10n.agendaExportingGoogleCalendar
+                            : context.l10n.agendaExportGoogleCalendar,
+                      ),
+                      trailing: model.isExportingGoogleCalendar
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                semanticsLabel:
+                                    context.l10n.agendaExportingGoogleCalendar,
+                              ),
+                            )
+                          : const Icon(Icons.chevron_right),
+                      minVerticalPadding: 12,
+                      enabled: !model.isBusy,
+                      onTap: model.isBusy ? null : _exportToGoogleCalendar,
+                    )
+                  else
+                    PendingSettingsTile(
+                      title: context.l10n.settingsGoogleCalendar,
+                      icon: Icons.event_available_outlined,
+                      subtitle: context.l10n.settingsGoogleCalendarHint,
+                      status: context.l10n.settingsNotConnected,
+                    ),
                   if (widget.onOpenInterestTest case final open?)
                     ListTile(
                       key: const ValueKey('profile-interest-test'),
@@ -344,6 +377,20 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         ],
       ],
     );
+  }
+
+  Future<void> _exportToGoogleCalendar() async {
+    final owner = _viewModel;
+    final outcome = await owner.exportToGoogleCalendar();
+    if (!mounted || !identical(owner, _viewModel)) return;
+    final message = GoogleCalendarExportViewModel.formatMessage(
+      context.l10n,
+      outcome,
+    );
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// CA1: un diàleg explica què s'esborra i que no es pot desfer; el botó

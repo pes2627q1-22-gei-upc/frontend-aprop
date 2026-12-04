@@ -13,6 +13,8 @@ import 'features/activities/data/http_activity_repository.dart';
 import 'features/activities/data/http_discovery_repository.dart';
 import 'features/activities/data/http_enrollment_repository.dart';
 import 'features/activity_chat/data/http_activity_chat_repository.dart';
+import 'features/agenda/data/google_sign_in_calendar_authorizer.dart';
+import 'features/agenda/data/http_google_calendar_export_repository.dart';
 import 'features/assistant/data/http_assistant_repository.dart';
 import 'features/attendance/data/http_attendance_repository.dart';
 import 'features/attendance/data/remembered_attendance_repository.dart';
@@ -110,6 +112,10 @@ Future<APropApp> createConfiguredApp() async {
     userLocationRepository: userLocationRepository,
     ratingRepository: HttpRatingRepository(apiClient: apiClient),
     activityChatRepository: HttpActivityChatRepository(apiClient: apiClient),
+    googleCalendarExportRepository: HttpGoogleCalendarExportRepository(
+      apiClient: apiClient,
+      authorizer: GoogleSignInCalendarAuthorizer(),
+    ),
   );
 }
 

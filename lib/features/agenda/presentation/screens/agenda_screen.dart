@@ -8,6 +8,7 @@ import '../../../attendance/presentation/view_models/attendance_view_model.dart'
 import '../../../attendance/presentation/widgets/how_did_it_go_card.dart';
 import '../formatters/agenda_date_formatter.dart';
 import '../view_models/agenda_view_model.dart';
+import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../widgets/agenda_day_sheet.dart';
 import '../widgets/agenda_plan_card.dart';
 import '../widgets/month_calendar.dart';
@@ -19,6 +20,7 @@ class AgendaScreen extends StatefulWidget {
     required this.enrollmentRepository,
     required this.activityRepository,
     required this.onActivitySelected,
+    this.googleCalendarExport,
     this.activitiesChanged,
     this.participationActionBuilder,
     this.ratingBuilder,
@@ -30,6 +32,11 @@ class AgendaScreen extends StatefulWidget {
   final EnrollmentRepository enrollmentRepository;
   final ActivityRepository activityRepository;
   final ValueChanged<String> onActivitySelected;
+
+  /// Optional Google Calendar exporter (#201). When null, the export action is
+  /// hidden.
+  /// Shared with Configuració so both entries block each other.
+  final GoogleCalendarExportViewModel? googleCalendarExport;
 
   /// Avisa que alguna activitat ha canviat (p. ex. se n'han desat canvis):
   /// l'Agenda torna a carregar els plans.
@@ -156,11 +163,27 @@ class _AgendaScreenState extends State<AgendaScreen> {
     super.dispose();
   }
 
+  Future<void> _exportToGoogleCalendar() async {
+    final exporter = widget.googleCalendarExport;
+    if (exporter == null) return;
+    final outcome = await exporter.exportToGoogleCalendar();
+    if (!mounted || !identical(exporter, widget.googleCalendarExport)) return;
+    final message = GoogleCalendarExportViewModel.formatMessage(
+      context.l10n,
+      outcome,
+    );
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final attendance = widget.attendanceViewModel;
+    final exporter = widget.googleCalendarExport;
     return ListenableBuilder(
-      listenable: Listenable.merge([_viewModel, ?attendance]),
+      listenable: Listenable.merge([_viewModel, ?attendance, ?exporter]),
       builder: (context, child) {
         final theme = Theme.of(context);
         final selectedDay = _viewModel.selectedDay;
@@ -190,6 +213,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
               onPreviousMonth: _viewModel.showPreviousMonth,
               onNextMonth: _viewModel.showNextMonth,
             ),
+            if (exporter != null) ...[
+              const SizedBox(height: 12),
+              _GoogleCalendarExportButton(
+                isExporting: exporter.isExporting,
+                onPressed: exporter.isExporting
+                    ? null
+                    : _exportToGoogleCalendar,
+              ),
+            ],
             const SizedBox(height: 16),
             ..._buildPlansContent(theme),
           ],
@@ -310,6 +342,50 @@ class _AgendaScreenState extends State<AgendaScreen> {
         if (i + 1 < groups.length) const SizedBox(height: 4),
       ],
     ];
+  }
+}
+
+class _GoogleCalendarExportButton extends StatelessWidget {
+  const _GoogleCalendarExportButton({
+    required this.isExporting,
+    required this.onPressed,
+  });
+
+  final bool isExporting;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = isExporting
+        ? context.l10n.agendaExportingGoogleCalendar
+        : context.l10n.agendaExportGoogleCalendar;
+    return OutlinedButton(
+      key: const ValueKey('agenda-export-google-calendar'),
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(double.infinity, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isExporting)
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: label,
+              ),
+            )
+          else
+            const Icon(Icons.event_available_outlined, size: 20),
+          const SizedBox(width: 8),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+        ],
+      ),
+    );
   }
 }
 

@@ -2409,4 +2409,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userBlockedState => 'You have blocked this user.';
+
+  @override
+  String get agendaExportGoogleCalendar => 'Export to Google Calendar';
+
+  @override
+  String get agendaExportingGoogleCalendar => 'Exporting to Google Calendar…';
+
+  @override
+  String get googleCalendarExportEmpty =>
+      'You have no plans left to export to Google Calendar.';
+
+  @override
+  String googleCalendarExportAllSkipped(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other:
+          'All plans were already exported to Google Calendar ($skipped skipped).',
+      one: 'This plan was already exported to Google Calendar (1 skipped).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSuccess(int exported) {
+    String _temp0 = intl.Intl.pluralLogic(
+      exported,
+      locale: localeName,
+      other: '$exported plans exported to Google Calendar.',
+      one: '1 plan exported to Google Calendar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSkippedCount(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped skipped',
+      one: '1 skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSuccessWithSkipped(
+    int exported,
+    String skippedText,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      exported,
+      locale: localeName,
+      other: '$exported plans exported to Google Calendar ($skippedText).',
+      one: '1 plan exported to Google Calendar ($skippedText).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarExportCancelled =>
+      'Google Calendar export was cancelled.';
+
+  @override
+  String get googleCalendarExportInvalidRequest =>
+      'The Google Calendar permission is not valid. Please try again.';
+
+  @override
+  String get googleCalendarExportUnauthorized =>
+      'Google Calendar permission needs to be granted again.';
+
+  @override
+  String get googleCalendarExportSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String googleCalendarExportPartialFailure(
+    int failed,
+    int exported,
+    int skipped,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other:
+          '$failed plans could not be exported to Google Calendar. Exported: $exported. Skipped: $skipped.',
+      one:
+          '1 plan could not be exported to Google Calendar. Exported: $exported. Skipped: $skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarExportGoogleUnavailable =>
+      'Google Calendar is unavailable right now. Your AProp! agenda continues to work normally.';
+
+  @override
+  String get googleCalendarExportNetworkError =>
+      'Could not connect to export to Google Calendar. Please try again.';
+
+  @override
+  String get googleCalendarExportAuthError =>
+      'Could not get permission for Google Calendar. Please try again.';
+
+  @override
+  String get googleCalendarExportUnavailable =>
+      'Google Calendar export is not configured on this platform.';
+
+  @override
+  String get googleCalendarExportUnexpectedError =>
+      'Could not export your plans to Google Calendar. Please try again.';
 }
