@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/l10n/date_labels.dart';
+import '../../../../core/async/notify_detached.dart';
 import '../../../../core/l10n/locale_controller.dart';
-import '../../../experience/xp_feedback.dart';
 import '../../models/activity.dart';
 import '../../models/activity_category.dart';
 import '../../models/activity_category_labels.dart';
@@ -378,7 +378,7 @@ class CreateActivityViewModel extends ChangeNotifier {
         final edited? => _repository.updateActivity(edited.id, activity),
         null => _repository.createActivity(activity),
       };
-      if (editing == null) reportExperienceAward(onExperienceAwarded);
+      if (editing == null) notifyDetached(onExperienceAwarded);
       return saved;
     } catch (_) {
       _errorMessage = isEditing

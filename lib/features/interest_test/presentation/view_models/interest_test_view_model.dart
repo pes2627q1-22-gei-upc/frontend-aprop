@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/async/notify_detached.dart';
 import '../../../../core/l10n/locale_controller.dart';
-import '../../../experience/xp_feedback.dart';
 import '../../models/interest_question.dart';
 import '../../repositories/interest_test_repository.dart';
 
@@ -145,7 +145,7 @@ class InterestTestViewModel extends ChangeNotifier {
     try {
       await repository.submitAnswers(List.unmodifiable(_answers));
       if (!_isDisposed) _isCompleted = true;
-      reportExperienceAward(onExperienceAwarded);
+      notifyDetached(onExperienceAwarded);
     } catch (_) {
       if (!_isDisposed) {
         _submitError = currentL10n.interestTestSaveError;

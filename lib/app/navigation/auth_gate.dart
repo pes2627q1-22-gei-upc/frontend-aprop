@@ -235,11 +235,15 @@ class _AuthGateState extends State<AuthGate> {
   // Es crea un sol cop: si es creés a build, cada redibuix tornaria a subscriure's.
   late final Stream<AppUser?> _authState = widget.authRepository
       .authStateChanges()
-      .map((user) {
-        _activeUserId = user?.id;
-        _xpFeedback.bindAccount(user?.id);
-        return user;
-      });
+      .map(_trackAccount);
+
+  /// Side effect on purpose: keeps the active account and the XP baseline in
+  /// step with the auth stream before the UI rebuilds.
+  AppUser? _trackAccount(AppUser? user) {
+    _activeUserId = user?.id;
+    _xpFeedback.bindAccount(user?.id);
+    return user;
+  }
 
   @override
   Widget build(BuildContext context) {

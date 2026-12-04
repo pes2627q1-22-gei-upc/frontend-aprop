@@ -127,12 +127,3 @@ class XpFeedback extends ChangeNotifier {
     }
   }
 }
-
-/// Starts [notify] without letting it change the outcome of the action.
-void reportExperienceAward(Future<void> Function()? notify) {
-  if (notify == null) return;
-  unawaited(
-    Future<void>.sync(notify)
-        .then<void>((_) {}, onError: (Object _, StackTrace _) {}),
-  );
-}

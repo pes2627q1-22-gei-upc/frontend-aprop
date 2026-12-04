@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/async/notify_detached.dart';
+import '../../../../core/l10n/locale_controller.dart';
 import '../../models/already_rated_exception.dart';
 import '../../models/rating_not_found_exception.dart';
 import '../../repositories/rating_repository.dart';
-import '../../../../core/l10n/locale_controller.dart';
-import '../../../experience/xp_feedback.dart';
 
 /// Ratings of the signed-in user, shared by the details and the agenda.
 class RatingViewModel extends ChangeNotifier {
@@ -50,7 +50,7 @@ class RatingViewModel extends ChangeNotifier {
         score: score,
       );
       _scores[activityId] = score;
-      reportExperienceAward(onExperienceAwarded);
+      notifyDetached(onExperienceAwarded);
     } on AlreadyRatedException {
       _alreadyRated.add(activityId);
     } catch (_) {
