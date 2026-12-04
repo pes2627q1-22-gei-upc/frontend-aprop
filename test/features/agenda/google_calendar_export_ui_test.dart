@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:aprop/app/theme/app_theme.dart';
 import 'package:aprop/core/l10n/locale_controller.dart';
-import 'package:aprop/features/agenda/models/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export_view_model.dart';
 import 'package:aprop/features/agenda/presentation/screens/agenda_screen.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
 import 'package:aprop/features/profile/presentation/screens/profile_settings_screen.dart';
@@ -18,6 +19,15 @@ import '../profile/fake_profile_repositories.dart';
 import '../profile/profile_test_data.dart';
 import 'agenda_test_data.dart';
 import 'fake_google_calendar_export_repository.dart';
+
+GoogleCalendarExportViewModel? sharedExport(
+  FakeGoogleCalendarExportRepository? repository,
+) {
+  if (repository == null) return null;
+  final viewModel = GoogleCalendarExportViewModel(repository: repository);
+  addTearDown(viewModel.dispose);
+  return viewModel;
+}
 
 void main() {
   late FakeEnrollmentRepository enrollments;
@@ -70,7 +80,7 @@ void main() {
             userId: agendaUserId,
             enrollmentRepository: enrollments,
             activityRepository: activities,
-            googleCalendarExportRepository: calendarExporter,
+            googleCalendarExport: sharedExport(calendarExporter),
             onActivitySelected: (_) {},
             now: agendaToday,
           ),
@@ -113,7 +123,7 @@ void main() {
         home: ProfileSettingsScreen(
           user: profileUser,
           repository: settingsRepository,
-          googleCalendarExportRepository: calendarExporter,
+          googleCalendarExport: sharedExport(calendarExporter),
           onSignOut: () async {},
           onBack: () {},
         ),
@@ -367,7 +377,7 @@ void main() {
         final viewModel = ProfileSettingsViewModel(
           userId: 'user-a',
           repository: settingsRepository,
-          googleCalendarExportRepository: exporter,
+          googleCalendarExport: sharedExport(exporter),
           onSignOut: () async => signOuts++,
         );
         addTearDown(viewModel.dispose);

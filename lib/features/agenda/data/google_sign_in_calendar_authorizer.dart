@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/auth/google_sign_in_initializer.dart';
-import '../models/google_calendar_export.dart';
-import '../repositories/google_calendar_export_repository.dart';
+import '../../../core/calendar_export/google_calendar_export.dart';
+import '../../../core/calendar_export/google_calendar_export_repository.dart';
 
 /// Requests a Google OAuth access token for [googleCalendarEventsScope] using
 /// `google_sign_in` (Android/iOS, or Web with `GOOGLE_WEB_CLIENT_ID`) and

@@ -1,5 +1,5 @@
-import 'package:aprop/features/agenda/models/google_calendar_export.dart';
-import 'package:aprop/features/agenda/repositories/google_calendar_export_repository.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export_repository.dart';
 
 class FakeGoogleCalendarAuthorizer implements GoogleCalendarAuthorizer {
   FakeGoogleCalendarAuthorizer({this.token = 'google-access-token'});

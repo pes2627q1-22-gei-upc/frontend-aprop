@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:aprop/core/network/api_client.dart';
 import 'package:aprop/features/agenda/data/http_google_calendar_export_repository.dart';
-import 'package:aprop/features/agenda/models/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

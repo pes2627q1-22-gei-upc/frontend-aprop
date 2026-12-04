@@ -1,4 +1,4 @@
-import '../models/google_calendar_export.dart';
+import 'google_calendar_export.dart';
 
 /// Obtains a Google OAuth2 access token authorized for
 /// [googleCalendarEventsScope].

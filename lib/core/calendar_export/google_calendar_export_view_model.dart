@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../l10n/app_localizations.dart';
-import '../../models/google_calendar_export.dart';
-import '../../repositories/google_calendar_export_repository.dart';
+import '../../l10n/app_localizations.dart';
+import 'google_calendar_export.dart';
+import 'google_calendar_export_repository.dart';
 
 /// Coordinates unidirectional export of the user's agenda to Google Calendar.
 class GoogleCalendarExportViewModel extends ChangeNotifier {

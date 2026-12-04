@@ -9,7 +9,7 @@ import '../features/activities/repositories/discovery_repository.dart';
 import '../features/activities/repositories/enrollment_repository.dart';
 import '../features/activities/repositories/user_location_repository.dart';
 import '../features/activity_chat/repositories/activity_chat_repository.dart';
-import '../features/agenda/repositories/google_calendar_export_repository.dart';
+import '../core/calendar_export/google_calendar_export_repository.dart';
 import '../features/assistant/repositories/assistant_repository.dart';
 import '../features/attendance/repositories/attendance_repository.dart';
 import '../features/auth/presentation/screens/language_selection_screen.dart';

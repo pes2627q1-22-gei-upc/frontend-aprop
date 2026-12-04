@@ -27,7 +27,8 @@ import '../../features/activity_chat/data/demo_activity_chat_repository.dart';
 import '../../features/activity_chat/presentation/screens/activity_chat_screen.dart';
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
-import '../../features/agenda/repositories/google_calendar_export_repository.dart';
+import '../../core/calendar_export/google_calendar_export_repository.dart';
+import '../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../features/assistant/models/assistant_message.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/assistant/presentation/view_models/assistant_view_model.dart';
@@ -152,6 +153,14 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  // One instance for Agenda and Configuració so the two entries block each other.
+  late final GoogleCalendarExportViewModel? _googleCalendarExport =
+      switch (widget.googleCalendarExportRepository) {
+        final repository? => GoogleCalendarExportViewModel(
+          repository: repository,
+        ),
+        null => null,
+      };
   int _selectedIndex = 0;
   bool _isAssistantOpen = false;
 
@@ -291,6 +300,7 @@ class _MainShellState extends State<MainShell> {
     _noticesChanged.dispose();
     _assistantViewModel.dispose();
     _profileViewModel.dispose();
+    _googleCalendarExport?.dispose();
     super.dispose();
   }
 
@@ -718,7 +728,7 @@ class _MainShellState extends State<MainShell> {
           user: widget.user,
           repository: widget.profileSettingsRepository,
           blockingRepository: widget.friendshipRepository,
-          googleCalendarExportRepository: widget.googleCalendarExportRepository,
+          googleCalendarExport: _googleCalendarExport,
           onOpenBlockedUsers: widget.friendshipRepository == null
               ? null
               : () {
@@ -1043,8 +1053,7 @@ class _MainShellState extends State<MainShell> {
                   userId: _enrollmentUserId,
                   enrollmentRepository: widget.enrollmentRepository,
                   activityRepository: _activityRepository,
-                  googleCalendarExportRepository:
-                      widget.googleCalendarExportRepository,
+                  googleCalendarExport: _googleCalendarExport,
                   onActivitySelected: _openActivityDetails,
                   activitiesChanged: _activitiesChanged,
                   participationActionBuilder: (activity) => EnrollmentAction(

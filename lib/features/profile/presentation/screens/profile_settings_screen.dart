@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
-import '../../../agenda/presentation/view_models/google_calendar_export_view_model.dart';
-import '../../../agenda/repositories/google_calendar_export_repository.dart';
+import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../../auth/models/app_user.dart';
 import '../../models/profile_settings.dart';
 import '../../repositories/profile_settings_repository.dart';
@@ -23,7 +22,7 @@ class ProfileSettingsScreen extends StatefulWidget {
     this.localeController,
     this.blockingRepository,
     this.onOpenBlockedUsers,
-    this.googleCalendarExportRepository,
+    this.googleCalendarExport,
   });
   final AppUser user;
   final ProfileSettingsRepository repository;
@@ -32,7 +31,7 @@ class ProfileSettingsScreen extends StatefulWidget {
   final VoidCallback? onOpenInterestTest;
   final UserBlockingRepository? blockingRepository;
   final VoidCallback? onOpenBlockedUsers;
-  final GoogleCalendarExportRepository? googleCalendarExportRepository;
+  final GoogleCalendarExportViewModel? googleCalendarExport;
 
   /// Esborra el compte (#10). Sense, «Eliminar compte» queda pendent.
   final Future<void> Function()? onDeleteAccount;
@@ -52,7 +51,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       userId: widget.user.id,
       repository: widget.repository,
       blockingRepository: widget.blockingRepository,
-      googleCalendarExportRepository: widget.googleCalendarExportRepository,
+      googleCalendarExport: widget.googleCalendarExport,
       onSignOut: widget.onSignOut,
       onDeleteAccount: widget.onDeleteAccount,
       localeController: widget.localeController ?? LocaleScope.maybeOf(context),
@@ -71,8 +70,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     if (oldWidget.user.id != widget.user.id ||
         oldWidget.repository != widget.repository ||
         oldWidget.blockingRepository != widget.blockingRepository ||
-        oldWidget.googleCalendarExportRepository !=
-            widget.googleCalendarExportRepository) {
+        oldWidget.googleCalendarExport != widget.googleCalendarExport) {
       _viewModel.dispose();
       _createViewModel();
     }

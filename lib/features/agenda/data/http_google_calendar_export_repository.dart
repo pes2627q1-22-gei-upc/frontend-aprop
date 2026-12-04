@@ -1,6 +1,6 @@
 import '../../../core/network/api_client.dart';
-import '../models/google_calendar_export.dart';
-import '../repositories/google_calendar_export_repository.dart';
+import '../../../core/calendar_export/google_calendar_export.dart';
+import '../../../core/calendar_export/google_calendar_export_repository.dart';
 
 /// HTTP adapter for `POST /users/me/agenda/export-google`.
 ///

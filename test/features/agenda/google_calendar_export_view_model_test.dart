@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:aprop/core/l10n/locale_controller.dart';
-import 'package:aprop/features/agenda/models/google_calendar_export.dart';
-import 'package:aprop/features/agenda/presentation/view_models/google_calendar_export_view_model.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export_view_model.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 

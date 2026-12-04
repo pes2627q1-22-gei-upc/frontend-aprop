@@ -1,5 +1,5 @@
 import 'package:aprop/features/agenda/data/google_sign_in_calendar_authorizer.dart';
-import 'package:aprop/features/agenda/models/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';

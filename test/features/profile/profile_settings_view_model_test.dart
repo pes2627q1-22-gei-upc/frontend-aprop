@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:aprop/core/l10n/locale_controller.dart';
-import 'package:aprop/features/agenda/models/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export_view_model.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
 import 'package:aprop/features/profile/presentation/view_models/profile_settings_view_model.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -311,10 +312,11 @@ void main() {
     () async {
       final exporter = FakeGoogleCalendarExportRepository();
       var signOuts = 0;
+      final shared = GoogleCalendarExportViewModel(repository: exporter);
       final calendar = ProfileSettingsViewModel(
         userId: 'user-a',
         repository: repository,
-        googleCalendarExportRepository: exporter,
+        googleCalendarExport: shared,
         onSignOut: () async => signOuts++,
       );
       var disposed = false;
@@ -322,6 +324,7 @@ void main() {
         if (disposed) return;
         disposed = true;
         calendar.dispose();
+        shared.dispose();
       }
 
       addTearDown(disposeOnce);
@@ -359,4 +362,33 @@ void main() {
       expect(notifications, beforeDispose);
     },
   );
+
+  test('An export started from the Agenda also blocks Configuració', () async {
+    final exporter = FakeGoogleCalendarExportRepository();
+    final shared = GoogleCalendarExportViewModel(repository: exporter);
+    final settings = ProfileSettingsViewModel(
+      userId: 'user-a',
+      repository: repository,
+      googleCalendarExport: shared,
+      onSignOut: () async {},
+    );
+    addTearDown(() {
+      settings.dispose();
+      shared.dispose();
+    });
+    final pending = Completer<GoogleCalendarExportResult?>();
+    exporter.onExport = () => pending.future;
+
+    final fromAgenda = shared.exportToGoogleCalendar();
+    expect(settings.isExportingGoogleCalendar, isTrue);
+    expect(
+      await settings.exportToGoogleCalendar(),
+      isA<GoogleCalendarExportIgnored>(),
+    );
+    expect(exporter.exportCalls, 1);
+
+    pending.complete(null);
+    await fromAgenda;
+    expect(settings.isExportingGoogleCalendar, isFalse);
+  });
 }
