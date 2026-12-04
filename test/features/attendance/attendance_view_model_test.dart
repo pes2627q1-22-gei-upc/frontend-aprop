@@ -110,4 +110,25 @@ void main() {
     await model.answer('b', attended: true);
     expect(model.errorFor('b'), 'Ja no hi estàs apuntat.');
   });
+
+  test('Answering still succeeds when onExperienceAwarded throws', () async {
+    var awardCalls = 0;
+    final vm = AttendanceViewModel(
+      userId: 'u',
+      repository: repository,
+      onExperienceAwarded: () async {
+        awardCalls++;
+        throw StateError('refresh failed');
+      },
+    );
+    addTearDown(vm.dispose);
+    await vm.ensureLoaded(['a']);
+
+    expect(await vm.answer('a', attended: true), isTrue);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(awardCalls, 1);
+    expect(vm.attended('a'), isTrue);
+    expect(vm.errorFor('a'), isNull);
+  });
 }

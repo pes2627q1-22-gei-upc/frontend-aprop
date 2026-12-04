@@ -1004,3 +1004,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-084)` a `profile_settings_screen.dart` i `http_profile_settings_repository.dart`. Guia `docs/notification-settings.md`.
 - **Qui decideix:** presentació resolta per l’usuari; backend/equip per a persistència i prova real.
 - **Resolució:**
+
+### DP-086 · Text de l’avís en guanyar XP (#210)
+- **Estat:** resolta 2026-12-03
+- **Context:** `XpFeedback`, `XpFeedbackListener`, claus `xpGained` i `xpLevelUp`. El backend (#213) no torna el delta a la resposta de l’acció; es compara `GET /users/me` amb la lectura anterior.
+- **Dubte:** la història no fixa la frase del canvi de nivell ni si «No hi vaig anar» també ha de refrescar l’XP.
+- **Opcions:** A) un sol avís «+N XP» i, si el nivell puja, «+N XP. Has pujat al nivell {nom}» (ca/es/en) · B) dos avisos separats o només català fix.
+- **Provisionalment:** A. Es comprova l’XP després de completar el test, de respondre «Com va anar?» (sí o no), de la primera valoració i de publicar una activitat nova. Una edició, una repetició o un error de lectura no mostren res i no fan fallar l’acció. Si el perfil es recarrega entre el POST de l’acció i el refresc d’`XpFeedback`, el guany es pot ometre silenciosament (mai no es mostra un guany erroni). `TODO(DP-086)` a `xp_feedback_listener.dart`.
+- **Qui decideix:** equip/PO (redacció i si «no hi vaig anar» ha de consultar l’XP).
+- **Resolució:** 2026-12-03 · l'usuari aprova els textos «+N XP» i «Has pujat al nivell X» i el comportament provisional (A).

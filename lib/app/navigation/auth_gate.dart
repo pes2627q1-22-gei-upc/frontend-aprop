@@ -24,6 +24,8 @@ import '../../features/auth/presentation/screens/choose_username_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_screen.dart';
 import '../../features/auth/repositories/auth_repository.dart';
+import '../../features/experience/presentation/xp_feedback_listener.dart';
+import '../../features/experience/xp_feedback.dart';
 import '../../features/interest_test/data/demo_interest_test_repository.dart';
 import '../../features/interest_test/presentation/screens/interest_test_screen.dart';
 import '../../features/interest_test/repositories/interest_test_onboarding_memory.dart';
@@ -217,10 +219,14 @@ class _AuthGateState extends State<AuthGate> {
     _interestTestOnboardingMemory =
         widget.interestTestOnboardingMemory ??
         InMemoryInterestTestOnboardingMemory();
+    _xpFeedback = XpFeedback(profiles: _profileRepository);
   }
+
+  late final XpFeedback _xpFeedback;
 
   @override
   void dispose() {
+    _xpFeedback.dispose();
     unawaited(_ownedEnrollmentRepository?.dispose());
     unawaited(_ownedFriendshipRepository?.dispose());
     super.dispose();
@@ -228,98 +234,111 @@ class _AuthGateState extends State<AuthGate> {
 
   // Es crea un sol cop: si es creés a build, cada redibuix tornaria a subscriure's.
   late final Stream<AppUser?> _authState = widget.authRepository
-      .authStateChanges();
+      .authStateChanges()
+      .map(_trackAccount);
+
+  /// Side effect on purpose: keeps the active account and the XP baseline in
+  /// step with the auth stream before the UI rebuilds.
+  AppUser? _trackAccount(AppUser? user) {
+    _activeUserId = user?.id;
+    _xpFeedback.bindAccount(user?.id);
+    return user;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<AppUser?>(
-      stream: _authState,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+    return XpFeedbackListener(
+      feedback: _xpFeedback,
+      child: StreamBuilder<AppUser?>(
+        stream: _authState,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          final user = snapshot.data;
+
+          if (user == null) {
+            _languageSyncedUserId = null;
+            return LoginScreen(repository: widget.authRepository);
+          }
+
+          if (!user.emailVerified) {
+            return VerifyEmailScreen(
+              repository: widget.authRepository,
+              email: user.email,
+            );
+          }
+
+          if (user.username == null) {
+            return ChooseUsernameScreen(
+              repository: widget.authRepository,
+              firstName: user.firstName,
+              rejectedUsername: user.rejectedUsername,
+            );
+          }
+
+          final localeController =
+              widget.localeController ?? LocaleScope.maybeOf(context);
+          if (localeController != null && _languageSyncedUserId != user.id) {
+            return _LanguageSyncGate(
+              key: ValueKey(('lang-sync', user.id)),
+              userId: user.id,
+              repository: _profileSettingsRepository,
+              localeController: localeController,
+              onDone: () => setState(() {
+                _languageSyncedUserId = user.id;
+              }),
+            );
+          }
+
+          if (!_onboardingHandledUsers.contains(user.id)) {
+            return _InterestTestOnboardingGate(
+              key: ValueKey(user.id),
+              user: user,
+              repository: _interestTestRepository,
+              onboardingMemory: _interestTestOnboardingMemory,
+              xpFeedback: _xpFeedback,
+              onDone: () => setState(() {
+                _onboardingHandledUsers.add(user.id);
+              }),
+            );
+          }
+
+          return MainShell(
+            // Si l'identificador del backend arriba més tard (sense connexió en
+            // obrir l'app), les inscripcions s'han de tornar a carregar amb ell.
+            key: ValueKey((user.id, user.serverId)),
+            user: user,
+            onSignOut: widget.authRepository.signOut,
+            onDeleteAccount: widget.authRepository.deleteAccount,
+            activityRepository: _activityRepository,
+            activityClock: widget.activityClock,
+            enrollmentRepository: _enrollmentRepository,
+            assistantRepository: _assistantRepository,
+            ratingRepository: _ratingRepository,
+            notificationRepository: _notificationRepository,
+            discoveryRepository: _discoveryRepository,
+            activityMapRepository: _activityMapRepository,
+            profileRepository: _profileRepository,
+            profileSettingsRepository: _profileSettingsRepository,
+            publicProfileRepository: _publicProfileRepository,
+            friendshipRepository: _friendshipRepository,
+            userSearchRepository: _userSearchRepository,
+            friendsRepository: _friendsRepository,
+            attendanceRepository: _attendanceRepository,
+            pushMessaging: widget.pushMessaging,
+            pushDeviceRepository: widget.pushDeviceRepository,
+            interestTestRepository: _interestTestRepository,
+            activityCategoryRepository: widget.activityCategoryRepository,
+            userLocationRepository: widget.userLocationRepository,
+            activityChatRepository: widget.activityChatRepository,
+            xpFeedback: _xpFeedback,
           );
-        }
-
-        final user = snapshot.data;
-        _activeUserId = user?.id;
-
-        if (user == null) {
-          _languageSyncedUserId = null;
-          return LoginScreen(repository: widget.authRepository);
-        }
-
-        if (!user.emailVerified) {
-          return VerifyEmailScreen(
-            repository: widget.authRepository,
-            email: user.email,
-          );
-        }
-
-        if (user.username == null) {
-          return ChooseUsernameScreen(
-            repository: widget.authRepository,
-            firstName: user.firstName,
-            rejectedUsername: user.rejectedUsername,
-          );
-        }
-
-        final localeController =
-            widget.localeController ?? LocaleScope.maybeOf(context);
-        if (localeController != null && _languageSyncedUserId != user.id) {
-          return _LanguageSyncGate(
-            key: ValueKey(('lang-sync', user.id)),
-            userId: user.id,
-            repository: _profileSettingsRepository,
-            localeController: localeController,
-            onDone: () => setState(() {
-              _languageSyncedUserId = user.id;
-            }),
-          );
-        }
-
-        if (!_onboardingHandledUsers.contains(user.id)) {
-          return _InterestTestOnboardingGate(
-            key: ValueKey(user.id),
-            userId: user.id,
-            repository: _interestTestRepository,
-            onboardingMemory: _interestTestOnboardingMemory,
-            onDone: () => setState(() {
-              _onboardingHandledUsers.add(user.id);
-            }),
-          );
-        }
-
-        return MainShell(
-          // Si l'identificador del backend arriba més tard (sense connexió en
-          // obrir l'app), les inscripcions s'han de tornar a carregar amb ell.
-          key: ValueKey((user.id, user.serverId)),
-          user: user,
-          onSignOut: widget.authRepository.signOut,
-          onDeleteAccount: widget.authRepository.deleteAccount,
-          activityRepository: _activityRepository,
-          activityClock: widget.activityClock,
-          enrollmentRepository: _enrollmentRepository,
-          assistantRepository: _assistantRepository,
-          ratingRepository: _ratingRepository,
-          notificationRepository: _notificationRepository,
-          discoveryRepository: _discoveryRepository,
-          activityMapRepository: _activityMapRepository,
-          profileRepository: _profileRepository,
-          profileSettingsRepository: _profileSettingsRepository,
-          publicProfileRepository: _publicProfileRepository,
-          friendshipRepository: _friendshipRepository,
-          userSearchRepository: _userSearchRepository,
-          friendsRepository: _friendsRepository,
-          attendanceRepository: _attendanceRepository,
-          pushMessaging: widget.pushMessaging,
-          pushDeviceRepository: widget.pushDeviceRepository,
-          interestTestRepository: _interestTestRepository,
-          activityCategoryRepository: widget.activityCategoryRepository,
-          userLocationRepository: widget.userLocationRepository,
-          activityChatRepository: widget.activityChatRepository,
-        );
-      },
+        },
+      ),
     );
   }
 }
@@ -332,15 +351,17 @@ class _AuthGateState extends State<AuthGate> {
 class _InterestTestOnboardingGate extends StatefulWidget {
   const _InterestTestOnboardingGate({
     super.key,
-    required this.userId,
+    required this.user,
     required this.repository,
     required this.onboardingMemory,
+    required this.xpFeedback,
     required this.onDone,
   });
 
-  final String userId;
+  final AppUser user;
   final InterestTestRepository repository;
   final InterestTestOnboardingMemory onboardingMemory;
+  final XpFeedback xpFeedback;
   final VoidCallback onDone;
 
   @override
@@ -358,6 +379,7 @@ class _InterestTestOnboardingGateState
   @override
   void initState() {
     super.initState();
+    unawaited(widget.xpFeedback.ensureBaseline(widget.user));
     _checkStatus();
   }
 
@@ -365,7 +387,7 @@ class _InterestTestOnboardingGateState
   void didUpdateWidget(covariant _InterestTestOnboardingGate oldWidget) {
     super.didUpdateWidget(oldWidget);
     if ((oldWidget.repository != widget.repository ||
-            oldWidget.userId != widget.userId) &&
+            oldWidget.user.id != widget.user.id) &&
         !_showTest) {
       _checkStatus();
     }
@@ -374,7 +396,7 @@ class _InterestTestOnboardingGateState
   void _markPrompted() {
     if (_promptMarked) return;
     _promptMarked = true;
-    unawaited(widget.onboardingMemory.markPrompted(widget.userId));
+    unawaited(widget.onboardingMemory.markPrompted(widget.user.id));
     unawaited(
       widget.repository.markOnboardingPrompted().catchError((Object _) {}),
     );
@@ -383,7 +405,7 @@ class _InterestTestOnboardingGateState
   Future<void> _checkStatus() async {
     final generation = ++_checkGeneration;
     try {
-      if (await widget.onboardingMemory.wasPrompted(widget.userId)) {
+      if (await widget.onboardingMemory.wasPrompted(widget.user.id)) {
         if (!mounted || generation != _checkGeneration) return;
         widget.onDone();
         return;
@@ -394,7 +416,7 @@ class _InterestTestOnboardingGateState
       );
       if (!mounted || generation != _checkGeneration) return;
       if (!status.shouldPromptOnboarding) {
-        unawaited(widget.onboardingMemory.markPrompted(widget.userId));
+        unawaited(widget.onboardingMemory.markPrompted(widget.user.id));
         widget.onDone();
       } else {
         // Mark as prompted as soon as onboarding is shown so even force-closing
@@ -422,6 +444,7 @@ class _InterestTestOnboardingGateState
       initialAnsweredCount: _initialAnsweredCount,
       onSkip: widget.onDone,
       onDone: widget.onDone,
+      onExperienceAwarded: () => widget.xpFeedback.afterAction(widget.user),
     );
   }
 }

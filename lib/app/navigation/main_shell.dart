@@ -33,6 +33,7 @@ import '../../features/assistant/presentation/view_models/assistant_view_model.d
 import '../../features/assistant/repositories/assistant_repository.dart';
 import '../../features/attendance/data/demo_attendance_repository.dart';
 import '../../features/attendance/presentation/view_models/attendance_view_model.dart';
+import '../../features/experience/xp_feedback.dart';
 import '../../features/attendance/repositories/attendance_repository.dart';
 import '../../features/auth/models/app_user.dart';
 import '../../features/interest_test/presentation/screens/interest_test_screen.dart';
@@ -87,6 +88,7 @@ class MainShell extends StatefulWidget {
     this.activityCategoryRepository,
     this.userLocationRepository,
     this.activityChatRepository,
+    this.xpFeedback,
     this.now,
   });
 
@@ -141,6 +143,9 @@ class MainShell extends StatefulWidget {
 
   /// Clock for the Agenda and for when an activity can be rated; tests inject it.
   final DateTime Function()? now;
+
+  /// Shared XP toast. Null in tests that do not exercise experience.
+  final XpFeedback? xpFeedback;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -218,10 +223,12 @@ class _MainShellState extends State<MainShell> {
     _ratingViewModel = RatingViewModel(
       userId: _enrollmentUserId,
       repository: widget.ratingRepository,
+      onExperienceAwarded: _onExperienceAwarded,
     );
     _attendanceViewModel = AttendanceViewModel(
       userId: _enrollmentUserId,
       repository: widget.attendanceRepository ?? DemoAttendanceRepository(),
+      onExperienceAwarded: _onExperienceAwarded,
     );
     _assistantViewModel = AssistantViewModel(
       repository: widget.assistantRepository,
@@ -234,6 +241,7 @@ class _MainShellState extends State<MainShell> {
           ? GalleryProfileImagePicker()
           : null,
     )..load();
+    _profileViewModel.addListener(_rememberXp);
     _profileViewModel.checkInterruptedAvatarSelection();
     // Després del primer frame: els pushes poden obrir pantalles i avisos.
     WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
@@ -285,8 +293,20 @@ class _MainShellState extends State<MainShell> {
     _pushViewModel?.dispose();
     _noticesChanged.dispose();
     _assistantViewModel.dispose();
+    _profileViewModel.removeListener(_rememberXp);
     _profileViewModel.dispose();
     super.dispose();
+  }
+
+  void _rememberXp() {
+    final profile = _profileViewModel.profile;
+    if (profile != null) widget.xpFeedback?.remember(profile);
+  }
+
+  Future<void> _onExperienceAwarded() {
+    final feedback = widget.xpFeedback;
+    if (feedback == null) return Future<void>.value();
+    return feedback.afterAction(widget.user);
   }
 
   void _selectDestination(int index) {
@@ -484,6 +504,7 @@ class _MainShellState extends State<MainShell> {
           onBack: () => Navigator.of(context).pop(),
           onSkip: () => Navigator.of(context).pop(),
           onCompleted: _onInterestTestCompleted,
+          onExperienceAwarded: _onExperienceAwarded,
         ),
       ),
     );
@@ -626,6 +647,7 @@ class _MainShellState extends State<MainShell> {
           categoryRepository: widget.activityCategoryRepository,
           creator: _currentCreator,
           onCreated: (activity) => _showCreatedActivity(navigator, activity),
+          onExperienceAwarded: _onExperienceAwarded,
         ),
       ),
     );
@@ -748,6 +770,7 @@ class _MainShellState extends State<MainShell> {
                     onBack: () => Navigator.of(context).pop(),
                     onSkip: () => Navigator.of(context).pop(),
                     onCompleted: _onInterestTestCompleted,
+                    onExperienceAwarded: _onExperienceAwarded,
                   ),
                 ),
               );

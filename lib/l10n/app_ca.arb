@@ -191,6 +191,25 @@
       }
     }
   },
+  "xpGained": "+{points} XP",
+  "@xpGained": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "xpLevelUp": "+{points} XP. Has pujat al nivell {level}",
+  "@xpLevelUp": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "levelStateCurrent": "nivell actual",
   "levelStateReached": "assolit",
   "levelStatePending": "pendent",

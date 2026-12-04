@@ -1,15 +1,24 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/async/notify_detached.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../repositories/attendance_repository.dart';
 
 /// The person's answers to «Com va anar?» (#64), shared by the Agenda and
 /// the ratings: only who went can rate (R10).
 class AttendanceViewModel extends ChangeNotifier {
-  AttendanceViewModel({required this.userId, required this._repository});
+  AttendanceViewModel({
+    required this.userId,
+    required this._repository,
+    this.onExperienceAwarded,
+  });
 
   final String userId;
   final AttendanceRepository _repository;
+
+  /// Called after a confirmed attendance answer. «No» still checks XP:
+  /// an unchanged total shows nothing.
+  final Future<void> Function()? onExperienceAwarded;
 
   /// Answers read or given: true, false or null (not answered).
   final _answers = <String, bool?>{};
@@ -80,6 +89,7 @@ class AttendanceViewModel extends ChangeNotifier {
         activityId: activityId,
         attended: attended,
       );
+      notifyDetached(onExperienceAwarded);
       if (_isDisposed) return false;
       _answers[activityId] = attended;
       return true;

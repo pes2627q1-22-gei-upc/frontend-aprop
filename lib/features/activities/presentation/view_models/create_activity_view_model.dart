@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/l10n/date_labels.dart';
+import '../../../../core/async/notify_detached.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../../models/activity_category.dart';
@@ -41,6 +42,7 @@ class CreateActivityViewModel extends ChangeNotifier {
     this._categoryRepository,
     this._now = DateTime.now,
     this.editing,
+    this.onExperienceAwarded,
   }) : _categories = _categoryRepository == null
            ? [
                for (final name in activityCategories)
@@ -75,6 +77,9 @@ class CreateActivityViewModel extends ChangeNotifier {
 
   /// L'activitat que s'edita; nul si se'n crea una de nova.
   final Activity? editing;
+
+  /// Called after a new activity is published. Saving an edit does not award.
+  final Future<void> Function()? onExperienceAwarded;
 
   bool get isEditing => editing != null;
 
@@ -369,10 +374,12 @@ class CreateActivityViewModel extends ChangeNotifier {
         isPermanent: _isPermanent,
         onlineUrl: isOnline && link.isNotEmpty ? link : null,
       );
-      return await switch (editing) {
+      final saved = await switch (editing) {
         final edited? => _repository.updateActivity(edited.id, activity),
         null => _repository.createActivity(activity),
       };
+      if (editing == null) notifyDetached(onExperienceAwarded);
+      return saved;
     } catch (_) {
       _errorMessage = isEditing
           ? updateActivityErrorMessage

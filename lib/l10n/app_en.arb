@@ -84,6 +84,8 @@
   "xpRemainingForLevel": "{remaining} XP to {level}",
   "xpProgressSemantics": "Experience progress: {xp} XP",
   "xpProgressOfSemantics": "Experience progress: {xp} of {target} XP",
+  "xpGained": "+{points} XP",
+  "xpLevelUp": "+{points} XP. You’ve reached level {level}",
   "levelStateCurrent": "current level",
   "levelStateReached": "reached",
   "levelStatePending": "pending",

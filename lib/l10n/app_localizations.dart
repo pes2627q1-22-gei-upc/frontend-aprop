@@ -604,6 +604,18 @@ abstract class AppLocalizations {
   /// **'Progrés d’experiència: {xp} de {target} XP'**
   String xpProgressOfSemantics(int xp, int target);
 
+  /// No description provided for @xpGained.
+  ///
+  /// In ca, this message translates to:
+  /// **'+{points} XP'**
+  String xpGained(int points);
+
+  /// No description provided for @xpLevelUp.
+  ///
+  /// In ca, this message translates to:
+  /// **'+{points} XP. Has pujat al nivell {level}'**
+  String xpLevelUp(int points, String level);
+
   /// No description provided for @levelStateCurrent.
   ///
   /// In ca, this message translates to:
