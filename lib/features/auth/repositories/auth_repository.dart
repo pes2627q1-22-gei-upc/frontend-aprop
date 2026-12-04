@@ -37,17 +37,10 @@ abstract interface class AuthRepository {
   /// Torna a enviar el correu de verificació a l'usuari de la sessió.
   Future<void> sendEmailVerification();
 
-  /// Verifica el correu amb l'enllaç del correu de verificació, enganxat a
-  /// l'app. Llança `AuthFailure.invalidVerificationLink` si l'enllaç no és
-  /// vàlid, ha caducat o ja s'ha fet servir. Si va bé, el canvi arriba per
-  /// [authStateChanges].
-  Future<void> verifyEmailWithLink(String link);
-
-  /// Confirma el codi (`oobCode`) d'un enllaç de verificació obert a la web de
-  /// l'app. No cal sessió: sovint l'enllaç s'obre al navegador del mòbil, on no
-  /// s'ha entrat. Llança `AuthFailure.invalidVerificationLink` si el codi no és
-  /// vàlid, ha caducat o ja s'ha fet servir.
-  Future<void> confirmEmailVerification(String code);
+  /// Envia a [email] un enllaç per triar una contrasenya nova. No cal sessió.
+  /// Acaba igual tant si hi ha un compte amb aquest correu com si no, perquè
+  /// ningú no pugui saber quins correus estan registrats.
+  Future<void> sendPasswordResetEmail(String email);
 
   /// Torna a consultar si l'usuari de la sessió ha verificat el correu.
   /// Retorna `true` si ja l'ha verificat; llavors el canvi també arriba per
@@ -55,6 +48,11 @@ abstract interface class AuthRepository {
   Future<bool> checkEmailVerified();
 
   Future<void> signOut();
+
+  /// Esborra el compte de la sessió i les seves dades (#10, RGPD) i tanca la
+  /// sessió: `authStateChanges` emet `null`. És irreversible. Llança una
+  /// excepció si no s'ha pogut esborrar; aleshores la sessió continua oberta.
+  Future<void> deleteAccount();
 
   /// Token de la sessió per identificar l'usuari davant del backend
   /// (`Authorization: Bearer`). És nul si no hi ha sessió o si les dades són

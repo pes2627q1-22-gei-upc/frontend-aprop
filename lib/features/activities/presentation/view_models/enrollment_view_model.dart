@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../repositories/enrollment_repository.dart';
+import '../../../../core/l10n/locale_controller.dart';
+
+/// How long a plan removed from a list can still be recovered with «Desfer».
+const unenrollUndoDelay = Duration(seconds: 5);
 
 /// One presentation state per signed-in user, shared by list and details.
 class EnrollmentViewModel extends ChangeNotifier {
@@ -14,22 +18,49 @@ class EnrollmentViewModel extends ChangeNotifier {
   Set<String> _enrolledActivityIds = const {};
   final Set<String> _pendingActivityIds = {};
   final Set<String> _unenrollingActivityIds = {};
+
+  /// Activitats cancel·lades durant aquesta sessió (#46).
+  // TODO(DP-069): l'API no diu si una activitat està cancel·lada; en tornar
+  // a obrir l'app es torna a veure com si no ho estigués.
+  final Set<String> _cancelledActivityIds = {};
   final Map<String, String> _errors = {};
   final Map<String, String> _unenrollErrors = {};
+
+  /// Plans removed with [unenrollLater]: they already look removed, but the
+  /// backend is only told when the timer ends. The timer is no longer active
+  /// while that request is being sent.
+  final Map<String, Timer> _deferredUnenrolls = {};
   bool _isLoading = false;
   bool _hasLoaded = false;
   bool _isDisposed = false;
   int _subscriptionVersion = 0;
   String? _loadError;
 
-  Set<String> get enrolledActivityIds => _enrolledActivityIds;
+  Set<String> get enrolledActivityIds => _deferredUnenrolls.isEmpty
+      ? _enrolledActivityIds
+      : Set.unmodifiable(
+          _enrolledActivityIds.where((id) => !isUnenrollDeferred(id)),
+        );
   bool get isLoading => _isLoading;
   bool get hasLoaded => _hasLoaded;
   String? get loadError => _loadError;
-  bool isEnrolled(String id) => _enrolledActivityIds.contains(id);
+  bool isEnrolled(String id) =>
+      _enrolledActivityIds.contains(id) && !isUnenrollDeferred(id);
+
+  /// True from [unenrollLater] until the backend has answered.
+  bool isUnenrollDeferred(String id) => _deferredUnenrolls.containsKey(id);
   bool isEnrolling(String id) => _pendingActivityIds.contains(id);
   bool isUnenrolling(String id) => _unenrollingActivityIds.contains(id);
   String? errorFor(String id) => _errors[id] ?? _unenrollErrors[id];
+
+  /// Cancel·lada per qui l'ha creada: ja no s'hi pot apuntar ningú.
+  bool isCancelled(String id) => _cancelledActivityIds.contains(id);
+
+  /// Marca l'activitat com a cancel·lada a totes les pantalles.
+  void markCancelled(String id) {
+    if (_isDisposed || !_cancelledActivityIds.add(id)) return;
+    notifyListeners();
+  }
 
   Future<void> load() async {
     if (_isDisposed || _isLoading) return;
@@ -68,12 +99,19 @@ class EnrollmentViewModel extends ChangeNotifier {
   void _onReadError(int version) {
     if (_isDisposed || version != _subscriptionVersion) return;
     _isLoading = false;
-    _loadError = 'No hem pogut consultar els teus plans. Torna-ho a provar.';
+    _loadError = currentL10n.enrollLoadError;
     notifyListeners();
   }
 
   Future<void> enroll(String activityId) async {
+    // Joining again while «Desfer» is still possible is the same as undoing:
+    // the backend never heard about the removal.
+    if (isUnenrollDeferred(activityId)) {
+      undoUnenroll(activityId);
+      return;
+    }
     if (_isDisposed ||
+        isCancelled(activityId) ||
         !_hasLoaded ||
         _isLoading ||
         _loadError != null ||
@@ -96,7 +134,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       _errors.remove(activityId);
     } catch (_) {
       if (_isDisposed) return;
-      _errors[activityId] = 'No t’hi hem pogut apuntar. Torna-ho a provar.';
+      _errors[activityId] = currentL10n.enrollSignUpError;
     } finally {
       if (!_isDisposed) {
         _pendingActivityIds.remove(activityId);
@@ -108,29 +146,13 @@ class EnrollmentViewModel extends ChangeNotifier {
   /// Removes a confirmed plan. The screen asks the user first, so an
   /// accidental tap does not remove it.
   Future<void> unenroll(String activityId) async {
-    if (_isDisposed ||
-        !_hasLoaded ||
-        _isLoading ||
-        _loadError != null ||
-        !isEnrolled(activityId) ||
-        isEnrolling(activityId) ||
-        isUnenrolling(activityId)) {
-      return;
-    }
+    if (!_canUnenroll(activityId)) return;
 
     _unenrollingActivityIds.add(activityId);
     _unenrollErrors.remove(activityId);
     notifyListeners();
     try {
-      await _repository.unenroll(userId: userId, activityId: activityId);
-      if (_isDisposed) return;
-      _enrolledActivityIds = Set.unmodifiable(
-        _enrolledActivityIds.where((id) => id != activityId),
-      );
-    } catch (_) {
-      if (_isDisposed) return;
-      _unenrollErrors[activityId] =
-          'No t’hem pogut desapuntar. Torna-ho a provar.';
+      await _sendUnenroll(activityId);
     } finally {
       if (!_isDisposed) {
         _unenrollingActivityIds.remove(activityId);
@@ -139,8 +161,71 @@ class EnrollmentViewModel extends ChangeNotifier {
     }
   }
 
+  /// Removes a plan from the lists at once, without asking, and tells the
+  /// backend after [delay] unless [undoUnenroll] is called first.
+  void unenrollLater(String activityId, {Duration delay = unenrollUndoDelay}) {
+    if (!_canUnenroll(activityId)) return;
+
+    _unenrollErrors.remove(activityId);
+    _deferredUnenrolls[activityId] = Timer(delay, () async {
+      try {
+        await _sendUnenroll(activityId);
+      } finally {
+        if (!_isDisposed) {
+          _deferredUnenrolls.remove(activityId);
+          notifyListeners();
+        }
+      }
+    });
+    notifyListeners();
+  }
+
+  /// Keeps a plan removed with [unenrollLater]. Too late once the request has
+  /// been sent.
+  void undoUnenroll(String activityId) {
+    final timer = _deferredUnenrolls[activityId];
+    if (_isDisposed || timer == null || !timer.isActive) return;
+    timer.cancel();
+    _deferredUnenrolls.remove(activityId);
+    notifyListeners();
+  }
+
+  bool _canUnenroll(String activityId) =>
+      !_isDisposed &&
+      _hasLoaded &&
+      !_isLoading &&
+      _loadError == null &&
+      isEnrolled(activityId) &&
+      !isEnrolling(activityId) &&
+      !isUnenrolling(activityId);
+
+  Future<void> _sendUnenroll(String activityId) async {
+    try {
+      await _repository.unenroll(userId: userId, activityId: activityId);
+      if (_isDisposed) return;
+      _enrolledActivityIds = Set.unmodifiable(
+        _enrolledActivityIds.where((id) => id != activityId),
+      );
+    } catch (_) {
+      if (_isDisposed) return;
+      _unenrollErrors[activityId] = currentL10n.enrollLeaveError;
+    }
+  }
+
   @override
   void dispose() {
+    // Removals still waiting for «Desfer» go ahead: the user already saw the
+    // plan disappear (for example, before signing out).
+    for (final MapEntry(key: activityId, value: timer)
+        in _deferredUnenrolls.entries) {
+      if (!timer.isActive) continue;
+      timer.cancel();
+      unawaited(
+        _repository
+            .unenroll(userId: userId, activityId: activityId)
+            .catchError((Object _) {}),
+      );
+    }
     _isDisposed = true;
     _subscriptionVersion++;
     unawaited(_subscription?.cancel());

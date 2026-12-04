@@ -1,41 +1,265 @@
 # Estat viu
 
-> Llegir a l’inici; només el present (~40 línies). Detalls a les guies de cada funcionalitat.
+> Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
 ## Sprint
 
-- Sprint 1 · només frontend. Social fora d’aquest sprint segons l’usuari.
-- Prioritat: integrar Descobreix i després revisar el recorregut real de l’MVP.
+- Sprint 2 · només frontend. Tasca activa #132: secció d’interruptors d’avisos, ViewModel i proves.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #96 | Descobreix HTTP i cerca paginada | `feature/discovery-backend` | Implementada; 497 proves, analyze, APK/web i revisió correctes; sense commit/push |
+| #280 | CI paral·lela, SonarQube Cloud amb cobertura LCOV i smoke test d’integració | `feature/ci-sonarcloud-280` | PR #60; CI verda (smoke test a l’emulador inclòs); pendent revisió humana |
+| #276 | [FE] Notificacions push + configuració de Firebase (història #265) | `feature/notificacions-push`; avís a dalt de la pantalla a `fix/notificacio-flotant` | Integrada a develop amb PR #81; el canal d’importància alta, implementat i provat a l’emulador, pendent revisió humana; DP-072 oberta |
+| #132 | [FE] Interruptors de notificacions a Configuració + ViewModel + tests (història #19) | `feature/notification-settings-132` | Commit funcional `d318f59` publicat; conflicte amb `origin/develop@bfff322` resolt; 1101 proves, anàlisi, format i APK correctes; revisió tècnica independent aprovada; persistència real a DP-084; sense commit/push del merge |
+| #199 | [FE] Switch «Mostrar els meus plans» + ViewModel + tests (història #55) | `feature/show-my-plans-199` | Integrada a develop amb PR #78 (`dcecb75`); DP-078 oberta |
+| #179 | [FE] Bloqueig al perfil + BlockedUsersScreen a Configuració + tests (història #45) | `feature/block-users-179` | Integrada a develop amb PR #77 (`d11d342`); DP-077 oberta |
+| #212 i #266 | Arreglos generals de la prova a l’emulador: «Com va anar?» no pregunta abans d’hora i en mostra tres; zoom del mapa amb GPS lent; «00.00 h» als avisos; ajuda del diàleg d’eliminar; icona «Cerca persones» al Perfil | `fix/com-va-anar` (inclou `feature/mapa-zoom-ubicacio`) | Integrada a develop amb PR #76 (`ee9e34f`); DP-068 i DP-074 actualitzades |
+| #282 | [FE] Icona de l’app, pantalla de càrrega i icona de les notificacions amb el logotip d’AProp! (història #281) | `feature/icona-app` (la de les notificacions, a `feature/notificacions-push`) | Implementada; provada a Android; iOS sense provar; pendent revisió humana |
+| #266 | Mapa: zoom de 5 km a la persona en obrir-lo i límit d’allunyament | `feature/mapa-zoom-ubicacio` | Commit `d2357d1`; integrada a develop amb PR #76 |
+| #195 | [FE] Eliminar amistat a la llista i perfil amb confirmació + tests (història #53) | `feature/remove-friend-195` | Integrada a develop amb PR #75 (`a5ed55f`); DP-076 oberta |
+| #183 | [FE] Targeta d’avís de cancel·lació a `NotificationsScreen` + tests (història #47) | `feature/avis-cancel-lacio` | Integrada a develop amb PR #74; DP-071 oberta |
+| #170 | [FE] Targeta d’amistat acceptada a NotificationsScreen amb navegació al perfil + tests | `feature/accepted-friendship-notification-170` | Integrada a develop amb PR #72; classificació HTTP pendent (DP-070) |
+| #181 | [FE] Botó i diàleg de cancel·lació a la fitxa per a qui l’ha creada + reflex visual a l’Agenda i el catàleg + tests (història #46) | `feature/cancel-lar-activitat` | Integrada a develop amb PR #71 (`085a03a`); DP-069 oberta |
+| #168 | [FE] Targeta de sol·licitud amb Acceptar/Rebutjar a NotificationsScreen + tests | `feature/friend-request-notification-card-168` | Integrada a develop amb PR #70 (base `c7f4895`); verificació del merge: 856 proves, anàlisi, format i APK correctes |
+| #193 | [FE] Acció «Rebutjar» a Avisos i perfil + tests | `feature/reject-friend-request-193` | Integrada a develop amb PR #68; DP-067 oberta |
+| #164 | [FE] Acceptar en avís social i perfil + comptadors/distintiu reactius + tests | `feature/accept-friend-request-164` | Integrada a develop amb PR #66; DP-066 oberta |
+| #212 | [FE] Targeta «Com va anar?» a `AgendaScreen` (fig. 13) + `AgendaViewModel` + tests (història #64) | `feature/confirmar-assistencia` | Integrada a develop amb PR #69; DP-068 oberta |
+| #160 | [FE] Botó d'acció d'amistat al perfil aliè + integració al ViewModel + tests | `feature/boto-amistat` | Integrada a develop amb PR #63; DP-064 oberta |
+| #162 | [FE] Vista y `UserSearchViewModel` integrada en el buscador de Descobreix (fig. 16) + navegación al perfil conservando estado + tests | `feature/user-search-162` | Integrada a develop amb PR #64 |
+| #148 | [FE] Xat de l'activitat | `feature/xat-activitat` | Integrada a develop amb PR #59; correccions de la revisió (límit en runes, refresc sense encavalcar-se i pausat en segon pla, proves d'estats, documentació); DP-062 oberta |
+| #197 | [FE] `FriendsListScreen` + `FriendsListViewModel` connectada des de `ProfileScreen` + tests (història #54) | `feature/llista-amics` | Integrada a develop amb PR #65; DP-065 oberta |
+| #274 | [FE] Mapa a pantalla completa estil Google Maps | `feature/mapa-pantalla-completa` | PR #58; correccions de la revisió (proves, xips de 48 px, documentació, codi sense ús); només mapa per decisió de l’usuari (DP-061) |
+| #273 | [FE] Intercanviar Inici i Descobreix | `feature/intercanviar-inici-descobreix` | PR #57; correccions de la revisió (marge de l'assistent, documentació, proves); DP-060 oberta |
+| #28 | [FE] Canviar idioma (ca/es/en) | `feature/change-language-28` | Implementada (ARB + gen-l10n, selector a Configuració, `language` al backend, `?lang=`); DP-001 resolta; DP-054 i DP-055 obertes; pendent revisió humana i contracte backend |
+| #261 | [FE] Amagar menú de navegació inferior en obrir el xat | `feature/fix-261-chat-navigation` | PR publicada a 1e89723; conflictes amb develop resolts; 532 proves i anàlisi correctes; sense commit/push del merge |
+| #185 | [FE] Valoració d'1–5 estrelles a la fitxa i a l'Agenda | `feature/valorar-esdeveniment` | Implementada amb Demo; sense assistència ni #184 (DP-053); pendent revisió |
+| #203 | [FE] Valorar l'organitzador (esdeveniments comunitaris) i actualitzar-ne la fiabilitat | `feature/valorar-organitzador-203` | PR oberta #50 (Demo DP-049); apilada sobre #45; pendent CI i revisió humana |
+| #262 | [FE] Ajustar contrast i color del logotip respecte al fons | `feature/fix-262-logo-contrast` | Implementada; preparació de PR autoritzada; pendent CI i revisió humana |
+| #277 | [FE] Perfil d'un altre usuari amb GET /users/{id} i privacitat dels plans (CA3) + tests | `feature/perfil-altre-usuari` | Implementada (HTTP i Demo); DP-063 oberta; pendent revisió humana |
+| #117 | [FE] Acció i diàleg de confirmació a Configuració + tancament de sessió + tests (història #10) | `feature/eliminar-compte` | Integrada a develop amb PR #73; DP-075 oberta |
 
-## Base i abast
+## Base i abast actual (#132)
 
-- Frontend `origin/develop@60fbebc`; Perfil (PR #32), Avisos (#31), creació (#30) i verificació web (#33) fusionats.
-- Backend actualitzat a `develop@be6c25e`, sense canvis locals ni execució del servidor/BD.
-- «Per a tu» → `/events/recommended`; «Destacats» → `/events/popular`; preferències → `/preferences`.
-- Cerca → `/events/search`, pàgina 0, total real, continuació/reintent i deduplicació per ID.
-- Preferències absents són un estat propi; un error de secció no amaga la resta ni elimina dades confirmades.
-- Mateixes targetes, detall, navegadors i inscripcions compartides; sense paquets nous ni dades demo en HTTP.
-- Models/contractes purs i ViewModels sense transport; Demo adapta el mateix contracte paginat.
-- Límits de ranking/dates/cerca: DP-041 actualitza DP-024; guia `docs/discovery-backend.md`.
+- Branca des de `origin/develop@dcecb75`; backend `4f98835` només consultat, sense canvis.
+- L’usuari aprova representar els quatre tipus reals: Recordatoris, Social, Recomanacions i Cancel·lacions.
+- `NotificationPreferences` independent de privacitat i bústia; mateix ViewModel i tile de #199, sense booleans de negoci a widgets.
+- GET Settings/catàleg, PATCH parcial, preservació d’IDs desconeguts i confirmació per lectura amb bearer/identitat fixats.
+- 32 proves noves i 43 de regressió superades; suite completa de 1041 proves, anàlisi, format i APK correctes; revisió independent aprovada.
+- **Backend necessari:** `UpdateSettings` retorna abans de guardar `AllowedNotifications` si `Language` és no buit. L’error es detecta al frontend, no es simula persistència. DP-084 i missatge a `docs/notification-settings.md`.
+- Sense nous paquets, endpoints, commits, push, migracions ni escriptures a Render.
 
-## Verificació (2026-10-27)
+## Resolució de conflictes de #132 (2026-11-22)
 
-- Format: 237 fitxers, cap canvi pendent; analitzador sense incidències; 497 proves (base: 481).
-- Flux HTTP provat: feed → apuntar-se → cerca → pàgina 1 → detall → retorn → Apuntat a Inici.
-- APK debug i web compilats; revisió tècnica sense bloquejos.
-- Captures reals de Flutter revisades: `PES/output/frontend/discovery-backend-{feed,search,page-1}.png`.
-- Cap commit/push ni canvi al backend; Firebase local ignorat, no versionar credencials/configuració.
+- `origin/develop@bfff322` incorpora PR #80: idioma inicial, test d'interessos, Agenda,
+  assistent i categories. Es conserven els canvis entrants i els interruptors de #132.
+- `ProfileSettings` conserva idioma i privacitat; les còpies preserven tots dos camps.
+  Les preferències de lliurament continuen al snapshot independent `NotificationPreferences`.
+- Es mantenen la cua de sincronització d'idioma, la tria pendent per compte i els guards
+  d'escriptura amb privacitat/avisos. Prova de regressió de canvis successius i comptes diferents.
+- DP-079..DP-083 pertanyen a PR #80. La decisió de #132 es renumera a DP-084 amb totes
+  les referències de codi, prova i documentació, sense reutilitzar identificadors.
+- Traduccions ca/es/en regenerades amb totes les claus de les dues branques.
+- **1101 proves superades**, anàlisi sense incidències, format de 408 fitxers sense canvis,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent aprovada.
+- Sense commit ni push del merge; l'usuari actualitza la mateixa PR després de revisar.
+  Backend intacte; CI, prova real de persistència i revisió humana pendents.
+
+## Verificació #132 (2026-11-21)
+
+- 32 proves noves: HTTP (12), ViewModel (10), widgets (9) i recorregut d’app (1).
+- 31 proves focals inicials i 43 de regressió superades. Suite completa final: **1041 proves superades**.
+- La revisió independent ha demanat netejar l’error d’un refresc fallit després d’un guardat confirmat;
+  corregit i cobert amb regressió. Veredicte final: aprovar.
+- ca/es/en a 390 px i 320 px amb text ×2, semàntica nativa, progrés accessible i controls de 48 px.
+- `flutter analyze` sense incidències; format de 396 fitxers sense canvis; `git diff --check` correcte.
+- APK debug compilada. Captures Flutter amb Roboto i dades simulades revisades a
+  `PES/output/frontend/task-132-{configuracio,desactivats}.png`.
+- Backend net a `4f98835`; cap canvi ni escriptura a Render. No es dona per resolta la persistència:
+  cal el fix de `UpdateSettings` de DP-084 i la prova amb comptes reals. CI i revisió humana pendents.
+- Sense commit ni push. Guia i missatge concret per al backend: `docs/notification-settings.md`.
+
+## Context anterior (#199)
+
+- Branca `feature/show-my-plans-199`, commit publicat `642bbd1`; merge local de `origin/develop@d11d342` sense commit. #179 ja integrada amb PR #77; es conserven bloquejos i privacitat de plans.
+- Backend `4f98835` consultat sense modificar. GET/PATCH de `show-plans` existents; falta autorització a la consulta directa d’inscripcions alienes (DP-078 / DP-011).
+- Es reutilitza la configuració existent: valor confirmat, estat textual, progrés, error i reintent de la mateixa intenció. Sense paquets ni endpoints nous.
+- Repositori valida UUID i booleà confirmats. ViewModel separa errors i impedeix escriptures d’idioma/privacitat simultànies; canvi de compte/dispose ignoren resultats antics.
+- Guia `docs/plan-visibility.md`; resolució del merge verificada i revisió independent aprovada, sense commit/push.
+
+## Verificació #199 (2026-11-21)
+
+- **23 proves noves**: HTTP (7), ViewModel (6), widgets (9) i flux de permisos entre repositoris/ViewModels (1).
+- Conjunt focal de 31 proves superat. Suite completa: **972 proves superades** sobre la base de develop, sense la PR #179 encara pendent a l’inici.
+- ca/es/en a 390 px i 320 px amb text ×2; semàntica nativa i superfícies de 48 px.
+- Revisió independent aprovada després de restaurar el `liveRegion` del progrés. Widgets i render després de l’ajust: 10 proves superades.
+- `flutter analyze` sense incidències; format de 381 fitxers sense canvis; `git diff --check` correcte; APK debug compilada.
+- Captures Flutter amb Roboto i repositori simulat revisades a `PES/output/frontend/task-199-{comparticio-activada,error-reintent,comparticio-desactivada}.png`.
+- Backend net a `4f98835`. Sense migracions ni escriptures a Render. Verificació amb dos comptes reals/Android, autorització de DP-078, CI i revisió humana pendents.
+
+## Resolució de conflictes de #199 (2026-11-21)
+
+- `origin/develop@d11d342` incorpora el bloqueig d’usuaris #179 amb PR #77.
+- Conflictes textuals a `docs/ai/estat.md` i `docs/decisions-pendents.md`: es conserven les dues tasques,
+  les verificacions anteriors i DP-077/DP-078 sense reutilitzar identificadors.
+- `ProfileSettingsScreen` i el seu ViewModel conserven el switch confirmat, error/reintent i guards
+  d’idioma/privacitat, juntament amb la navegació, recompte i font compartida de bloquejos.
+- Traduccions ca/es/en regenerades amb totes les claus d’ambdues branques.
+- **1009 proves superades**, anàlisi sense incidències, format de 390 fitxers sense canvis,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent aprovada.
+- Backend intacte; l’autorització pendent de DP-078 no es dona per resolta. Sense commit ni push de
+  la resolució; l’usuari revisa i actualitza la mateixa PR. CI i revisió humana pendents.
+
+## Context anterior (#179)
+
+- Branca `feature/block-users-179`, commit publicat `52ee01b`; merge local de `origin/develop@ee9e34f` sense commit. #195 ja integrada amb PR #75; les millores de #212/#266 de PR #76 es conserven.
+- Backend `4f98835` consultat sense canvis: GET bloquejats, POST block (201) i DELETE block (204).
+- Contracte `UserBlockingRepository` i font compartida d’amistat; snapshots per compte, agrupació d’operacions, confirmacions autenticades i protecció de lectures antigues.
+- Perfil, Configuració, llista de bloquejats i Avisos coordinats; bloquejar elimina amistat/peticions actives, desbloquejar no les recupera.
+- Interfície ca/es/en, confirmació i reintent; cap paquet o endpoint nou, cap política d’ocultació de contingut inventada.
+- Guia `docs/user-blocking.md`, presentació/abast i dependència a DP-077. Resolució del merge verificada i revisió tècnica independent aprovada, sense commit/push.
+
+## Verificació #179 (2026-11-21)
+
+- 37 proves noves: contracte HTTP i autenticació, errors/reintent, consultes antigues, concurrència,
+  canvi de compte/dispose, peticions resoltes, comptadors i navegació de perfil/Configuració/llista.
+- 269 proves de regressió del conjunt de perfils, notificacions i recorreguts superades. Suite completa:
+  **970 proves superades**. Després de la neteja final, conjunt focal i render: 38 proves superades.
+- Revisió independent aprovada després de corregir dues regressions: llegir avisos d’una persona
+  bloquejada continua disponible, i un bloqueig conegut es conserva si falla una consulta posterior.
+- ca/es/en a 390 px i 320 px amb text ×2, controls natius i superfícies de 48 px comprovats.
+- `flutter analyze` sense incidències; format de 382 fitxers i `git diff --check` correctes.
+- `flutter build apk --debug` correcte. Captures Flutter amb fonts Roboto i Demo revisades a
+  `PES/output/frontend/task-179-{menu-perfil,confirmar-bloqueig,perfil-bloquejat,configuracio,usuaris-bloquejats,confirmar-desbloqueig,llista-buida}.png`.
+- Backend net a `4f98835`; cap migració ni escriptura a Render. Prova amb dos comptes reals en
+  Android, CI i revisió humana pendents. Sense commit/push.
+
+## Resolució de conflictes de #179 (2026-11-21)
+
+- `origin/develop@ee9e34f` incorpora #195 (PR #75) i els ajustos d’assistència, mapa/GPS tardà,
+  horaris d’Avisos, ajuda d’eliminació de compte i cerca de persones des de Perfil (PR #76).
+- Únic conflicte textual a `docs/ai/estat.md`: es conserven totes dues branques i els estats d’integració.
+  `MainShell`, Configuració i `NotificationCard` mantenen tant #179 com els canvis de develop.
+- Traduccions ca/es/en regenerades amb les claus d’ambdues branques. Cap funcionalitat descartada.
+- **986 proves superades**, `flutter analyze` sense incidències, format de 386 fitxers sense canvis,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent aprovada.
+- Backend intacte. Sense commit ni push de la resolució; l’usuari revisa i actualitza la mateixa PR.
+
+## Context anterior (#195)
+
+- Branca independent `feature/remove-friend-195` des de `origin/develop@112d2f8`; backend `4f98835` consultat, sense modificar.
+- HTTP real amb `POST /users/{id}/unfriend`, compte i bearer fixats amb `ProfileApi.own`, sense interpretar text lliure.
+- `FriendshipRepository` compartit: eliminacions confirmades, operacions duplicades agrupades i acceptació/eliminació de la mateixa relació serialitzades.
+- Llista pròpia i perfil aliè amb diàleg comú, progrés/error/reintent i ca/es/en. El perfil propi recarrega el recompte; plans antics i amistats eliminades no reapareixen per lectures tardanes.
+- Interfície, models purs, repositoris HTTP/Demo i ViewModels separats; cap paquet ni endpoint nou.
+- Guia `docs/remove-friend.md`. DP-076 documenta la ubicació de les accions i la interpretació de `ProfileScreen` a la tasca. Verificació local i revisió tècnica aprovades; sense commit/push.
+
+## Verificació #195 (2026-11-21)
+
+- **33 proves noves**: contracte HTTP i errors/reintent, bearer fix/compte/UUID, duplicats i serialització,
+  sincronització de llista/perfils, refrescos antics, plans privats, dispose, confirmació/cancel·lació,
+  canvi de compte, accessibilitat ca/es/en a 390 px i 320 px/text ×2 i els dos recorreguts d’app.
+- Quatre regressions de revisió: nova petició rebuda després d’eliminar, petició sortint que es conserva
+  en eliminar una altra persona, amistat restablerta al servidor i negatiu explícit posterior a l’acceptació.
+- Dues fixtures anteriors ara injecten el mateix contracte als repositoris Demo i ViewModels; es conserven
+  les comprovacions d’acceptació, rebuig i concurrència.
+- Conjunt de perfils i recorreguts: 168 proves superades. Suite completa final: **933 proves superades**.
+- `flutter analyze` sense incidències; format de 373 fitxers i `git diff --check` correctes.
+- `flutter build apk --debug` correcte. Revisió tècnica independent aprovada després de les correccions.
+- Captures Flutter amb Roboto i Demo revisades a `PES/output/frontend/task-195-{llista-amics,confirmacio,perfil-amiga,perfil-eliminat,llista-actualitzada,comptador-actualitzat}.png`.
+- Backend intacte a `4f98835`; sense escriptures a Render. Verificació amb comptes reals/Android,
+  CI i revisió humana pendents. Sense commit/push.
+
+## Context anterior (#170)
+
+- Branca `feature/accepted-friendship-notification-170`, commit publicat `df48032`; merge local de `origin/develop@085a03a` sense commit. #181 (cancel·lació, PR #71) preservada.
+- `NotificationCard` afegeix «Veure perfil» només al model tipat `friendRequestAccepted`, amb nom accessible, ca/es/en i mida mínima de 48 px.
+- Reutilitza model, formatador, lectura confirmada, ViewModel, callbacks i navegació existents; cap estat de negoci duplicat ni dependència nova.
+- 14 proves noves; conjunt focal de 28 proves superat: targeta en 3 idiomes a 390/320 px, lectura/error/reintent, canvi de compte/dispose, retorn amb estat i guard HTTP.
+- Backend `fb266a7` intacte. L’usuari confirma que no hi ha una altra branca: Social no identifica l’acceptació estructuradament. La classificació HTTP queda pendent a DP-070; no s’interpreta text lliure.
+- Guia i missatge per al backend: `docs/accepted-friendship-notification.md`. Revisió tècnica independent aprovada; pendent revisió humana i CI.
+
+## Verificació #170 (2026-11-21)
+
+- 14 proves noves: targeta, ca/es/en, semàntica i 48 px; lectura confirmada, duplicats, ja llegit,
+  error/reintent, destinació opcional, canvi de compte/dispose, retorn amb estat i guard HTTP.
+- Conjunt focal de 28 proves superat; suite completa final: **870 proves superades**.
+- Ajust d’una prova anterior de rebuig: tornar a fer visible el cos de la targeta abans de prémer-lo
+  després de resoldre la petició. Es mantenen totes les assertions de navegació i comptadors.
+- `flutter analyze` sense incidències; format de 362 fitxers sense canvis; `git diff --check` correcte.
+- `flutter build apk --debug` correcte. Revisió tècnica independent aprovada, també per l’ajust del test.
+- Captures Flutter amb fonts Roboto i Demo revisades a `PES/output/frontend/task-170-{avisos-acceptacio,perfil-amiga,retorn-avisos}.png`.
+- Backend intacte. Sense escriptures a Render ni verificació amb comptes reals. Sense commit/push.
+
+## Verificació #168 (2026-11-21)
+
+- 18 proves noves: estats de la targeta, lectura independent, callbacks, errors/reintent,
+  altres peticions disponibles i destinació de perfil opcional.
+- Ca/es/en a 390 px i a 320 px amb text ×2; superfícies de 48 px, etiquetes amb remitent i focus natiu.
+- Prova de Tab/Enter/espai: focus accessible i activació de totes dues accions.
+- Suite completa de **843 proves** superada; anàlisi sense incidències i format de 350 fitxers sense canvis.
+- Poliment visual final verificat tornant a passar els 18 tests d’interfície i 2 recorreguts de render.
+- `flutter build apk --debug` correcte després de l’ajust visual final.
+- Revisió tècnica independent: incidència de semàntica nativa corregida i segona revisió aprovada.
+- Captures Flutter amb fonts Roboto i Demo revisades a `PES/output/frontend/task-168-avisos-{pendent,enviant-acceptar,enviant-rebutjar,acceptat,rebutjat}.png`.
+- Cap escriptura a Render ni prova amb comptes reals; backend intacte, sense commit ni push.
+
+## Verificació #193 (2026-11-21)
+
+- 18 proves noves: ViewModel, HTTP amb/sense avís persistent, error/reintent, lectura independent,
+  accions oposades concurrents, respostes antigues, dispose, comptadors/privacitat i recorreguts d’app.
+- Widgets comprovats a 320 px amb text ×2 en català, castellà i anglès.
+- Suite completa: **825 proves superades**. `flutter analyze` sense incidències; format de 347 fitxers sense canvis.
+- `flutter build apk --debug` correcte. `git diff --check` correcte.
+- Revisió tècnica independent aprovada, incloses les dues proves límit finals i la documentació.
+- Captures Flutter amb Demo i fonts Roboto revisades a `PES/output/frontend/task-193-{perfil-pendent,perfil-rebutjat,avisos-rebutjat,comptador-propi}.png`.
+- Backend intacte; no s’han executat escriptures a Render ni verificació amb comptes reals. Sense commit/push.
+
+## Verificació #164 (2026-11-20)
+
+- 26 proves noves: contracte HTTP, participants, microsegons, single-flight, resposta falsa, error/reintent,
+  canvi de compte, dispose, refrescos antics, comptadors, errors de lectura separats i pantalla estreta.
+- Recorregut d’app actualitzat: Avisos → perfil → acceptar → tornar a Avisos → Perfil propi, amb recompte reactiu.
+- Suite completa: **760 proves superades**. `flutter analyze` sense incidències. Format de 323 fitxers sense canvis.
+- Revisió tècnica independent: dues carreres corregides i cobertes amb regressions; segona revisió sense bloquejos.
+- Captures Flutter amb fonts Roboto i Demo a `PES/output/frontend/task-164-{avisos-pendent,perfil-pendent,perfil-acceptat,avisos-acceptat,comptador-propi}.png`.
+- Contrast del distintiu confirmat ajustat amb colors del tema; proves de pantalla i render tornats a passar.
+- Compilació `flutter build apk --debug` correcta (`build/app/outputs/flutter-apk/app-debug.apk`). No s’han executat el backend, migracions ni escriptures autenticades a Render.
 
 ## Pendents / següents passos
 
-1. Revisió humana, commit #96, PR a develop i CI; no fusionar automàticament.
-2. Provar Render amb comptes amb/sense gustos i persistència; contrastar desplegament dels endpoints nous.
-3. Frontend del test d’interessos i accés per repetir-lo: història separada, endpoints disponibles.
-4. Repàs global de les 5 seccions, dades/inscripcions/avisos/imatges i errors amb la versió real del servidor.
-5. Backend: ranking global, pesos incomplets, activitats futures i ordre estable (DP-041); revisar DP-039/040.
+1. L’usuari revisa #132 i fa commit/PR. CI i revisió humana pendents. Comunicar el fix de persistència DP-084 abans de validar el lliurament real d’avisos.
+2. Backend/equip: autorització de consulta directa de plans aliens (DP-078), ja comunicada en #199.
+3. Backend/equip: discriminador estructurat d’acceptació a la bústia (DP-070); després integrar el JSON real i comprovar el recorregut amb dos comptes al desplegament i Android.
+4. Backend/equip: avís automàtic en enviar sol·licitud i política de zona de `request-date` (DP-066).
+   Si cal historial resolt o lectura de sol·licituds després de reiniciar, falten aquests contractes.
+
+## Resolució de conflictes amb develop (2026-11-20)
+
+- `origin/develop@8b4b5dd` incorpora la llista d’amics #197 (PR #65) i el xat d’activitat #148 (PR #59).
+- Es conserven tots els repositoris/callbacks d’ambdues branques; no es substitueix cap funcionalitat.
+- DP-065 queda reservada a la llista d’amics. L’acceptació de #164 passa a DP-066 amb les seves referències.
+- Traduccions ca/es/en regenerades després de combinar els ARB. Conjunt verificat: 807 proves superades, anàlisi sense incidències, format de 343 fitxers i APK debug correctes. Revisió tècnica independent sense bloquejos.
+- El commit funcional `1bd9dc7` ja està publicat; la resolució del merge encara no té commit ni push; l’usuari actualitza la mateixa PR després de revisar-la.
+
+## Resolució de conflictes de #168 (2026-11-21)
+
+- `origin/develop@d2d5303` incorpora #212, confirmació d’assistència a Agenda (PR #69).
+- Únic conflicte textual a `docs/ai/estat.md`: es conserven totes dues tasques i els estats d’integració actuals.
+- La composició d’assistència, la condició per valorar i els seus tests es conserven tal com arriben de develop.
+- La targeta de sol·licitud #168, focus/teclat, estats i callbacks es mantenen intactes.
+- Traduccions ca/es/en regenerades amb les claus d’ambdues tasques. Conjunt verificat: 856 proves superades, anàlisi sense incidències, format de 359 fitxers i APK debug correctes. Revisió tècnica independent aprovada.
+- Sense commit ni push de la resolució; l’usuari actualitza la mateixa PR després de revisar-la.
+
+## Resolució de conflictes de #170 (2026-11-21)
+
+- `origin/develop@085a03a` incorpora #181, cancel·lació d’activitats (PR #71).
+- Conflictes a `docs/ai/estat.md` i `docs/decisions-pendents.md`: es conserven totes dues tasques i decisions.
+- DP-069 es manté per a la cancel·lació; la dependència del subtipus d’acceptació passa a DP-070,
+  amb totes les referències de codi, guia, README i arquitectura actualitzades.
+- Lògica i proves de #170 i #181 preservades. Traduccions ca/es/en regenerades amb les claus d’ambdues branques.
+- Conjunt verificat: **877 proves superades**, anàlisi sense incidències, format de 364 fitxers,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent aprovada.
+- Cap canvi al backend ni escriptura a Render. Sense commit ni push de la resolució;
+  l’usuari actualitza la mateixa PR després de revisar-la.

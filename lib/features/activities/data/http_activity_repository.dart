@@ -1,8 +1,10 @@
 import '../../../core/network/api_client.dart';
 import '../models/activity.dart';
 import '../models/activity_category.dart';
+import '../models/activity_category_labels.dart';
 import '../models/activity_filters.dart';
 import '../models/activity_page.dart';
+import '../models/activity_start.dart';
 import '../models/new_activity.dart';
 import '../repositories/activity_category_repository.dart';
 import '../repositories/activity_repository.dart';
@@ -12,10 +14,15 @@ import 'activity_json_mapper.dart';
 /// (`/events` i `/categories`).
 class HttpActivityRepository
     implements ActivityRepository, ActivityCategoryRepository {
-  HttpActivityRepository({required this.apiClient, this.defaultPageSize = 50});
+  HttpActivityRepository({
+    required this.apiClient,
+    this.defaultPageSize = 50,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final ApiClient apiClient;
   final int defaultPageSize;
+  final DateTime Function() _clock;
   Future<List<({int id, String name})>>? _categoriesRequest;
 
   @override
@@ -79,8 +86,10 @@ class HttpActivityRepository
     if (selected.categories.isNotEmpty) {
       final categories = await getCategories();
       for (final label in selected.categories) {
+        final targetKey = canonicalActivityCategoryKey(label);
         final matching = categories.where(
-          (category) => activityCategoryLabel(category.name) == label,
+          (category) =>
+              canonicalActivityCategoryKey(category.name) == targetKey,
         );
         if (matching.isEmpty) {
           throw StateError('Selected category is not in the server catalogue');
@@ -109,9 +118,13 @@ class HttpActivityRepository
         ]),
       );
     }
+    // Finished events are hidden after the fact (DP-082); `hasMore` below uses
+    // the server's row count so filtering never stops pagination early.
+    final now = _clock();
     final items = <String, Activity>{
       for (final batch in batches)
-        for (final activity in batch) activity.id: activity,
+        for (final activity in batch)
+          if (!activityHasEnded(activity, now)) activity.id: activity,
     }.values;
     // TODO(DP-037): GET /events has no total/next-page metadata. A full page
     // may be followed by an empty last request; preserve the server's order.
@@ -143,20 +156,59 @@ class HttpActivityRepository
     if (decoded is! Map<String, Object?>) {
       throw ApiException('Resposta invàlida en crear l’activitat.');
     }
+    return _fromResponse(decoded, activity);
+  }
+
+  /// `PUT /events/{id}`: el backend comprova que qui ho demana és qui
+  /// l'ha creada i que no és oficial. Sense imatge nova, conserva la d'abans.
+  @override
+  Future<Activity> updateActivity(String id, NewActivity activity) async {
+    final decoded = await apiClient.putJson(
+      'events/$id',
+      body: newActivityToJson(activity),
+    );
+    if (decoded is! Map<String, Object?>) {
+      throw ApiException('Resposta invàlida en desar l’activitat.');
+    }
+    return _fromResponse(decoded, activity);
+  }
+
+  @override
+  Future<void> cancelActivity(String id) async {
+    try {
+      await apiClient.postJson('events/${Uri.encodeComponent(id)}/cancel');
+    } on ApiException catch (error) {
+      switch (error.statusCode) {
+        case 403 || 422:
+          throw ActivityCancelFailure.notAllowed;
+        case 409 when error.message.contains('finished'):
+          throw ActivityCancelFailure.finished;
+        // «event is not active»: ja estava cancel·lada.
+        case 409:
+          return;
+      }
+      rethrow;
+    }
+  }
+
+  /// L'activitat que torna el backend, completada amb el que s'ha enviat si
+  /// la resposta no ho porta.
+  Activity _fromResponse(Map<String, Object?> decoded, NewActivity activity) {
     final parsed = activityFromJson(decoded);
     return Activity(
       id: parsed.id,
       title: parsed.title.isNotEmpty ? parsed.title : activity.title,
       category: parsed.category != 'Activitat'
           ? parsed.category
-          : activity.category,
+          : activityCategoryLabel(activity.category),
       categories: parsed.category != 'Activitat'
           ? parsed.categories
-          : [activity.category],
+          : [for (final tag in activity.categories) activityCategoryLabel(tag)],
       municipality: parsed.municipality.isNotEmpty
           ? parsed.municipality
           : activity.municipality,
       startsAt: parsed.startsAt,
+      endsAt: parsed.endsAt,
       imageAsset: parsed.imageAsset.isNotEmpty
           ? parsed.imageAsset
           : activity.imageAsset,
@@ -167,6 +219,14 @@ class HttpActivityRepository
       directions: parsed.directions ?? activity.directions,
       location: parsed.location ?? activity.location,
       price: parsed.price ?? activity.price,
+      schedule: parsed.schedule ?? activity.schedule,
+      modality: parsed.modality ?? activity.modality,
+      isPermanent: parsed.isPermanent || activity.isPermanent,
+      onlineUrl: parsed.onlineUrl ?? activity.onlineUrl,
+      website: parsed.website,
+      links: parsed.links,
+      tickets: parsed.tickets,
+      ticketsUrl: parsed.ticketsUrl,
     );
   }
 
@@ -190,10 +250,16 @@ class HttpActivityRepository
 
   /// Obté la llista de categories del catàleg (`GET /categories`).
   Future<List<({int id, String name})>> getCategories() =>
-      _categoriesRequest ??= _fetchCategories().catchError((Object error) {
-        _categoriesRequest = null;
-        throw error;
-      });
+      _categoriesRequest ??= _fetchCategories()
+          .then((categories) {
+            // TODO(DP-046): An empty catalogue must remain retryable in this session.
+            if (categories.isEmpty) _categoriesRequest = null;
+            return categories;
+          })
+          .catchError((Object error) {
+            _categoriesRequest = null;
+            throw error;
+          });
 
   Future<List<({int id, String name})>> _fetchCategories() async {
     final decoded = await apiClient.getJson('categories');
@@ -203,8 +269,11 @@ class HttpActivityRepository
     final categories = <({int id, String name})>[];
     for (final item in decoded) {
       if (item case {'id': final int id, 'name': final String name}
-          when id > 0 && activityCategoryLabel(name).isNotEmpty) {
-        categories.add((id: id, name: name));
+          when id > 0) {
+        // TODO(DP-046): Ignore unnamed entries, keeping every usable server ID.
+        if (activityCategoryLabel(name).trim().isNotEmpty) {
+          categories.add((id: id, name: name));
+        }
       } else {
         throw const FormatException('Expected a category ID and name');
       }
@@ -217,7 +286,7 @@ class HttpActivityRepository
     final labels = {
       for (final category in await getCategories())
         activityCategoryLabel(category.name),
-    }.toList()..sort();
+    }.toList()..sort(compareActivityCategoryLabels);
     return List.unmodifiable(labels);
   }
 
@@ -234,10 +303,12 @@ class HttpActivityRepository
       for (final item in decoded)
         if (item is Map<String, Object?>)
           if (item['name'] case final String name
-              when name.startsWith(_categoryPrefix))
+              when name.startsWith(_categoryPrefix) &&
+                  activityCategoryLabel(name).isNotEmpty)
             ActivityCategory(value: name, label: activityCategoryLabel(name)),
     ];
-    return categories..sort((a, b) => a.label.compareTo(b.label));
+    return categories
+      ..sort((a, b) => compareActivityCategoryLabels(a.label, b.label));
   }
 }
 

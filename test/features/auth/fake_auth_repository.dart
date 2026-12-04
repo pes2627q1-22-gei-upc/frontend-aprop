@@ -75,16 +75,13 @@ class FakeAuthRepository implements AuthRepository {
     verificationEmailsSent++;
   }
 
-  @override
-  Future<void> verifyEmailWithLink(String link) {
-    lastCall = {'link': link};
-    return _respond();
-  }
+  /// Correus als quals s'ha demanat l'enllaç per canviar la contrasenya.
+  final List<String> passwordResetEmails = [];
 
   @override
-  Future<void> confirmEmailVerification(String code) {
-    lastCall = {'code': code};
-    return _respond();
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _respond();
+    passwordResetEmails.add(email);
   }
 
   @override
@@ -95,6 +92,14 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _respond();
+
+  int deleteAccountCalls = 0;
+
+  @override
+  Future<void> deleteAccount() {
+    deleteAccountCalls++;
+    return _respond();
+  }
 
   /// Resposta de [currentIdToken].
   String? idToken;

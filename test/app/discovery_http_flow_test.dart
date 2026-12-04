@@ -9,6 +9,7 @@ import 'package:aprop/features/activities/data/http_enrollment_repository.dart';
 import 'package:aprop/features/assistant/data/demo_assistant_repository.dart';
 import 'package:aprop/features/auth/models/app_user.dart';
 import 'package:aprop/features/notifications/data/demo_notification_repository.dart';
+import 'package:aprop/features/ratings/data/demo_rating_repository.dart';
 import 'package:aprop/features/profile/data/demo_profile_repository.dart';
 import 'package:aprop/features/profile/data/demo_profile_settings_repository.dart';
 import 'package:flutter/material.dart';
@@ -130,6 +131,7 @@ void main() {
               apiClient: client,
               searchPageSize: 2,
             ),
+            ratingRepository: DemoRatingRepository(),
             assistantRepository: DemoAssistantRepository(
               activityRepository: catalogue,
             ),
@@ -148,7 +150,7 @@ void main() {
         of: find.byType(NavigationBar),
         matching: find.text(text),
       );
-      await tester.tap(destination('Descobreix'));
+      await tester.tap(destination('Inici'));
       await tester.pumpAndSettle();
       expect(find.text('Segons els teus interessos'), findsOneWidget);
       final recommended = find.byKey(const ValueKey('discover-recommended-7'));
@@ -217,11 +219,14 @@ void main() {
       await tester.tap(find.byTooltip('Tornar enrere'));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.text('Jazz 9')).dy, closeTo(before, 1));
-      await tester.tap(destination('Inici'));
+      await tester.tap(find.byTooltip('Tornar enrere'));
       await tester.pumpAndSettle();
       // Inici and search use the same enrollment state, even on distinct routes.
       expect(enrolled, {7});
-      expect(find.text('Apuntat'), findsOneWidget);
+      expect(
+        find.descendant(of: recommended, matching: find.text('Apuntat')),
+        findsOneWidget,
+      );
       expect(writes, 1);
       expect(tester.takeException(), isNull);
     },

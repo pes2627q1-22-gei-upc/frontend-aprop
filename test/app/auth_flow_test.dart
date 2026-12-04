@@ -41,7 +41,7 @@ void main() {
     await fill(tester, 'Contrasenya', 'Aprop2026!');
     await tapButton(tester, 'Entra');
 
-    expect(find.text('Jazz al parc').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -52,7 +52,7 @@ void main() {
     await fill(tester, 'Contrasenya', 'Aprop2026!');
     await tapButton(tester, 'Entra');
 
-    expect(find.text('Jazz al parc').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
   });
 
   testWidgets('Avisa si les credencials no són correctes', (tester) async {
@@ -121,32 +121,13 @@ void main() {
 
     await tapButton(tester, "Ja l'he verificat");
 
-    expect(find.text('Jazz al parc').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Perfil'));
     await tester.pumpAndSettle();
 
     expect(find.text('Pol Vidal'), findsOneWidget);
     expect(find.text('polvidal'), findsOneWidget);
-  });
-
-  testWidgets("Es pot verificar enganxant l'enllaç del correu", (tester) async {
-    await pumpApp(tester);
-    await registerPol(tester);
-
-    await fill(tester, 'Enllaç del correu', 'no és cap enllaç');
-    await tapButton(tester, "Verifica amb l'enllaç");
-    expect(find.textContaining("Aquest enllaç no és vàlid"), findsOneWidget);
-
-    await fill(
-      tester,
-      'Enllaç del correu',
-      'https://aprop-919ec.firebaseapp.com/__/auth/action?mode=verifyEmail'
-          '&oobCode=codi-de-prova',
-    );
-    await tapButton(tester, "Verifica amb l'enllaç");
-
-    expect(find.text('Jazz al parc').hitTestable(), findsOneWidget);
   });
 
   testWidgets("Un compte sense verificar no pot entrar a l'app", (
@@ -187,7 +168,7 @@ void main() {
     await fill(tester, "Nom d'usuari", 'jordipuig');
     await tapButton(tester, 'Continua');
 
-    expect(find.text('Jazz al parc').hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Perfil'));
     await tester.pumpAndSettle();

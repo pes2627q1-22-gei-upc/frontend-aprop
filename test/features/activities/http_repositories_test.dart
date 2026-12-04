@@ -77,7 +77,7 @@ void main() {
       expect(list, hasLength(1));
       expect(list.single.id, '101');
       expect(list.single.title, 'Concert de Jazz a Girona');
-      expect(list.single.category, 'Musica');
+      expect(list.single.category, 'Música');
       expect(list.single.municipality, 'Girona');
 
       final detail = await repo.getActivityById('101');
@@ -88,7 +88,7 @@ void main() {
         NewActivity(
           title: 'Trobada acústica',
           description: 'Jam session oberta.',
-          category: 'Música',
+          categories: ['Música'],
           startsAt: DateTime(2026, 11, 20, 18),
           municipality: 'Barcelona',
           imageAsset: 'assets/images/jazz_al_parc.jpg',
@@ -125,22 +125,26 @@ void main() {
         ),
       );
 
-      NewActivity newActivity({double? price, String? directions}) =>
-          NewActivity(
-            title: 'Taller de ceràmica',
-            description: 'Per a tots els nivells.',
-            category: 'agenda:categories/exposicions',
-            startsAt: DateTime(2026, 11, 7, 0, 30),
-            municipality: 'Sant Cugat del Vallès',
-            imageAsset: 'assets/images/jazz_al_parc.jpg',
-            creator: const ActivityCreator(
-              name: 'Pol Vidal',
-              userId: 'uid-1',
-              isFriend: false,
-            ),
-            directions: directions,
-            price: price,
-          );
+      NewActivity newActivity({
+        double? price,
+        String? directions,
+        DateTime? endsAt,
+      }) => NewActivity(
+        title: 'Taller de ceràmica',
+        description: 'Per a tots els nivells.',
+        categories: ['agenda:categories/exposicions'],
+        startsAt: DateTime(2026, 11, 7, 0, 30),
+        endsAt: endsAt,
+        municipality: 'Sant Cugat del Vallès',
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        creator: const ActivityCreator(
+          name: 'Pol Vidal',
+          userId: 'uid-1',
+          isFriend: false,
+        ),
+        directions: directions,
+        price: price,
+      );
 
       test('Envia l’hora d’aquí sense canviar de dia i l’etiqueta', () async {
         await repository().createActivity(
@@ -161,6 +165,199 @@ void main() {
 
         expect(sent.containsKey('free'), isFalse);
         expect(sent['address'], '');
+      });
+
+      test('Sense data de fi, acaba el dia que comença', () async {
+        await repository().createActivity(newActivity());
+
+        expect(sent['end-date'], sent['start-date']);
+      });
+
+      test('Envia la data de fi amb l’hora d’aquí', () async {
+        await repository().createActivity(
+          newActivity(endsAt: DateTime(2026, 11, 8, 0, 15)),
+        );
+
+        expect(sent['end-date'], '2026-11-08T00:15:00.000Z');
+      });
+    });
+
+    test('Editar: envia PUT /events/{id} i torna la data de fi', () async {
+      late http.Request received;
+      final repository = HttpActivityRepository(
+        apiClient: ApiClient(
+          client: MockClient((request) async {
+            received = request;
+            final payload = jsonDecode(request.body) as Map<String, Object?>;
+            return jsonResponse({
+              ...sampleEventJson(
+                id: 506,
+                title: payload['title'] as String,
+                isOfficial: false,
+              ),
+              'start-date': payload['start-date'],
+              'end-date': payload['end-date'],
+            });
+          }),
+        ),
+      );
+
+      final updated = await repository.updateActivity(
+        '506',
+        NewActivity(
+          title: 'Taller nou',
+          description: 'Ara a la tarda.',
+          categories: ['agenda:categories/exposicions'],
+          startsAt: DateTime(2026, 12, 7, 18),
+          endsAt: DateTime(2026, 12, 7, 20),
+          imageAsset: 'assets/images/jazz_al_parc.jpg',
+          creator: const ActivityCreator(name: 'Pol Vidal', isFriend: false),
+        ),
+      );
+
+      expect(received.method, 'PUT');
+      expect(received.url.path, '/events/506');
+      expect(updated.id, '506');
+      expect(updated.title, 'Taller nou');
+      expect(updated.startsAt, DateTime(2026, 12, 7, 18));
+      expect(updated.endsAt, DateTime(2026, 12, 7, 20));
+    });
+
+    test('Sense data de fi diferent de l’inici, no n’hi ha', () async {
+      final repository = HttpActivityRepository(
+        apiClient: ApiClient(
+          client: MockClient(
+            (request) async => jsonResponse({
+              ...sampleEventJson(),
+              'end-date': '2026-11-14T19:30:00Z',
+            }),
+          ),
+        ),
+      );
+
+      final activity = await repository.getActivityById('101');
+
+      expect(activity!.endsAt, isNull);
+    });
+    group('Informació extra', () {
+      Future<Activity> read(Map<String, Object?> extra) async {
+        final repository = HttpActivityRepository(
+          apiClient: ApiClient(
+            client: MockClient(
+              (request) async => jsonResponse({...sampleEventJson(), ...extra}),
+            ),
+          ),
+        );
+        return (await repository.getActivityById('101'))!;
+      }
+
+      test('Llegeix totes les categories, l’horari i la modalitat', () async {
+        final activity = await read({
+          'categories': [
+            'agenda:categories/teatre',
+            'agenda:categories/exposicions',
+          ],
+          'schedule': ' 19.30 h ',
+          'modality': 'Online and Face-to-Face',
+          'permanent': true,
+          'tickets': '10 €',
+          'email': 'info@example.cat',
+          'phone': '972 00 00 00',
+        });
+
+        expect(activity.categories, ['Teatre', 'Exposicions']);
+        expect(activity.category, 'Teatre');
+        expect(activity.schedule, '19.30 h');
+        expect(activity.modality, ActivityModality.mixed);
+        expect(activity.isPermanent, isTrue);
+        expect(activity.tickets, '10 €');
+        expect(activity.email, 'info@example.cat');
+        expect(activity.phone, '972 00 00 00');
+      });
+
+      test('Sense aquests camps, no s’inventa res', () async {
+        final activity = await read({});
+
+        expect(activity.schedule, isNull);
+        expect(activity.modality, isNull);
+        expect(activity.isPermanent, isFalse);
+        expect(activity.links, isEmpty);
+        expect(activity.website, isNull);
+      });
+
+      test('Separa els enllaços relacionats i en llegeix els noms', () async {
+        final activity = await read({
+          'url': 'https://auditori.cat/concert',
+          'related-urls':
+              'https://example.cat/a?x=1,2, https://www.programa.cat/b',
+          'url-names': 'Programa de mà, Web del festival',
+          'activity-url': 'no és un enllaç',
+        });
+
+        expect(activity.website, 'https://auditori.cat/concert');
+        expect(activity.onlineUrl, isNull);
+        expect(activity.links.map((link) => (link.name, link.url)), [
+          ('Programa de mà', 'https://example.cat/a?x=1,2'),
+          ('Web del festival', 'https://www.programa.cat/b'),
+        ]);
+      });
+
+      test('Si els noms no hi quadren, fa servir el domini', () async {
+        final activity = await read({
+          'related-urls': 'https://www.programa.cat/b, https://example.cat/a',
+          'url-names': 'Programa, de mà, i més',
+        });
+
+        expect(activity.links.map((link) => link.name), [
+          'programa.cat',
+          'example.cat',
+        ]);
+      });
+
+      test('Envia les categories, l’horari, la modalitat i l’enllaç', () async {
+        late Map<String, Object?> sent;
+        final repository = HttpActivityRepository(
+          apiClient: ApiClient(
+            client: MockClient((request) async {
+              sent = jsonDecode(request.body) as Map<String, Object?>;
+              return jsonResponse(
+                sampleEventJson(id: 506, isOfficial: false),
+                201,
+              );
+            }),
+          ),
+        );
+
+        final created = await repository.createActivity(
+          NewActivity(
+            title: 'Xerrada',
+            description: 'En directe.',
+            categories: [
+              'agenda:categories/conferencies',
+              'agenda:categories/teatre',
+            ],
+            startsAt: DateTime(2026, 11, 7, 18),
+            imageAsset: 'assets/images/jazz_al_parc.jpg',
+            creator: const ActivityCreator(name: 'Pol Vidal', isFriend: false),
+            schedule: '18.00 h · Durada: 1 h',
+            modality: ActivityModality.online,
+            isPermanent: true,
+            onlineUrl: 'https://meet.example.cat/xerrada',
+          ),
+        );
+
+        expect(sent['categories'], [
+          'agenda:categories/conferencies',
+          'agenda:categories/teatre',
+        ]);
+        expect(sent['schedule'], '18.00 h · Durada: 1 h');
+        expect(sent['modality'], 'Online');
+        expect(sent['permanent'], isTrue);
+        expect(sent['activity-url'], 'https://meet.example.cat/xerrada');
+        // Si la resposta no ho torna, es manté el que s'ha enviat.
+        expect(created.schedule, '18.00 h · Durada: 1 h');
+        expect(created.modality, ActivityModality.online);
+        expect(created.onlineUrl, 'https://meet.example.cat/xerrada');
       });
     });
 
@@ -297,7 +494,10 @@ void main() {
         }),
       );
 
-      final discovery = HttpDiscoveryRepository(apiClient: apiClient);
+      final discovery = HttpDiscoveryRepository(
+        apiClient: apiClient,
+        clock: () => DateTime(2026, 9, 26, 9),
+      );
       final searchResults = (await discovery.searchActivitiesPage('Girona'))
           .activities;
       expect(searchResults, hasLength(1));

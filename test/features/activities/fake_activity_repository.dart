@@ -24,6 +24,12 @@ class FakeActivityRepository implements ActivityRepository {
   /// Si no és nul, [createActivity] espera que es completi.
   Completer<void>? pendingCreate;
 
+  /// Activitats rebudes per [cancelActivity].
+  final cancelled = <String>[];
+
+  /// Si no és nul, [cancelActivity] el llança.
+  Object? cancelError;
+
   @override
   Future<List<Activity>> getActivities() async {
     listRequests++;
@@ -55,6 +61,12 @@ class FakeActivityRepository implements ActivityRepository {
   }
 
   @override
+  Future<void> cancelActivity(String id) async {
+    cancelled.add(id);
+    if (cancelError case final error?) throw error;
+  }
+
+  @override
   Future<Activity> createActivity(NewActivity activity) async {
     created.add(activity);
     await pendingCreate?.future;
@@ -72,6 +84,43 @@ class FakeActivityRepository implements ActivityRepository {
       directions: activity.directions,
       location: activity.location,
       price: activity.price,
+      categories: activity.categories,
+      schedule: activity.schedule,
+      modality: activity.modality,
+      isPermanent: activity.isPermanent,
+      onlineUrl: activity.onlineUrl,
+    );
+  }
+
+  /// Canvis rebuts per [updateActivity], amb l'ID.
+  final updated = <(String, NewActivity)>[];
+
+  /// Si no és nul, [updateActivity] el llança.
+  Object? updateError;
+
+  @override
+  Future<Activity> updateActivity(String id, NewActivity activity) async {
+    updated.add((id, activity));
+    if (updateError case final error?) throw error;
+    return Activity(
+      id: id,
+      title: activity.title,
+      category: activity.category,
+      municipality: activity.municipality,
+      startsAt: activity.startsAt,
+      endsAt: activity.endsAt,
+      source: ActivitySource.community,
+      imageAsset: activity.imageAsset,
+      creator: activity.creator,
+      description: activity.description,
+      directions: activity.directions,
+      location: activity.location,
+      price: activity.price,
+      categories: activity.categories,
+      schedule: activity.schedule,
+      modality: activity.modality,
+      isPermanent: activity.isPermanent,
+      onlineUrl: activity.onlineUrl,
     );
   }
 }

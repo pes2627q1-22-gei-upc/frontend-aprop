@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/formatters/reliability_formatter.dart';
 import '../../../../core/widgets/content_image.dart';
 
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
 import 'profile_palette.dart';
+import '../../../../core/l10n/locale_controller.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -15,6 +17,10 @@ class ProfileHeader extends StatelessWidget {
     this.onChangeAvatar,
     this.isChangingAvatar = false,
     this.showAvatarAction = false,
+    this.showEdit = true,
+    this.primaryAction,
+    this.secondaryAction,
+    this.onFriendsPressed,
   });
 
   final UserProfile profile;
@@ -24,21 +30,45 @@ class ProfileHeader extends StatelessWidget {
   final bool isChangingAvatar;
   final bool showAvatarAction;
 
+  /// False on another person's profile: hides the owner-only edit action.
+  final bool showEdit;
+
+  /// Takes the place of «Editar perfil» when [showEdit] is false (for
+  /// example, the friend button on another person's profile).
+  final Widget? primaryAction;
+
+  /// Optional companion to the public profile's primary action. Sharing moves
+  /// to its own row so both request actions keep comfortable touch targets.
+  final Widget? secondaryAction;
+
+  /// Opens the friends list (#54); null leaves the counter as a number.
+  final VoidCallback? onFriendsPressed;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = theme.extension<ProfilePalette>()!;
     final statistics = Row(
       children: [
-        _Statistic(value: '${profile.displayedPlanCount}', label: 'Plans'),
-        _Statistic(value: '${profile.friendCount}', label: 'Amics'),
         _Statistic(
-          value:
-              profile.organizerRating
-                  ?.toStringAsFixed(1)
-                  .replaceAll('.', ',') ??
-              '—',
-          label: 'Valoració',
+          value: '${profile.displayedPlanCount}',
+          label: context.l10n.statPlans,
+        ),
+        _Statistic(
+          key: const ValueKey('profile-friends-count'),
+          value: '${profile.friendCount}',
+          label: context.l10n.statFriends,
+          onTap: onFriendsPressed,
+          tapHint: context.l10n.friendsOpenList,
+        ),
+        _Statistic(
+          value: formatReliability(profile.organizerRating),
+          label: context.l10n.statRating,
+          semanticsLabel: profile.organizerRating == null
+              ? context.l10n.reliabilityNone
+              : context.l10n.reliabilityOutOfFive(
+                  formatReliability(profile.organizerRating),
+                ),
           star: profile.organizerRating != null,
         ),
       ],
@@ -63,7 +93,9 @@ class ProfileHeader extends StatelessWidget {
                           )
                         : const Icon(Icons.photo_camera_outlined),
                     label: Text(
-                      isChangingAvatar ? 'Canviant…' : 'Canviar foto',
+                      isChangingAvatar
+                          ? context.l10n.changing
+                          : context.l10n.changePhoto,
                     ),
                   ),
               ],
@@ -138,60 +170,83 @@ class ProfileHeader extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: onEdit,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text('Editar perfil', textAlign: TextAlign.center),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Tooltip(
-                message: onShare == null
-                    ? 'Cal un nom d’usuari per compartir el perfil'
-                    : 'Compartir el nom d’usuari',
-                child: OutlinedButton(
-                  onPressed: onShare,
-                  style: OutlinedButton.styleFrom(
+            if (showEdit) ...[
+              Expanded(
+                child: FilledButton(
+                  onPressed: onEdit,
+                  style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 48),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Compartir perfil',
+                  child: Text(
+                    context.l10n.editProfileTitle,
                     textAlign: TextAlign.center,
                   ),
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+            ] else if (primaryAction case final action?) ...[
+              Expanded(child: action),
+              const SizedBox(width: 8),
+            ],
+            if (secondaryAction case final action?)
+              Expanded(child: action)
+            else
+              _shareButton(context),
           ],
         ),
+        if (secondaryAction != null) ...[
+          const SizedBox(height: 8),
+          Row(children: [_shareButton(context)]),
+        ],
       ],
     );
   }
+
+  Widget _shareButton(BuildContext context) => Expanded(
+    child: Tooltip(
+      message: onShare == null
+          ? context.l10n.shareNeedsUsername
+          : context.l10n.shareUsername,
+      child: OutlinedButton(
+        onPressed: onShare,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: Text(context.l10n.shareProfile, textAlign: TextAlign.center),
+      ),
+    ),
+  );
 }
 
 class _Statistic extends StatelessWidget {
   const _Statistic({
+    super.key,
     required this.value,
     required this.label,
     this.star = false,
+    this.semanticsLabel,
+    this.onTap,
+    this.tapHint,
   });
   final String value;
+  final String? semanticsLabel;
   final String label;
   final bool star;
+  final VoidCallback? onTap;
+  final String? tapHint;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Expanded(
+    final content = Semantics(
+      label: semanticsLabel,
+      excludeSemantics: semanticsLabel != null,
       child: Column(
         children: [
           Wrap(
@@ -216,6 +271,26 @@ class _Statistic extends StatelessWidget {
           Text(label, textAlign: TextAlign.center),
         ],
       ),
+    );
+    return Expanded(
+      child: onTap == null
+          ? content
+          : Semantics(
+              button: true,
+              hint: tapHint,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  // 48 dp: superfície tàctil mínima.
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: content,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -245,7 +320,7 @@ class _ProfileAvatar extends StatelessWidget {
               child: ContentImage(
                 url: profile.avatarUrl,
                 asset: profile.avatarAsset,
-                label: 'Foto de ${profile.displayName}',
+                label: context.l10n.photoOf(profile.displayName),
                 placeholderIcon: Icons.person_outline,
               ),
             ),

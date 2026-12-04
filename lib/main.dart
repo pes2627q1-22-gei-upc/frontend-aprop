@@ -5,22 +5,36 @@ import 'package:flutter/material.dart';
 
 import 'app/aprop_app.dart';
 import 'core/config/api_config.dart';
+import 'core/l10n/locale_controller.dart';
 import 'core/network/api_client.dart';
+import 'features/activities/data/geolocator_user_location_repository.dart';
 import 'features/activities/data/http_activity_map_repository.dart';
 import 'features/activities/data/http_activity_repository.dart';
 import 'features/activities/data/http_discovery_repository.dart';
 import 'features/activities/data/http_enrollment_repository.dart';
+import 'features/activity_chat/data/http_activity_chat_repository.dart';
 import 'features/assistant/data/http_assistant_repository.dart';
+import 'features/attendance/data/http_attendance_repository.dart';
+import 'features/attendance/data/remembered_attendance_repository.dart';
+import 'features/attendance/data/shared_preferences_attendance_memory.dart';
 import 'features/auth/data/demo_auth_repository.dart';
 import 'features/auth/data/demo_user_sync_repository.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/auth/data/http_user_sync_repository.dart';
-import 'features/auth/models/email_action.dart';
 import 'features/auth/repositories/auth_repository.dart';
 import 'features/auth/repositories/user_sync_repository.dart';
+import 'features/interest_test/data/http_interest_test_repository.dart';
+import 'features/interest_test/data/shared_preferences_interest_test_onboarding_memory.dart';
 import 'features/notifications/data/http_notification_repository.dart';
+import 'features/profile/data/http_friends_repository.dart';
+import 'features/profile/data/http_friendship_repository.dart';
 import 'features/profile/data/http_profile_repository.dart';
 import 'features/profile/data/http_profile_settings_repository.dart';
+import 'features/profile/data/http_public_profile_repository.dart';
+import 'features/profile/data/http_user_search_repository.dart';
+import 'features/push/data/firebase_push_messaging.dart';
+import 'features/push/data/http_push_device_repository.dart';
+import 'features/ratings/data/http_rating_repository.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -32,39 +46,70 @@ Future<void> main() async {
 /// quan [ApiConfig.isConfigured] és cert, o els de demostració altrament.
 Future<APropApp> createConfiguredApp() async {
   final authRepository = await _createAuthRepository();
-
-  // A la web, els enllaços dels correus obren l'app amb l'acció a l'adreça
-  // (`?mode=verifyEmail&oobCode=…`, DP-031). Al mòbil, `Uri.base` no en porta.
-  final emailAction = kIsWeb ? EmailAction.fromUri(Uri.base) : null;
+  // La ubicació no depèn del backend: també funciona amb les demostracions.
+  const userLocationRepository = GeolocatorUserLocationRepository();
+  final localeController = LocaleController();
+  await localeController.load();
+  // Existing installs have no stored language: don't ask a signed-in user.
+  if (Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null) {
+    localeController.skipInitialSelection();
+  }
 
   if (!ApiConfig.isConfigured) {
-    return APropApp(authRepository: authRepository, emailAction: emailAction);
+    return APropApp(
+      authRepository: authRepository,
+      userLocationRepository: userLocationRepository,
+      localeController: localeController,
+    );
   }
 
   final apiClient = ApiClient(
     baseUrl: Uri.parse(ApiConfig.baseUrl),
     idToken: authRepository.currentIdToken,
+    language: () => localeController.locale.languageCode,
   );
 
   final activityRepository = HttpActivityRepository(apiClient: apiClient);
+  final friendshipRepository = HttpFriendshipRepository(apiClient: apiClient);
 
   return APropApp(
     authRepository: authRepository,
-    emailAction: emailAction,
+    localeController: localeController,
     activityRepository: activityRepository,
     activityCategoryRepository: activityRepository,
     activityMapRepository: HttpActivityMapRepository(apiClient: apiClient),
     enrollmentRepository: HttpEnrollmentRepository(apiClient: apiClient),
     discoveryRepository: HttpDiscoveryRepository(apiClient: apiClient),
     assistantRepository: HttpAssistantRepository(apiClient: apiClient),
+    friendshipRepository: friendshipRepository,
     notificationRepository: HttpNotificationRepository(
+      friendshipRepository: friendshipRepository,
       apiClient: apiClient,
       activityRepository: activityRepository,
     ),
     profileRepository: HttpProfileRepository(apiClient: apiClient),
+    publicProfileRepository: HttpPublicProfileRepository(apiClient: apiClient),
+    userSearchRepository: HttpUserSearchRepository(apiClient: apiClient),
+    friendsRepository: HttpFriendsRepository(apiClient: apiClient),
+    // TODO(DP-072): push (#265) només a Android, on Firebase està configurat.
+    pushMessaging: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? FirebasePushMessaging()
+        : null,
+    pushDeviceRepository: HttpPushDeviceRepository(apiClient: apiClient),
+    // TODO(DP-068): the API cannot say «did not go»; the device remembers it.
+    attendanceRepository: RememberedAttendanceRepository(
+      inner: HttpAttendanceRepository(apiClient: apiClient),
+      memory: const SharedPreferencesAttendanceMemory(),
+    ),
     profileSettingsRepository: HttpProfileSettingsRepository(
       apiClient: apiClient,
     ),
+    interestTestRepository: HttpInterestTestRepository(apiClient: apiClient),
+    interestTestOnboardingMemory:
+        const SharedPreferencesInterestTestOnboardingMemory(),
+    userLocationRepository: userLocationRepository,
+    ratingRepository: HttpRatingRepository(apiClient: apiClient),
+    activityChatRepository: HttpActivityChatRepository(apiClient: apiClient),
   );
 }
 

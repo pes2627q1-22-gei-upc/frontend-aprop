@@ -26,20 +26,30 @@ Les tasques #75 i #82 afegeixen el detall i les inscripcions compartides entre l
 | `features/auth/` | Inici de sessió, registre i sessió, amb les mateixes capes que `activities/`. |
 | `features/assistant/` | Conversa amb l'assistent cultural («Assistent»), interpretació de consultes i recomanació d'activitats. |
 | `features/profile/` | Perfil propi, edició de detalls i preferències de Configuració, amb les mateixes capes i repositoris per compte. |
-| `features/notifications/` | Bústia d'Avisos, filtres, lectura i resposta a sol·licituds de demostració, separats de l'enviament de notificacions. |
+| `features/push/` | Notificacions push (#265): registre del mòbil al backend i pushes rebuts o tocats; només Android. Vegeu [Notificacions push](push-notifications.md). |
+| `features/attendance/` | «Com va anar?» (#64): respostes d’assistència compartides per l’Agenda i les valoracions; el «No» es recorda al dispositiu (DP-068). |
+| `features/activity_chat/` | Xat de cada activitat entre les persones apuntades (#148): missatges, enviament i refresc periòdic. Vegeu [Xat de l’activitat](activity-chat.md). |
+| `features/notifications/` | Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
 | `assets/images/` | Fotografies i imatges de contingut. |
 | `assets/branding/` | Logotip i recursos d’identitat d’AProp!. |
 | `assets/icons/` | Icones de tercers que no ofereix Material, com el logotip de Google. |
 | `test/features/activities/` | Proves del model de presentació i la UI d’activitats. |
 | `test/features/assistant/` | Proves del model (R12), repositori de demostració, ViewModel i pantalla de l'assistent. |
+| `test/features/activity_chat/` | Proves del repositori HTTP, el ViewModel (refresc, pausa, paginació, límit en runes) i la pantalla del xat. |
 | `test/features/auth/` | Proves dels ViewModels, validacions, repositori de demostració i pantalles d'accés. |
 | `test/app/` | Proves del recorregut complet de l'aplicació, com entrar, registrar-se i tancar la sessió. |
+
+El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat` posa `ActivityChatScreen` al navegador arrel, per sobre de la barra inferior, com el xat de l’Assistent.
 
 `AuthGate` mostra `LoginScreen` si no hi ha sessió, `VerifyEmailScreen` si l'usuari encara no ha verificat el correu i `MainShell` si tot és correcte; el detall és a [Accés i sessió](#accés-i-sessió).
 
 `MainShell` receives the signed-in user, sign-out action and the shared activity/enrollment repository contracts from `AuthGate`. It owns `ActivitiesViewModel` and the account's shared `EnrollmentViewModel`. Each of the five sections has a nested `Navigator` inside the existing `IndexedStack`; the single bottom navigation bar remains outside those navigators. Section roots own their AppBars. `NavigatorPopHandler` sends system back actions only to the active section. Switching sections preserves each history; popping a detail reveals the original list and scroll position.
 
-`ActivitiesScreen` places `ActivitiesHeader` above the scrollable content. Its `ListenableBuilder` observes the list ViewModel. `ActivityCard` invokes a callback, the screen forwards the activity ID through `onActivitySelected`, and `MainShell` opens `activityDetailsRoute`. Features do not import app navigation. Header callbacks remain disabled until their features are implemented.
+**Pestanyes (#273, DP-060):** la secció 0 («Inici») mostra `DiscoverScreen` amb la capçalera «AProp!», el «+» (`_openCreateActivity`) i la lupa (`_openDiscoverySearch`); la secció 2 («Mapa») mostra `ActivitiesScreen`. El botó «Assistent» surt a totes dues.
+
+**Xat a pantalla completa (#261):** `MainShell._openAssistant` manté `/assistant` al navegador de la pestanya des d’on s’obre (Inici o Mapa) i amaga `bottomNavigationBar` mentre espera que aquesta ruta acabi. `_isAssistantOpen` és estat local de presentació, no estat del ViewModel ni del repositori. El bloc `finally` restaura la barra si el shell continua muntat, tant amb la fletxa com amb el retorn del sistema o una drecera de l’assistent. No es crea un navegador global ni es desmunten les seccions, els filtres o els ViewModels compartits. Obrir una fitxa recomanada conserva el flux sense barra fins que es tanca el xat (DP-048); les fitxes obertes des de les seccions mantenen la navegació habitual. El camp de consulta continua utilitzant el redimensionament i l’àrea segura de `Scaffold`/`SafeArea`, també amb el teclat obert. Les proves de `test/app/assistant_navigation_test.dart` cobreixen retorn, desplaçament, teclat, dreceres, resposta tardana i fi de sessió; `assistant_flow_test.dart` cobreix conversa, fitxa i inscripció compartida.
+
+`ActivitiesScreen` (Mapa tab, #274) shows the full-screen map with `MapFilterBar` floating on top (search field and filter chips); if Google Maps cannot be drawn, the list takes the map's place. Its `ListenableBuilder` observes the list ViewModel. `ActivityCard` invokes a callback, the screen forwards the activity ID through `onActivitySelected`, and `MainShell` opens `activityDetailsRoute`. Features do not import app navigation. Header callbacks remain disabled until their features are implemented.
 
 `ActivityDetailsScreen` receives an activity ID and repository contract, creates and disposes `ActivityDetailsViewModel`, and renders its loading, error, not-found or loaded state. It reloads if its ID or repository changes. `ActivityRepository.getActivityById` returns null for a missing event and throws on a data-access failure. Detail loading does not depend on a previously loaded catalogue. The same entry point can be wired to Agenda, map, search or notifications through callbacks. See [the integration guide](activity-details.md).
 
@@ -152,11 +162,11 @@ Calendar integration must use the same repository instance and user ID through i
 
 ## Avisos — Taiga #86
 
-`NotificationRepository` és el contracte en Dart pur per consultar els avisos rebuts, confirmar-ne la lectura i respondre una sol·licitud. `HttpNotificationRepository` rep `ApiClient` i el contracte `ActivityDetailsRepository`; obté el UUID real de `/users/me`, valida la identitat sol·licitada i consulta `/notificationtypes` i la bústia. El mapping JSON és a `data/notification_json_mapper.dart`; models i ViewModel no coneixen HTTP ni IDs de tipus. `DemoNotificationRepository` conserva exemples separats per compte, sense modificar inscripcions. Les accions socials de Demo no es simulen al repositori HTTP (fora de l’Sprint 1, confirmat per l’usuari).
+`NotificationRepository` és el contracte en Dart pur per consultar els avisos rebuts, confirmar-ne la lectura i respondre una sol·licitud. `HttpNotificationRepository` rep `ApiClient` i el contracte `ActivityDetailsRepository`; obté el UUID real de `/users/me`, valida la identitat sol·licitada i consulta `/notificationtypes` i la bústia. El mapping JSON és a `data/notification_json_mapper.dart`; models i ViewModel no coneixen HTTP ni IDs de tipus. `DemoNotificationRepository` conserva exemples separats per compte, sense modificar inscripcions. A l’Sprint 2, #164/#193 integren les respostes d’amistat amb HTTP i un contracte compartit amb Perfil; els límits del servidor es conserven a DP-066.
 
 `AuthGate` crea o rep el repositori compartit, i `MainShell` l'injecta a `NotificationsScreen`. La pantalla crea i allibera el seu `NotificationsViewModel`. Els widgets no fan peticions ni contenen avisos de demostració. El ViewModel ordena i filtra, controla les operacions pendents i només confirma lectura/resposta després de l'èxit del repositori. Un error de recàrrega conserva els avisos ja carregats.
 
-La navegació surt per `onActivitySelected` i `onPersonSelected`; la feature no importa cap pantalla ni ViewModel d'una altra feature. La fitxa s'obre amb la ruta i les inscripcions compartides. El callback de perfil queda absent fins que la funcionalitat existeixi, amb una indicació explícita a la UI. Cada filtre conserva el desplaçament i tornar d'una fitxa conserva l'estat. `TickerMode` atura les animacions de les seccions no visibles sense destruir-ne els navegadors.
+La navegació surt per `onActivitySelected` i `onPersonSelected`; la feature no importa cap pantalla ni ViewModel d'una altra feature. La fitxa s'obre amb la ruta i les inscripcions compartides. La composició aporta el callback de perfil quan la destinació està disponible; respondre una petició no depèn d’aquell callback. Cada filtre conserva el desplaçament i tornar d'una fitxa conserva l'estat. `TickerMode` atura les animacions de les seccions no visibles sense destruir-ne els navegadors.
 
 Els colors addicionals de les etiquetes s'injecten des d'`AppTheme` amb `NotificationBadgeTheme`. La fila de filtres es pot desplaçar en pantalles estretes o amb text ampliat. Vegeu `docs/notifications.md` per seguir els fitxers i les proves.
 
@@ -174,9 +184,35 @@ La descoberta i la cerca viuen dins de `features/activities/`, reutilitzant `Act
 
 `ActivitySearchViewModel` espera 350 ms mentre s’escriu i permet enviar immediatament. Cerca des de 0, total del servidor, continuacions serialitzades, deduplicació per ID, error/reintent de pàgina i invalidació per revisió. Canviar/esborrar la consulta o sortir invalida respostes; refrescar també invalida una continuació pendent. Les pantalles creen/alliberen els ViewModels i la UI reutilitza `ActivityListPagination`.
 
-`AuthGate` injecta el repositori a `MainShell`, que compon Descobreix, `/discover/search` i les rutes de detall dins del mateix navegador de secció. Tornar conserva consulta, pàgines i scroll. Les dues pantalles reben el mateix `EnrollmentViewModel`; apuntar-se es confirma amb la font compartida d’Inici, detall i Agenda. «Persones» i el test d’interessos requereixen les seves històries. Vegeu `docs/discovery-backend.md`, DP-041/DP-024 per al contracte i els límits del ranking del servidor.
+`AuthGate` injecta el repositori a `MainShell`, que compon Descobreix, `/discover/search` i les rutes de detall dins del mateix navegador de secció. Tornar conserva consulta, pàgines i scroll. Les dues pantalles reben el mateix `EnrollmentViewModel`; apuntar-se es confirma amb la font compartida d’Inici, detall i Agenda. «Persones» s’incorpora a #162; el test d’interessos conserva el seu flux separat. Vegeu `docs/discovery-backend.md`, DP-041/DP-024 per al contracte i els límits del ranking del servidor.
+
+### Cerca de persones — Taiga #162
+
+`UserSummary`, `UserSearchPage` i el contracte `UserSearchRepository` viuen a `features/profile/`, perquè representen dades públiques d’usuaris. Els adaptadors HTTP i Demo són a `profile/data/`; Demo reutilitza les mateixes identitats que `DemoPublicProfileRepository`.
+
+La presentació es manté al cercador existent de `features/activities/`: `ActivitySearchScreen` crea/allibera `ActivitySearchViewModel` i `UserSearchViewModel`, i els observa amb un `Listenable` compartit. Només importa models/contractes de Perfil, no pantalles, ViewModels o adaptadors d’una altra feature. Cada cerca té estat i revisions pròpies; la consulta visible es comparteix en canviar de mode i s’invalida l’estat d’aquell mode només si ha canviat. `UserSearchResults` mostra resum, files accessibles i continuació, sense crides HTTP ni càrrega de perfils per fila.
+
+`main.dart` injecta l’adaptador HTTP passant per `APropApp` → `AuthGate` → `MainShell`. El callback `onUserSelected` obre el perfil públic dins del mateix navegador de secció, amb comprovació de ruta activa; el cercador queda muntat. El resultat propi obre la pestanya Perfil i conserva la pila d’origen. Els `PageStorageKey` dels resultats conserven el scroll. La selecció de persones només s’habilita amb repositori i destinació de perfil disponibles. Vegeu [el contracte i els recorreguts](user-search.md).
 
 ## Perfil propi i Configuració
+
+**Preferències d’avisos (#132):** `ProfileSettings` representa la privacitat; `NotificationPreferences`
+és un snapshot immutable independent dels avisos rebuts i dels filtres d’Avisos. El mateix contracte
+`ProfileSettingsRepository` consulta i modifica tots dos recursos amb mètodes explícits.
+`ProfileSettingsViewModel` manté càrrega/error separats i reutilitza el guard d’escriptura i el reintent
+de #199; la UI no manté booleans de negoci. Un error dels avisos no impedeix editar la privacitat,
+ni a l’inrevés. L’adaptador mapeja IDs de `/notificationtypes` pels noms del protocol, conserva IDs
+desconeguts i valida la lectura de `/users/me/settings` posterior al PATCH parcial. No es confon
+un 200 de `UserProfile` amb la confirmació d’`allowed-notif-types`. Vegeu [la guia](notification-settings.md), DP-084.
+
+**Visibilitat dels plans (#199):** es reutilitzen `ProfileSettingsScreen` i `ProfileSettingsViewModel`
+(els noms de Configuració al projecte), sense afegir pantalles paral·leles. `SettingsPreferenceTile`
+representa el valor confirmat, progrés textual i error amb reintent. La intenció fallida es guarda al
+ViewModel, no al widget; el reintent repeteix aquell valor. Els errors de preferència són independents
+dels d’idioma/compte, i les escriptures d’idioma no se superposen amb les de preferències.
+`HttpProfileSettingsRepository` comprova identitat i valor retornats pel PATCH. L’accés a plans aliens
+continua depenent de `plans-visible` i de l’autorització del servidor, no del switch local d’un altre
+compte. Vegeu [el flux i els límits](plan-visibility.md), DP-078.
 
 `features/profile/` té models i contractes en Dart pur, adaptadors Demo/HTTP, ViewModels i presentació. Comparteix models i contractes d’Auth/activitats; no importa els seus widgets ni ViewModels. L’adaptador HTTP reutilitza el mapper d’activitats de la capa de dades. `ProfileRepository` separa metadades, activitats creades, edició i avatar; les inscripcions no s’interpreten com assistència. `ProfileCapabilities` indica els camps i col·leccions disponibles. `ProfileSettingsRepository` declara les preferències suportades i si són persistents.
 
@@ -224,7 +260,7 @@ dels filtres al servidor queda fora d'aquesta primera tasca.
 
 ## Recursos i dependències
 
-Els recursos van a `assets/`, fora de `lib/`. Les fotografies de demostració i l’avatar són a `assets/images/`, declarat a `pubspec.yaml`. S’han preparat amb la vista «Llista» aprovada com a referència; representen contingut fictici, no fotografies verificades d’esdeveniments reals. La procedència i els prompts es documenten a `docs/demo-assets.json`. `assets/branding/aprop_logo.png` és una còpia sense modificacions del logotip aprovat `output/logo/aprop-logo-oficial.png` de la carpeta PES; `assets/branding/` també està declarat a `pubspec.yaml`. `assets/icons/google_g.png` és el logotip «G» de Google per al botó d'accés: s'ha retallat de `Theme=Light, Show text=No, Shape=Square` (PNG @4x) del paquet oficial `signin-assets.zip` de Google Identity i se n'ha tret el fons blanc, sense modificar-ne la forma ni els colors.
+Els recursos van a `assets/`, fora de `lib/`. Les fotografies de demostració i l’avatar són a `assets/images/`, declarat a `pubspec.yaml`. S’han preparat amb la vista «Llista» aprovada com a referència; representen contingut fictici, no fotografies verificades d’esdeveniments reals. La procedència i els prompts es documenten a `docs/demo-assets.json`. `assets/branding/aprop_logo.png` és una còpia sense modificacions del logotip aprovat `output/logo/aprop-logo-oficial.png` de la carpeta PES i es conserva com a original. #262 afegeix `aprop_logo_transparent.png`, sense el fons crema opac i amb menys marge, per integrar-lo amb les superfícies clares de l’app. `APropLogo`, a `lib/core/widgets/aprop_logo.dart`, centralitza l’asset, l’ajust de proporcions i l’etiqueta accessible; Inici i Login el reutilitzen sense dependències de `core/` cap a `app/` o `features/`. `assets/branding/` ja està declarat a `pubspec.yaml`; no hi ha paquets nous. Vegeu `docs/branding.md` i DP-047. `assets/icons/google_g.png` és el logotip «G» de Google per al botó d'accés: s'ha retallat de `Theme=Light, Show text=No, Shape=Square` (PNG @4x) del paquet oficial `signin-assets.zip` de Google Identity i se n'ha tret el fons blanc, sense modificar-ne la forma ni els colors.
 
 Afegim paquets només quan hi ha codi que els necessita i revisem també el lockfile. Els endpoints, DTO i credencials es configuraran amb el contracte real del backend; no els inventem per completar el frontend.
 
@@ -233,3 +269,114 @@ Afegim paquets només quan hi ha codi que els necessita i revisem també el lock
 Les futures funcionalitats tindran carpetes pròpies sota `features/` quan comencem a implementar-les, com ja fan `agenda/` i `profile/`. Seguim el mateix patró i compartim només el que té sentit. Si apareix lògica de negoci complexa o repetida entre ViewModels, podem afegir casos d’ús després de revisar la necessitat.
 
 La interfície de l’aplicació és en català. Revisem els mockups, la llegibilitat, els estats de càrrega/buit/error i les interaccions abans de marcar una tasca com a completada. Les proves comproven comportaments; una PR amb dades de demostració ha d’indicar explícitament la integració pendent.
+
+### Acceptació d’amistat — Taiga #164
+
+`ReceivedFriendRequest` i `FriendRequestResolution` són models immutables en Dart pur de Perfil.
+`FriendshipRepository` és la font compartida de sol·licituds rebudes i confirmacions, separada dels
+snapshots de perfil i de les notificacions. `CachedFriendshipRepository` agrupa les lectures i respostes
+per compte/sol·licitud, conserva només resultats confirmats i publica un stream per compte; un GET antic
+no pot reintroduir una sol·licitud resolta. Els adaptadors HTTP/Demo defineixen l’accés a les dades.
+
+`main.dart` injecta una mateixa instància HTTP a `APropApp` i `HttpNotificationRepository`. La composició
+la passa per `AuthGate` i `MainShell` als ViewModels de Perfil i Avisos. Al mode Demo, `AuthGate` crea i
+allibera una instància compartida; els perfils projecten el recompte des de la base i les acceptacions,
+sense increments acumulatius. Els ViewModels s’alliberen de les subscripcions al `dispose`.
+
+La pantalla de perfil només invoca `performFriendAction`; el seu ViewModel distingeix enviament,
+sol·licitud rebuda, acceptació, amistat confirmada i error/reintent. Les confirmacions actualitzen el
+botó i les targetes de la bústia; els dos perfils recarreguen els comptadors del servidor. Si una càrrega
+o edició ja està en curs, el refresc queda pendent; no s’incrementen comptadors als widgets o ViewModels.
+La visibilitat dels plans continua depenent exclusivament de `plans-visible`.
+
+Avisos comparteix només models i el contracte de Perfil, mai el seu ViewModel. La lectura i l’acceptació
+són escriptures independents: un error de lectura no desfà una amistat confirmada. La reconciliació
+entre avisos i sol·licituds usa participants i data exacta; el text lliure no dona permisos d’acció.
+Vegeu [contracte, estat i límits](friend-requests.md), DP-064 i DP-066.
+
+### Rebuig de sol·licituds — Taiga #193
+
+S’amplia el flux de #164: el perfil exposa `rejectFriendRequest()` i totes dues respostes passen per
+un únic mètode privat del seu ViewModel i el `FriendshipRepository` injectat. Avisos conserva el
+mateix `respond(accept: false)`. Els widgets no decideixen ni transformen estats de domini.
+El feedback de rebuig es deriva de les resolucions compartides, sense duplicar-lo en una bandera.
+
+`ProfileHeader.secondaryAction` reserva una segona acció al costat de la principal i baixa Compartir
+perfil a una fila pròpia. Només el perfil amb petició rebuda fa servir aquest paràmetre. Les dues
+accions s’inhabiliten en enviar i no es sobreescriuen amb un refresc. Després de confirmar Rejected,
+la targeta i el perfil es reconcilien; no es modifica amistat, comptadors ni permisos de plans.
+Disseny/retorn després de rebutjar a DP-067; contracte i límits a [sol·licituds d’amistat](friend-requests.md).
+
+### Targeta de sol·licitud rebuda — Taiga #168
+
+`NotificationCard` delega exclusivament la presentació de la petició rebuda a
+`FriendRequestNotificationActions`. La pantalla continua enviant els booleans de disponibilitat i
+operació del ViewModel i reenviant el callback; ni el nou widget ni la targeta importen repositoris.
+La lectura, els errors i les mutacions confirmades continuen sent estat del mateix ViewModel.
+
+El component renderitza opcions pendents, progrés visible i resultat amb icona/text, adapta la fila
+a una columna quan cal i afegeix etiquetes accessibles amb la persona remitent. La disponibilitat
+visual i semàntica és la mateixa: mentre s’envia no es pot repetir l’acció. Només `friendRequest`
+mostra els controls; els avisos socials genèrics no s’interpreten com a peticions. Guia i proves a
+[Targeta de sol·licitud rebuda](notification-request-card.md).
+
+### Avís d’amistat acceptada — Taiga #170
+
+`AppNotification.friendRequestAccepted` representa l’avís que rep qui va enviar una sol·licitud,
+quan l’altra persona l’accepta. És diferent de la petició rebuda que l’usuari acaba de resoldre.
+`NotificationCard` reutilitza el missatge localitzat existent i afegeix «Veure perfil», amb etiqueta
+accessible que identifica la persona. No té Acceptar/Rebutjar ni modifica l’amistat o comptadors.
+
+Tant el cos com el botó passen per `NotificationsScreen._open`: lectura confirmada pel ViewModel,
+comprovació de cicle de vida/compte/ruta i callback `onPersonSelected`. `MainShell` obre el perfil
+al navegador d’Avisos; tornar conserva filtre, desplaçament i lectura. No s’afegeix cap repositori,
+ViewModel o ruta duplicats. Si no s’injecta una destinació, no hi ha botó i el cos permet llegir.
+
+El model tipat i Demo ja existien. L’adaptador HTTP manté Social genèric perquè el DTO no distingeix
+l’acceptació. No s’interpreta el text ni s’infereix l’esdeveniment de l’amistat actual (DP-070).
+Vegeu [contracte pendent i proves](accepted-friendship-notification.md).
+
+### Eliminar una amistat — Taiga #195
+
+`FriendshipRepository.removeFriend` i `watchRemovals` amplien la font compartida existent. Les
+resolucions de sol·licituds es conserven com a historial de sessió; `confirmedFriendship` reflecteix
+la relació actual i impedeix que una acceptació històrica restitueixi una amistat eliminada.
+`CachedFriendshipRepository` comparteix eliminacions concurrents per compte/persona i serialitza
+acceptació i eliminació de la mateixa relació. Només publica `FriendshipRemoval` després de confirmar.
+Una lectura nova del servidor pot reconèixer una amistat restablerta (`reconcileFriends`);
+es descarten abans les lectures anteriors al darrer canvi. Una nova petició rebuda després
+d’eliminar continua sent consultable i una eliminació aliena no esborra una petició sortint.
+
+`HttpFriendshipRepository` fixa compte i bearer amb `ProfileApi.own`, valida UUID/destinació i crida
+`POST /users/{id}/unfriend`. `DemoFriendshipRepository` manté les confirmacions en memòria i els
+adaptadors Demo de llista/perfils projecten aquests canvis sobre les dades d’exemple.
+
+`FriendsListViewModel` permet eliminar només des de la llista pròpia. `PublicProfileViewModel`
+permet gestionar la relació amb aquella persona. Tots dos exposen progrés i errors, filtren
+respostes antigues i escolten les confirmacions; el perfil propi recarrega el recompte del repositori.
+En eliminar, el perfil aliè amaga immediatament els plans i ignora lectures anteriors. Els comptadors
+HTTP no es calculen restant una unitat al client: es tornen a consultar.
+
+El diàleg i els botons són presentació reutilitzable (`friend_removal_action.dart`). La pantalla
+comprova compte/instància/ruta després de confirmar; el ViewModel torna a validar la disponibilitat.
+`MainShell` injecta la mateixa instància a llista i perfils, sense imports de navegació a la feature.
+Ubicació de l’acció i abast de `ProfileScreen` a DP-076; guia a [Eliminar una amistat](remove-friend.md).
+
+### Bloqueig personal — Taiga #179
+
+`UserBlockingRepository` és el contracte de lectura i gestió dels bloquejos propis. La mateixa font
+`FriendshipRepository` l’implementa per coordinar la transacció de bloqueig amb l’amistat i les peticions.
+No es fa un segon POST per eliminar l’amistat: el backend ja ho garanteix en bloquejar.
+
+`CachedFriendshipRepository` separa llista desconeguda, snapshots carregats i mutacions confirmades,
+amb cache per compte, single-flight i serialització per persona. Les revisions reconcilien lectures
+antigues de bloquejos i peticions. Desbloquejar només canvia el bloqueig; conserva l’absència d’amistat.
+`HttpFriendshipRepository` valida el compte i la resposta; Demo reutilitza la mateixa política en memòria.
+
+`BlockedUsersViewModel` observa snapshots i gestiona els desbloqueigs; `PublicProfileViewModel` consulta
+l’estat propi i gestiona el menú. `ProfileSettingsViewModel` observa el recompte de la font compartida.
+`MainShell` connecta Configuració, la llista i el perfil conservant-ne la navegació. Els widgets no fan HTTP.
+Les targetes d’Avisos conserven el contingut, sense oferir Acceptar/Rebutjar sobre una persona bloquejada.
+
+El bloqueig no implica ocultar contingut que el servidor encara no restringeix. Guia i límits a
+[Bloquejar usuaris](user-blocking.md), decisions de presentació a DP-077.

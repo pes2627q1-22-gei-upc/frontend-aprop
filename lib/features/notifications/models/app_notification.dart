@@ -1,4 +1,7 @@
 import '../../activities/models/activity.dart';
+import '../../profile/models/received_friend_request.dart';
+export '../../profile/models/received_friend_request.dart'
+    show FriendRequestStatus;
 
 enum NotificationCategory { social, reminders, recommendations }
 
@@ -11,17 +14,20 @@ enum NotificationType {
   reminder,
   recommendation,
   socialUpdate,
+
+  /// An activity the person joined was cancelled by its creator (#47).
+  activityCancelled,
   other;
 
   NotificationCategory? get category => switch (this) {
-    reminder => NotificationCategory.reminders,
+    // TODO(DP-071): no filter of the mockup is for cancellations; they are
+    // about the person's plans, like the reminders.
+    reminder || activityCancelled => NotificationCategory.reminders,
     recommendation => NotificationCategory.recommendations,
     other => null,
     _ => NotificationCategory.social,
   };
 }
-
-enum FriendRequestStatus { pending, accepted, rejected }
 
 class NotificationPerson {
   const NotificationPerson({
@@ -126,6 +132,7 @@ class AppNotification {
       NotificationType.reminder,
       NotificationType.recommendation,
       NotificationType.socialUpdate,
+      NotificationType.activityCancelled,
       NotificationType.other,
     }.contains(type)) {
       throw ArgumentError(
@@ -138,7 +145,8 @@ class AppNotification {
       );
     }
     if ((type == NotificationType.reminder ||
-            type == NotificationType.recommendation) &&
+            type == NotificationType.recommendation ||
+            type == NotificationType.activityCancelled) &&
         person != null) {
       throw ArgumentError(
         'Reminders and recommendations do not have an actor.',
@@ -182,12 +190,15 @@ class AppNotification {
 
   AppNotification markRead() => _copy(isRead: true);
 
-  AppNotification resolveRequest(FriendRequestStatus status) {
+  AppNotification resolveRequest(
+    FriendRequestStatus status, {
+    bool markRead = true,
+  }) {
     if (type != NotificationType.friendRequest ||
         status == FriendRequestStatus.pending) {
       throw ArgumentError('Only a received request can be resolved.');
     }
-    return _copy(isRead: true, requestStatus: status);
+    return _copy(isRead: markRead ? true : isRead, requestStatus: status);
   }
 
   AppNotification _copy({bool? isRead, FriendRequestStatus? requestStatus}) =>

@@ -32,15 +32,17 @@
 | Denúncia | Denuncia | `TODO` (report) | `TODO` | Usuari / Esdeveniment |
 | Administrador | Administrador | — | `TODO` (admin) | Web d'administració |
 | Xatbot / Assistent | Chatbot / Asistente | `AssistantRepository`, `AssistantViewModel`, `AssistantMessage`, `AssistantScreen` | `TODO` (gemini_client) | La UI diu «Assistent». Contracte backend pendent (DP-016) |
-| Xat de l'activitat | Chat del evento | `TODO` (eventChat) | `TODO` | Cal inscripció |
+| Xat de l'activitat | Chat del evento | `ActivityChatRepository`, `ActivityChatViewModel`, `ActivityChatScreen`, `ActivityMessage` (`Missatge`) | `message_handler` (`/events/{id}/messages`) | Cal inscripció (R11). Sense temps real (DP-062) |
 | Test d'interessos | Test de intereses | `TODO` (interestTest) | `TODO` | 25 esdeveniments |
 | Interès | Interés | `TODO` | `TODO` | /pes derivat |
 | Experiència (XP) | Experiencia | `ProfileProgress.experience` | `TODO` | Projecció de GuanyExperiència; no s’atorguen XP en aquesta tasca |
 | Nivell | Nivel | `ProfileLevel`, `ProfileProgress` | `TODO` | Curiós/a … Ambaixador/a cultural; llindars pendents (DP-032) |
 | Configuració | Configuración | `ProfileSettings`, `ProfilePreference`, `ProfileSettingsRepository` | `TODO` | Preferències demo per compte (DP-033) |
-| «Mostrar els meus plans» | Mostrar mis planes | `ProfileSettings.showMyPlans` | `TODO` | Privacitat; valor inicial fals; aplicació al servidor pendent |
-| Descobreix | Descubre | secció 2 de `MainShell` | — | |
-| Inici | Inicio | secció 0 de `MainShell` | — | Mapa / Llista |
+| «Mostrar els meus plans» | Mostrar mis planes | `ProfileSettings.showMyPlans` | `show-plans` / `plans-visible` | Valor real de GET/PATCH; Demo inicia fals. Autorització de la consulta d’inscripcions pendent al servidor (DP-078) |
+| Preferències d’avisos | Preferencias de avisos | `NotificationPreferences` | `allowed-notif-types` | Social, Recordatori, Recomanacio i Cancelacio; IDs del catàleg, confirmació per lectura; persistència pendent DP-079 |
+| Descobreix | Descubre | secció 0 de `MainShell` (pestanya «Inici») | — | Des de la #273 (DP-060) |
+| Inici | Inicio | secció 0 de `MainShell` | — | Mostra Descobreix (DP-060) |
+| Mapa | Mapa | secció 2 de `MainShell` (`navMap`) | — | Només mapa des de la #274 (abans era Inici) |
 | Filtres d’esdeveniments | Filtros de eventos | `ActivityFilters`, `ActivitiesViewModel.filters` | — | Selecció confirmada d’Inici; dates AND categories (DP-035) |
 | Interval de dates | Intervalo de fechas | `ActivityDateRange` | — | Dies civils inclusius segons l’inici de l’activitat |
 | Perfil | Perfil | `UserProfile`, `ProfileRepository`, `ProfileViewModel`, secció 4 de `MainShell` | `TODO` | Perfil propi; perfils aliens pendents |

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../profile/repositories/user_search_repository.dart';
 import '../../repositories/discovery_repository.dart';
 import '../view_models/activity_search_view_model.dart';
 import '../view_models/enrollment_view_model.dart';
+import '../view_models/user_search_view_model.dart';
 import '../widgets/activity_card.dart';
 import '../widgets/activity_list_pagination.dart';
 import '../widgets/discovery_message.dart';
 import '../widgets/enrollment_action.dart';
+import '../widgets/user_search_results.dart';
+import '../../../../core/l10n/locale_controller.dart';
 
 class ActivitySearchScreen extends StatefulWidget {
   const ActivitySearchScreen({
@@ -15,12 +19,20 @@ class ActivitySearchScreen extends StatefulWidget {
     required this.enrollmentViewModel,
     required this.onActivitySelected,
     required this.onBack,
+    this.userSearchRepository,
+    this.onUserSelected,
+    this.startWithPeople = false,
   });
 
   final DiscoveryRepository repository;
   final EnrollmentViewModel enrollmentViewModel;
   final ValueChanged<String> onActivitySelected;
   final VoidCallback onBack;
+  final UserSearchRepository? userSearchRepository;
+  final ValueChanged<String>? onUserSelected;
+
+  /// Opens on «Persones» (from the profile's «Cerca persones»).
+  final bool startWithPeople;
 
   @override
   State<ActivitySearchScreen> createState() => _ActivitySearchScreenState();
@@ -28,28 +40,66 @@ class ActivitySearchScreen extends StatefulWidget {
 
 class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
   late ActivitySearchViewModel _viewModel;
+  UserSearchViewModel? _userViewModel;
+  late Listenable _searchState;
+  bool _searchPeople = false;
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
+    _createViewModels();
+    _searchPeople = widget.startWithPeople && _canSearchPeople;
+  }
+
+  bool get _canSearchPeople =>
+      _userViewModel != null && widget.onUserSelected != null;
+
+  void _createViewModels() {
     _viewModel = ActivitySearchViewModel(repository: widget.repository);
+    final users = widget.userSearchRepository;
+    _userViewModel = users == null
+        ? null
+        : UserSearchViewModel(repository: users);
+    _searchState = Listenable.merge([_viewModel, _userViewModel]);
+  }
+
+  void _updateQuery(String value) {
+    if (_searchPeople) {
+      _userViewModel!.updateQuery(value);
+    } else {
+      _viewModel.updateQuery(value);
+    }
+  }
+
+  void _submitQuery() {
+    _focusNode.unfocus();
+    if (_searchPeople) {
+      _userViewModel!.searchNow();
+    } else {
+      _viewModel.searchNow();
+    }
   }
 
   @override
   void didUpdateWidget(covariant ActivitySearchScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.repository != widget.repository) {
+    if (oldWidget.repository != widget.repository ||
+        oldWidget.userSearchRepository != widget.userSearchRepository) {
       _viewModel.dispose();
+      _userViewModel?.dispose();
       _controller.clear();
-      _viewModel = ActivitySearchViewModel(repository: widget.repository);
+      _searchPeople = false;
+      _createViewModels();
     }
+    if (!_canSearchPeople) _searchPeople = false;
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
+    _userViewModel?.dispose();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -59,15 +109,15 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cerca'),
+        title: Text(context.l10n.actSearchTitle),
         leading: IconButton(
-          tooltip: 'Tornar enrere',
+          tooltip: context.l10n.goBack,
           onPressed: widget.onBack,
           icon: const Icon(Icons.arrow_back),
         ),
       ),
       body: ListenableBuilder(
-        listenable: _viewModel,
+        listenable: _searchState,
         builder: (context, child) => Column(
           children: [
             Padding(
@@ -78,19 +128,20 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
                 focusNode: _focusNode,
                 autofocus: true,
                 textInputAction: TextInputAction.search,
-                onChanged: _viewModel.updateQuery,
-                onSubmitted: (_) {
-                  _focusNode.unfocus();
-                  _viewModel.searchNow();
-                },
+                onChanged: _updateQuery,
+                onSubmitted: (_) => _submitQuery(),
                 decoration: InputDecoration(
-                  hintText: 'Cerca activitats…',
-                  labelText: 'Cerca activitats',
+                  hintText: _searchPeople
+                      ? context.l10n.userSearchHint
+                      : context.l10n.actSearchHint,
+                  labelText: _searchPeople
+                      ? context.l10n.userSearchLabel
+                      : context.l10n.actSearchLabel,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _controller.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Esborrar la cerca',
+                          tooltip: context.l10n.actClearSearch,
                           constraints: const BoxConstraints(
                             minWidth: 48,
                             minHeight: 48,
@@ -98,6 +149,7 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
                           onPressed: () {
                             _controller.clear();
                             _viewModel.updateQuery('');
+                            _userViewModel?.updateQuery('');
                             _focusNode.requestFocus();
                           },
                           icon: const Icon(Icons.close),
@@ -109,31 +161,47 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SizedBox(
                 width: double.infinity,
-                // TODO(DP-024): Enable people search only with its real
-                // contract and a usable destination profile.
                 child: SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('Activitats')),
+                  segments: [
+                    ButtonSegment(
+                      value: true,
+                      label: Text(context.l10n.actSegActivities),
+                    ),
                     ButtonSegment(
                       value: false,
-                      enabled: false,
+                      enabled: _canSearchPeople,
                       label: Tooltip(
-                        message: 'Cerca de persones disponible properament',
-                        child: Text('Persones'),
+                        message: _canSearchPeople
+                            ? ''
+                            : context.l10n.profilePeopleSearchSoon,
+                        child: Text(context.l10n.actSegPeople),
                       ),
                     ),
                   ],
-                  selected: const {true},
+                  selected: {!_searchPeople},
                   showSelectedIcon: false,
                   style: const ButtonStyle(
                     minimumSize: WidgetStatePropertyAll(Size(48, 48)),
                   ),
-                  onSelectionChanged: (_) {},
+                  onSelectionChanged: (values) {
+                    setState(() => _searchPeople = !values.single);
+                    _updateQuery(_controller.text);
+                  },
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            Expanded(child: _buildResults()),
+            Expanded(
+              child: _searchPeople
+                  ? UserSearchResults(
+                      viewModel: _userViewModel!,
+                      onUserSelected: (id) {
+                        _focusNode.unfocus();
+                        widget.onUserSelected!(id);
+                      },
+                    )
+                  : _buildResults(),
+            ),
           ],
         ),
       ),
@@ -143,17 +211,19 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
   Widget _buildResults() {
     final query = _viewModel.query.trim();
     if (query.isEmpty) {
-      return const SingleChildScrollView(
+      return SingleChildScrollView(
         child: DiscoveryMessage(
           icon: Icons.search,
-          title: 'Quina activitat busques?',
-          description: 'Escriu el nom d’una activitat o un municipi.',
+          title: context.l10n.actSearchPromptTitle,
+          description: context.l10n.actSearchPromptBody,
         ),
       );
     }
     if (!_viewModel.hasSearched && _viewModel.errorMessage == null) {
-      return const Center(
-        child: CircularProgressIndicator(semanticsLabel: 'Cercant activitats'),
+      return Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: context.l10n.actSearching,
+        ),
       );
     }
     if (_viewModel.errorMessage case final error?
@@ -189,20 +259,16 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
             sliver: SliverToBoxAdapter(
               child: Semantics(
                 liveRegion: true,
-                child: Text(
-                  _viewModel.totalCount == 1
-                      ? '1 activitat trobada'
-                      : '${_viewModel.totalCount} activitats trobades',
-                ),
+                child: Text(context.l10n.actFoundCount(_viewModel.totalCount)),
               ),
             ),
           ),
           if (results.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: DiscoveryMessage(
                 icon: Icons.search_off,
-                title: 'No hem trobat activitats',
-                description: 'Prova amb altres paraules.',
+                title: context.l10n.actNoResultsTitle,
+                description: context.l10n.actNoResultsBody,
               ),
             )
           else

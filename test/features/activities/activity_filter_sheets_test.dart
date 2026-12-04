@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/core/network/api_client.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
+import 'package:aprop/features/activities/data/http_activity_map_repository.dart';
+import 'package:aprop/features/activities/data/http_activity_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/models/activity_filters.dart';
 import 'package:aprop/features/activities/models/geo_bounds.dart';
@@ -11,18 +15,24 @@ import 'package:aprop/features/activities/presentation/screens/activities_screen
 import 'package:aprop/features/activities/presentation/view_models/activities_map_view_model.dart';
 import 'package:aprop/features/activities/presentation/view_models/activities_view_model.dart';
 import 'package:aprop/features/activities/presentation/view_models/enrollment_view_model.dart';
-import 'package:aprop/features/activities/presentation/widgets/activities_header.dart';
 import 'package:aprop/features/activities/presentation/widgets/activity_categories_filter_sheet.dart';
 import 'package:aprop/features/activities/presentation/widgets/activity_date_filter_sheet.dart';
 import 'package:aprop/features/activities/presentation/widgets/activity_filter_calendar.dart';
+import 'package:aprop/features/activities/presentation/widgets/activity_filter_feedback.dart';
+import 'package:aprop/features/activities/presentation/widgets/map_filter_bar.dart';
+import 'package:aprop/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
+import 'activity_filter_test_data.dart';
+import 'backend_event_fixture.dart';
 import 'fake_activity_map_repository.dart';
 import 'fake_activity_repository.dart';
 import 'fake_enrollment_repository.dart';
-import 'activity_filter_test_data.dart';
 
 void main() {
   late ActivitiesViewModel model;
@@ -90,7 +100,11 @@ void main() {
     ),
   );
   Future<void> open(WidgetTester tester, String filter) async {
-    await tester.tap(find.byKey(ValueKey('activities-filter-$filter')));
+    // La fila de xips es desplaça de costat: amb la lletra gran, potser cal.
+    final chip = find.byKey(ValueKey('activities-filter-$filter'));
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
     await tester.pumpAndSettle();
   }
 
@@ -163,8 +177,184 @@ void main() {
     },
   );
 
+  testWidgets('An empty category catalogue offers a retry in the same panel', (
+    tester,
+  ) async {
+    var requests = 0;
+    model.dispose();
+    model = ActivitiesViewModel(
+      repository: FakeActivityRepository()
+        ..onCategories = () async => ++requests == 1 ? [] : ['Teatre'],
+    );
+    await pumpScreen(tester);
+    await open(tester, 'categories');
+    expect(find.byType(CheckboxListTile), findsNothing);
+
+    await tester.tap(find.text('Tornar-ho a provar'));
+    await tester.pumpAndSettle();
+    expect(category('Teatre'), findsOneWidget);
+    expect(requests, 2);
+    await tester.tap(category('Teatre'));
+    await apply(tester);
+    expect(model.filters.categories, {'Teatre'});
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
-    'Missing map categories offer the server-filtered list, not a false empty result',
+    'The map shows valid HTTP categories when the catalogue contains unnamed rows',
+    (tester) async {
+      final requestedIds = <String?>[];
+      final repository = HttpActivityRepository(
+        apiClient: ApiClient(
+          client: MockClient((request) async {
+            final Object body;
+            if (request.url.path == '/categories') {
+              body = [
+                {'id': 1, 'name': ''},
+                {'id': 3, 'name': 'agenda:categories/teatre'},
+                {'id': 4, 'name': 'agenda:ambits/concerts'},
+              ];
+            } else {
+              requestedIds.add(request.url.queryParameters['filterCategory']);
+              body = [];
+            }
+            return http.Response.bytes(
+              utf8.encode(jsonEncode(body)),
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }),
+        ),
+      );
+      model.dispose();
+      model = ActivitiesViewModel(repository: repository);
+      await pumpScreen(tester);
+      await open(tester, 'categories');
+      expect(category('Concerts'), findsOneWidget);
+      expect(category('Teatre'), findsOneWidget);
+      expect(find.text('No hem pogut carregar les categories.'), findsNothing);
+
+      await tester.tap(category('Teatre'));
+      await apply(tester);
+      expect(model.filters.categories, {'Teatre'});
+      expect(requestedIds.last, '3');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'HTTP map badges and secondary-category filters stay consistent with the list',
+    (tester) async {
+      final paths = <String>[];
+      final filterIds = <String?>[];
+      final events = [
+        {
+          ...backendEvent(1),
+          'categories': [
+            'agenda:categories/',
+            'agenda:categories/musica',
+            'agenda:ambits/concerts',
+          ],
+          'latitude': 41.98,
+          'longitude': 2.82,
+        },
+        {
+          ...backendEvent(2),
+          'categories': ['agenda:categories/teatre'],
+          'latitude': 41.12,
+          'longitude': 1.24,
+        },
+      ];
+      final client = ApiClient(
+        client: MockClient((request) async {
+          paths.add(request.url.path);
+          final Object body;
+          switch (request.url.path) {
+            case '/categories':
+              body = [
+                {'id': 1, 'name': ''},
+                {'id': 3, 'name': 'agenda:categories/musica'},
+                {'id': 4, 'name': 'agenda:ambits/concerts'},
+                {'id': 5, 'name': 'agenda:categories/teatre'},
+              ];
+            case '/events/map':
+              body = events;
+            case '/events':
+              final id = request.url.queryParameters['filterCategory'];
+              filterIds.add(id);
+              body = id == '4' ? [events.first] : events;
+            default:
+              throw StateError('Unexpected request: ${request.url.path}');
+          }
+          return http.Response.bytes(
+            utf8.encode(jsonEncode(body)),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      model.dispose();
+      model = ActivitiesViewModel(
+        repository: HttpActivityRepository(
+          apiClient: client,
+          clock: () => DateTime(2026, 9, 26, 9),
+        ),
+      );
+      final areaModel = ActivitiesMapViewModel(
+        repository: HttpActivityMapRepository(
+          apiClient: client,
+          clock: () => DateTime(2026, 9, 26, 9),
+        ),
+      );
+      addTearDown(areaModel.dispose);
+      await areaModel.loadArea(
+        const GeoBounds(
+          southWest: GeoPoint(latitude: 40, longitude: 0),
+          northEast: GeoPoint(latitude: 43, longitude: 4),
+        ),
+      );
+      await pumpScreen(tester, areaModel: areaModel);
+      expect(
+        map(tester).markers.map((marker) => marker.markerId.value),
+        unorderedEquals(['1', '2']),
+      );
+      map(tester).markers
+          .singleWhere((marker) => marker.markerId.value == '1')
+          .onTap!();
+      await tester.pumpAndSettle();
+      expect(find.text('Música'), findsOneWidget);
+
+      await open(tester, 'categories');
+      await tester.tap(category('Concerts'));
+      await apply(tester);
+      expect(map(tester).markers.single.markerId.value, '1');
+      // With the Concerts filter active, the map card surfaces Concerts first.
+      map(tester).markers.single.onTap!();
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: find.byType(Card), matching: find.text('Concerts')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(Card), matching: find.text('+1')),
+        findsOneWidget,
+      );
+      expect(find.byType(MapFilterFeedback), findsNothing);
+      expect(model.filters.categories, {'Concerts'});
+      expect(filterIds, [null, '4']);
+      expect(map(tester).markers.single.markerId.value, '1');
+      expect(paths.where((path) => path == '/events/map'), hasLength(1));
+      expect(paths.where((path) => path == '/categories'), hasLength(1));
+      expect(
+        paths.any((path) => RegExp(r'^/events/\d+$').hasMatch(path)),
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Missing map categories show a notice, not a false empty result',
     (tester) async {
       final areaModel = ActivitiesMapViewModel(
         repository: FakeActivityMapRepository()
@@ -183,97 +373,53 @@ void main() {
       await open(tester, 'categories');
       await tester.tap(category('Música'));
       await apply(tester);
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
       expect(
         find.text('No hi ha activitats amb aquests filtres en aquesta zona.'),
         findsNothing,
       );
-      await tester.tap(find.text('Veure llista'));
-      await tester.pumpAndSettle();
-      expect(find.text('Jazz al parc'), findsOneWidget);
+      // Sense llista (#274), només s'avisa de les que no s'hi inclouen.
+      expect(
+        find.text(
+          '1 activitat sense categoria informada no s’inclou en aquest filtre.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Veure llista'), findsNothing);
       expect(model.filters.categories, {'Música'});
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets(
-    'Category edits remain a draft until Apply and appear in both views',
-    (tester) async {
-      await pumpScreen(tester);
-      await open(tester, 'categories');
-      expect(find.byType(CheckboxListTile), findsNWidgets(8));
-      expect(category('Cultura popular').hitTestable(), findsOneWidget);
-      await tester.tap(category('Música'));
-      await tester.tap(category('Teatre'));
-      await tester.pumpAndSettle();
-      expect(find.text('2 categories seleccionades'), findsOneWidget);
-      expect(model.activities.length, 3);
-      expect(
-        tester
-            .widget<ActivitiesHeader>(find.byType(ActivitiesHeader))
-            .categoriesSelected,
-        isFalse,
-      );
-      await apply(tester);
-      expect(model.activities.map((a) => a.id), ['demo-jazz', 'demo-theatre']);
-      expect(
-        tester
-            .widget<ActivitiesHeader>(find.byType(ActivitiesHeader))
-            .categoriesSelected,
-        isTrue,
-      );
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
-      expect(
-        map(tester).markers.map((m) => m.markerId.value),
-        unorderedEquals(['demo-jazz', 'demo-theatre']),
-      );
-      await tester.tap(find.text('Llista'));
-      await tester.pumpAndSettle();
-      expect(model.filters.categories, {'Música', 'Teatre'});
-    },
-  );
-
-  testWidgets(
-    'A new filter resets an unmounted list; switching views alone preserves it',
-    (tester) async {
-      model.dispose();
-      model = ActivitiesViewModel(
-        repository: FakeActivityRepository()
-          ..activities = List.generate(
-            20,
-            (index) => event(
-              'activity-$index',
-              DateTime(2026, 9, 26),
-              category: index.isEven ? 'Música' : 'Teatre',
-            ),
-          ),
-      );
-      await pumpScreen(tester);
-      final list = find.byKey(const PageStorageKey<String>('activities-list'));
-      double offset() => tester.widget<ListView>(list).controller!.offset;
-      await tester.drag(list, const Offset(0, -500));
-      await tester.pumpAndSettle();
-      final previous = offset();
-      expect(previous, greaterThan(0));
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Llista'));
-      await tester.pumpAndSettle();
-      expect(offset(), previous);
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
-      await open(tester, 'categories');
-      await tester.tap(category('Música'));
-      await apply(tester);
-      await tester.tap(find.text('Llista'));
-      await tester.pumpAndSettle();
-      expect(offset(), 0);
-      expect(find.text('activity-0').hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('Category edits remain a draft until Apply and filter the map', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    await open(tester, 'categories');
+    expect(find.byType(CheckboxListTile), findsNWidgets(8));
+    expect(category('Cultura popular').hitTestable(), findsOneWidget);
+    await tester.tap(category('Música'));
+    await tester.tap(category('Teatre'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 categories seleccionades'), findsOneWidget);
+    expect(model.activities.length, 3);
+    final chip = find.byKey(const ValueKey('activities-filter-categories'));
+    expect(
+      find.descendant(of: chip, matching: find.text('Categories')),
+      findsOneWidget,
+    );
+    await apply(tester);
+    expect(model.activities.map((a) => a.id), ['demo-jazz', 'demo-theatre']);
+    // El xip mostra les categories triades en lloc del nom del filtre.
+    expect(
+      find.descendant(of: chip, matching: find.text('Categories')),
+      findsNothing,
+    );
+    expect(
+      map(tester).markers.map((m) => m.markerId.value),
+      unorderedEquals(['demo-jazz', 'demo-theatre']),
+    );
+    expect(model.filters.categories, {'Música', 'Teatre'});
+  });
 
   testWidgets('A repeated confirmation does not pop the underlying app route', (
     tester,
@@ -288,7 +434,7 @@ void main() {
     confirm();
     confirm();
     await tester.pumpAndSettle();
-    expect(find.byType(ActivitiesHeader), findsOneWidget);
+    expect(find.byType(MapFilterBar), findsOneWidget);
     expect(model.filters.categories, {'Música'});
     expect(tester.takeException(), isNull);
   });
@@ -388,7 +534,7 @@ void main() {
       expect(model.filters.dates!.start, DateTime(2026, 9, 30));
       expect(model.filters.dates!.end, DateTime(2026, 10, 2));
       expect(
-        find.text('No hi ha activitats amb aquests filtres'),
+        find.textContaining('No hi ha activitats amb aquests filtres'),
         findsOneWidget,
       );
       await tester.tap(find.text('Netejar filtres'));
@@ -398,37 +544,30 @@ void main() {
   );
 
   testWidgets(
-    'Cluster sheets contain only activities kept by the confirmed filters',
+    'Map groups contain only activities kept by the confirmed filters',
     (tester) async {
       await pumpScreen(tester);
+
+      // Far away, Barcelona, Tarragona and Girona overlap and make one
+      // group of three.
+      map(tester).onCameraMove!(
+        const CameraPosition(target: LatLng(41.5, 1.8), zoom: 3),
+      );
+      map(tester).onCameraIdle!();
+      await tester.pumpAndSettle();
+      final unfiltered = map(tester).markers.single.markerId.value;
+      expect(unfiltered, startsWith('grup:'));
+      expect(unfiltered, endsWith(':3'));
+
+      // With the same zoom, the exhibition in Girona, filtered out, is no
+      // longer counted in the group.
       await open(tester, 'categories');
       await tester.tap(category('Música'));
       await tester.tap(category('Teatre'));
       await apply(tester);
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
-
-      final filteredMap = map(tester);
-      filteredMap.clusterManagers.single.onClusterTap!(
-        Cluster(
-          filteredMap.clusterManagers.single.clusterManagerId,
-          filteredMap.markers.map((marker) => marker.markerId).toList(),
-          position: const LatLng(41.38812, 2.18742),
-          bounds: LatLngBounds(
-            southwest: const LatLng(41.38810, 2.18740),
-            northeast: const LatLng(41.38812, 2.18742),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('2 activitats en aquest lloc'), findsOneWidget);
-      expect(find.text('Jazz al parc'), findsOneWidget);
-      expect(find.text('Teatre sota les estrelles'), findsOneWidget);
-      expect(find.text('Mirades de Catalunya'), findsNothing);
-      await tester.tap(find.text('Teatre sota les estrelles'));
-      await tester.pumpAndSettle();
-      expect(find.text('2 activitats en aquest lloc'), findsNothing);
+      expect(map(tester).markers.map((marker) => marker.markerId.value), [
+        'grup:demo-jazz:2',
+      ]);
       expect(model.filters.categories, {'Música', 'Teatre'});
       expect(tester.takeException(), isNull);
     },
@@ -438,23 +577,21 @@ void main() {
     'Filtering out a selected marker closes its card and resets the overlay',
     (tester) async {
       await pumpScreen(tester);
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
       map(tester).markers
           .singleWhere((m) => m.markerId.value == 'demo-theatre')
           .onTap!();
       await tester.pumpAndSettle();
-      expect(find.text('Veure activitat'), findsOneWidget);
+      expect(find.byTooltip('Tancar'), findsOneWidget);
       expect(overlays.last, greaterThan(0));
       await open(tester, 'categories');
       await tester.tap(category('Música'));
       await apply(tester);
-      expect(find.text('Veure activitat'), findsNothing);
+      expect(find.byTooltip('Tancar'), findsNothing);
       expect(overlays.last, 0);
       await tester.tap(find.byTooltip('Netejar tots els filtres'));
       await tester.pumpAndSettle();
       expect(map(tester).markers, hasLength(3));
-      expect(find.text('Veure activitat'), findsNothing);
+      expect(find.byTooltip('Tancar'), findsNothing);
     },
   );
 
@@ -475,15 +612,14 @@ void main() {
           startsAt: DateTime(2026, 9, 26),
           imageAsset: '',
           source: ActivitySource.culturalAgenda,
-          location: const GeoPoint(latitude: 41.4, longitude: 2.1),
+          // Lluny de Barcelona perquè no s'agrupin al mapa.
+          location: const GeoPoint(latitude: 41.9, longitude: 1.2),
         ),
       ];
       await pumpScreen(tester, areaModel: areaModel);
       await open(tester, 'categories');
       await tester.tap(category('Música'));
       await apply(tester);
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
       await areaModel.loadArea(
         const GeoBounds(
           southWest: GeoPoint(latitude: 41, longitude: 1),
@@ -525,10 +661,6 @@ void main() {
         ),
       );
       await pumpScreen(tester, scale: 2, areaModel: areaModel);
-      await tester.ensureVisible(find.text('Mapa'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
       final message = find.text(
         '1 activitat sense categoria informada no s’inclou en aquest filtre.',
       );
@@ -541,9 +673,10 @@ void main() {
         tester.getBottomRight(message).dy,
         lessThanOrEqualTo(tester.getBottomRight(viewport).dy),
       );
-      await tester.ensureVisible(find.text('Netejar filtres'));
+      final clear = find.text('Netejar filtres');
+      await tester.ensureVisible(clear);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Netejar filtres'));
+      await tester.tap(clear);
       await tester.pumpAndSettle();
       expect(model.filters.isActive, isFalse);
       expect(tester.takeException(), isNull);
@@ -605,4 +738,45 @@ void main() {
     expect(model.filters.isActive, isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Category filter sheet localizes and sorts labels cleanly in es and en',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const Scaffold(
+            body: ActivityCategoriesFilterSheet(
+              initialCategories: {'Espectacles'},
+              categories: [
+                'agenda:ambits/zz-altres-ambits',
+                'agenda:ambits/espectacles',
+                'agenda:categories/any-gaudi',
+                'agenda:categories/musica',
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gaudí Year'), findsOneWidget);
+      expect(find.text('Music'), findsOneWidget);
+      expect(find.text('Other fields'), findsOneWidget);
+      expect(find.text('Performing arts'), findsOneWidget);
+      expect(find.textContaining('Zz'), findsNothing);
+      final performingArtsTile = tester.widget<CheckboxListTile>(
+        find.byKey(const ValueKey('activity-filter-category-Performing arts')),
+      );
+      expect(performingArtsTile.value, isTrue);
+    },
+  );
 }

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../models/app_notification.dart';
 import '../../repositories/notification_repository.dart';
+import '../../../profile/repositories/friendship_repository.dart';
 import '../formatters/notification_formatter.dart';
 import '../view_models/notifications_view_model.dart';
 import '../widgets/notification_card.dart';
+import '../../../../core/l10n/locale_controller.dart';
 
 /// Section content; MainShell owns the AppBar and bottom navigation.
 class NotificationsScreen extends StatefulWidget {
@@ -14,15 +16,26 @@ class NotificationsScreen extends StatefulWidget {
     required this.repository,
     required this.onActivitySelected,
     this.onPersonSelected,
+    this.friendshipRepository,
+    this.onActivitiesCancelled,
+    this.reload,
     this.now,
   });
 
   final String userId;
   final NotificationRepository repository;
+  final FriendshipRepository? friendshipRepository;
   final ValueChanged<String> onActivitySelected;
-  // TODO(DP-023): App composition supplies this when real profiles exist.
+  // App composition supplies the profile destination; responding is independent.
   final ValueChanged<String>? onPersonSelected;
+
+  /// Activities that the received notices say were cancelled (#47): the app
+  /// shows them as cancelled everywhere.
+  final ValueChanged<Set<String>>? onActivitiesCancelled;
   final DateTime Function()? now;
+
+  /// Notifies when the inbox has to be read again (a push arrived, #265).
+  final Listenable? reload;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -36,22 +49,44 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     _createViewModel();
+    widget.reload?.addListener(_reload);
   }
+
+  void _reload() => _viewModel.load();
 
   void _createViewModel() {
     _viewModel = NotificationsViewModel(
       userId: widget.userId,
       repository: widget.repository,
+      friendshipRepository: widget.friendshipRepository,
       now: widget.now,
-    );
+    )..addListener(_reportCancelled);
     _viewModel.load();
+  }
+
+  // TODO(DP-069): the notices are the only way the people who joined learn
+  // that an activity was cancelled; the activities do not say it.
+  void _reportCancelled() {
+    final report = widget.onActivitiesCancelled;
+    if (report == null) return;
+    final ids = {
+      for (final notice in _viewModel.notifications)
+        if (notice.type == NotificationType.activityCancelled)
+          ?notice.activityId,
+    };
+    if (ids.isNotEmpty) report(ids);
   }
 
   @override
   void didUpdateWidget(covariant NotificationsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.reload != widget.reload) {
+      oldWidget.reload?.removeListener(_reload);
+      widget.reload?.addListener(_reload);
+    }
     if (oldWidget.userId != widget.userId ||
         oldWidget.repository != widget.repository ||
+        oldWidget.friendshipRepository != widget.friendshipRepository ||
         oldWidget.now != widget.now) {
       _viewModel.dispose();
       _opening.clear();
@@ -82,6 +117,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   void dispose() {
+    widget.reload?.removeListener(_reload);
     _viewModel.dispose();
     super.dispose();
   }
@@ -146,7 +182,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                   TextButton(
                     onPressed: _viewModel.load,
-                    child: const Text('Tornar-ho a provar'),
+                    child: Text(context.l10n.retry),
                   ),
                 ],
               ),
@@ -159,9 +195,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _buildContent(List<AppNotification> visible) {
     if (!_viewModel.hasLoaded && _viewModel.isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
-          semanticsLabel: 'Carregant els avisos',
+          semanticsLabel: context.l10n.notifLoading,
         ),
       );
     }
@@ -169,7 +205,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return _InboxMessage(
         icon: Icons.cloud_off_outlined,
         title: _viewModel.errorMessage!,
-        actionLabel: 'Tornar-ho a provar',
+        actionLabel: context.l10n.retry,
         onAction: _viewModel.load,
       );
     }
@@ -177,18 +213,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       final category = _viewModel.filter;
       final hasOtherNotices = _viewModel.notifications.isNotEmpty;
       final title = switch (category) {
-        null => 'Encara no tens cap avís',
-        NotificationCategory.social => 'Encara no tens avisos socials',
-        NotificationCategory.reminders => 'Encara no has rebut cap recordatori',
+        null => context.l10n.notifEmptyAll,
+        NotificationCategory.social => context.l10n.notifEmptySocial,
+        NotificationCategory.reminders => context.l10n.notifEmptyReminders,
         NotificationCategory.recommendations =>
-          'Encara no has rebut recomanacions',
+          context.l10n.notifEmptyRecommendations,
       };
       final description = switch (category) {
-        NotificationCategory.reminders => 'Els recordatoris que configuris a l’agenda apareixeran aquí quan arribi l’hora de l’avís.',
-        NotificationCategory.social => 'Aquí trobaràs les sol·licituds d’amistat i les novetats dels teus amics.',
+        NotificationCategory.reminders => context.l10n.notifEmptyRemindersHint,
+        NotificationCategory.social => context.l10n.notifEmptySocialHint,
         NotificationCategory.recommendations =>
-          'Aquí trobaràs avisos d’activitats que et poden interessar.',
-        null => 'Aquí trobaràs els avisos socials, els recordatoris i les recomanacions que rebis.',
+          context.l10n.notifEmptyRecommendationsHint,
+        null => context.l10n.notifEmptyAllHint,
       };
       return RefreshIndicator(
         onRefresh: _viewModel.load,
@@ -196,7 +232,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           icon: Icons.notifications_none,
           title: title,
           description: description,
-          actionLabel: hasOtherNotices ? 'Veure tots els avisos' : null,
+          actionLabel: hasOtherNotices ? context.l10n.notifSeeAll : null,
           onAction: hasOtherNotices
               ? () => _viewModel.selectFilter(null)
               : null,
@@ -243,6 +279,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                   ),
                 NotificationCard(
+                  personBlocked: _viewModel.isPersonBlocked(notice.person?.id),
                   key: ValueKey('notification-${notice.id}'),
                   notification: notice,
                   onOpen: () => _open(notice),

@@ -129,21 +129,10 @@ class DemoAuthRepository implements AuthRepository {
     _verificationEmailsSent.add(_requireCurrentUser().email);
   }
 
-  /// Simula l'enllaç del correu: n'hi ha prou que porti un codi (`oobCode`).
+  /// Sense correus de veritat: acaba bé tant si el compte existeix com si
+  /// no, igual que Firebase.
   @override
-  Future<void> verifyEmailWithLink(String link) async {
-    if (!link.contains('oobCode=')) throw AuthFailure.invalidVerificationLink;
-    final user = _requireCurrentUser();
-    _updateCurrentUser(user.copyWith(emailVerified: true));
-  }
-
-  /// Simula el codi de l'enllaç obert a la web: n'hi ha prou que no sigui buit.
-  @override
-  Future<void> confirmEmailVerification(String code) async {
-    if (code.trim().isEmpty) throw AuthFailure.invalidVerificationLink;
-    final user = _currentUser;
-    if (user != null) _updateCurrentUser(user.copyWith(emailVerified: true));
-  }
+  Future<void> sendPasswordResetEmail(String email) async {}
 
   @override
   Future<bool> checkEmailVerified() async {
@@ -162,6 +151,15 @@ class DemoAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    _setCurrentUser(null);
+  }
+
+  /// Esborra el compte d'aquesta execució: ja no s'hi pot tornar a entrar. Els
+  /// comptes d'exemple tornen en reiniciar l'app.
+  @override
+  Future<void> deleteAccount() async {
+    final user = _requireCurrentUser();
+    _accounts.removeWhere((_, account) => account.user.id == user.id);
     _setCurrentUser(null);
   }
 

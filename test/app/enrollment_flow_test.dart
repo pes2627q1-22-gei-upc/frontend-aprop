@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../features/activities/fake_enrollment_repository.dart';
 import '../features/auth/fake_auth_repository.dart';
+import 'app_navigation.dart';
 
 void main() {
   late DemoAuthRepository auth;
@@ -36,51 +37,84 @@ void main() {
     await tester.pumpWidget(
       APropApp(
         authRepository: auth,
+        activityClock: () => DateTime(2026, 9, 26, 9),
         enrollmentRepository: useDemoEnrollment ? null : enrollments,
       ),
     );
     await tester.pumpAndSettle();
+    await openMapTab(tester);
+    // Des de la #274 no hi ha llista: la targeta del marcador té el mateix
+    // botó per apuntar-se.
+    await tapMarker(tester, 'demo-jazz');
   }
 
-  testWidgets('List enrollment waits for confirmation and stays on the list', (
+  testWidgets(
+    'List enrollment waits for confirmation; unenrolling can be undone',
+    (tester) async {
+      final confirmation = Completer<void>();
+      enrollments.onEnroll = (_, _) => confirmation.future;
+      await pumpApp(tester);
+      await tester.tap(cardLabel('demo-jazz', 'M’hi apunto'));
+      await tester.pump();
+      expect(cardLabel('demo-jazz', 'Apuntant…'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Activitat'), findsNothing);
+      await tester.tap(cardLabel('demo-jazz', 'Apuntant…'));
+      await tester.pump();
+      expect(enrollments.enrolledRequests, ['demo-laiasoler/demo-jazz']);
+      confirmation.complete();
+      await tester.pumpAndSettle();
+      expect(cardLabel('demo-jazz', 'Apuntat'), findsOneWidget);
+      expect(cardLabel('demo-jazz', 'M’hi apunto'), findsNothing);
+
+      // A la llista no es pregunta: el pla marxa, i «Desfer» el recupera sense
+      // haver dit res al servidor.
+      await tester.tap(cardLabel('demo-jazz', 'Desapunta’m'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vols desapuntar-te?'), findsNothing);
+      expect(find.text('T’has desapuntat de «Jazz al parc».'), findsOneWidget);
+      expect(cardLabel('demo-jazz', 'M’hi apunto'), findsOneWidget);
+      await tester.tap(find.text('Desfer'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Activitat'), findsNothing);
+      expect(cardLabel('demo-jazz', 'Apuntat'), findsOneWidget);
+      expect(enrollments.enrolledRequests, hasLength(1));
+      expect(enrollments.unenrolledRequests, isEmpty);
+      await tester.tap(find.text('Jazz al parc'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Activitat'), findsOneWidget);
+      // A la fitxa, «Apuntat» al costat del títol i el botó per desapuntar-se.
+      expect(find.text('Apuntat'), findsOneWidget);
+      expect(
+        find.widgetWithText(OutlinedButton, 'Desapunta’m'),
+        findsOneWidget,
+      );
+      expect(find.text('Aquest pla ja és a la teva agenda.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Without «Desfer», the list unenrolls after the delay', (
     tester,
   ) async {
-    final confirmation = Completer<void>();
-    enrollments.onEnroll = (_, _) => confirmation.future;
+    enrollments.emit('demo-laiasoler', {'demo-jazz'});
     await pumpApp(tester);
-    await tester.tap(cardLabel('demo-jazz', 'M’hi apunto'));
-    await tester.pump();
-    expect(cardLabel('demo-jazz', 'Apuntant…'), findsOneWidget);
-    expect(find.widgetWithText(AppBar, 'Activitat'), findsNothing);
-    await tester.tap(cardLabel('demo-jazz', 'Apuntant…'));
-    await tester.pump();
-    expect(enrollments.enrolledRequests, ['demo-laiasoler/demo-jazz']);
-    confirmation.complete();
-    await tester.pumpAndSettle();
     expect(cardLabel('demo-jazz', 'Apuntat'), findsOneWidget);
-    expect(cardLabel('demo-jazz', 'M’hi apunto'), findsNothing);
 
-    // Un toc sense voler a «Apuntat» només pregunta: el pla es manté.
-    await tester.tap(cardLabel('demo-jazz', 'Apuntat'));
-    await tester.pumpAndSettle();
-    expect(find.text('Vols desapuntar-te?'), findsOneWidget);
-    await tester.tap(find.text('Mantén el pla'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Activitat'), findsNothing);
-    expect(cardLabel('demo-jazz', 'Apuntat'), findsOneWidget);
-    expect(enrollments.enrolledRequests, hasLength(1));
+    await tester.tap(cardLabel('demo-jazz', 'Desapunta’m'));
+    await tester.pump();
+    expect(cardLabel('demo-jazz', 'M’hi apunto'), findsOneWidget);
     expect(enrollments.unenrolledRequests, isEmpty);
-    await tester.tap(find.text('Jazz al parc'));
+
+    // «Desfer» goes away before the removal is sent.
+    for (var i = 0; i < 49; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Desfer'), findsNothing);
+    expect(enrollments.unenrolledRequests, isEmpty);
+
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Activitat'), findsOneWidget);
-    expect(find.text('Apuntat'), findsOneWidget);
-    expect(
-      find.text(
-        'Aquest pla ja és a la teva agenda. Toca «Apuntat» si vols '
-        'desapuntar-te.',
-      ),
-      findsOneWidget,
-    );
+    expect(enrollments.unenrolledRequests, ['demo-laiasoler/demo-jazz']);
+    expect(cardLabel('demo-jazz', 'M’hi apunto'), findsOneWidget);
   });
 
   testWidgets('Detail enrollment is reflected in the list when returning', (
@@ -156,6 +190,10 @@ void main() {
     );
     await auth.checkEmailVerified();
     await tester.pumpAndSettle();
+    await openMapTab(tester);
+    // Des de la #274 no hi ha llista: la targeta del marcador té el mateix
+    // botó per apuntar-se.
+    await tapMarker(tester, 'demo-jazz');
     expect(cardLabel('demo-jazz', 'M’hi apunto'), findsOneWidget);
     expect(cardLabel('demo-jazz', 'Apuntat'), findsNothing);
 
@@ -163,6 +201,10 @@ void main() {
     await tester.pumpAndSettle();
     await auth.signIn(usernameOrEmail: 'laiasoler', password: 'Aprop2026!');
     await tester.pumpAndSettle();
+    await openMapTab(tester);
+    // Des de la #274 no hi ha llista: la targeta del marcador té el mateix
+    // botó per apuntar-se.
+    await tapMarker(tester, 'demo-jazz');
     expect(cardLabel('demo-jazz', 'Apuntat'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -186,10 +228,15 @@ void main() {
       await tester.pumpWidget(
         APropApp(
           authRepository: FakeAuthRepository()..signedInUser = signedIn,
+          activityClock: () => DateTime(2026, 9, 26, 9),
           enrollmentRepository: enrollments,
         ),
       );
       await tester.pumpAndSettle();
+      await openMapTab(tester);
+      // Des de la #274 no hi ha llista: la targeta del marcador té el mateix
+      // botó per apuntar-se.
+      await tapMarker(tester, 'demo-jazz');
     }
 
     testWidgets(
@@ -241,6 +288,10 @@ void main() {
       await tester.pumpAndSettle();
       confirmation.complete();
       await tester.pumpAndSettle();
+      await openMapTab(tester);
+      // Des de la #274 no hi ha llista: la targeta del marcador té el mateix
+      // botó per apuntar-se.
+      await tapMarker(tester, 'demo-jazz');
       expect(cardLabel('demo-jazz', 'Apuntat'), findsNothing);
       expect(cardLabel('demo-jazz', 'M’hi apunto'), findsOneWidget);
       expect(

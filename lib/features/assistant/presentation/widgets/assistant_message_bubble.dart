@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/locale_controller.dart';
 import '../../../activities/models/activity.dart';
-import '../../../activities/presentation/widgets/activity_card.dart';
 import '../../models/assistant_message.dart';
+import 'assistant_activity_tile.dart';
+import 'assistant_markdown_text.dart';
 
 class AssistantMessageBubble extends StatelessWidget {
   const AssistantMessageBubble({
@@ -10,11 +12,19 @@ class AssistantMessageBubble extends StatelessWidget {
     required this.message,
     required this.onActivitySelected,
     this.participationActionBuilder,
+    this.rating,
+    this.onRate,
+    this.onOpenScreen,
   });
 
   final AssistantMessage message;
   final ValueChanged<String> onActivitySelected;
   final Widget Function(Activity activity)? participationActionBuilder;
+
+  /// Selected rating (true = useful). [onRate] null hides the thumbs.
+  final bool? rating;
+  final ValueChanged<bool>? onRate;
+  final ValueChanged<AssistantScreenTarget>? onOpenScreen;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +35,9 @@ class AssistantMessageBubble extends StatelessWidget {
       message: message,
       onActivitySelected: onActivitySelected,
       participationActionBuilder: participationActionBuilder,
+      rating: rating,
+      onRate: onRate,
+      onOpenScreen: onOpenScreen,
     );
   }
 }
@@ -47,6 +60,7 @@ class _UserBubble extends StatelessWidget {
           padding: const EdgeInsets.only(left: 32),
           child: Semantics(
             container: true,
+            label: context.l10n.assistantYou,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: colors.primary,
@@ -65,27 +79,6 @@ class _UserBubble extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.person_outline,
-                          size: 16,
-                          color: colors.onPrimary,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Tu',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colors.onPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
                     Text(
                       message.text,
                       style: theme.textTheme.bodyLarge?.copyWith(
@@ -108,16 +101,23 @@ class _AssistantBubble extends StatelessWidget {
     required this.message,
     required this.onActivitySelected,
     this.participationActionBuilder,
+    this.rating,
+    this.onRate,
+    this.onOpenScreen,
   });
 
   final AssistantMessage message;
   final ValueChanged<String> onActivitySelected;
   final Widget Function(Activity activity)? participationActionBuilder;
+  final bool? rating;
+  final ValueChanged<bool>? onRate;
+  final ValueChanged<AssistantScreenTarget>? onOpenScreen;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final action = message.action;
     final interpretation = message.interpretation;
 
     return Align(
@@ -129,6 +129,7 @@ class _AssistantBubble extends StatelessWidget {
           children: [
             Semantics(
               container: true,
+              label: context.l10n.assistantTitle,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: colors.surface,
@@ -145,27 +146,7 @@ class _AssistantBubble extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.smart_toy_outlined,
-                            size: 18,
-                            color: colors.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Assistent',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                       if (interpretation != null && interpretation.hasAny) ...[
-                        const SizedBox(height: 10),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -173,25 +154,31 @@ class _AssistantBubble extends StatelessWidget {
                             if (interpretation.category != null)
                               _InterpretationChip(
                                 icon: Icons.category_outlined,
-                                label: 'Tipus: ${interpretation.category}',
+                                label: context.l10n.assistantChipType(
+                                  interpretation.category!,
+                                ),
                               ),
                             if (interpretation.municipality != null)
                               _InterpretationChip(
                                 icon: Icons.location_on_outlined,
-                                label:
-                                    'Municipi: ${interpretation.municipality}',
+                                label: context.l10n.assistantChipMunicipality(
+                                  interpretation.municipality!,
+                                ),
                               ),
                             if (interpretation.dateRange != null)
                               _InterpretationChip(
                                 icon: Icons.date_range_outlined,
-                                label: 'Dates: ${interpretation.dateRange}',
+                                label: context.l10n.assistantChipDates(
+                                  interpretation.dateRange!,
+                                ),
                               ),
                           ],
                         ),
                       ],
-                      const SizedBox(height: 8),
-                      Text(
-                        message.text,
+                      if (interpretation != null && interpretation.hasAny)
+                        const SizedBox(height: 8),
+                      AssistantMarkdownText(
+                        text: message.text,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: colors.onSurface,
                         ),
@@ -202,14 +189,56 @@ class _AssistantBubble extends StatelessWidget {
               ),
             ),
             for (final activity in message.recommendedActivities) ...[
-              const SizedBox(height: 12),
-              ActivityCard(
+              const SizedBox(height: 8),
+              AssistantActivityTile(
                 key: ValueKey('assistant-card-${message.id}-${activity.id}'),
                 activity: activity,
                 onTap: () => onActivitySelected(activity.id),
                 participationAction: participationActionBuilder?.call(activity),
               ),
             ],
+            if (action != null && onOpenScreen != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Semantics(
+                    button: true,
+                    label: _screenLabel(context, action),
+                    excludeSemantics: true,
+                    child: FilledButton.tonalIcon(
+                      key: ValueKey('assistant-action-${message.id}'),
+                      onPressed: () => onOpenScreen!(action),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      icon: const Icon(Icons.open_in_new, size: 18),
+                      label: Text(_screenLabel(context, action)),
+                    ),
+                  ),
+                ),
+              ),
+            if (onRate != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _ThumbButton(
+                      key: ValueKey('assistant-thumb-up-${message.id}'),
+                      helpful: true,
+                      selected: rating == true,
+                      onPressed: () => onRate!(true),
+                    ),
+                    _ThumbButton(
+                      key: ValueKey('assistant-thumb-down-${message.id}'),
+                      helpful: false,
+                      selected: rating == false,
+                      onPressed: () => onRate!(false),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -251,6 +280,70 @@ class _InterpretationChip extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+String _screenLabel(BuildContext context, AssistantScreenTarget target) =>
+    switch (target) {
+      AssistantScreenTarget.home => context.l10n.assistantOpenHome,
+      AssistantScreenTarget.agenda => context.l10n.assistantOpenAgenda,
+      AssistantScreenTarget.discover => context.l10n.assistantOpenDiscover,
+      AssistantScreenTarget.notifications =>
+        context.l10n.assistantOpenNotifications,
+      AssistantScreenTarget.profile => context.l10n.assistantOpenProfile,
+      AssistantScreenTarget.settings => context.l10n.assistantOpenSettings,
+      AssistantScreenTarget.interestTest =>
+        context.l10n.assistantOpenInterestTest,
+    };
+
+/// Thumb with a 48x48 target. The selected state changes the icon (filled vs
+/// outlined) and a tonal background, not only the colour.
+class _ThumbButton extends StatelessWidget {
+  const _ThumbButton({
+    super.key,
+    required this.helpful,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final bool helpful;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = helpful
+        ? context.l10n.assistantHelpful
+        : context.l10n.assistantNotHelpful;
+    final icon = helpful
+        ? (selected ? Icons.thumb_up : Icons.thumb_up_outlined)
+        : (selected ? Icons.thumb_down : Icons.thumb_down_outlined);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      value: selected ? context.l10n.selected : null,
+      excludeSemantics: true,
+      child: IconButton.filledTonal(
+        tooltip: label,
+        isSelected: selected,
+        onPressed: onPressed,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        style: selected
+            ? null
+            : IconButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
+              ),
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(icon, key: ValueKey(icon)),
         ),
       ),
     );

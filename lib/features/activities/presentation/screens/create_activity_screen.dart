@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../../models/activity_category.dart';
+import '../../models/activity_category_labels.dart';
 import '../../models/activity_options.dart';
 import '../../repositories/activity_category_repository.dart';
 import '../../repositories/activity_repository.dart';
 import '../../repositories/location_repository.dart';
 import '../formatters/activity_date_formatter.dart';
+import '../view_models/create_activity_view_model.dart';
 import '../widgets/activity_badges.dart';
 import '../widgets/location_picker_map.dart';
-import '../view_models/create_activity_view_model.dart';
 import '../widgets/start_date_time_sheet.dart';
 
 /// Formulari per publicar una activitat no oficial (Taiga #31).
@@ -24,6 +26,7 @@ class CreateActivityScreen extends StatefulWidget {
     required this.onCreated,
     this.categoryRepository,
     this.now = DateTime.now,
+    this.activity,
   });
 
   final ActivityRepository repository;
@@ -33,9 +36,12 @@ class CreateActivityScreen extends StatefulWidget {
   final LocationRepository locationRepository;
   final ActivityCreator creator;
 
-  /// Rep l'activitat publicada. Qui obre la pantalla decideix què es mostra
-  /// després (la fitxa de l'activitat nova).
+  /// Rep l'activitat publicada o desada. Qui obre la pantalla decideix què es
+  /// mostra després (la fitxa de l'activitat).
   final ValueChanged<Activity> onCreated;
+
+  /// L'activitat que s'edita. Si és nul, se'n crea una de nova.
+  final Activity? activity;
 
   /// Rellotge per validar la data d'inici; les proves el fixen.
   final DateTime Function() now;
@@ -45,11 +51,28 @@ class CreateActivityScreen extends StatefulWidget {
 }
 
 class _CreateActivityScreenState extends State<CreateActivityScreen> {
-  final _titleController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _municipalityController = TextEditingController();
-  final _directionsController = TextEditingController();
-  final _priceController = TextEditingController();
+  // En editar, els camps comencen amb el que ja tenia l'activitat.
+  late final _titleController = TextEditingController(
+    text: widget.activity?.title,
+  );
+  late final _descriptionController = TextEditingController(
+    text: widget.activity?.description,
+  );
+  late final _municipalityController = TextEditingController(
+    text: widget.activity?.municipality,
+  );
+  late final _directionsController = TextEditingController(
+    text: widget.activity?.directions,
+  );
+  late final _scheduleNoteController = TextEditingController(
+    text: _viewModel.initialScheduleNote,
+  );
+  late final _onlineUrlController = TextEditingController(
+    text: widget.activity?.onlineUrl,
+  );
+  late final _priceController = TextEditingController(
+    text: _priceText(widget.activity?.price),
+  );
   late final CreateActivityViewModel _viewModel;
 
   @override
@@ -61,7 +84,16 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       creator: widget.creator,
       categoryRepository: widget.categoryRepository,
       now: widget.now,
+      editing: widget.activity,
     )..loadCategories();
+  }
+
+  /// Preu per al camp: buit si és gratuïta o no se sap, i amb coma decimal.
+  static String _priceText(double? price) {
+    if (price == null || price == 0) return '';
+    return price == price.roundToDouble()
+        ? '${price.round()}'
+        : price.toStringAsFixed(2).replaceAll('.', ',');
   }
 
   @override
@@ -72,6 +104,8 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     _municipalityController.dispose();
     _directionsController.dispose();
     _priceController.dispose();
+    _scheduleNoteController.dispose();
+    _onlineUrlController.dispose();
     super.dispose();
   }
 
@@ -91,14 +125,31 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     if (startsAt != null) _viewModel.setStartsAt(startsAt);
   }
 
+  Future<void> _pickEndsAt() async {
+    final startsAt = _viewModel.startsAt;
+    if (startsAt == null) return;
+    FocusScope.of(context).unfocus();
+
+    final endsAt = _viewModel.endsAt;
+    final picked = await showEndDateTimeSheet(
+      context,
+      // Per defecte, dues hores després de l'inici.
+      initial: endsAt != null && endsAt.isAfter(startsAt)
+          ? endsAt
+          : startsAt.add(const Duration(hours: 2)),
+      startsAt: startsAt,
+    );
+    if (picked != null) _viewModel.setEndsAt(picked);
+  }
+
   String _locationCaption() {
     if (_viewModel.location == null) {
-      return 'Escriu el municipi o toca el mapa per marcar el lloc.';
+      return context.l10n.createLocationEmpty;
     }
     if (_viewModel.isLocationApproximate) {
-      return 'Marcador al centre del municipi: toca el lloc exacte.';
+      return context.l10n.createLocationApproximate;
     }
-    return 'Lloc marcat. Pots tornar a tocar el mapa per canviar-lo.';
+    return context.l10n.createLocationMarked;
   }
 
   Future<void> _publish() async {
@@ -110,6 +161,8 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       municipality: _municipalityController.text,
       directions: _directionsController.text,
       price: _priceController.text,
+      scheduleNote: _scheduleNoteController.text,
+      onlineUrl: _onlineUrlController.text,
     );
     if (activity != null && mounted) widget.onCreated(activity);
   }
@@ -120,7 +173,13 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Crea una activitat')),
+      appBar: AppBar(
+        title: Text(
+          _viewModel.isEditing
+              ? context.l10n.createTitleEdit
+              : context.l10n.createTitleNew,
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: ListenableBuilder(
@@ -128,6 +187,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
           builder: (context, child) {
             final errorMessage = _viewModel.errorMessage;
             final startsAt = _viewModel.startsAt;
+            final endsAt = _viewModel.endsAt;
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -145,7 +205,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   onChanged: (_) =>
                       _viewModel.onFieldChanged(CreateActivityField.title),
                   decoration: InputDecoration(
-                    labelText: 'Títol',
+                    labelText: context.l10n.createFieldTitle,
                     errorText: _viewModel.fieldError(CreateActivityField.title),
                   ),
                 ),
@@ -160,7 +220,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     CreateActivityField.description,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Descripció',
+                    labelText: context.l10n.createFieldDescription,
                     alignLabelWithHint: true,
                     errorText: _viewModel.fieldError(
                       CreateActivityField.description,
@@ -168,10 +228,19 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Categoria', style: theme.textTheme.titleMedium),
+                Text(
+                  context.l10n.createFieldCategories,
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(
+                  context.l10n.createCategoriesHint(maxActivityCategories),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 if (_viewModel.isLoadingCategories)
-                  const SizedBox(
+                  SizedBox(
                     height: 48,
                     child: Align(
                       alignment: Alignment.centerLeft,
@@ -179,7 +248,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                         dimension: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          semanticsLabel: 'Carregant les categories',
+                          semanticsLabel: context.l10n.createCategoriesLoading,
                         ),
                       ),
                     ),
@@ -197,15 +266,15 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                       ),
                       TextButton(
                         onPressed: _viewModel.loadCategories,
-                        child: const Text('Tornar-ho a provar'),
+                        child: Text(context.l10n.retry),
                       ),
                     ],
                   )
                 else
                   _CategorySelector(
                     categories: _viewModel.categories,
-                    selected: _viewModel.category,
-                    onSelected: _viewModel.setCategory,
+                    selected: _viewModel.selectedCategories,
+                    onSelected: _viewModel.toggleCategory,
                   ),
                 if (_viewModel.fieldError(CreateActivityField.category)
                     case final categoryError?) ...[
@@ -223,7 +292,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   borderRadius: BorderRadius.circular(14),
                   child: InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Data i hora d’inici',
+                      labelText: context.l10n.createFieldStart,
                       prefixIcon: const Icon(Icons.calendar_month_outlined),
                       errorText: _viewModel.fieldError(
                         CreateActivityField.startsAt,
@@ -231,7 +300,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     ),
                     child: Text(
                       startsAt == null
-                          ? 'Tria la data i l’hora'
+                          ? context.l10n.createPickStart
                           : formatActivitySchedule(startsAt, includeDate: true),
                       style: startsAt == null
                           ? TextStyle(color: colors.onSurfaceVariant)
@@ -240,20 +309,62 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                InkWell(
+                  onTap: startsAt == null ? null : _pickEndsAt,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: context.l10n.createFieldEnd,
+                      prefixIcon: const Icon(Icons.event_available_outlined),
+                      suffixIcon: endsAt == null
+                          ? null
+                          : IconButton(
+                              onPressed: () => _viewModel.setEndsAt(null),
+                              tooltip: context.l10n.createRemoveEnd,
+                              icon: const Icon(Icons.close),
+                            ),
+                      enabled: startsAt != null,
+                      errorText: _viewModel.fieldError(
+                        CreateActivityField.endsAt,
+                      ),
+                    ),
+                    child: Text(
+                      switch ((startsAt, endsAt)) {
+                        (null, _) => context.l10n.createPickStartFirst,
+                        (_, null) => context.l10n.createNoEnd,
+                        (_, final endsAt?) => formatActivitySchedule(
+                          endsAt,
+                          includeDate: true,
+                        ),
+                      },
+                      style: endsAt == null
+                          ? TextStyle(color: colors.onSurfaceVariant)
+                          : null,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _scheduleNoteController,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  maxLength: maxActivityScheduleNoteLength,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.createScheduleNoteLabel,
+                    prefixIcon: const Icon(Icons.schedule),
+                    hintText: context.l10n.createScheduleNoteHint,
+                    helperText: context.l10n.createScheduleNoteHelper,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: _municipalityController,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  onChanged: (text) {
-                    _viewModel.onFieldChanged(CreateActivityField.municipality);
-                    _viewModel.locateMunicipality(text);
-                  },
+                  onChanged: _viewModel.locateMunicipality,
                   decoration: InputDecoration(
-                    labelText: 'Municipi',
+                    labelText: context.l10n.createFieldMunicipality,
                     prefixIcon: const Icon(Icons.location_on_outlined),
-                    errorText: _viewModel.fieldError(
-                      CreateActivityField.municipality,
-                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -264,10 +375,10 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   minLines: 1,
                   maxLines: 3,
                   maxLength: maxActivityDirectionsLength,
-                  decoration: const InputDecoration(
-                    labelText: 'Indicacions (opcional)',
-                    prefixIcon: Icon(Icons.signpost_outlined),
-                    hintText: 'Per exemple: entrada pel pati, 2n pis',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.createFieldDirections,
+                    prefixIcon: const Icon(Icons.signpost_outlined),
+                    hintText: context.l10n.createDirectionsHint,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -294,12 +405,68 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                   onChanged: (_) =>
                       _viewModel.onFieldChanged(CreateActivityField.price),
                   decoration: InputDecoration(
-                    labelText: 'Preu (opcional)',
+                    labelText: context.l10n.createFieldPrice,
                     prefixIcon: const Icon(Icons.sell_outlined),
                     suffixText: '€',
-                    helperText: 'Deixa-ho buit si és gratuïta.',
+                    helperText: _viewModel.hasUnknownPrice
+                        ? context.l10n.createPriceHelperUnknown
+                        : context.l10n.createPriceHelper,
                     errorText: _viewModel.fieldError(CreateActivityField.price),
                   ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.createModality,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<ActivityModality>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: ActivityModality.inPerson,
+                      label: Text(context.l10n.modalityInPerson),
+                    ),
+                    ButtonSegment(
+                      value: ActivityModality.online,
+                      label: Text(context.l10n.modalityOnline),
+                    ),
+                    ButtonSegment(
+                      value: ActivityModality.mixed,
+                      label: Text(context.l10n.createModalityBoth),
+                      tooltip: context.l10n.modalityMixed,
+                    ),
+                  ],
+                  selected: {_viewModel.modality},
+                  onSelectionChanged: (selection) =>
+                      _viewModel.setModality(selection.single),
+                ),
+                if (_viewModel.modality != ActivityModality.inPerson) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _onlineUrlController,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    onChanged: (_) => _viewModel.onFieldChanged(
+                      CreateActivityField.onlineUrl,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.createOnlineUrlLabel,
+                      prefixIcon: const Icon(Icons.link),
+                      hintText: 'https://',
+                      errorText: _viewModel.fieldError(
+                        CreateActivityField.onlineUrl,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.l10n.actPermanent),
+                  subtitle: Text(context.l10n.createPermanentHint),
+                  value: _viewModel.isPermanent,
+                  onChanged: _viewModel.setPermanent,
                 ),
                 const SizedBox(height: 24),
                 if (errorMessage != null) ...[
@@ -318,14 +485,18 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                     minimumSize: const Size.fromHeight(52),
                   ),
                   child: _viewModel.isPublishing
-                      ? const SizedBox.square(
+                      ? SizedBox.square(
                           dimension: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            semanticsLabel: 'Publicant',
+                            semanticsLabel: context.l10n.createPublishing,
                           ),
                         )
-                      : const Text('Publica'),
+                      : Text(
+                          _viewModel.isEditing
+                              ? context.l10n.createSaveChanges
+                              : context.l10n.createPublish,
+                        ),
                 ),
               ],
             );
@@ -337,16 +508,17 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
 }
 
 const _categoryIcons = {
-  'Música': Icons.music_note_outlined,
-  'Teatre': Icons.theater_comedy_outlined,
-  'Exposicions': Icons.palette_outlined,
+  'musica': Icons.music_note_outlined,
+  'teatre': Icons.theater_comedy_outlined,
+  'exposicions': Icons.palette_outlined,
 };
 
 IconData _categoryIcon(String category) =>
-    _categoryIcons[category] ?? Icons.local_activity_outlined;
+    _categoryIcons[canonicalActivityCategoryKey(category)] ??
+    Icons.local_activity_outlined;
 
 /// Fila horitzontal de categories que es pot desplaçar. Cada una té els
-/// colors de la seva insígnia; només se'n pot triar una.
+/// colors de la seva insígnia; se'n poden triar fins a [maxActivityCategories].
 class _CategorySelector extends StatelessWidget {
   const _CategorySelector({
     required this.categories,
@@ -356,13 +528,14 @@ class _CategorySelector extends StatelessWidget {
 
   final List<ActivityCategory> categories;
 
-  /// `ActivityCategory.value` de la triada.
-  final String? selected;
+  /// `ActivityCategory.value` de les triades.
+  final List<String> selected;
   final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final languageCode = context.l10n.localeName;
 
     return SizedBox(
       height: 48,
@@ -372,11 +545,15 @@ class _CategorySelector extends StatelessWidget {
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final category = categories[index];
+          final label = localizeActivityCategory(
+            category.label,
+            languageCode: languageCode,
+          );
           return _CategoryPill(
-            label: category.label,
+            label: label,
             icon: _categoryIcon(category.label),
             colors: ActivityCategoryBadge.colorsFor(category.label, colors),
-            isSelected: selected == category.value,
+            isSelected: selected.contains(category.value),
             onTap: () => onSelected(category.value),
           );
         },
@@ -475,7 +652,7 @@ class _CoverImage extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Imatge de portada. Canvia la imatge',
+      label: context.l10n.createCoverSemantics,
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => _change(context),
@@ -499,7 +676,7 @@ class _CoverImage extends StatelessWidget {
                   bottom: 12,
                   child: IconButton.filled(
                     onPressed: () => _change(context),
-                    tooltip: 'Canvia la imatge',
+                    tooltip: context.l10n.createChangeImage,
                     icon: const Icon(Icons.edit_outlined),
                     style: IconButton.styleFrom(
                       backgroundColor: colors.surface,
@@ -536,7 +713,7 @@ class _CoverImageSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Imatge de portada',
+              context.l10n.createCoverTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -544,12 +721,12 @@ class _CoverImageSheet extends StatelessWidget {
             const SizedBox(height: 16),
             // Preparat per a la tasca #94: de moment no es pot pujar.
             Tooltip(
-              message: 'Pujar fotos estarà disponible properament',
+              message: context.l10n.createUploadSoonTooltip,
               child: OutlinedButton.icon(
                 onPressed: null,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
                 // TODO(DP-019): activar amb la tasca #94.
-                label: const Text('Puja una foto (properament)'),
+                label: Text(context.l10n.createUploadSoon),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),
@@ -557,7 +734,7 @@ class _CoverImageSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'O tria una de les nostres',
+              context.l10n.createOrPickOurs,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -569,7 +746,7 @@ class _CoverImageSheet extends StatelessWidget {
               children: [
                 for (final (index, asset) in activityImageTemplates.indexed)
                   _ImageOption(
-                    label: 'Imatge ${index + 1}',
+                    label: context.l10n.createImageOption(index + 1),
                     isSelected: selected == asset,
                     onTap: () => Navigator.of(context).pop(asset),
                     child: Image.asset(asset, fit: BoxFit.cover),

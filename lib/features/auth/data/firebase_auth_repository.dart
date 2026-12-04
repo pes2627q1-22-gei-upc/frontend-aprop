@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/l10n/locale_controller.dart';
+import '../../../core/l10n/pending_language.dart';
 import '../models/app_user.dart';
 import '../models/auth_failure.dart';
 import '../models/user_profile.dart';
@@ -28,8 +30,9 @@ class FirebaseAuthRepository implements AuthRepository {
        _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
        _preferences = preferences ?? SharedPreferencesAsync();
 
-  /// Idioma dels correus que envia Firebase (verificació del compte).
-  static const _emailLanguage = 'ca';
+  /// Idioma dels correus que envia Firebase (verificació del compte i
+  /// restabliment de la contrasenya): el de l'app en aquell moment.
+  static String get _emailLanguage => LocaleController.active.languageCode;
 
   final UserSyncRepository _userSync;
   final FirebaseAuth _auth;
@@ -117,7 +120,13 @@ class FirebaseAuthRepository implements AuthRepository {
     await _ignoreFailure(() => user.updateDisplayName('$firstName $lastName'));
     await _ignoreFailure(() async {
       try {
-        await _syncUsername(user.uid, username);
+        final profile = await _syncUsername(user.uid, username);
+        if (profile.created) {
+          // TODO(DP-079): new accounts default to 'ca' on the backend; push
+          // the locally selected language immediately after creation. If it
+          // fails, it stays pending and is retried on the next sign-in.
+          await _ignoreFailure(() => _pushInitialLanguage(user.uid));
+        }
         await _saveName(user.uid, '$firstName $lastName');
       } on AuthFailure catch (failure) {
         if (failure != AuthFailure.usernameAlreadyInUse) rethrow;
@@ -176,6 +185,9 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> chooseUsername(String username) async {
     final user = _requireCurrentUser();
     final profile = await _syncUsername(user.uid, username);
+    if (profile.created) {
+      await _ignoreFailure(() => _pushInitialLanguage(user.uid));
+    }
     // Primer accés amb Google (o nom rebutjat en registrar-se): el backend
     // encara no té el nom, i el de Firebase és el bo.
     if (profile.name.isEmpty) {
@@ -189,39 +201,18 @@ class FirebaseAuthRepository implements AuthRepository {
     return _run(() => _sendEmailVerification(_requireCurrentUser()));
   }
 
-  /// Els enllaços dels correus porten una clau d'API antiga que ja no és
-  /// vàlida, i la pàgina de Firebase que els obre falla («ha caducat»). Amb
-  /// l'enllaç enganxat a l'app, el codi es confirma amb la clau de l'app.
-  // TODO(DP-031): sobrarà si Firebase torna a associar una clau vàlida als
-  // correus.
   @override
-  Future<void> verifyEmailWithLink(String link) async {
-    final code = verificationCodeFromLink(link);
-    if (code == null) throw AuthFailure.invalidVerificationLink;
-
-    await _run(() => _auth.applyActionCode(code));
-    await _run(_requireCurrentUser().reload);
-
-    // Un enllaç d'un altre compte s'aplica a aquell compte, no a aquest.
-    if (!(_auth.currentUser?.emailVerified ?? false)) {
-      throw AuthFailure.invalidVerificationLink;
-    }
-    _localChanges.add(null);
-  }
-
-  @override
-  Future<void> confirmEmailVerification(String code) async {
-    await _run(() => _auth.applyActionCode(code));
-
-    // Si aquesta web ja tenia la sessió del compte, entra sense més passos.
-    final user = _auth.currentUser;
-    if (user == null) return;
+  Future<void> sendPasswordResetEmail(String email) async {
     try {
-      await user.reload();
-      _localChanges.add(null);
-    } catch (error) {
-      // El correu ja està verificat: l'app ho veurà en tornar-ho a consultar.
-      debugPrint("Auth: no s'ha pogut actualitzar la sessió: $error");
+      await _run(() async {
+        await _auth.setLanguageCode(_emailLanguage);
+        await _auth.sendPasswordResetEmail(email: email);
+      });
+    } on FirebaseAuthException catch (e) {
+      // Sense compte amb aquest correu, com si s'hagués enviat: no es pot
+      // revelar quins correus estan registrats.
+      if (e.code == 'user-not-found') return;
+      rethrow;
     }
   }
 
@@ -239,6 +230,14 @@ class FirebaseAuthRepository implements AuthRepository {
   /// Firebase el renova sol quan està a punt de caducar (dura una hora).
   @override
   Future<String?> currentIdToken() async => _auth.currentUser?.getIdToken();
+
+  @override
+  Future<void> deleteAccount() async {
+    final deletedByServer = await _userSync.deleteAccount();
+    // Sense backend, el compte de Firebase s'esborra des d'aquí.
+    if (!deletedByServer) await _auth.currentUser?.delete();
+    await signOut();
+  }
 
   @override
   Future<void> signOut() async {
@@ -336,6 +335,15 @@ class FirebaseAuthRepository implements AuthRepository {
       throw StateError('El backend no ha retornat cap usuari.');
     }
     return _remember(uid, profile);
+  }
+
+  /// Conserva la tria per compte fins que el servidor accepti el canvi.
+  Future<void> _pushInitialLanguage(String uid) async {
+    final language = _emailLanguage;
+    final pending = PendingLanguage();
+    await pending.save(uid, language);
+    await _userSync.updateLanguage(language);
+    await pending.clearIfMatches(uid, language);
   }
 
   /// Desa el nom i cognoms al backend (`PATCH /users/me`).

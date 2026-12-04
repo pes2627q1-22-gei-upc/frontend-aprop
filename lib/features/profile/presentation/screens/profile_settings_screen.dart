@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/locale_controller.dart';
 import '../../../auth/models/app_user.dart';
 import '../../models/profile_settings.dart';
 import '../../repositories/profile_settings_repository.dart';
+import '../../repositories/user_blocking_repository.dart';
 import '../view_models/profile_settings_view_model.dart';
 import '../widgets/settings_group.dart';
+import '../widgets/settings_preference_tile.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({
@@ -13,11 +16,25 @@ class ProfileSettingsScreen extends StatefulWidget {
     required this.repository,
     required this.onSignOut,
     required this.onBack,
+    this.onOpenInterestTest,
+    this.onDeleteAccount,
+    this.localeController,
+    this.blockingRepository,
+    this.onOpenBlockedUsers,
   });
   final AppUser user;
   final ProfileSettingsRepository repository;
   final Future<void> Function() onSignOut;
   final VoidCallback onBack;
+  final VoidCallback? onOpenInterestTest;
+  final UserBlockingRepository? blockingRepository;
+  final VoidCallback? onOpenBlockedUsers;
+
+  /// Esborra el compte (#10). Sense, «Eliminar compte» queda pendent.
+  final Future<void> Function()? onDeleteAccount;
+
+  /// Defaults to the app's [LocaleScope] controller.
+  final LocaleController? localeController;
 
   @override
   State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
@@ -30,7 +47,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     _viewModel = ProfileSettingsViewModel(
       userId: widget.user.id,
       repository: widget.repository,
+      blockingRepository: widget.blockingRepository,
       onSignOut: widget.onSignOut,
+      onDeleteAccount: widget.onDeleteAccount,
+      localeController: widget.localeController ?? LocaleScope.maybeOf(context),
     )..load();
   }
 
@@ -44,7 +64,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   void didUpdateWidget(covariant ProfileSettingsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.user.id != widget.user.id ||
-        oldWidget.repository != widget.repository) {
+        oldWidget.repository != widget.repository ||
+        oldWidget.blockingRepository != widget.blockingRepository) {
       _viewModel.dispose();
       _createViewModel();
     }
@@ -59,10 +80,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Configuració'),
+      title: Text(context.l10n.settingsTitle),
       centerTitle: true,
       leading: IconButton(
-        tooltip: 'Tornar enrere',
+        tooltip: context.l10n.goBack,
         onPressed: widget.onBack,
         icon: const Icon(Icons.arrow_back),
       ),
@@ -84,14 +105,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (model.isLoading)
-                    const LinearProgressIndicator(
-                      semanticsLabel: 'Carregant la configuració',
+                    LinearProgressIndicator(
+                      semanticsLabel: context.l10n.settingsLoading,
                     ),
                   if (model.errorMessage case final error?) ...[
                     Text(error, textAlign: TextAlign.center),
                     TextButton(
                       onPressed: model.load,
-                      child: const Text('Tornar-ho a provar'),
+                      child: Text(context.l10n.retry),
                     ),
                   ],
                   if (model.actionError case final error?)
@@ -107,118 +128,148 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         ),
                       ),
                     ),
-                  if (model.savingPreference != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: const Text('Desant el canvi…'),
-                      ),
-                    ),
                 ],
               ),
               if (settings != null) ...[
-                // TODO(DP-033): Activate language/theme only when they apply to
-                // the whole app. These controls must not pretend to change them.
-                const SettingsGroup(
-                  title: 'PREFERÈNCIES',
+                // TODO(DP-033): Theme stays disabled until dark mode exists.
+                SettingsGroup(
+                  title: context.l10n.settingsGroupPreferences,
                   children: [
-                    _PendingChoiceRow(
-                      title: 'Idioma',
+                    _ChoiceRow(
+                      title: context.l10n.settingsLanguage,
                       icon: Icons.language,
-                      options: ['Català', 'Castellà'],
-                      tooltip: 'Canvi d’idioma disponible properament',
+                      options: [
+                        ('ca', context.l10n.languageNameCa),
+                        ('es', context.l10n.languageNameEs),
+                        ('en', context.l10n.languageNameEn),
+                      ],
+                      selected:
+                          Localizations.maybeLocaleOf(context)?.languageCode ??
+                          'ca',
+                      onChanged: model.hasLocaleController && !model.isBusy
+                          ? (code) => model.changeLanguage(Locale(code))
+                          : null,
                     ),
-                    _PendingChoiceRow(
-                      title: 'Tema',
+                    _ChoiceRow(
+                      title: context.l10n.settingsTheme,
                       icon: Icons.light_mode_outlined,
-                      options: ['Clar', 'Fosc'],
-                      tooltip: 'Tema fosc disponible properament',
+                      options: [
+                        ('light', context.l10n.themeLight),
+                        ('dark', context.l10n.themeDark),
+                      ],
+                      selected: 'light',
+                      tooltip: context.l10n.settingsDarkThemeSoon,
                     ),
                   ],
                 ),
                 SettingsGroup(
-                  title: 'PRIVACITAT',
+                  title: context.l10n.settingsGroupPrivacy,
                   children: [
                     _preference(
                       ProfilePreference.showMyPlans,
                       Icons.visibility_outlined,
-                      'Mostrar els meus plans',
-                      'Els amics veuen a què t’apuntes',
+                      context.l10n.settingsShowMyPlans,
+                      context.l10n.settingsShowMyPlansHint,
                     ),
-                    const PendingSettingsTile(
-                      title: 'Usuaris bloquejats',
-                      icon: Icons.block,
-                    ),
+                    if (widget.onOpenBlockedUsers == null)
+                      PendingSettingsTile(
+                        title: context.l10n.settingsBlockedUsers,
+                        icon: Icons.block,
+                      )
+                    else
+                      ListTile(
+                        key: const ValueKey('settings-blocked-users'),
+                        leading: const SettingsIcon(icon: Icons.block),
+                        title: Text(context.l10n.settingsBlockedUsers),
+                        subtitle: model.blocksError == null
+                            ? null
+                            : Text(model.blocksError!),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (model.blockedUserCount case final count?)
+                              Text('$count'),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.chevron_right),
+                          ],
+                        ),
+                        onTap: model.isBusy ? null : widget.onOpenBlockedUsers,
+                        minVerticalPadding: 12,
+                      ),
                   ],
-                ),
-                SettingsGroup(
-                  title: 'NOTIFICACIONS',
-                  children: [
-                    _preference(
-                      ProfilePreference.reminders,
-                      Icons.notifications_outlined,
-                      'Recordatoris',
-                      'Avisos dels plans de la teva agenda',
-                    ),
-                    _preference(
-                      ProfilePreference.friendActivity,
-                      Icons.people_outline,
-                      'Activitat dels amics',
-                      'Quan un amic s’apunta a un pla',
-                    ),
-                    _preference(
-                      ProfilePreference.recommendations,
-                      Icons.lightbulb_outline,
-                      'Recomanacions',
-                      null,
-                    ),
-                    _preference(
-                      ProfilePreference.friendRequests,
-                      Icons.chat_bubble_outline,
-                      'Sol·licituds d’amistat',
-                      null,
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: EdgeInsets.only(bottom: 16),
-                  child: Text(
-                    model.persistsPreferences
-                        ? 'Els canvis disponibles es desen al teu compte.'
-                        : 'Les preferències es conserven durant aquesta sessió de l’app.',
-                  ),
                 ),
               ],
+              _notificationSection(),
+              if (settings != null || model.notificationPreferences != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    model.persistsPreferences
+                        ? context.l10n.settingsPersistsAccount
+                        : context.l10n.settingsPersistsSession,
+                  ),
+                ),
               SettingsGroup(
-                title: 'COMPTE',
+                title: context.l10n.settingsGroupAccount,
                 children: [
-                  const PendingSettingsTile(
-                    title: 'Google Calendar',
+                  PendingSettingsTile(
+                    title: context.l10n.settingsGoogleCalendar,
                     icon: Icons.event_available_outlined,
-                    subtitle: 'Exportació disponible properament',
-                    status: 'No connectat',
+                    subtitle: context.l10n.settingsGoogleCalendarHint,
+                    status: context.l10n.settingsNotConnected,
                   ),
-                  const PendingSettingsTile(
-                    title: 'Tornar a fer el test d’interessos',
-                    icon: Icons.sync,
-                  ),
+                  if (widget.onOpenInterestTest case final open?)
+                    ListTile(
+                      key: const ValueKey('profile-interest-test'),
+                      leading: const SettingsIcon(icon: Icons.sync),
+                      title: Text(context.l10n.settingsRetakeInterestTest),
+                      minVerticalPadding: 12,
+                      enabled: !model.isBusy,
+                      onTap: model.isBusy ? null : open,
+                    )
+                  else
+                    PendingSettingsTile(
+                      title: context.l10n.settingsRetakeInterestTest,
+                      icon: Icons.sync,
+                    ),
                   ListTile(
                     key: const ValueKey('profile-sign-out'),
                     leading: const SettingsIcon(icon: Icons.logout),
                     title: Text(
-                      model.isSigningOut ? 'Tancant sessió…' : 'Tancar sessió',
+                      model.isSigningOut
+                          ? context.l10n.settingsSigningOut
+                          : context.l10n.settingsSignOut,
                     ),
                     subtitle: Text(widget.user.email),
                     minVerticalPadding: 12,
                     enabled: !model.isBusy,
                     onTap: model.isBusy ? null : model.signOut,
                   ),
-                  const PendingSettingsTile(
-                    title: 'Eliminar compte',
-                    icon: Icons.delete_outline,
-                    danger: true,
-                  ),
+                  if (model.canDeleteAccount)
+                    ListTile(
+                      key: const ValueKey('profile-delete-account'),
+                      leading: const SettingsIcon(
+                        icon: Icons.delete_outline,
+                        danger: true,
+                      ),
+                      title: Text(
+                        model.isDeletingAccount
+                            ? context.l10n.settingsDeletingAccount
+                            : context.l10n.settingsDeleteAccount,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                      minVerticalPadding: 12,
+                      enabled: !model.isBusy,
+                      onTap: model.isBusy ? null : _confirmDeleteAccount,
+                    )
+                  else
+                    PendingSettingsTile(
+                      title: context.l10n.settingsDeleteAccount,
+                      icon: Icons.delete_outline,
+                      danger: true,
+                    ),
                 ],
               ),
             ],
@@ -227,6 +278,91 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       },
     ),
   );
+
+  Widget _notificationSection() {
+    final model = _viewModel;
+    final loaded = model.notificationPreferences != null;
+    final available = model.repository.supportedPreferences.any(
+      (preference) => preference != ProfilePreference.showMyPlans,
+    );
+    return SettingsGroup(
+      title: context.l10n.settingsGroupNotifications,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(context.l10n.settingsNotificationsHint),
+        ),
+        if (model.isLoadingNotifications)
+          LinearProgressIndicator(
+            semanticsLabel: context.l10n.settingsNotificationsLoading,
+          ),
+        if (model.notificationsError case final message?)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(liveRegion: true, child: Text(message)),
+                TextButton(
+                  key: const ValueKey('retry-notification-settings'),
+                  onPressed: model.isBusy || model.isLoadingNotifications
+                      ? null
+                      : model.loadNotificationPreferences,
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  child: Text(context.l10n.retry),
+                ),
+              ],
+            ),
+          ),
+        if (loaded || !available) ...[
+          _preference(
+            ProfilePreference.reminders,
+            Icons.notifications_outlined,
+            context.l10n.settingsReminders,
+            context.l10n.settingsRemindersHint,
+          ),
+          // TODO(DP-084): Social is one server type; it cannot be split into
+          // friend activity and friend requests without a backend contract.
+          _preference(
+            ProfilePreference.social,
+            Icons.people_outline,
+            context.l10n.settingsSocial,
+            context.l10n.settingsSocialHint,
+          ),
+          _preference(
+            ProfilePreference.recommendations,
+            Icons.lightbulb_outline,
+            context.l10n.settingsRecommendations,
+            null,
+          ),
+          _preference(
+            ProfilePreference.cancellations,
+            Icons.event_busy_outlined,
+            context.l10n.settingsCancellations,
+            context.l10n.settingsCancellationsHint,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// CA1: un diàleg explica què s'esborra i que no es pot desfer; el botó
+  /// només s'activa en escriure «ELIMINAR».
+  Future<void> _confirmDeleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => const _DeleteAccountDialog(),
+    );
+    if (confirmed != true || !mounted) return;
+    await _viewModel.deleteAccount();
+    // L'error de dalt de tot queda fora de la pantalla des d'aquí baix.
+    if (!mounted) return;
+    if (_viewModel.actionError case final error?) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
 
   Widget _preference(
     ProfilePreference preference,
@@ -239,46 +375,68 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       return PendingSettingsTile(
         title: title,
         icon: icon,
-        subtitle: 'Disponible properament',
+        subtitle: context.l10n.comingSoon,
       );
     }
-    return SwitchListTile.adaptive(
-      key: ValueKey('profile-preference-${preference.name}'),
-      secondary: SettingsIcon(icon: icon),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      value: model.settings!.valueOf(preference),
-      onChanged: model.isBusy || model.isLoading
-          ? null
-          : (value) => model.updatePreference(preference, value),
+    // TODO(DP-078): This controls sharing plans with friends, not public events.
+    return SettingsPreferenceTile(
+      switchKey: ValueKey('profile-preference-${preference.name}'),
+      icon: icon,
+      title: title,
+      hint: subtitle,
+      value: model.preferenceValue(preference),
+      status: preference == ProfilePreference.showMyPlans
+          ? model.settings!.showMyPlans
+                ? context.l10n.settingsPlansShared
+                : context.l10n.settingsPlansPrivate
+          : null,
+      saving: model.savingPreference == preference,
+      error: model.failedPreference == preference
+          ? model.preferenceError
+          : null,
+      onRetry: model.canRetryPreference ? model.retryPreference : null,
+      onChanged: model.canUpdatePreference(preference)
+          ? (value) => model.updatePreference(preference, value)
+          : null,
     );
   }
 }
 
-class _PendingChoiceRow extends StatelessWidget {
-  const _PendingChoiceRow({
+/// Segmented choice. Without [onChanged] it is shown disabled.
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
     required this.title,
     required this.icon,
     required this.options,
-    required this.tooltip,
+    required this.selected,
+    this.onChanged,
+    this.tooltip,
   });
   final String title;
   final IconData icon;
-  final List<String> options;
-  final String tooltip;
+  final List<(String, String)> options;
+  final String selected;
+  final ValueChanged<String>? onChanged;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final control = Tooltip(
-      message: tooltip,
+      message: tooltip ?? '',
       child: SegmentedButton<String>(
         segments: [
-          for (final option in options)
-            ButtonSegment(value: option, label: Text(option), enabled: false),
+          for (final (value, label) in options)
+            ButtonSegment(
+              value: value,
+              label: Text(label),
+              enabled: onChanged != null,
+            ),
         ],
-        selected: {options.first},
+        selected: {selected},
+        onSelectionChanged: onChanged == null
+            ? null
+            : (values) => onChanged!(values.first),
         showSelectedIcon: false,
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
@@ -302,7 +460,7 @@ class _PendingChoiceRow extends StatelessWidget {
               Expanded(child: Text(title)),
             ],
           );
-          if (constraints.maxWidth < 330 ||
+          if (constraints.maxWidth < (options.length > 2 ? 460 : 330) ||
               MediaQuery.textScalerOf(context).scale(14) > 21) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -318,6 +476,73 @@ class _PendingChoiceRow extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Confirmació d'«Eliminar compte» (#10): cal escriure la paraula per evitar
+/// esborrar el compte d'un toc.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final word = context.l10n.settingsDeleteAccountWord;
+    return AlertDialog(
+      title: Text(context.l10n.settingsDeleteAccountTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.l10n.settingsDeleteAccountBody),
+            const SizedBox(height: 16),
+            Text(context.l10n.settingsDeleteAccountTypeWord(word)),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('profile-delete-account-word'),
+              controller: _text,
+              autofocus: true,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                hintText: context.l10n.settingsDeleteAccountHint,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('profile-delete-account-confirm'),
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+          ),
+          onPressed: _text.text.trim().toUpperCase() == word.toUpperCase()
+              ? () => Navigator.of(context).pop(true)
+              : null,
+          child: Text(context.l10n.settingsDeleteAccountConfirm),
+        ),
+      ],
     );
   }
 }

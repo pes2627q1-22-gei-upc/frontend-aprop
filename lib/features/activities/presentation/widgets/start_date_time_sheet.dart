@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../formatters/activity_date_formatter.dart';
+import '../../../../core/l10n/date_labels.dart';
+import '../../../../core/l10n/locale_controller.dart';
 
 /// Panell inferior per triar la data i l'hora d'inici amb rodes: dia, mes i
 /// any, i l'hora en intervals de 15 minuts. Retorna el moment triat, o `null`
@@ -11,11 +13,52 @@ Future<DateTime?> showStartDateTimeSheet(
   required DateTime initial,
   required DateTime now,
 }) {
+  return _showDateTimeSheet(
+    context,
+    title: context.l10n.startSheetTitle,
+    keyPrefix: 'start',
+    initial: initial,
+    after: now,
+    errorText: context.l10n.startSheetError,
+  );
+}
+
+/// El mateix panell per a la data i l'hora de fi, que ha de ser posterior a
+/// [startsAt].
+Future<DateTime?> showEndDateTimeSheet(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime startsAt,
+}) {
+  return _showDateTimeSheet(
+    context,
+    title: context.l10n.endSheetTitle,
+    keyPrefix: 'end',
+    initial: initial,
+    after: startsAt,
+    errorText: context.l10n.endSheetError,
+  );
+}
+
+Future<DateTime?> _showDateTimeSheet(
+  BuildContext context, {
+  required String title,
+  required String keyPrefix,
+  required DateTime initial,
+  required DateTime after,
+  required String errorText,
+}) {
   return showModalBottomSheet<DateTime>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (context) => _StartDateTimeSheet(initial: initial, now: now),
+    builder: (context) => _DateTimeSheet(
+      title: title,
+      keyPrefix: keyPrefix,
+      initial: initial,
+      after: after,
+      errorText: errorText,
+    ),
   );
 }
 
@@ -23,17 +66,32 @@ const _minuteStep = 15;
 const _itemExtent = 40.0;
 const _wheelHeight = 160.0;
 
-class _StartDateTimeSheet extends StatefulWidget {
-  const _StartDateTimeSheet({required this.initial, required this.now});
+class _DateTimeSheet extends StatefulWidget {
+  const _DateTimeSheet({
+    required this.title,
+    required this.keyPrefix,
+    required this.initial,
+    required this.after,
+    required this.errorText,
+  });
 
+  final String title;
+
+  /// Prefix de les claus de les rodes (`start-day`, `end-day`…).
+  final String keyPrefix;
   final DateTime initial;
-  final DateTime now;
+
+  /// El moment triat ha de ser posterior a aquest.
+  final DateTime after;
+
+  /// Es mostra mentre el moment triat no és posterior a [after].
+  final String errorText;
 
   @override
-  State<_StartDateTimeSheet> createState() => _StartDateTimeSheetState();
+  State<_DateTimeSheet> createState() => _DateTimeSheetState();
 }
 
-class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
+class _DateTimeSheetState extends State<_DateTimeSheet> {
   late int _day = widget.initial.day;
   late int _month = widget.initial.month;
   late int _year = widget.initial.year;
@@ -57,13 +115,13 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
     initialItem: _minutes ~/ _minuteStep,
   );
 
-  int get _firstYear => widget.now.year;
+  int get _firstYear => widget.after.year;
   int get _daysInMonth => DateUtils.getDaysInMonth(_year, _month);
 
   DateTime get _selected =>
       DateTime(_year, _month, _day, _minutes ~/ 60, _minutes % 60);
 
-  bool get _isValid => _selected.isAfter(widget.now);
+  bool get _isValid => _selected.isAfter(widget.after);
 
   @override
   void dispose() {
@@ -101,7 +159,7 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Data i hora d’inici',
+              widget.title,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -148,8 +206,8 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
                   Expanded(
                     flex: 2,
                     child: _Wheel(
-                      key: const ValueKey('start-day'),
-                      label: 'Dia',
+                      key: ValueKey('${widget.keyPrefix}-day'),
+                      label: context.l10n.wheelDay,
                       controller: _dayController,
                       itemCount: _daysInMonth,
                       itemLabel: (index) => '${index + 1}',
@@ -159,19 +217,19 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
                   Expanded(
                     flex: 4,
                     child: _Wheel(
-                      key: const ValueKey('start-month'),
-                      label: 'Mes',
+                      key: ValueKey('${widget.keyPrefix}-month'),
+                      label: context.l10n.wheelMonth,
                       controller: _monthController,
                       itemCount: 12,
-                      itemLabel: (index) => catalanMonths[index],
+                      itemLabel: (index) => monthName(index + 1),
                       onChanged: (index) => _updateMonth(month: index + 1),
                     ),
                   ),
                   Expanded(
                     flex: 3,
                     child: _Wheel(
-                      key: const ValueKey('start-year'),
-                      label: 'Any',
+                      key: ValueKey('${widget.keyPrefix}-year'),
+                      label: context.l10n.wheelYear,
                       controller: _yearController,
                       itemCount: 3,
                       itemLabel: (index) => '${_firstYear + index}',
@@ -186,8 +244,8 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
             SizedBox(
               height: _wheelHeight,
               child: _Wheel(
-                key: const ValueKey('start-time'),
-                label: 'Hora',
+                key: ValueKey('${widget.keyPrefix}-time'),
+                label: context.l10n.wheelTime,
                 controller: _timeController,
                 itemCount: 24 * 60 ~/ _minuteStep,
                 itemLabel: (index) {
@@ -203,7 +261,7 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
             const SizedBox(height: 8),
             if (!_isValid)
               Text(
-                'L’inici ha de ser posterior a ara.',
+                widget.errorText,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.error),
               ),
@@ -216,7 +274,7 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
                     style: TextButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                     ),
-                    child: const Text('Cancel·la'),
+                    child: Text(context.l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -229,7 +287,7 @@ class _StartDateTimeSheetState extends State<_StartDateTimeSheet> {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                     ),
-                    child: const Text('Fet'),
+                    child: Text(context.l10n.done),
                   ),
                 ),
               ],

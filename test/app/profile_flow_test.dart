@@ -39,7 +39,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      APropApp(authRepository: auth, profileRepository: profiles),
+      APropApp(
+        authRepository: auth,
+        profileRepository: profiles,
+        activityClock: () => DateTime(2026, 9, 26, 9),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(destination('Perfil'));
@@ -100,7 +104,7 @@ void main() {
       await tester.tap(find.byTooltip('Tornar enrere'));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(tile).dy, closeTo(before, 1));
-      await tester.tap(destination('Inici'));
+      await tester.tap(destination('Mapa'));
       await tester.pumpAndSettle();
       await tester.tap(destination('Perfil'));
       await tester.pumpAndSettle();

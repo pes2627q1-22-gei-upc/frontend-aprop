@@ -1,4 +1,5 @@
 import '../models/activity.dart';
+import '../models/activity_category_labels.dart';
 import '../models/geo_point.dart';
 import '../models/new_activity.dart';
 
@@ -17,15 +18,30 @@ Activity activityFromJson(Map<String, Object?> json) {
   }
   final date = DateTime.tryParse(rawDate);
   if (date == null) throw const FormatException('Invalid event start date');
-  final image = _cover(json['image-url']) ?? _cover(json['images']);
-  final rawCategories = json['categories'] ?? json['category'];
-  final categories = List<String>.unmodifiable({
-    for (final tag
-        in rawCategories is List
-            ? rawCategories.whereType<String>()
-            : [if (rawCategories is String) rawCategories])
-      if (tag.trim().isNotEmpty) activityCategoryLabel(tag),
-  });
+  final startsAt = DateTime(
+    date.year,
+    date.month,
+    date.day,
+    date.hour,
+    date.minute,
+  );
+  // Sense data de fi, el backend hi desa la d'inici: aleshores no n'hi ha.
+  final rawEnd = DateTime.tryParse(_text(json['end-date']) ?? '');
+  final endsAt = rawEnd == null
+      ? null
+      : DateTime(
+          rawEnd.year,
+          rawEnd.month,
+          rawEnd.day,
+          rawEnd.hour,
+          rawEnd.minute,
+        );
+  final image =
+      parseActivityCover(json['image-url']) ??
+      parseActivityCover(json['images']);
+  final categories = parseActivityCategories(
+    json['categories'] ?? json['category'],
+  );
   final isOfficial =
       json['is-official'] as bool? ?? (json['code'] as num? ?? 0) != 0;
   final latitude = (json['latitude'] as num?)?.toDouble() ?? 0;
@@ -39,6 +55,16 @@ Activity activityFromJson(Map<String, Object?> json) {
 
   final creatorUuid = _text(json['creator']);
   final creatorName = _text(json['creator-name']) ?? 'un usuari';
+  // An invalid value is ignored rather than failing the whole activity;
+  // 0 mirrors profileFromJson: no ratings yet, not a 0,0 score.
+  final rawReliability = json['creator-reliability'];
+  final reliability =
+      rawReliability is num &&
+          rawReliability.isFinite &&
+          rawReliability > 0 &&
+          rawReliability <= 5
+      ? rawReliability.toDouble()
+      : null;
   final hasFriends = json['has-friends'] as bool? ?? false;
 
   final rawPrice = json['price'];
@@ -54,7 +80,8 @@ Activity activityFromJson(Map<String, Object?> json) {
     categories: categories,
     municipality: _municipality(json['municipality']) ?? place ?? '',
     // The backend stores civil dates; preserve its calendar fields (DP-029).
-    startsAt: DateTime(date.year, date.month, date.day, date.hour, date.minute),
+    startsAt: startsAt,
+    endsAt: endsAt != null && endsAt.isAfter(startsAt) ? endsAt : null,
     imageAsset: image?.asset ?? '',
     imageUrl: image?.url,
     source: isOfficial
@@ -65,6 +92,7 @@ Activity activityFromJson(Map<String, Object?> json) {
         : ActivityCreator(
             name: creatorName,
             userId: creatorUuid,
+            reliability: reliability,
             isFriend: hasFriends,
           ),
     description: _text(json['description']),
@@ -73,30 +101,97 @@ Activity activityFromJson(Map<String, Object?> json) {
         ? null
         : GeoPoint(latitude: latitude, longitude: longitude),
     price: price,
+    schedule: _text(json['schedule']),
+    modality: _modalityFromJson[_text(json['modality'])],
+    isPermanent: json['permanent'] == true,
+    onlineUrl: _url(json['activity-url']),
+    website: _url(json['url']),
+    links: _links(json['related-urls'], json['url-names']),
+    tickets: _text(json['tickets']),
+    ticketsUrl: _url(json['tickets-url']),
+    email: _text(json['email']),
+    phone: _text(json['phone']),
   );
+}
+
+/// Valors de `modality` al backend (un `enum` de la base de dades).
+// TODO(DP-059): no hi ha contracte escrit; són els valors de l'`enum`.
+const _modalityToJson = {
+  ActivityModality.inPerson: 'Face-to-Face',
+  ActivityModality.online: 'Online',
+  ActivityModality.mixed: 'Online and Face-to-Face',
+};
+final _modalityFromJson = {
+  for (final MapEntry(:key, :value) in _modalityToJson.entries) value: key,
+};
+
+/// Només adreces web completes; la resta no es pot obrir ni copiar com a
+/// enllaç.
+String? _url(Object? value) {
+  final text = _text(value);
+  final uri = text == null ? null : Uri.tryParse(text);
+  if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https')) {
+    return null;
+  }
+  return uri.host.isEmpty ? null : text;
+}
+
+/// `related-urls` i `url-names` són dues llistes separades per comes. Les
+/// adreces se separen davant de cada `http`; si els noms no hi quadren (un nom
+/// també pot portar comes), es fa servir el domini com a nom.
+List<ActivityLink> _links(Object? rawUrls, Object? rawNames) {
+  final urls = [
+    for (final part in (_text(rawUrls) ?? '').split(
+      RegExp(r',\s*(?=https?://)'),
+    ))
+      ?_url(part),
+  ];
+  final names = (_text(rawNames) ?? '')
+      .split(',')
+      .map((name) => name.trim())
+      .toList();
+  final namesMatch = names.length == urls.length;
+  return [
+    for (final (index, url) in urls.indexed)
+      ActivityLink(
+        name: namesMatch && names[index].isNotEmpty
+            ? names[index]
+            : Uri.parse(url).host.replaceFirst(RegExp(r'^www\.'), ''),
+        url: url,
+      ),
+  ];
 }
 
 /// Converteix un [NewActivity] al cos JSON en `kebab-case` que espera `POST /events`.
 // TODO(DP-017): el preu, la imatge i l'hora no es desen al backend.
 Map<String, Object?> newActivityToJson(NewActivity activity) {
-  final isoDate = _wallClockAsUtc(activity.startsAt).toIso8601String();
+  final startDate = _wallClockAsUtc(activity.startsAt).toIso8601String();
   return <String, Object?>{
     'title': activity.title,
     'description': activity.description,
     // L'etiqueta del backend (`agenda:categories/teatre`): amb un nom que no
     // existeix, el backend en crearia una categoria nova.
-    'categories': <String>[activity.category],
+    'categories': activity.categories,
     'municipality': activity.municipality,
     // En llegir-la, lloc i adreça s'ajunten com a indicacions: si totes dues
     // portessin el mateix text, sortiria repetit.
     'address': activity.directions ?? '',
-    'start-date': isoDate,
-    'end-date': isoDate,
+    'start-date': startDate,
+    // Sense data de fi, l'activitat acaba el mateix dia que comença.
+    'end-date': switch (activity.endsAt) {
+      final endsAt? => _wallClockAsUtc(endsAt).toIso8601String(),
+      null => startDate,
+    },
     // (0, 0) vol dir sense ubicació.
     'latitude': activity.location?.latitude ?? 0.0,
     'longitude': activity.location?.longitude ?? 0.0,
     // Sense preu no se sap si és gratuïta.
     if (activity.price case final price?) 'free': price == 0,
+    // El backend només desa el dia: l'hora es llegeix de l'«Horari».
+    'schedule': activity.schedule ?? '',
+    'modality': _modalityToJson[activity.modality],
+    'permanent': activity.isPermanent,
+    'activity-url': activity.onlineUrl ?? '',
     'is-official': false,
   };
 }
@@ -114,7 +209,9 @@ String? _text(Object? value) {
   return text.isEmpty ? null : text;
 }
 
-({String asset, String? url})? _cover(Object? value) {
+/// Parses an event cover value (`image-url` or comma-separated `images`),
+/// resolving relative `/content/dam/` Gencat paths against the official host.
+({String asset, String? url})? parseActivityCover(Object? value) {
   final raw = _text(value);
   if (raw == null) return null;
   if (raw.startsWith('assets/')) return (asset: raw, url: null);
@@ -137,8 +234,23 @@ String? _text(Object? value) {
   return null;
 }
 
-String activityCategoryLabel(String tag) =>
-    _capitalize(tag.trim().split('/').last.replaceAll('-', ' '));
+/// Parses raw backend category tags (`agenda:categories/*`, `agenda:ambits/*`,
+/// or plain names) into unique, readable, non-empty labels.
+List<String> parseActivityCategories(Object? rawCategories) {
+  final tags = rawCategories is List
+      ? rawCategories.whereType<String>()
+      : [if (rawCategories is String) rawCategories];
+  // TODO(DP-046): Choose the badge only after removing labels without a name.
+  return List<String>.unmodifiable(
+    tags
+        .map(activityCategoryLabel)
+        .where((label) => label.trim().isNotEmpty)
+        .toSet(),
+  );
+}
+
+String activityCategoryLabel(String tag, {String languageCode = 'ca'}) =>
+    localizeActivityCategory(tag, languageCode: languageCode);
 
 const _lowercaseWords = {'de', 'del', 'dels', 'la', 'les', 'el', 'els', 'i'};
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/aprop_logo.dart';
 import '../../repositories/auth_repository.dart';
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_secondary_action.dart';
@@ -7,7 +8,9 @@ import '../widgets/auth_status_message.dart';
 import '../widgets/auth_submit_button.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../widgets/password_field.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
+import '../../../../core/l10n/locale_controller.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.repository});
@@ -54,6 +57,19 @@ class _LoginScreenState extends State<LoginScreen> {
     await _viewModel.signInWithGoogle();
   }
 
+  void _openForgotPassword() {
+    // Si al camp ja hi ha un correu (i no un nom d'usuari), ja ve escrit.
+    final typed = _usernameOrEmailController.text.trim();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ForgotPasswordScreen(
+          repository: widget.repository,
+          initialEmail: typed.contains('@') ? typed : '',
+        ),
+      ),
+    );
+  }
+
   void _openRegister() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -81,14 +97,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Image.asset(
-                        'assets/branding/aprop_logo.png',
-                        height: 96,
-                        semanticLabel: 'AProp!',
-                      ),
+                      const APropLogo(height: 96),
                       const SizedBox(height: 24),
                       Text(
-                        'Inicia sessió',
+                        context.l10n.authLoginTitle,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -96,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Troba plans culturals a prop teu.',
+                        context.l10n.authLoginSubtitle,
                         style: TextStyle(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -115,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           LoginField.usernameOrEmail,
                         ),
                         decoration: InputDecoration(
-                          labelText: "Nom d'usuari o correu",
+                          labelText: context.l10n.authUsernameOrEmail,
                           errorText: _viewModel.fieldError(
                             LoginField.usernameOrEmail,
                           ),
@@ -125,20 +137,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 16),
                       PasswordField(
                         controller: _passwordController,
-                        label: 'Contrasenya',
+                        label: context.l10n.authPassword,
                         errorText: _viewModel.fieldError(LoginField.password),
                         onChanged: (_) =>
                             _viewModel.onFieldChanged(LoginField.password),
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _submit(),
                       ),
-                      const SizedBox(height: 24),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          onPressed: _viewModel.isBusy
+                              ? null
+                              : _openForgotPassword,
+                          child: Text(context.l10n.forgotLink),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       if (errorMessage != null) ...[
                         AuthStatusMessage.error(errorMessage),
                         const SizedBox(height: 12),
                       ],
                       AuthSubmitButton(
-                        label: 'Entra',
+                        label: context.l10n.authSignIn,
                         isLoading: _viewModel.isLoading,
                         onPressed: _viewModel.isGoogleLoading ? null : _submit,
                       ),
@@ -151,8 +172,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 32),
                       AuthSecondaryAction(
-                        question: 'Encara no tens compte?',
-                        label: 'Crea un compte',
+                        question: context.l10n.authNoAccount,
+                        label: context.l10n.authCreateAccountLink,
                         icon: Icons.person_add_alt_1_outlined,
                         onPressed: _openRegister,
                       ),

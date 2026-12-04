@@ -54,6 +54,8 @@ class DemoActivityRepository implements ActivityRepository {
       creator: const ActivityCreator(
         name: 'Laia Soler',
         userId: 'demo-laiasoler',
+        // Same seed as the example profile (DemoProfileRepository).
+        reliability: 4.7,
         avatarAsset: 'assets/images/laia_soler.jpg',
         isFriend: true,
       ),
@@ -107,6 +109,7 @@ class DemoActivityRepository implements ActivityRepository {
       category: activity.category,
       municipality: activity.municipality,
       startsAt: activity.startsAt,
+      endsAt: activity.endsAt,
       source: ActivitySource.community,
       imageAsset: activity.imageAsset,
       creator: activity.creator,
@@ -114,8 +117,60 @@ class DemoActivityRepository implements ActivityRepository {
       directions: activity.directions,
       location: activity.location,
       price: activity.price,
+      categories: activity.categories,
+      schedule: activity.schedule,
+      modality: activity.modality,
+      isPermanent: activity.isPermanent,
+      onlineUrl: activity.onlineUrl,
     );
     _activities.add(created);
     return created;
+  }
+
+  /// Canvia l'activitat de la llista en memòria, amb el mateix ID i autor.
+  /// Activitats cancel·lades durant aquesta execució.
+  final _cancelled = <String>{};
+
+  @override
+  Future<void> cancelActivity(String id) async {
+    final activity = _activities.where((stored) => stored.id == id).firstOrNull;
+    if (activity == null) throw StateError('No hi ha cap activitat $id.');
+    if (activity.source != ActivitySource.community) {
+      throw ActivityCancelFailure.notAllowed;
+    }
+    if (!activity.startsAt.isAfter(DateTime.now()) &&
+        !_cancelled.contains(id)) {
+      throw ActivityCancelFailure.finished;
+    }
+    _cancelled.add(id);
+  }
+
+  @override
+  Future<Activity> updateActivity(String id, NewActivity activity) async {
+    final index = _activities.indexWhere((stored) => stored.id == id);
+    if (index == -1) throw StateError('No hi ha cap activitat $id.');
+    final stored = _activities[index];
+    final updated = Activity(
+      id: id,
+      title: activity.title,
+      category: activity.category,
+      municipality: activity.municipality,
+      startsAt: activity.startsAt,
+      endsAt: activity.endsAt,
+      source: stored.source,
+      imageAsset: activity.imageAsset,
+      creator: stored.creator,
+      description: activity.description,
+      directions: activity.directions,
+      location: activity.location,
+      price: activity.price,
+      categories: activity.categories,
+      schedule: activity.schedule,
+      modality: activity.modality,
+      isPermanent: activity.isPermanent,
+      onlineUrl: activity.onlineUrl,
+    );
+    _activities[index] = updated;
+    return updated;
   }
 }
