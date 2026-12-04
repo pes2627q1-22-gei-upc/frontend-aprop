@@ -5,7 +5,7 @@ import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/assistant/models/assistant_message.dart';
 import 'package:aprop/features/assistant/presentation/screens/assistant_screen.dart';
 import 'package:aprop/features/assistant/presentation/view_models/assistant_view_model.dart';
-import 'package:aprop/features/assistant/services/speech_recognizer.dart';
+import 'package:aprop/features/assistant/repositories/speech_recognizer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,7 +77,9 @@ void main() {
     },
   );
 
-  testWidgets('Dictates, reviews, and sends a voice query', (tester) async {
+  testWidgets('A dictated query that is rewritten is sent as typed text', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildSubject());
     await tester.tap(find.byTooltip('Dictar consulta'));
     await tester.pump();
@@ -105,6 +107,22 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Enviar'));
     await tester.pumpAndSettle();
     expect(repository.receivedQueries, ['Teatre a Girona']);
+    expect(repository.receivedByVoice, [false]);
+  });
+
+  testWidgets('Dictates, reviews, and sends a voice query', (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    speechRecognizer.recognize('Concerts a Girona');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Aturar dictat'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Enviar'));
+    await tester.pumpAndSettle();
+
+    expect(repository.receivedQueries, ['Concerts a Girona']);
     expect(repository.receivedByVoice, [true]);
   });
 

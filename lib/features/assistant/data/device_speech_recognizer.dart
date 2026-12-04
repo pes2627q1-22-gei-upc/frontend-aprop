@@ -1,6 +1,6 @@
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-import 'speech_recognizer.dart';
+import '../repositories/speech_recognizer.dart';
 
 /// Device implementation. Platform permissions are requested by the plugin
 /// when initializing; a false result means recognition is unavailable or
