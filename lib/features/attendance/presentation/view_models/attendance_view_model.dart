@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/async/notify_detached.dart';
 import '../../../../core/l10n/locale_controller.dart';
-import '../../../experience/xp_feedback.dart';
 import '../../repositories/attendance_repository.dart';
 
 /// The person's answers to «Com va anar?» (#64), shared by the Agenda and
@@ -89,7 +89,7 @@ class AttendanceViewModel extends ChangeNotifier {
         activityId: activityId,
         attended: attended,
       );
-      reportExperienceAward(onExperienceAwarded);
+      notifyDetached(onExperienceAwarded);
       if (_isDisposed) return false;
       _answers[activityId] = attended;
       return true;
