@@ -82,7 +82,7 @@ class DemoProfileRepository implements ProfileRepository {
           (isExampleAccount ? 4.7 : null),
       progress: isExampleAccount
           ? const ProfileProgress(
-              level: ProfileLevel.explorer,
+              level: ProfileLevel.adventurer,
               experience: 340,
               nextLevelTarget: 500,
             )

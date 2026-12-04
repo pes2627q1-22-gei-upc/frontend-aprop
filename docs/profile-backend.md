@@ -30,7 +30,7 @@ Cada operació captura el bearer actual i valida `/users/me` contra el compte de
 ## Dades del servidor i adaptacions dels mockups
 
 - `plans-count` compta inscripcions: es mostra com a «Plans». `completed-plans-count` compta inscripcions d’esdeveniments acabats; no prova assistència. Per això HTTP no fabrica miniatures/valoracions de «Plans fets» i n’explica la disponibilitat pendent. La pestanya inicial és «Creats per mi».
-- `level` és un FK nullable, sense etiquetes ni llindars. Es conserva a `ProfileProgress.serverLevel`, però no es força una equivalència amb les cinc insígnies de la figura 18. Es mostra únicament l’XP informat. `rating`/`reliability` absents o zero mostren «—».
+- Si la resposta inclou el contracte de nivell (`level` 1..5, `level-name`, `current-level-experience`, `next-level-experience`, `badges[].unlocked`), el perfil propi mostra les cinc insígnies i la barra cap al següent llindar. `next-level-experience` nul és el nivell màxim. La barra s’emplena amb `experience / next-level-experience`. Sense aquests camps es conserva només l’XP i l’identificador `level`, sense inventar insígnies (DP-040). `rating`/`reliability` absents o zero mostren «—».
 - El backend no té municipi del perfil. L’edició d’aquest camp s’indica pendent; no s’escriu en un mapa local que es perdria en reiniciar.
 - El compte Demo conserva biografia/municipi, preferències en memòria i nivells/assistències d’exemple. `ProfileCapabilities` evita condicionar widgets al tipus concret de repositori.
 - Les fotos reutilitzen [ContentImage](../lib/core/widgets/content_image.dart), compartit amb les portades d’activitats. Si una URL no es pot carregar, queda un placeholder accessible; no s’hi posa la foto d’una altra persona.
@@ -48,7 +48,7 @@ En Android es consulta `retrieveLostData` al començar. Si el sistema havia dest
 | Necessitat del mockup | Estat / petició concreta |
 |---|---|
 | «Plans fets» amb valoracions | Contracte d’assistència confirmada i col·lecció amb les activitats i valoracions de l’usuari; no basta comptar activitats passades |
-| Cinc insígnies i progrés | Metadades dels nivells (ID, etiqueta, ordre i XP de pas) i regles de guanyar XP |
+| Cinc insígnies i progrés | El contracte #213 ja informa nivell, nom, llindars i `badges[].unlocked`; `ProfileScreen` els mostra (#214). Guanyar XP és una altra història |
 | Municipi del perfil | Camp real en model, consulta i PATCH, amb la seva validació |
 | Interruptors d’avisos | Consulta i modificació persistent de preferències per tipus; relació amb generació/lliurament d’avisos |
 | Foto visible en producció | Confirmar que S3 està configurat, guarda el fitxer i la URL retornada és accessible des d’Android/web; l’endpoint per si sol no prova l’emmagatzematge |

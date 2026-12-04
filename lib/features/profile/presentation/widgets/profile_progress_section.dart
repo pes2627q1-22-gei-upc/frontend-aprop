@@ -25,10 +25,10 @@ class ProfileProgressSection extends StatelessWidget {
       );
     }
     final levels = ProfileLevel.values;
-    final remaining = progress.remainingExperience;
-    final next = progress.level == ProfileLevel.ambassador
-        ? null
-        : levels[progress.level!.index + 1];
+    final isMaxLevel = progress.level == ProfileLevel.ambassador;
+    final next = isMaxLevel ? null : levels[progress.level!.index + 1];
+    final nextTarget = isMaxLevel ? null : progress.nextLevelTarget;
+    final remaining = nextTarget == null ? null : progress.remainingExperience;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -49,6 +49,7 @@ class ProfileProgressSection extends StatelessWidget {
                       child: _LevelBadge(
                         level: level,
                         current: progress.level!,
+                        reached: progress.isLevelReached(level),
                       ),
                     ),
                 ],
@@ -62,22 +63,22 @@ class ProfileProgressSection extends StatelessWidget {
           runSpacing: 4,
           children: [
             Text(
-              progress.nextLevelTarget == null
+              nextTarget == null
                   ? context.l10n.xpValue(progress.experience)
-                  : context.l10n.xpOfTarget(
-                      progress.experience,
-                      progress.nextLevelTarget!,
-                    ),
+                  : context.l10n.xpOfTarget(progress.experience, nextTarget),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
-              next == null
+              isMaxLevel
                   ? context.l10n.xpMaxLevel
                   : remaining == null
                   ? context.l10n.xpStart
-                  : context.l10n.xpRemainingForLevel(remaining, next.fullLabel),
+                  : context.l10n.xpRemainingForLevel(
+                      remaining,
+                      next!.fullLabel,
+                    ),
             ),
           ],
         ),
@@ -88,11 +89,11 @@ class ProfileProgressSection extends StatelessWidget {
             value: progress.fraction,
             minHeight: 8,
             backgroundColor: palette.lockedBackground,
-            semanticsLabel: progress.nextLevelTarget == null
+            semanticsLabel: nextTarget == null
                 ? context.l10n.xpProgressSemantics(progress.experience)
                 : context.l10n.xpProgressOfSemantics(
                     progress.experience,
-                    progress.nextLevelTarget!,
+                    nextTarget,
                   ),
           ),
         ),
@@ -102,16 +103,20 @@ class ProfileProgressSection extends StatelessWidget {
 }
 
 class _LevelBadge extends StatelessWidget {
-  const _LevelBadge({required this.level, required this.current});
+  const _LevelBadge({
+    required this.level,
+    required this.current,
+    required this.reached,
+  });
   final ProfileLevel level;
   final ProfileLevel current;
+  final bool reached;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = theme.extension<ProfilePalette>()!;
     final isCurrent = level == current;
-    final reached = level.index <= current.index;
     final foreground = reached ? palette.goldInk : palette.lockedInk;
     final icon = !reached
         ? Icons.lock_outline
