@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
-import '../../services/speech_recognizer.dart';
+import '../../repositories/speech_recognizer.dart';
 
 class AssistantInputBar extends StatefulWidget {
   const AssistantInputBar({

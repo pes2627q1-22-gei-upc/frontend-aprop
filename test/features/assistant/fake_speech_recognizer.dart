@@ -1,4 +1,4 @@
-import 'package:aprop/features/assistant/services/speech_recognizer.dart';
+import 'package:aprop/features/assistant/repositories/speech_recognizer.dart';
 
 class FakeSpeechRecognizer implements SpeechRecognizer {
   bool available = true;

@@ -6,16 +6,14 @@ import '../../../../core/network/api_client.dart';
 import '../../models/assistant_message.dart';
 import '../../repositories/assistant_repository.dart';
 import '../../../../core/l10n/locale_controller.dart';
-import '../../services/device_speech_recognizer.dart';
-import '../../services/speech_recognizer.dart';
+import '../../repositories/speech_recognizer.dart';
 
 class AssistantViewModel extends ChangeNotifier {
   AssistantViewModel({
     required AssistantRepository repository,
-    SpeechRecognizer? speechRecognizer,
+    required this._speechRecognizer,
     DateTime Function()? clock,
   }) : _repository = repository, // ignore: prefer_initializing_formals
-       _speechRecognizer = speechRecognizer ?? DeviceSpeechRecognizer(),
        _clock = clock ?? DateTime.now {
     _welcomeSentAt = _clock();
   }
@@ -183,10 +181,13 @@ class AssistantViewModel extends ChangeNotifier {
   }
 
   Future<void> sendVoiceTranscript([String? editedTranscript]) async {
-    final transcript = editedTranscript ?? _voiceTranscript;
+    final dictated = _voiceTranscript;
+    final transcript = editedTranscript ?? dictated;
     if (transcript.trim().isEmpty) return;
+    // A transcript the person rewrote is typed text, not voice input.
+    final isVoice = transcript.trim() == dictated.trim();
     _voiceTranscript = '';
-    await sendMessage(transcript, isVoice: true);
+    await sendMessage(transcript, isVoice: isVoice);
   }
 
   void _onSpeechStatus(String status, int session) {

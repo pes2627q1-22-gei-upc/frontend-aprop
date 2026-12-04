@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:aprop/features/assistant/models/assistant_message.dart';
 import 'package:aprop/features/assistant/presentation/view_models/assistant_view_model.dart';
-import 'package:aprop/features/assistant/services/speech_recognizer.dart';
+import 'package:aprop/features/assistant/repositories/speech_recognizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_assistant_repository.dart';
@@ -86,6 +86,18 @@ void main() {
       expect(viewModel.voiceTranscript, isEmpty);
     },
   );
+
+  test('Sends a rewritten transcript as typed text, not as voice', () async {
+    await viewModel.startListening();
+    speechRecognizer.recognize('Concerts a Girona');
+    await viewModel.stopListening();
+
+    await viewModel.sendVoiceTranscript('Concerts a Lleida');
+
+    expect(repository.receivedQueries, ['Concerts a Lleida']);
+    expect(repository.receivedByVoice, [false]);
+    expect(viewModel.messages[1].isVoice, isFalse);
+  });
 
   test('Prefers the active language, including a regional locale', () async {
     final previous = LocaleController.active;
@@ -240,7 +252,10 @@ void main() {
     final completer = Completer<AssistantMessage>();
     repository.onSendMessage = (_) => completer.future;
 
-    final localViewModel = AssistantViewModel(repository: repository);
+    final localViewModel = AssistantViewModel(
+      repository: repository,
+      speechRecognizer: FakeSpeechRecognizer(),
+    );
     var notifications = 0;
     localViewModel.addListener(() => notifications++);
 

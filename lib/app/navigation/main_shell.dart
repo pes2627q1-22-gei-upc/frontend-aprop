@@ -28,6 +28,7 @@ import '../../features/activity_chat/presentation/screens/activity_chat_screen.d
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/assistant/models/assistant_message.dart';
+import '../../features/assistant/data/device_speech_recognizer.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/assistant/presentation/view_models/assistant_view_model.dart';
 import '../../features/assistant/repositories/assistant_repository.dart';
@@ -225,6 +226,7 @@ class _MainShellState extends State<MainShell> {
     );
     _assistantViewModel = AssistantViewModel(
       repository: widget.assistantRepository,
+      speechRecognizer: DeviceSpeechRecognizer(),
     );
     _profileViewModel = ProfileViewModel(
       user: widget.user,
