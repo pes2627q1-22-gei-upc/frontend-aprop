@@ -21,19 +21,49 @@ class ProfileProgress {
     required this.experience,
     this.nextLevelTarget,
     this.serverLevel,
+    this.currentLevelExperience,
+    this.unlockedLevels,
   }) : assert(experience >= 0),
-       assert(nextLevelTarget == null || nextLevelTarget > 0);
+       assert(nextLevelTarget == null || nextLevelTarget > 0),
+       assert(currentLevelExperience == null || currentLevelExperience >= 0);
 
   final ProfileLevel? level;
   final int experience;
+
+  /// Absolute XP required for the next level (`next-level-experience`).
+  /// Null at the maximum level, or when the server did not send a threshold.
   final int? nextLevelTarget;
+
   final int? serverLevel;
 
+  /// Floor of the current level (`current-level-experience`).
+  /// The bar uses [experience] / [nextLevelTarget], the same ratio as the
+  /// «340 / 500 XP» label, so this floor is kept without changing the fill.
+  final int? currentLevelExperience;
+
+  /// Badges the server marked `unlocked`. Null means every level up to
+  /// [level] counts as reached (demo data and responses without `badges`).
+  final Set<ProfileLevel>? unlockedLevels;
+
+  /// True when [candidate] is colored in, including the current level.
+  bool isLevelReached(ProfileLevel candidate) {
+    final current = level;
+    if (current != null && candidate == current) return true;
+    if (unlockedLevels case final unlocked?) {
+      return unlocked.contains(candidate);
+    }
+    if (current == null) return false;
+    return candidate.index <= current.index;
+  }
+
+  // TODO(DP-040): Confirm with product whether fill uses experience/next or
+  // relative progress within the current level.
   double get fraction {
+    if (level == ProfileLevel.ambassador) return 1;
     if (nextLevelTarget case final target?) {
       return (experience / target).clamp(0, 1).toDouble();
     }
-    return level == ProfileLevel.ambassador ? 1 : 0;
+    return 0;
   }
 
   int? get remainingExperience => switch (nextLevelTarget) {

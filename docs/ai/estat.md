@@ -10,7 +10,8 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #201 | [FE] Flux OAuth de Google Calendar (`calendar.events`) i acció d’exportació a Agenda i Configuració + tests (història #57) | `feature/google-calendar-export-201` | Correccions de revisió sense commit (VM única, `failed`, 401 de token Google). Pendent verificació amb dispositiu real i OAuth natiu (DP-085) |
+| #201 | [FE] Flux OAuth de Google Calendar (`calendar.events`) i acció d’exportació a Agenda i Configuració + tests (història #57) | `feature/google-calendar-export-201` | PR #87 aprovada (VM única, `failed`, 401 de token Google); conflicte amb `develop` resolt. Pendent verificació amb dispositiu real i OAuth natiu (DP-085) |
+| #214 | [FE] Insígnies dels 5 nivells i barra d’XP a ProfileScreen (història #65) | `feature/level-badges-214` | Integrada a develop amb PR #85; contracte #213 mapejat; perfil aliè sense la secció |
 | #280 | CI paral·lela, SonarQube Cloud amb cobertura LCOV i smoke test d’integració | `feature/ci-sonarcloud-280` | PR #60; CI verda (smoke test a l’emulador inclòs); pendent revisió humana |
 | #276 | [FE] Notificacions push + configuració de Firebase (història #265) | `feature/notificacions-push`; avís a dalt de la pantalla a `fix/notificacio-flotant` | Integrada a develop amb PR #81; el canal d’importància alta, implementat i provat a l’emulador, pendent revisió humana; DP-072 oberta |
 | #132 | [FE] Interruptors de notificacions a Configuració + ViewModel + tests (història #19) | `feature/notification-settings-132` | Commit funcional `d318f59` publicat; conflicte amb `origin/develop@bfff322` resolt; 1101 proves, anàlisi, format i APK correctes; revisió tècnica independent aprovada; persistència real a DP-084; sense commit/push del merge |

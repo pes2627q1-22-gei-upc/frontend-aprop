@@ -47,7 +47,7 @@
 | Denúncia.estat | Pendent, Acceptada, … | `TODO(confirmar)` (rebutjada?) |
 | NotificacióEsdeveniment.tipus | Recordatori, Cancel·lació, RecordatoriValorar, Recomanació, InscripcióAmic | noms exactes al diagrama |
 | MissatgeXatbot.emissor | Usuari, Xatbot | |
-| Nivell | Curiós/a → Explorador/a → Aventurer/a cultural → Descobridor/a cultural → Ambaixador/a cultural | llindars d'XP `TODO(confirmar)` (mockup: 340/500) |
+| Nivell | Curiós/a → Explorador/a → Aventurer/a cultural → Descobridor/a cultural → Ambaixador/a cultural | llindars a `current-level-experience` / `next-level-experience` (contracte #213); el client no els inventa |
 | Configuració.idioma | ca, es (+ en?) | mockup diu ca/es; NFR diu ca/es/en |
 
 ## Informació derivada

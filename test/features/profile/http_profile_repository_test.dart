@@ -6,6 +6,7 @@ import 'package:aprop/features/profile/data/http_profile_settings_repository.dar
 import 'package:aprop/features/profile/models/profile_avatar.dart';
 import 'package:aprop/features/profile/models/profile_failure.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
+import 'package:aprop/features/profile/models/user_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -30,31 +31,54 @@ void main() {
     client: MockClient(handle),
   );
 
-  test('Loads the authoritative profile without invented municipality, history or XP rules', () async {
-    final requests = <String>[];
-    final repo = HttpProfileRepository(
-      apiClient: api((request) async {
-        requests.add(request.url.path);
-        expect(request.headers['Authorization'], 'Bearer profile-token');
-        expect(request.headers.containsKey('X-User-ID'), isFalse);
-        return profileJson(backendProfile());
-      }),
-    );
-    final profile = await repo.getProfile(profileUser);
-    expect(requests, ['/users/me']);
-    expect(profile.displayName, 'Maria Soler');
-    expect(profile.username, 'maria');
-    expect(profile.avatarUrl, 'https://images.example.test/avatar.png');
-    expect(profile.displayedPlanCount, 9);
-    expect(profile.completedPlans, isEmpty);
-    expect(profile.municipality, isEmpty);
-    expect(profile.progress.experience, 340);
-    expect(profile.progress.level, isNull);
-    expect(profile.progress.serverLevel, 2);
-    expect(profile.progress.nextLevelTarget, isNull);
-    expect(repo.capabilities.editMunicipality, isFalse);
-    expect(repo.capabilities.completedPlans, isFalse);
-  });
+  test(
+    'Loads the authoritative profile without invented municipality or history',
+    () async {
+      final requests = <String>[];
+      final repo = HttpProfileRepository(
+        apiClient: api((request) async {
+          requests.add(request.url.path);
+          expect(request.headers['Authorization'], 'Bearer profile-token');
+          expect(request.headers.containsKey('X-User-ID'), isFalse);
+          return profileJson(backendProfile(withLevelProgress: true));
+        }),
+      );
+      final profile = await repo.getProfile(profileUser);
+      expect(requests, ['/users/me']);
+      expect(profile.displayName, 'Maria Soler');
+      expect(profile.username, 'maria');
+      expect(profile.avatarUrl, 'https://images.example.test/avatar.png');
+      expect(profile.displayedPlanCount, 9);
+      expect(profile.completedPlans, isEmpty);
+      expect(profile.municipality, isEmpty);
+      expect(profile.progress.experience, 340);
+      expect(profile.progress.level, ProfileLevel.adventurer);
+      expect(profile.progress.serverLevel, 3);
+      expect(profile.progress.currentLevelExperience, 340);
+      expect(profile.progress.nextLevelTarget, 500);
+      expect(profile.progress.fraction, .68);
+      expect(profile.progress.isLevelReached(ProfileLevel.explorer), isTrue);
+      expect(profile.progress.isLevelReached(ProfileLevel.discoverer), isFalse);
+      expect(repo.capabilities.editMunicipality, isFalse);
+      expect(repo.capabilities.completedPlans, isFalse);
+    },
+  );
+
+  test(
+    'A profile without level metadata keeps XP and does not invent badges',
+    () async {
+      final repo = HttpProfileRepository(
+        apiClient: api((_) async => profileJson(backendProfile())),
+      );
+      final profile = await repo.getProfile(profileUser);
+      expect(profile.progress.experience, 340);
+      expect(profile.progress.level, isNull);
+      expect(profile.progress.serverLevel, 2);
+      expect(profile.progress.nextLevelTarget, isNull);
+      expect(profile.progress.currentLevelExperience, isNull);
+      expect(profile.progress.unlockedLevels, isNull);
+    },
+  );
 
   test('Created activities use the authenticated endpoint and preserve remote covers', () async {
     final repo = HttpProfileRepository(
