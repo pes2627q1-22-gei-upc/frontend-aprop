@@ -1029,3 +1029,13 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-087)` a `lib/core/theme/theme_mode_controller.dart`.
 - **Qui decideix:** frontend; backend si es vol desar el tema al compte.
 - **Resolució:**
+
+### DP-088 · Avís d'un amic que s'apunta (#17): com es reconeix al backend
+- **Estat:** oberta · 2026-11-30 · Taiga #128, història #17 · només frontend.
+- **Contracte contrastat:** `api-aprop@origin/develop` (`CreateFriendSignupNotifications`): en apuntar-se o desapuntar-se, cada amic rep un avís de tipus Social amb `friend-id`, `event`, `request-date` nul i el text lliure «<usuari> s'ha apuntat a <títol>» o «… s'ha desapuntat de …». No hi ha cap camp que distingeixi apuntar-se de desapuntar-se.
+- **Provisionalment:** un Social amb `friend-id` i `event` i sense `request-date` es mostra com la targeta «X s'ha apuntat a “…”», que obre la fitxa. Si el text diu «s'ha desapuntat de», es queda com a avís social genèric. Si no es pot carregar l'activitat o la persona, també queda genèric (el mateix que fins ara).
+- **Límit:** dependre del text és fràgil; si el backend el canvia, un «desapuntat» es podria mostrar com «apuntat».
+- **Petició al backend:** un camp o subtipus estructurat (per exemple, distingir apuntar-se i desapuntar-se) per no haver de llegir el text.
+- **Codi:** `TODO(DP-088)` a `lib/features/notifications/data/notification_json_mapper.dart`.
+- **Qui decideix:** frontend + backend (Lluc, #127).
+- **Resolució:**
