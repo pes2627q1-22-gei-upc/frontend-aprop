@@ -18,6 +18,7 @@ import '../view_models/enrollment_view_model.dart';
 import '../widgets/activity_badges.dart';
 import '../widgets/activity_image.dart';
 import '../widgets/activity_information_row.dart';
+import '../widgets/activity_source_label.dart';
 import '../widgets/enrollment_action.dart';
 import '../widgets/enrollment_badge.dart';
 
@@ -281,6 +282,10 @@ class _ActivityDetailsContent extends StatelessWidget {
             semanticLabel: activity.title,
           ),
         ),
+        if (activity.source == ActivitySource.external) ...[
+          const SizedBox(height: 12),
+          ActivitySourceLabel(activity: activity),
+        ],
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,
@@ -409,12 +414,7 @@ class _ActivityDetailsContent extends StatelessWidget {
         ],
         if (activity.source == ActivitySource.culturalAgenda) ...[
           const SizedBox(height: 20),
-          Text(
-            context.l10n.agendaSourceOfficial,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
+          ActivitySourceLabel(activity: activity),
         ],
         const SizedBox(height: 20),
         // Només qui s'hi ha apuntat pot fer servir el xat (R11).

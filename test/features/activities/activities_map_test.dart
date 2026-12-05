@@ -1,4 +1,5 @@
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/features/activities/data/activity_json_mapper.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/models/geo_bounds.dart';
@@ -9,9 +10,9 @@ import 'package:aprop/features/activities/presentation/view_models/activities_ma
 import 'package:aprop/features/activities/presentation/view_models/activities_view_model.dart';
 import 'package:aprop/features/activities/presentation/view_models/enrollment_view_model.dart';
 import 'package:aprop/features/activities/presentation/view_models/user_location_view_model.dart';
-import 'package:aprop/features/activities/repositories/user_location_repository.dart';
 import 'package:aprop/features/activities/presentation/widgets/activities_map.dart';
 import 'package:aprop/features/activities/presentation/widgets/activity_map_groups.dart';
+import 'package:aprop/features/activities/repositories/user_location_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -20,6 +21,7 @@ import 'fake_activity_map_repository.dart';
 import 'fake_activity_repository.dart';
 import 'fake_enrollment_repository.dart';
 import 'fake_user_location_repository.dart';
+import 'talaia_event_fixture.dart';
 
 void main() {
   late List<String> opened;
@@ -133,6 +135,50 @@ void main() {
     expect(asset('demo-jazz'), 'assets/icons/marker_official.png');
     // Teatre sota les estrelles el publica Laia Soler, que és amiga.
     expect(asset('demo-theatre'), 'assets/icons/marker_friend.png');
+  });
+
+  testWidgets('#111: Talaia has a star pin, source preview and legend', (
+    tester,
+  ) async {
+    final external = activityFromJson(talaiaEvent());
+    await pumpInici(tester, activities: [external]);
+    expect(activityMarkerKind(external), ActivityMarkerKind.external);
+    expect(
+      (marker(tester, external.id).icon as AssetMapBitmap).assetName,
+      'assets/icons/marker_external.png',
+    );
+    marker(tester, external.id).onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text('Extern'), findsOneWidget);
+    expect(find.text('Font: Talaia'), findsOneWidget);
+    expect(find.textContaining('Generalitat'), findsNothing);
+    await tester.tap(find.byTooltip('Tancar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Llegenda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Extern · Talaia'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('#111: a mixed same-place cluster keeps both activities', (
+    tester,
+  ) async {
+    final external = activityFromJson(talaiaEvent());
+    final official = activityFromJson({
+      ...talaiaEvent(id: 402),
+      'categories': ['agenda:categories/musica'],
+      'title': 'Concert de prova',
+    });
+    await pumpInici(tester, activities: [external, official]);
+    expect(map(tester).markers, hasLength(1));
+    map(tester).markers.single.onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text(external.title), findsOneWidget);
+    expect(find.text(official.title), findsOneWidget);
+    await tester.tap(find.text(external.title));
+    await tester.pumpAndSettle();
+    expect(opened, [external.id]);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('#315: la llegenda deixa a la vista el logotip de Google', (

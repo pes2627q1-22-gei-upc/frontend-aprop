@@ -2642,4 +2642,56 @@ class AppLocalizationsCa extends AppLocalizations {
   String dateWeekdayNoYear(String weekday, int day, String monthOf) {
     return '$weekday $day $monthOf';
   }
+
+  @override
+  String get xpHistoryTitle => 'Historial d’experiència';
+
+  @override
+  String get xpHistoryLoading => 'Carregant l’historial d’experiència';
+
+  @override
+  String get xpHistoryEmpty => 'Encara no tens historial d’experiència';
+
+  @override
+  String get xpHistoryEmptyDetail =>
+      'Aquí veuràs els punts que guanyis amb les teves accions a AProp!.';
+
+  @override
+  String get xpHistoryLoadError =>
+      'No hem pogut carregar l’historial d’experiència.';
+
+  @override
+  String get xpHistoryMoreError => 'No hem pogut carregar més registres.';
+
+  @override
+  String get xpHistoryLoadMore => 'Carregar més registres';
+
+  @override
+  String get xpHistoryInterestTest => 'Test d’interessos completat';
+
+  @override
+  String get xpHistoryAttendance => 'Assistència confirmada';
+
+  @override
+  String get xpHistoryRating => 'Activitat valorada';
+
+  @override
+  String get xpHistoryEventCreation => 'Activitat publicada';
+
+  @override
+  String get xpHistoryOther => 'Altres accions';
+
+  @override
+  String xpHistoryPoints(int points) {
+    return '+$points XP';
+  }
+
+  @override
+  String get actExternalBadge => 'Extern';
+
+  @override
+  String get actSourceTalaia => 'Font: Talaia';
+
+  @override
+  String get actLegendExternal => 'Extern · Talaia';
 }

@@ -821,5 +821,28 @@
   "profileBadgeLocked": "You haven't unlocked this badge yet.",
   "settingsRatingReminders": "Rating reminders",
   "settingsRatingRemindersHint": "After going to an activity, we remind you to rate it",
-  "dateWeekdayNoYear": "{weekday}, {monthOf} {day}"
+  "dateWeekdayNoYear": "{weekday}, {monthOf} {day}",
+  "xpHistoryTitle": "Experience history",
+  "xpHistoryLoading": "Loading experience history",
+  "xpHistoryEmpty": "No experience history yet",
+  "xpHistoryEmptyDetail": "The points you earn through your actions on AProp! will appear here.",
+  "xpHistoryLoadError": "We couldn’t load your experience history.",
+  "xpHistoryMoreError": "We couldn’t load more records.",
+  "xpHistoryLoadMore": "Load more records",
+  "xpHistoryInterestTest": "Interest test completed",
+  "xpHistoryAttendance": "Attendance confirmed",
+  "xpHistoryRating": "Activity rated",
+  "xpHistoryEventCreation": "Activity published",
+  "xpHistoryOther": "Other actions",
+  "xpHistoryPoints": "+{points} XP",
+  "@xpHistoryPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "actExternalBadge": "External",
+  "actSourceTalaia": "Source: Talaia",
+  "actLegendExternal": "External · Talaia"
 }

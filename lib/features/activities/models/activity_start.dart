@@ -7,6 +7,9 @@ import 'activity.dart';
 DateTime? activityStartTime(Activity activity) {
   final start = activity.startsAt;
   if (start.hour != 0 || start.minute != 0) return start;
+  // Talaia's schedule describes the astronomical maximum in UTC, not the
+  // start of the activity. Do not turn that peak into a local start time.
+  if (activity.source == ActivitySource.external) return null;
   final time = scheduleStartHour(activity.schedule);
   if (time == null) return null;
   return DateTime(start.year, start.month, start.day, time.hour, time.minute);

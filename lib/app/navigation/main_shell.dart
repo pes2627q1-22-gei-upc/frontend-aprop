@@ -46,6 +46,7 @@ import '../../features/profile/data/gallery_profile_image_picker.dart';
 import '../../features/profile/presentation/screens/blocked_users_screen.dart';
 import '../../features/profile/presentation/screens/friends_list_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/xp_history_screen.dart';
 import '../../features/profile/presentation/screens/profile_settings_screen.dart';
 import '../../features/profile/presentation/screens/public_profile_screen.dart';
 import '../../features/profile/presentation/view_models/profile_view_model.dart';
@@ -55,6 +56,7 @@ import '../../features/profile/repositories/profile_repository.dart';
 import '../../features/profile/repositories/profile_settings_repository.dart';
 import '../../features/profile/repositories/public_profile_repository.dart';
 import '../../features/profile/repositories/user_search_repository.dart';
+import '../../features/profile/repositories/xp_history_repository.dart';
 import '../../features/push/models/push_message.dart';
 import '../../features/push/presentation/view_models/push_view_model.dart';
 import '../../features/push/repositories/push_repository.dart';
@@ -83,6 +85,7 @@ class MainShell extends StatefulWidget {
     this.friendshipRepository,
     this.userSearchRepository,
     this.friendsRepository,
+    this.xpHistoryRepository,
     this.attendanceRepository,
     this.pushMessaging,
     this.pushDeviceRepository,
@@ -126,6 +129,7 @@ class MainShell extends StatefulWidget {
   /// Llistes d'amics (#54). Si no hi és, el comptador «Amics» és només un
   /// número.
   final FriendsRepository? friendsRepository;
+  final XpHistoryRepository? xpHistoryRepository;
 
   /// Respostes a «Com va anar?» (#64). Si no hi és, es fa servir una
   /// memòria de demostració.
@@ -840,6 +844,25 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  /// History belongs to the signed-in account and stays in the Perfil stack.
+  void _openXpHistory() {
+    final repository = widget.xpHistoryRepository;
+    final navigator = _sectionNavigatorKeys[4].currentState;
+    if (repository == null ||
+        _selectedIndex != 4 ||
+        navigator == null ||
+        navigator.canPop()) {
+      return;
+    }
+    navigator.push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/profile/xp-history'),
+        builder: (context) =>
+            XpHistoryScreen(userId: widget.user.id, repository: repository),
+      ),
+    );
+  }
+
   /// Obre la llista d'amics (#54) al navegador de la secció activa: la
   /// pròpia si [userId] és nul. Cada fila obre el perfil d'aquella persona.
   void _openFriendsList({String? userId, String? ownerName}) {
@@ -1124,6 +1147,9 @@ class _MainShellState extends State<MainShell> {
                     ? null
                     : () => _openDiscoverySearch(people: true),
                 onSettingsPressed: _openProfileSettings,
+                onXpHistoryPressed: widget.xpHistoryRepository == null
+                    ? null
+                    : _openXpHistory,
                 onSharePressed: widget.user.username?.isNotEmpty == true
                     ? _shareOwnProfile
                     : null,

@@ -37,6 +37,8 @@ import '../../features/profile/data/demo_profile_repository.dart';
 import '../../features/profile/data/demo_profile_settings_repository.dart';
 import '../../features/profile/data/demo_public_profile_repository.dart';
 import '../../features/profile/repositories/user_search_repository.dart';
+import '../../features/profile/data/demo_xp_history_repository.dart';
+import '../../features/profile/repositories/xp_history_repository.dart';
 import '../../features/push/repositories/push_repository.dart';
 import '../../features/profile/data/demo_user_search_repository.dart';
 import '../../features/profile/repositories/friends_repository.dart';
@@ -69,6 +71,7 @@ class AuthGate extends StatefulWidget {
     this.friendshipRepository,
     this.userSearchRepository,
     this.friendsRepository,
+    this.xpHistoryRepository,
     this.attendanceRepository,
     this.pushMessaging,
     this.pushDeviceRepository,
@@ -105,6 +108,7 @@ class AuthGate extends StatefulWidget {
   final FriendshipRepository? friendshipRepository;
   final UserSearchRepository? userSearchRepository;
   final FriendsRepository? friendsRepository;
+  final XpHistoryRepository? xpHistoryRepository;
   final AttendanceRepository? attendanceRepository;
   final PushMessaging? pushMessaging;
   final PushDeviceRepository? pushDeviceRepository;
@@ -133,6 +137,7 @@ class _AuthGateState extends State<AuthGate> {
   late final PublicProfileRepository _publicProfileRepository;
   late final UserSearchRepository _userSearchRepository;
   late final FriendsRepository _friendsRepository;
+  late final XpHistoryRepository _xpHistoryRepository;
   late final AttendanceRepository _attendanceRepository;
   late final InterestTestRepository _interestTestRepository;
   late final InterestTestOnboardingMemory _interestTestOnboardingMemory;
@@ -198,6 +203,8 @@ class _AuthGateState extends State<AuthGate> {
         );
     _profileSettingsRepository =
         widget.profileSettingsRepository ?? DemoProfileSettingsRepository();
+    _xpHistoryRepository =
+        widget.xpHistoryRepository ?? DemoXpHistoryRepository();
     _publicProfileRepository =
         widget.publicProfileRepository ??
         DemoPublicProfileRepository(
@@ -316,6 +323,7 @@ class _AuthGateState extends State<AuthGate> {
           friendshipRepository: _friendshipRepository,
           userSearchRepository: _userSearchRepository,
           friendsRepository: _friendsRepository,
+          xpHistoryRepository: _xpHistoryRepository,
           attendanceRepository: _attendanceRepository,
           pushMessaging: widget.pushMessaging,
           pushDeviceRepository: widget.pushDeviceRepository,
