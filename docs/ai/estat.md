@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #321 | [Mejora] Pujar la foto de portada en crear o editar una activitat: «Puja una foto» obre la galeria i la portada (foto o plantilla) es puja amb `POST /events/{id}/image`; si falla, l’activitat es desa igualment i es diu. DP-019 actualitzada | `feature/fix-foto-portada` | Implementada amb proves; PR cap a `develop` pendent; falta provar-la amb el backend real (S3) |
 | #201 | [FE] Flux OAuth de Google Calendar (`calendar.events`) i acció d’exportació a Agenda i Configuració + tests (història #57) | `feature/google-calendar-export-201` | PR #87 aprovada (VM única, `failed`, 401 de token Google); conflicte amb `develop` resolt. Pendent verificació amb dispositiu real i OAuth natiu (DP-085) |
 | #214 | [FE] Insígnies dels 5 nivells i barra d’XP a ProfileScreen (història #65) | `feature/level-badges-214` | Integrada a develop amb PR #85; contracte #213 mapejat; perfil aliè sense la secció |
 | #280 | CI paral·lela, SonarQube Cloud amb cobertura LCOV i smoke test d’integració | `feature/ci-sonarcloud-280` | PR #60; CI verda (smoke test a l’emulador inclòs); pendent revisió humana |

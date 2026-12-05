@@ -4,12 +4,14 @@ import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/activities/data/demo_location_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/models/activity_category.dart';
+import 'package:aprop/features/activities/models/activity_cover_photo.dart';
 import 'package:aprop/features/activities/models/activity_options.dart';
 import 'package:aprop/features/activities/models/geo_point.dart';
 import 'package:aprop/features/activities/models/new_activity.dart';
 import 'package:aprop/features/activities/presentation/formatters/activity_price_formatter.dart';
 import 'package:aprop/features/activities/presentation/view_models/create_activity_view_model.dart';
 import 'package:aprop/features/activities/repositories/activity_category_repository.dart';
+import 'package:aprop/features/activities/repositories/activity_cover_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_activity_repository.dart';
@@ -830,6 +832,139 @@ void main() {
       expect(viewModel.initialScheduleNote, 'De dimarts a diumenge');
     });
   });
+
+  group('#321: portada', () {
+    late _FakeCoverSource covers;
+
+    setUp(() {
+      covers = _FakeCoverSource();
+      repository.canUploadCover = true;
+    });
+
+    CreateActivityViewModel withCovers({Activity? editing}) {
+      final viewModel = CreateActivityViewModel(
+        repository: repository,
+        locationRepository: const DemoLocationRepository(),
+        creator: creator,
+        coverSource: covers,
+        now: () => now,
+        editing: editing,
+      );
+      addTearDown(viewModel.dispose);
+      return viewModel;
+    }
+
+    Future<Activity?> publish(CreateActivityViewModel viewModel) {
+      viewModel
+        ..setCategory('Música')
+        ..setStartsAt(DateTime(2026, 11, 1, 19));
+      return viewModel.publish(
+        title: 'Concert',
+        description: 'Una nit de música',
+        municipality: 'Vic',
+        price: '',
+      );
+    }
+
+    test('Sense galeria no es poden pujar fotos ni es puja res', () async {
+      expect(viewModel.canPickCoverPhoto, isFalse);
+      await publishValid();
+      expect(repository.uploadedCovers, isEmpty);
+    });
+
+    test(
+      'En crear-la, es puja la plantilla triada perquè la vegin tots',
+      () async {
+        final viewModel = withCovers()..setImageAsset(jazzImage);
+
+        final activity = await publish(viewModel);
+
+        expect(activity, isNotNull);
+        final (id, photo) = repository.uploadedCovers.single;
+        expect(id, activity!.id);
+        expect(photo.filename, 'jazz_al_parc.jpg');
+        expect(viewModel.coverUploadFailed, isFalse);
+      },
+    );
+
+    test('Una foto de la galeria es fa servir de portada i es puja', () async {
+      final viewModel = withCovers();
+      covers.next = ActivityCoverPhoto(bytes: [1, 2, 3], filename: 'meva.png');
+
+      expect(await viewModel.pickCoverPhoto(), isNull);
+      expect(viewModel.coverPhoto?.filename, 'meva.png');
+      await publish(viewModel);
+
+      expect(repository.uploadedCovers.single.$2.filename, 'meva.png');
+    });
+
+    test('Triar una plantilla després de la foto la substitueix', () async {
+      final viewModel = withCovers();
+      covers.next = ActivityCoverPhoto(bytes: [1], filename: 'meva.jpg');
+      await viewModel.pickCoverPhoto();
+
+      viewModel.setImageAsset(jazzImage);
+      await publish(viewModel);
+
+      expect(viewModel.coverPhoto, isNull);
+      expect(repository.uploadedCovers.single.$2.filename, 'jazz_al_parc.jpg');
+    });
+
+    test(
+      'Cancel·lar la galeria o una foto massa gran no canvia la portada',
+      () async {
+        final viewModel = withCovers();
+
+        expect(await viewModel.pickCoverPhoto(), isNull);
+        expect(viewModel.coverPhoto, isNull);
+
+        covers.problem = ActivityCoverProblem.tooBig;
+        expect(await viewModel.pickCoverPhoto(), ActivityCoverProblem.tooBig);
+        expect(viewModel.coverPhoto, isNull);
+        expect(viewModel.isPickingCover, isFalse);
+      },
+    );
+
+    test(
+      'Si la portada no es pot pujar, l’activitat queda desada i es diu',
+      () async {
+        final viewModel = withCovers();
+        repository.uploadCoverError = Exception('502');
+
+        final activity = await publish(viewModel);
+
+        expect(activity, isNotNull);
+        expect(viewModel.coverUploadFailed, isTrue);
+        expect(viewModel.errorMessage, isNull);
+      },
+    );
+
+    test('En editar, només es puja si es canvia la portada', () async {
+      final existing = Activity(
+        id: '42',
+        title: 'Concert',
+        category: 'Música',
+        municipality: 'Vic',
+        startsAt: DateTime(2026, 11, 1, 19),
+        imageAsset: '',
+        imageUrl: 'https://bucket.example/42.jpg',
+        source: ActivitySource.community,
+        creator: creator,
+      );
+
+      final unchanged = withCovers(editing: existing);
+      expect(unchanged.currentCoverUrl, 'https://bucket.example/42.jpg');
+      await publish(unchanged);
+      expect(repository.uploadedCovers, isEmpty);
+
+      final changed = withCovers(editing: existing);
+      covers.next = ActivityCoverPhoto(bytes: [1], filename: 'nova.jpg');
+      await changed.pickCoverPhoto();
+      expect(changed.currentCoverUrl, isNull);
+      await publish(changed);
+      expect(repository.uploadedCovers.single.$1, '42');
+    });
+  });
 }
 
 class _FakeCategoryRepository implements ActivityCategoryRepository {
@@ -842,4 +977,21 @@ class _FakeCategoryRepository implements ActivityCategoryRepository {
       ActivityCategory(value: 'agenda:categories/teatre', label: 'Teatre'),
     ];
   }
+}
+
+class _FakeCoverSource implements ActivityCoverSource {
+  ActivityCoverPhoto? next;
+  ActivityCoverProblem? problem;
+
+  @override
+  Future<ActivityCoverPhoto?> pickFromGallery() async {
+    if (problem case final problem?) throw ActivityCoverException(problem);
+    final photo = next;
+    next = null;
+    return photo;
+  }
+
+  @override
+  Future<ActivityCoverPhoto> loadTemplate(String asset) async =>
+      ActivityCoverPhoto(bytes: [0], filename: asset.split('/').last);
 }

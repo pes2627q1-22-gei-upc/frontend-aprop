@@ -1,11 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../../models/activity_category.dart';
 import '../../models/activity_category_labels.dart';
+import '../../models/activity_cover_photo.dart';
 import '../../models/activity_options.dart';
 import '../../repositories/activity_category_repository.dart';
+import '../../repositories/activity_cover_source.dart';
 import '../../repositories/activity_repository.dart';
 import '../../repositories/location_repository.dart';
 import '../formatters/activity_date_formatter.dart';
@@ -25,11 +29,16 @@ class CreateActivityScreen extends StatefulWidget {
     required this.creator,
     required this.onCreated,
     this.categoryRepository,
+    this.coverSource,
     this.now = DateTime.now,
     this.activity,
   });
 
   final ActivityRepository repository;
+
+  /// D'on surten les fotos de portada que es pugen (#321). Si és nul, només
+  /// es poden triar les plantilles.
+  final ActivityCoverSource? coverSource;
 
   /// Categories del backend. Si és nul, es fa servir la llista provisional.
   final ActivityCategoryRepository? categoryRepository;
@@ -83,6 +92,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       locationRepository: widget.locationRepository,
       creator: widget.creator,
       categoryRepository: widget.categoryRepository,
+      coverSource: widget.coverSource,
       now: widget.now,
       editing: widget.activity,
     )..loadCategories();
@@ -164,7 +174,28 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       scheduleNote: _scheduleNoteController.text,
       onlineUrl: _onlineUrlController.text,
     );
-    if (activity != null && mounted) widget.onCreated(activity);
+    if (activity == null || !mounted) return;
+    // L'activitat ja és desada: l'avís es veu també a la pantalla següent.
+    if (_viewModel.coverUploadFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.createCoverUploadError)),
+      );
+    }
+    widget.onCreated(activity);
+  }
+
+  Future<void> _pickCoverPhoto() async {
+    final problem = await _viewModel.pickCoverPhoto();
+    if (problem == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(switch (problem) {
+          ActivityCoverProblem.tooBig => context.l10n.createCoverTooBig,
+          ActivityCoverProblem.wrongFormat =>
+            context.l10n.createCoverWrongFormat,
+        }),
+      ),
+    );
   }
 
   @override
@@ -194,7 +225,11 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
               children: [
                 _CoverImage(
                   imageAsset: _viewModel.imageAsset,
+                  photo: _viewModel.coverPhoto,
+                  currentUrl: _viewModel.currentCoverUrl,
+                  canPickPhoto: _viewModel.canPickCoverPhoto,
                   onSelected: _viewModel.setImageAsset,
+                  onPickPhoto: _pickCoverPhoto,
                 ),
                 const SizedBox(height: 24),
                 TextField(
@@ -630,10 +665,25 @@ class _CategoryPill extends StatelessWidget {
 /// primera plantilla per defecte); el botó del llapis obre el panell per
 /// canviar-la.
 class _CoverImage extends StatelessWidget {
-  const _CoverImage({required this.imageAsset, required this.onSelected});
+  const _CoverImage({
+    required this.imageAsset,
+    required this.photo,
+    required this.currentUrl,
+    required this.canPickPhoto,
+    required this.onSelected,
+    required this.onPickPhoto,
+  });
 
   final String imageAsset;
+
+  /// Foto de la galeria triada (#321).
+  final ActivityCoverPhoto? photo;
+
+  /// En editar, la portada que ja té al servidor.
+  final String? currentUrl;
+  final bool canPickPhoto;
   final ValueChanged<String> onSelected;
+  final VoidCallback onPickPhoto;
 
   Future<void> _change(BuildContext context) async {
     FocusScope.of(context).unfocus();
@@ -641,14 +691,27 @@ class _CoverImage extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => _CoverImageSheet(selected: imageAsset),
+      builder: (context) => _CoverImageSheet(
+        // Una foto pròpia no és cap de les plantilles.
+        selected: photo == null && currentUrl == null ? imageAsset : null,
+        canPickPhoto: canPickPhoto,
+      ),
     );
-    if (selected != null) onSelected(selected);
+    if (selected == _pickFromGallery) {
+      onPickPhoto();
+    } else if (selected != null) {
+      onSelected(selected);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    Widget placeholder(BuildContext context, Object error, StackTrace? _) =>
+        ColoredBox(
+          color: colors.surfaceContainerHighest,
+          child: const Icon(Icons.image_outlined, size: 48),
+        );
 
     return Semantics(
       button: true,
@@ -663,14 +726,24 @@ class _CoverImage extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  imageAsset,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => ColoredBox(
-                    color: colors.surfaceContainerHighest,
-                    child: const Icon(Icons.image_outlined, size: 48),
+                switch ((photo, currentUrl)) {
+                  (final photo?, _) => Image.memory(
+                    Uint8List.fromList(photo.bytes),
+                    key: const ValueKey('create-cover-photo'),
+                    fit: BoxFit.cover,
+                    errorBuilder: placeholder,
                   ),
-                ),
+                  (null, final url?) => Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    errorBuilder: placeholder,
+                  ),
+                  _ => Image.asset(
+                    imageAsset,
+                    fit: BoxFit.cover,
+                    errorBuilder: placeholder,
+                  ),
+                },
                 Positioned(
                   right: 12,
                   bottom: 12,
@@ -693,12 +766,19 @@ class _CoverImage extends StatelessWidget {
   }
 }
 
-/// Panell per canviar la portada: pujar una foto pròpia (encara no
-/// disponible, Taiga #94) o triar una de les plantilles.
-class _CoverImageSheet extends StatelessWidget {
-  const _CoverImageSheet({required this.selected});
+/// Resposta del panell quan es vol pujar una foto de la galeria.
+const _pickFromGallery = '#gallery';
 
-  final String selected;
+/// Panell per canviar la portada: pujar una foto pròpia (#321) o triar una de
+/// les plantilles.
+class _CoverImageSheet extends StatelessWidget {
+  const _CoverImageSheet({required this.selected, required this.canPickPhoto});
+
+  /// La plantilla que fa de portada; nul si és una foto.
+  final String? selected;
+
+  /// Sense servidor (demostració), pujar fotos encara no és possible.
+  final bool canPickPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -719,19 +799,28 @@ class _CoverImageSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            // Preparat per a la tasca #94: de moment no es pot pujar.
-            Tooltip(
-              message: context.l10n.createUploadSoonTooltip,
-              child: OutlinedButton.icon(
-                onPressed: null,
+            if (canPickPhoto)
+              OutlinedButton.icon(
+                key: const ValueKey('create-cover-upload'),
+                onPressed: () => Navigator.of(context).pop(_pickFromGallery),
                 icon: const Icon(Icons.add_photo_alternate_outlined),
-                // TODO(DP-019): activar amb la tasca #94.
-                label: Text(context.l10n.createUploadSoon),
+                label: Text(context.l10n.createUploadPhoto),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),
+              )
+            else
+              Tooltip(
+                message: context.l10n.createUploadSoonTooltip,
+                child: OutlinedButton.icon(
+                  onPressed: null,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(context.l10n.createUploadSoon),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                ),
               ),
-            ),
             const SizedBox(height: 20),
             Text(
               context.l10n.createOrPickOurs,

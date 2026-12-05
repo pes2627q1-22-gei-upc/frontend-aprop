@@ -2101,6 +2101,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createOrPickOurs => 'O elige una de las nuestras';
 
   @override
+  String get createUploadPhoto => 'Sube una foto';
+
+  @override
+  String get createCoverTooBig =>
+      'La foto es demasiado grande: como máximo, 5 MB.';
+
+  @override
+  String get createCoverWrongFormat => 'Elige una foto JPG, PNG o WebP.';
+
+  @override
+  String get createCoverUploadError =>
+      'Se ha guardado la actividad, pero no se ha podido subir la portada. Vuelve a intentarlo editándola.';
+
+  @override
   String createImageOption(int number) {
     return 'Imagen $number';
   }
