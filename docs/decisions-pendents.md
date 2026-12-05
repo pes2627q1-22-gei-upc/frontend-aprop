@@ -511,7 +511,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   - `geolocator` 14 per al permís i la posició a Android, iOS i web.
   - El permís només es demana en prémer el botó. Si ja s'havia donat, en obrir el mapa surt on és la persona sense preguntar res, però el mapa no s'hi mou.
   - Punt i cercle de precisió dibuixats per l'app (iguals a la web i al mòbil), en blau `#1A73E8` com Google Maps.
-  - Botó rodó a baix a la dreta, per sobre d'«Assistent», que puja amb la targeta. En prémer-lo, el mapa hi va amb zoom 14.
+  - Botó rodó a baix a la dreta, que puja amb la targeta (des de #317 ja no hi ha «Assistent» a sota). En prémer-lo, el mapa hi va amb zoom 14.
   - Si no es pot, un avís explica per què: permís denegat; denegat per sempre (amb «Configuració» al mòbil, o com fer-ho al navegador a la web); ubicació del dispositiu desactivada (amb «Activar»).
   - Només s'escolta la posició mentre el mapa és visible, cada 10 m.
   - Textos sense mockup. `TODO(DP-057)` marca aquestes adaptacions.
@@ -577,6 +577,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   - Pestanyes: «Inici» (icona de casa) mostra les recomanacions de Descobreix; «Mapa» (icona de mapa), al lloc on era Descobreix, mostra el mapa i la llista. Clau nova `navMap`.
   - Capçalera d’Inici: «AProp!» (el logotip) al centre, el «+» per crear una activitat a l’esquerra i la lupa de la cerca a la dreta. El camp de cerca que hi havia a dalt de les recomanacions desapareix, perquè ja hi és la lupa.
   - El botó «Assistent» surt a Inici i al Mapa; l’assistent s’obre a la pestanya on es prem. El «+» ja no surt al Mapa.
+  - **#317 (2026-12-05, comentari del professor):** el Mapa ja no té el botó «Assistent», que tapava els marcadors. Només surt a Inici.
 - **Deduït (sense confirmar):**
   - Els enllaços de l’assistent `home` i `discover` porten tots dos a Inici, perquè ara Inici mostra Descobreix. Cap enllaç no porta al Mapa.
   - La pestanya «Mapa» continua obrint-se amb la llista (DP-022: si Google Maps falla, l’app no queda bloquejada). La #274 la deixa només amb el mapa i la llista com a reserva.
