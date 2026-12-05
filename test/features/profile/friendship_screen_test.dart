@@ -60,7 +60,8 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(find.text('Amiga/Amic'), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
+      // #318: ja amics, el botó obre les opcions d'amistat.
+      expect(tester.widget<ButtonStyleButton>(button).onPressed, isNotNull);
       expect(find.textContaining('No hem pogut acceptar'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

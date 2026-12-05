@@ -76,7 +76,8 @@ void main() {
       find.descendant(of: friend, matching: find.text('Amiga/Amic')),
       findsOneWidget,
     );
-    expect(tester.widget<ButtonStyleButton>(friend).onPressed, isNull);
+    // #318: ja amics, el botó obre les opcions d'amistat.
+    expect(tester.widget<ButtonStyleButton>(friend).onPressed, isNotNull);
     // Laia is a friend who shares her plans: «Plans fets» opens first.
     expect(
       find.byKey(const ValueKey('public-profile-activity-demo-jazz')),
@@ -138,7 +139,8 @@ void main() {
         find.descendant(of: friend, matching: find.text('Amiga/Amic')),
         findsOneWidget,
       );
-      expect(tester.widget<ButtonStyleButton>(friend).onPressed, isNull);
+      // #318: ja amics, el botó obre les opcions d'amistat.
+      expect(tester.widget<ButtonStyleButton>(friend).onPressed, isNotNull);
       // Private plans: the profile opens on «Creats».
       expect(
         find.text('Marc Vidal encara no ha creat cap activitat.'),

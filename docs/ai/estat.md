@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #318 | [Mejora] Eliminar un amic des del seu perfil (comentari del professor): el botó «Amiga/Amic ⌄» obre «Eliminar amistat» amb la mateixa confirmació, sense el menú ⋮ | `feature/fix-eliminar-amic-perfil` | Implementada amb proves; PR cap a `develop` pendent |
 | #319 | [Mejora] «Hi he anat» llegeix la resposta desada al backend (`has-attended` de `GET /events/{id}/enrollment`): el «No» ja no es guarda només al mòbil. DP-068 resolta | `feature/fix-assistencia-backend` | Implementada amb proves; PR cap a `develop` pendent |
 | #317 | [Mejora] Treure el botó «Assistent» del Mapa (comentari del professor): només surt a Inici i el botó «La meva ubicació» baixa a la cantonada | `feature/fix-assistent-mapa` | Implementada amb proves; PR cap a `develop` pendent |
 | #315 | [Bug] Queda text sota el botó «Llegenda» del mapa: el panell de la llegenda no es podia desplaçar i quedava tallat en mòbils petits o amb la lletra gran; ara es desplaça, i el botó puja per deixar a la vista el logotip de Google | `feature/fix-llegenda-mapa` | Implementada amb proves i comprovada a l’emulador; PR cap a `develop` pendent |
