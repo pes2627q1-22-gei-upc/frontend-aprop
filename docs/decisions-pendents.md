@@ -99,14 +99,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-007 · Contrast de `AppTheme.muted` sobre `cream`
-- **Estat:** oberta
+- **Estat:** resolta · 2026-11-30 · Taiga #153
 - **Obert per:** 2026-10-16 · configuració IA (Cursor)
 - **Context:** `lib/app/theme/app_theme.dart`
 - **Dubte:** ≈ 4,4:1 sobre `cream`, per sota de l'AA de WCAG (4,5:1) en text normal; sobre `cardBackground` és ≈ 4,9:1.
 - **Opcions:** A) enfosquir `muted` · B) fer-lo servir només sobre targetes o en text gran
 - **Provisionalment:** cap canvi al tema.
 - **Qui decideix:** frontend
-- **Resolució:**
+- **Resolució:** opció A. `muted` passa a `#59626A` (≈ 5,4:1 sobre `cream` i ≥ 4,8:1 sobre els contenidors grisos) i `lockedInk` del perfil a `#5C6359`. Ho comprova `test/app/theme/app_theme_test.dart` per als dos temes.
 
 ### DP-008 · Primera versió SemVer
 - **Estat:** oberta
@@ -391,6 +391,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Dubte:** falten contractes de preferències/privacitat, enviament de notificacions, bloquejos, Calendar, eliminació de compte, traduccions globals i tema fosc. No es pot afirmar que Calendar estigui connectat ni mostrar un proveïdor Google a l'accés demo.
 - **Opcions:** A) completar cada integració dins de la seva història · B) habilitar canvis de preferències demo i mantenir explícitament pendents les accions sense servei.
 - **Provisionalment:** B. Privacitat i quatre tipus d'avís s'editen amb confirmació del repositori i s'aïllen per compte durant l'execució; per defecte els plans no es comparteixen. No alteren la bústia rebuda ni despleguen permisos/push o un graf d'amistats. Català/Clar reflecteixen l'app actual; canviar idioma/tema, bloquejos, repetir test i eliminar compte estan desactivats amb explicació. Calendar mostra «No connectat». «Tancar sessió» utilitza l'Auth existent, espera confirmació i gestiona errors. No s'afegeixen paquets ni endpoints; el mode fosc i la internacionalització globals es faran en les seves històries. La UI informa que les preferències duren aquesta sessió de l'app. `TODO(DP-033)` marca els límits.
+- **Actualització 2026-11-30:** el tema ja es pot canviar (#29, DP-087).
 - **Qui decideix:** frontend + backend + responsables d'Auth/notificacions/Calendar
 - **Resolució:**
 
@@ -1020,6 +1021,15 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Actualització 2026-12-03:** la configuració de Google Cloud (OAuth, client IDs d'Android/iOS) la farà l'usuari, que hi té accés. Continua oberta fins que estigui configurada.
 - **Resolució:**
 
+### DP-087 · Mode fosc: preferència al dispositiu i opció «Automàtic» (#29)
+- **Estat:** oberta · 2026-11-30 · Taiga #153, història #29 · només frontend.
+- **Dubte:** el criteri demana persistència a `Configuració.tema`, però `GET /users/me/settings` no té cap camp de tema i no s'inventa contracte.
+- **Provisionalment:** el tema es guarda al dispositiu (`SharedPreferences`, clau `ui-theme`) com l'idioma, i s'aplica a l'instant a tota l'app. Per petició de l'usuari s'afegeix «Automàtic» (segueix el tema del mòbil), que no surt al mockup de la figura 19 i és l'opció per defecte; «Clar» i «Fosc» el forcen.
+- **Abast:** paleta fosca a `AppTheme.dark` amb contrast WCAG AA comprovat per proves; el logotip es mostra sobre una pastilla crema en mode fosc. El mapa de Google i les insígnies de categoria (colors pastís amb text fosc, contrast propi) es queden igual que en mode clar.
+- **Codi:** `TODO(DP-087)` a `lib/core/theme/theme_mode_controller.dart`.
+- **Qui decideix:** frontend; backend si es vol desar el tema al compte.
+- **Resolució:**
+
 ### DP-088 · Avís d'un amic que s'apunta (#17): com es reconeix al backend
 - **Estat:** oberta · 2026-11-30 · Taiga #128, història #17 · només frontend.
 - **Contracte contrastat:** `api-aprop@origin/develop` (`CreateFriendSignupNotifications`): en apuntar-se o desapuntar-se, cada amic rep un avís de tipus Social amb `friend-id`, `event`, `request-date` nul i el text lliure «<usuari> s'ha apuntat a <títol>» o «… s'ha desapuntat de …». No hi ha cap camp que distingeixi apuntar-se de desapuntar-se.
@@ -1029,4 +1039,3 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-088)` a `lib/features/notifications/data/notification_json_mapper.dart`.
 - **Qui decideix:** frontend + backend (Lluc, #127).
 - **Resolució:**
-

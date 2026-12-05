@@ -13,7 +13,10 @@ class AppTheme {
 
   static const cardBackground = Color(0xFFFFFCF8);
   static const ink = Color(0xFF10232D);
-  static const muted = Color(0xFF667078);
+
+  /// Prou fosc per a text normal (WCAG AA ≥ 4,5:1) sobre [cream] i els
+  /// contenidors grisos del tema (DP-007).
+  static const muted = Color(0xFF59626A);
   static const border = Color(0xFFE3DED5);
   static const selectedBackground = Color(0xFFE6EEE7);
 
@@ -30,7 +33,7 @@ class AppTheme {
         goldSoft: Color(0xFFFAEFCD),
         goldInk: Color(0xFF805E09),
         lockedBackground: Color(0xFFE9E4D5),
-        lockedInk: Color(0xFF62695F),
+        lockedInk: Color(0xFF5C6359),
       ),
       NotificationBadgeTheme(
         socialBackground: Color(0xFFFFF1CC),
@@ -97,6 +100,104 @@ class AppTheme {
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: border),
+      ),
+    ),
+  );
+
+  // Mode fosc (#29). Verd molt fosc en lloc de negre pur, perquè l'app
+  // conservi el to del logotip; el text crema i el verd menta clar tenen
+  // contrast WCAG AA sobre el fons i les targetes (vegeu app_theme_test).
+  static const darkBackground = Color(0xFF0F1A16);
+  static const darkSurface = Color(0xFF18241F);
+  static const darkInk = Color(0xFFECE6DA);
+  static const darkMuted = Color(0xFFA9B3AE);
+  static const darkBorder = Color(0xFF34433D);
+  static const darkSelectedBackground = Color(0xFF2A3D35);
+  static const mint = Color(0xFF9FD8BD);
+  static const darkOnMint = Color(0xFF0E2A22);
+  static const lightCoral = Color(0xFFF28A75);
+  static const darkSage = Color(0xFF2F4A3E);
+  static const darkOnSage = Color(0xFFDCEFE3);
+
+  static final dark = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: darkBackground,
+    extensions: const [
+      ProfilePalette(
+        gold: Color(0xFFE4B63D),
+        goldSoft: Color(0xFF3A3015),
+        goldInk: Color(0xFFF2D27A),
+        lockedBackground: Color(0xFF2A2F2B),
+        lockedInk: Color(0xFFA7ADA6),
+      ),
+      NotificationBadgeTheme(
+        socialBackground: Color(0xFF3A3015),
+        socialForeground: Color(0xFFF2D27A),
+        reminderBackground: Color(0xFF16303F),
+        reminderForeground: Color(0xFF9CCBEA),
+        unreadBackground: Color(0xFF22342D),
+      ),
+      UserLocationTheme(dot: Color(0xFF4C8DF6)),
+    ],
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: forest,
+      brightness: Brightness.dark,
+      primary: mint,
+      onPrimary: darkOnMint,
+      secondary: lightCoral,
+      onSecondary: Color(0xFF2A0F0A),
+      surface: darkSurface,
+      onSurface: darkInk,
+      onSurfaceVariant: darkMuted,
+      surfaceContainerLowest: darkBackground,
+      surfaceContainerLow: Color(0xFF1C2924),
+      surfaceContainer: Color(0xFF202E28),
+      surfaceContainerHigh: Color(0xFF24332D),
+      surfaceContainerHighest: Color(0xFF2B3B35),
+      outlineVariant: darkBorder,
+      // El logotip (verd fosc) es posa sobre aquest color en mode fosc.
+      inverseSurface: cream,
+      onInverseSurface: ink,
+    ),
+    appBarTheme: const AppBarThemeData(
+      backgroundColor: darkBackground,
+      foregroundColor: darkInk,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: darkSage,
+      foregroundColor: darkOnSage,
+      extendedSizeConstraints: BoxConstraints.tightFor(height: 44),
+      extendedPadding: EdgeInsets.symmetric(horizontal: 16),
+      extendedIconLabelSpacing: 8,
+      extendedTextStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: darkBackground,
+      indicatorColor: darkSelectedBackground,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected) ? mint : darkSurface;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return darkInk.withValues(alpha: 0.38);
+          }
+          return states.contains(WidgetState.selected) ? darkOnMint : darkInk;
+        }),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: darkSurface,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: darkBorder),
       ),
     ),
   );
