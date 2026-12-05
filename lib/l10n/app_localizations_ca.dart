@@ -2546,4 +2546,9 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.';
+
+  @override
+  String dateWeekdayNoYear(String weekday, int day, String monthOf) {
+    return '$weekday $day $monthOf';
+  }
 }

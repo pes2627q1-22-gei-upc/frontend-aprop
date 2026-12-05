@@ -4192,6 +4192,12 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.'**
   String get googleCalendarExportUnexpectedError;
+
+  /// Data de les targetes de la llista (#288): «Diumenge 7 de desembre».
+  ///
+  /// In ca, this message translates to:
+  /// **'{weekday} {day} {monthOf}'**
+  String dateWeekdayNoYear(String weekday, int day, String monthOf);
 }
 
 class _AppLocalizationsDelegate

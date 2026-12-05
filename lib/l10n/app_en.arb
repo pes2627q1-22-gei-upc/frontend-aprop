@@ -795,5 +795,6 @@
   "googleCalendarExportNetworkError": "Could not connect to export to Google Calendar. Please try again.",
   "googleCalendarExportAuthError": "Could not get permission for Google Calendar. Please try again.",
   "googleCalendarExportUnavailable": "Google Calendar export is not configured on this platform.",
-  "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again."
+  "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again.",
+  "dateWeekdayNoYear": "{weekday}, {monthOf} {day}"
 }
