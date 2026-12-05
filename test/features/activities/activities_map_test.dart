@@ -603,6 +603,30 @@ void main() {
       expect(find.text('On ets tu'), findsOneWidget);
     });
 
+    testWidgets('#313: el punt «ets aquí» no tapa els grups ni els marcadors', (
+      tester,
+    ) async {
+      await pumpWithLocation(tester, access: LocationAccess.granted);
+      repository.positions.add(here);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+
+      // Al mapa, el marcador de més amunt és el que rep el toc: el punt ha
+      // de quedar per sota perquè el grup on és la persona es pugui obrir.
+      final markers = map(tester).markers;
+      final user = markers.singleWhere(
+        (m) => m.markerId.value == userLocationMarkerId,
+      );
+      final others = markers.where((m) => m != user);
+      expect(others, isNotEmpty);
+      for (final marker in others) {
+        expect(user.zIndexInt, lessThan(marker.zIndexInt));
+      }
+    });
+
     testWidgets('Si en obrir el mapa es denega, el botó ho torna a demanar', (
       tester,
     ) async {

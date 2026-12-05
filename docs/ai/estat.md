@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #313 | [Bug] Amb la ubicació activada, tocar un grup del mapa no l’amplia: el punt «ets aquí» passa per sota dels grups i dels marcadors i ja no se’n queda el toc | `feature/fix-grup-mapa-ubicacio` | Implementada amb proves i comprovada a l’emulador; PR cap a `develop` pendent |
 | #311 | [Millora] Els avisos mostren el text que envia el backend («marc_v ha acceptat la teva sol·licitud d’amistat») en lloc dels genèrics | `feature/fix-text-avisos` | Implementada amb proves; DP-092 oberta (text només en català); PR cap a `develop` pendent |
 | #288 | [Bug] La data no es veu a la llista d’esdeveniments: les targetes diuen «Diumenge 7 de desembre · 19.00 h» i no només «Diumenge» | `feature/fix-data-llista` | Implementada amb proves; l’assistent manté el format curt; PR cap a `develop` pendent |
 | #300 | [Bug] La barra inferior no respon a les pantalles apilades (Cerca): tocar la pestanya on ja s’és torna a la seva pantalla principal | `feature/fix-navegacio-pestanya` | Implementada amb proves; PR cap a `develop` pendent |
