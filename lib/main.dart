@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app/aprop_app.dart';
 import 'core/config/api_config.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/theme/theme_mode_controller.dart';
 import 'core/network/api_client.dart';
 import 'features/activities/data/geolocator_user_location_repository.dart';
 import 'features/activities/data/http_activity_map_repository.dart';
@@ -17,8 +18,6 @@ import 'features/agenda/data/google_sign_in_calendar_authorizer.dart';
 import 'features/agenda/data/http_google_calendar_export_repository.dart';
 import 'features/assistant/data/http_assistant_repository.dart';
 import 'features/attendance/data/http_attendance_repository.dart';
-import 'features/attendance/data/remembered_attendance_repository.dart';
-import 'features/attendance/data/shared_preferences_attendance_memory.dart';
 import 'features/auth/data/demo_auth_repository.dart';
 import 'features/auth/data/demo_user_sync_repository.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
@@ -52,6 +51,8 @@ Future<APropApp> createConfiguredApp() async {
   const userLocationRepository = GeolocatorUserLocationRepository();
   final localeController = LocaleController();
   await localeController.load();
+  final themeModeController = ThemeModeController();
+  await themeModeController.load();
   // Existing installs have no stored language: don't ask a signed-in user.
   if (Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null) {
     localeController.skipInitialSelection();
@@ -62,6 +63,7 @@ Future<APropApp> createConfiguredApp() async {
       authRepository: authRepository,
       userLocationRepository: userLocationRepository,
       localeController: localeController,
+      themeModeController: themeModeController,
     );
   }
 
@@ -77,6 +79,7 @@ Future<APropApp> createConfiguredApp() async {
   return APropApp(
     authRepository: authRepository,
     localeController: localeController,
+    themeModeController: themeModeController,
     activityRepository: activityRepository,
     activityCategoryRepository: activityRepository,
     activityMapRepository: HttpActivityMapRepository(apiClient: apiClient),
@@ -98,11 +101,7 @@ Future<APropApp> createConfiguredApp() async {
         ? FirebasePushMessaging()
         : null,
     pushDeviceRepository: HttpPushDeviceRepository(apiClient: apiClient),
-    // TODO(DP-068): the API cannot say «did not go»; the device remembers it.
-    attendanceRepository: RememberedAttendanceRepository(
-      inner: HttpAttendanceRepository(apiClient: apiClient),
-      memory: const SharedPreferencesAttendanceMemory(),
-    ),
+    attendanceRepository: HttpAttendanceRepository(apiClient: apiClient),
     profileSettingsRepository: HttpProfileSettingsRepository(
       apiClient: apiClient,
     ),

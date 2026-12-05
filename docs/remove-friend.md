@@ -7,7 +7,7 @@ cap endpoint ni paquet nou. L’acció funciona amb l’adaptador HTTP i amb Dem
 
 - Perfil propi → comptador **Amics** → llista pròpia: icona d’eliminar amb etiqueta accessible que
   identifica la persona, diferenciada de la fila que obre el perfil.
-- Perfil d’una altra persona amb amistat confirmada → menú superior → **Eliminar amistat**.
+- Perfil d’una altra persona amb amistat confirmada → botó **Amiga/Amic ⌄** (#318) o menú superior → **Eliminar amistat**.
 - Mateix diàleg: títol, nom de la persona, **Cancel·lar** i **Eliminar amistat**. Cancel·lar,
   tornar o tocar fora no envia cap petició. El botó destructiu usa els colors del tema.
 - Durant l’escriptura hi ha progrés; un error conserva la relació i permet tornar a confirmar.

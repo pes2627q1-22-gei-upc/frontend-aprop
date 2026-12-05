@@ -58,6 +58,17 @@ void main() {
 
     expect(taps, ['action']);
   });
+
+  testWidgets(
+    '#288: la targeta mostra la data, no només el dia de la setmana',
+    (tester) async {
+      await pumpCard(tester);
+
+      expect(find.text('Dissabte 26 de setembre · 19.00 h'), findsOneWidget);
+      expect(find.text('Dissabte · 19.00 h'), findsNothing);
+    },
+  );
+
   testWidgets('Amb diverses categories, mostra la primera i quantes més', (
     tester,
   ) async {
