@@ -34,6 +34,9 @@ class AppTheme {
         goldInk: Color(0xFF805E09),
         lockedBackground: Color(0xFFE9E4D5),
         lockedInk: Color(0xFF5C6359),
+        // TODO(DP-089): marcs sense colors al mockup.
+        frameBlue: Color(0xFF2F6FA8),
+        framePurple: Color(0xFF6E4FAE),
       ),
       NotificationBadgeTheme(
         socialBackground: Color(0xFFFFF1CC),
@@ -130,6 +133,9 @@ class AppTheme {
         goldInk: Color(0xFFF2D27A),
         lockedBackground: Color(0xFF2A2F2B),
         lockedInk: Color(0xFFA7ADA6),
+        // TODO(DP-089): marcs del mode fosc, més clars que els del clar.
+        frameBlue: Color(0xFF7FB0E0),
+        framePurple: Color(0xFFB69CE8),
       ),
       NotificationBadgeTheme(
         socialBackground: Color(0xFF3A3015),

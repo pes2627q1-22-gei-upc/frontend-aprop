@@ -1038,4 +1038,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Petició al backend:** un camp o subtipus estructurat (per exemple, distingir apuntar-se i desapuntar-se) per no haver de llegir el text.
 - **Codi:** `TODO(DP-088)` a `lib/features/notifications/data/notification_json_mapper.dart`.
 - **Qui decideix:** frontend + backend (Lluc, #127).
+
+### DP-089 · Distintiu actiu del perfil (#67): marcs per nivell i opció «El del meu nivell»
+- **Estat:** oberta · 2026-12-05 · Taiga #218, història #67 · frontend sobre el contracte #217 del backend.
+- **Contracte contrastat:** `api-aprop@origin/develop` (#217): `GET /users/me` i `GET /users/{id}` retornen `active-badge` (1..5 o `null`); es canvia amb `PATCH /users/me` `{"active-badge": n}` (`null` el treu) i respon 403 si el nivell no està desbloquejat.
+- **Provisionalment:**
+  1. El distintiu triat decideix el marc de la foto, la icona i el títol que es veuen al perfil (propi i aliè). La secció de progrés continua mostrant el nivell real.
+  2. Cada nivell desbloqueja un marc: Curiós/a verd, Explorador/a vermell, Aventurer/a blau, Descobridor/a lila i Ambaixador/a daurat. El mockup (disseny B) només en mostra un; la resta de colors són deduïts (`frameBlue` i `framePurple` a `AppTheme`).
+  3. «Decora» (del disseny A) obre un selector amb l'opció **El del meu nivell** (`active-badge: null`, canvia sol en pujar de nivell) i els cinc nivells; els no assolits surten bloquejats amb el nivell que cal.
+  4. Si el distintiu desat ja no està desbloquejat, es mostra el del nivell actual.
+- **Codi:** `TODO(DP-089)` a `lib/app/theme/app_theme.dart`.
+- **Qui decideix:** frontend i equip (colors i textos dels marcs).
+
+- **Mode fosc (en fusionar amb la #153):** `AppTheme.dark` fa servir un blau (`#7FB0E0`) i un lila (`#B69CE8`) més clars, també deduïts.
 - **Resolució:**

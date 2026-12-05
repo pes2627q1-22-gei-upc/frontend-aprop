@@ -12,6 +12,7 @@
 |---|---|---|---|
 | #201 | [FE] Flux OAuth de Google Calendar (`calendar.events`) i acció d’exportació a Agenda i Configuració + tests (història #57) | `feature/google-calendar-export-201` | PR #87 aprovada (VM única, `failed`, 401 de token Google); conflicte amb `develop` resolt. Pendent verificació amb dispositiu real i OAuth natiu (DP-085) |
 | #214 | [FE] Insígnies dels 5 nivells i barra d’XP a ProfileScreen (història #65) | `feature/level-badges-214` | Integrada a develop amb PR #85; contracte #213 mapejat; perfil aliè sense la secció |
+| #218 | [FE] Distintiu actiu del perfil: «Decora», marc i títol segons el nivell triat amb `PATCH /users/me` `active-badge` (història #67) | `feature/insignia-activa` | Implementada i amb proves; DP-089 oberta; PR cap a `develop` pendent |
 | #128 | [FE] Targeta de l'amic que s'apunta a `NotificationsScreen` amb enllaç a la fitxa + proves (història #17) | `feature/avis-amic-apuntat` | Implementada: els avisos Social amb amic i activitat del backend es mostren com a targeta; DP-088 oberta; PR cap a `develop` pendent; pendent revisió humana |
 | #153 | [FE] Mode fosc: `AppTheme.dark` WCAG AA, tema reactiu a `APropApp` i selector Automàtic/Clar/Fosc a Configuració (història #29) | `feature/mode-fosc` | Implementada i amb proves; PR cap a `develop` pendent; DP-007 resolta i DP-087 oberta; pendent revisió humana |
 | #280 | CI paral·lela, SonarQube Cloud amb cobertura LCOV i smoke test d’integració | `feature/ci-sonarcloud-280` | PR #60; CI verda (smoke test a l’emulador inclòs); pendent revisió humana |

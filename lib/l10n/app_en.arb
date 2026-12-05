@@ -795,5 +795,20 @@
   "googleCalendarExportNetworkError": "Could not connect to export to Google Calendar. Please try again.",
   "googleCalendarExportAuthError": "Could not get permission for Google Calendar. Please try again.",
   "googleCalendarExportUnavailable": "Google Calendar export is not configured on this platform.",
-  "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again."
+  "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again.",
+  "profileDecorate": "Decorate",
+  "profileBadgeSheetTitle": "Decorate your profile",
+  "profileBadgeSheetHint": "Choose the badge, frame and title shown on your profile. Each level unlocks a new one.",
+  "profileBadgeAutomatic": "My current level",
+  "profileBadgeAutomaticHint": "Changes when you level up",
+  "frameGreen": "Green frame",
+  "frameRed": "Red frame",
+  "frameBlue": "Blue frame",
+  "framePurple": "Purple frame",
+  "frameGold": "Gold frame",
+  "badgeLockedAt": "Unlocked as {level}",
+  "profileRewardCurrent": "Your level reward: {frame}",
+  "profileRewardNext": "As {level}: {frame}",
+  "profileBadgeSaveError": "The badge couldn't be changed. Try again.",
+  "profileBadgeLocked": "You haven't unlocked this badge yet."
 }

@@ -1471,5 +1471,44 @@
   "googleCalendarExportNetworkError": "No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.",
   "googleCalendarExportAuthError": "No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.",
   "googleCalendarExportUnavailable": "L’exportació a Google Calendar no està configurada en aquesta plataforma.",
-  "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar."
+  "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.",
+  "profileDecorate": "Decora",
+  "profileBadgeSheetTitle": "Decora el teu perfil",
+  "profileBadgeSheetHint": "Tria el distintiu, el marc i el títol que es veuen al teu perfil. Cada nivell en desbloqueja un de nou.",
+  "profileBadgeAutomatic": "El del meu nivell",
+  "profileBadgeAutomaticHint": "Canvia sol quan puges de nivell",
+  "frameGreen": "Marc verd",
+  "frameRed": "Marc vermell",
+  "frameBlue": "Marc blau",
+  "framePurple": "Marc lila",
+  "frameGold": "Marc daurat",
+  "badgeLockedAt": "S'aconsegueix en ser {level}",
+  "@badgeLockedAt": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRewardCurrent": "Recompensa del teu nivell: {frame}",
+  "@profileRewardCurrent": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRewardNext": "En ser {level}: {frame}",
+  "@profileRewardNext": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeSaveError": "No s'ha pogut canviar el distintiu. Torna-ho a provar.",
+  "profileBadgeLocked": "Encara no has desbloquejat aquest distintiu."
 }

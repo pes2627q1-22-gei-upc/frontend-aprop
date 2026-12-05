@@ -2546,4 +2546,58 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get profileDecorate => 'Decora';
+
+  @override
+  String get profileBadgeSheetTitle => 'Decora el teu perfil';
+
+  @override
+  String get profileBadgeSheetHint =>
+      'Tria el distintiu, el marc i el títol que es veuen al teu perfil. Cada nivell en desbloqueja un de nou.';
+
+  @override
+  String get profileBadgeAutomatic => 'El del meu nivell';
+
+  @override
+  String get profileBadgeAutomaticHint => 'Canvia sol quan puges de nivell';
+
+  @override
+  String get frameGreen => 'Marc verd';
+
+  @override
+  String get frameRed => 'Marc vermell';
+
+  @override
+  String get frameBlue => 'Marc blau';
+
+  @override
+  String get framePurple => 'Marc lila';
+
+  @override
+  String get frameGold => 'Marc daurat';
+
+  @override
+  String badgeLockedAt(String level) {
+    return 'S\'aconsegueix en ser $level';
+  }
+
+  @override
+  String profileRewardCurrent(String frame) {
+    return 'Recompensa del teu nivell: $frame';
+  }
+
+  @override
+  String profileRewardNext(String level, String frame) {
+    return 'En ser $level: $frame';
+  }
+
+  @override
+  String get profileBadgeSaveError =>
+      'No s\'ha pogut canviar el distintiu. Torna-ho a provar.';
+
+  @override
+  String get profileBadgeLocked =>
+      'Encara no has desbloquejat aquest distintiu.';
 }
