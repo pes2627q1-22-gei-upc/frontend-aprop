@@ -136,3 +136,10 @@ flutter test
 ## Col·laboració
 
 Treballa en una branca de funcionalitat i obre la PR cap a `develop`, amb revisió d’un altre membre. Utilitza el número real de Taiga; per a la llista, **#77**. Explica quines parts funcionen amb dades de demostració i quina integració continua pendent. La carpeta creada no implica que la funcionalitat estigui implementada.
+
+### Recomanacions rebudes — Taiga #130
+
+Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les categories es tradueixen
+amb el formatador comú; consultar una recomanació només confirma la lectura i conserva l'estat
+d'inscripció. La generació automàtica d'aquests avisos continua pendent de #129 al backend.
+[Flux, contracte i proves](docs/recommendation-notifications.md).
