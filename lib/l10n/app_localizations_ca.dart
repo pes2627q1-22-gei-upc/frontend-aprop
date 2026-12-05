@@ -2685,4 +2685,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String xpHistoryPoints(int points) {
     return '+$points XP';
   }
+
+  @override
+  String get actExternalBadge => 'Extern';
+
+  @override
+  String get actSourceTalaia => 'Font: Talaia';
+
+  @override
+  String get actLegendExternal => 'Extern · Talaia';
 }

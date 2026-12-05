@@ -4426,6 +4426,24 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'+{points} XP'**
   String xpHistoryPoints(int points);
+
+  /// No description provided for @actExternalBadge.
+  ///
+  /// In ca, this message translates to:
+  /// **'Extern'**
+  String get actExternalBadge;
+
+  /// No description provided for @actSourceTalaia.
+  ///
+  /// In ca, this message translates to:
+  /// **'Font: Talaia'**
+  String get actSourceTalaia;
+
+  /// No description provided for @actLegendExternal.
+  ///
+  /// In ca, this message translates to:
+  /// **'Extern · Talaia'**
+  String get actLegendExternal;
 }
 
 class _AppLocalizationsDelegate

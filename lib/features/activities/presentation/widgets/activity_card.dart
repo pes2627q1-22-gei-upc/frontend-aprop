@@ -6,6 +6,7 @@ import '../formatters/activity_date_formatter.dart';
 import 'activity_badges.dart';
 import 'activity_image.dart';
 import 'activity_information_row.dart';
+import 'activity_source_label.dart';
 
 class ActivityCard extends StatelessWidget {
   const ActivityCard({
@@ -153,14 +154,9 @@ class ActivityCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (activity.source == ActivitySource.culturalAgenda) ...[
+              if (activity.source != ActivitySource.community) ...[
                 const SizedBox(height: 12),
-                Text(
-                  context.l10n.agendaSourceOfficial,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
+                ActivitySourceLabel(activity: activity),
               ],
               if (participationAction != null) ...[
                 const SizedBox(height: 12),

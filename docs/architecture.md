@@ -55,6 +55,15 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 
 ## Flux de dades
 
+### Talaia — Taiga #111
+
+L'importador del backend exposa Talaia a través dels repositoris de catàleg, mapa i inscripcions.
+El mapper compartit identifica el namespace reservat `talaia:` abans de normalitzar categories i
+assigna `ActivitySource.external`. La UI només consulta aquest valor del model; no coneix tags
+JSON ni crea peticions externes. `ActivitySourceLabel` i `ActivityMarkerKind.external` mantenen la
+procedència entre pantalles, sense duplicar catàleg ni estat d'inscripció.
+Vegeu [contracte i proves](talaia-events.md) i DP-094.
+
 ### Historial d'experiència — Taiga #220
 
 `XpHistoryRepository`, a `features/profile`, separa la lectura paginada de l'historial propi del

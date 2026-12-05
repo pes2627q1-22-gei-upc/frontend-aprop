@@ -5,6 +5,7 @@ import '../../../activities/models/activity.dart';
 import '../../../activities/presentation/formatters/activity_categories_formatter.dart';
 import '../../../activities/presentation/formatters/activity_date_formatter.dart';
 import '../../../activities/presentation/widgets/activity_image.dart';
+import '../../../activities/presentation/widgets/activity_source_label.dart';
 import '../../../activities/presentation/widgets/enrollment_badge.dart';
 
 /// Compact plan of the selected day. The image and the title open the event.
@@ -133,7 +134,7 @@ class AgendaPlanCard extends StatelessWidget {
                         ],
                       ),
                     const SizedBox(height: 4),
-                    Text(_sourceLabel(activity), style: secondaryStyle),
+                    ActivitySourceLabel(activity: activity),
                     const SizedBox(height: 8),
                     participationAction ?? const EnrolledBadge(),
                     ?rating,
@@ -145,13 +146,5 @@ class AgendaPlanCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _sourceLabel(Activity activity) {
-    final creator = activity.creator;
-    if (activity.source == ActivitySource.community && creator != null) {
-      return currentL10n.agendaPublishedBy(creator.name);
-    }
-    return currentL10n.agendaSourceOfficial;
   }
 }

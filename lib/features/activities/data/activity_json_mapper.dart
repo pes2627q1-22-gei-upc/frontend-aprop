@@ -39,9 +39,15 @@ Activity activityFromJson(Map<String, Object?> json) {
   final image =
       parseActivityCover(json['image-url']) ??
       parseActivityCover(json['images']);
-  final categories = parseActivityCategories(
-    json['categories'] ?? json['category'],
-  );
+  final rawCategories = json['categories'] ?? json['category'];
+  final categories = parseActivityCategories(rawCategories);
+  // Talaia is imported as official, but its reserved namespace identifies
+  // the external provider before display labels discard that namespace.
+  final isExternal = switch (rawCategories) {
+    final List values => values.whereType<String>().any(_isTalaiaCategory),
+    final String value => _isTalaiaCategory(value),
+    _ => false,
+  };
   final isOfficial =
       json['is-official'] as bool? ?? (json['code'] as num? ?? 0) != 0;
   final latitude = (json['latitude'] as num?)?.toDouble() ?? 0;
@@ -84,10 +90,12 @@ Activity activityFromJson(Map<String, Object?> json) {
     endsAt: endsAt != null && endsAt.isAfter(startsAt) ? endsAt : null,
     imageAsset: image?.asset ?? '',
     imageUrl: image?.url,
-    source: isOfficial
+    source: isExternal
+        ? ActivitySource.external
+        : isOfficial
         ? ActivitySource.culturalAgenda
         : ActivitySource.community,
-    creator: isOfficial
+    creator: isOfficial || isExternal
         ? null
         : ActivityCreator(
             name: creatorName,
@@ -116,6 +124,9 @@ Activity activityFromJson(Map<String, Object?> json) {
     phone: _text(json['phone']),
   );
 }
+
+// TODO(DP-094): the API has no source field; its importer reserves `talaia:`.
+bool _isTalaiaCategory(String value) => value.trim().startsWith('talaia:');
 
 /// Valors de `modality` al backend (un `enum` de la base de dades).
 // TODO(DP-059): no hi ha contracte escrit; són els valors de l'`enum`.

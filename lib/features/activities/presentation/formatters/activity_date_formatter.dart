@@ -26,7 +26,11 @@ String formatActivitySchedule(DateTime date, {bool includeDate = false}) {
 /// si no en té, l'hora de l'inici, llevat que sigui mitjanit (l'hora que
 /// surt quan no se'n sap). Amb [short], només la primera línia i retallada.
 String? activityTimeLabel(Activity activity, {bool short = false}) {
-  final schedule = activity.schedule?.trim();
+  // Talaia describes a maximum in UTC, not an opening hour. Compact cards
+  // show the calendar date; the detail keeps its full wording and time zone.
+  final schedule = activity.source == ActivitySource.external && short
+      ? null
+      : activity.schedule?.trim();
   if (schedule != null && schedule.isNotEmpty) {
     if (!short) return schedule;
     final line = schedule.split('\n').first.trim();

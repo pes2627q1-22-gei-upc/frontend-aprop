@@ -1569,5 +1569,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "actExternalBadge": "Extern",
+  "actSourceTalaia": "Font: Talaia",
+  "actLegendExternal": "Extern · Talaia"
 }

@@ -4,6 +4,11 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+Talaia (**Taiga #111, història #100**): els esdeveniments importats mostren «Extern» i «Font: Talaia»
+a llista, previsualització del mapa, fitxa i Agenda, amb pin d'estrella i llegenda. Utilitzen el catàleg
+i les inscripcions existents, sense accés directe al servei extern.
+[Contracte, arquitectura i proves](docs/talaia-events.md) · DP-094.
+
 Historial d'experiència (**Taiga #220, història #68**): des de Perfil, sota la barra d'XP,
 s'obre una llista privada amb l'acció, els punts i el dia de concessió. Consulta
 `GET /users/me/xp-history` amb autenticació i paginació; inclou càrrega, buit, errors amb

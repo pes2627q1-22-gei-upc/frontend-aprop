@@ -103,6 +103,22 @@ class ActivityCategoriesSummary extends StatelessWidget {
   }
 }
 
+/// A star and a label distinguish external events without relying on color.
+class ExternalActivityBadge extends StatelessWidget {
+  const ExternalActivityBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return _ActivityBadge(
+      label: context.l10n.actExternalBadge,
+      background: colors.secondaryContainer,
+      foreground: colors.onSecondaryContainer,
+      icon: Icons.auto_awesome_outlined,
+    );
+  }
+}
+
 class FriendshipBadge extends StatelessWidget {
   const FriendshipBadge({super.key});
 

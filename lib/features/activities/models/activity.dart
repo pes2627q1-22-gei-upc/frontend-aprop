@@ -1,6 +1,6 @@
 import 'geo_point.dart';
 
-enum ActivitySource { culturalAgenda, community }
+enum ActivitySource { culturalAgenda, community, external }
 
 /// Si l'activitat es fa en un lloc, en línia o de les dues maneres.
 enum ActivityModality { inPerson, online, mixed }
