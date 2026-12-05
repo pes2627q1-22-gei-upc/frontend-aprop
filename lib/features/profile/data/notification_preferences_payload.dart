@@ -27,6 +27,8 @@ Map<ProfilePreference, int> notificationPreferenceTypes(Object? decoded) {
         .replaceAll('ò', 'o');
     final preference = switch (name) {
       'recordatori' => ProfilePreference.reminders,
+      // TODO(DP-090): accounts created before #207 do not have it allowed.
+      'valoracio' => ProfilePreference.ratingReminders,
       'social' => ProfilePreference.social,
       'recomanacio' => ProfilePreference.recommendations,
       'cancelacio' => ProfilePreference.cancellations,

@@ -705,8 +705,11 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
                       markerId: const MarkerId(userLocationMarkerId),
                       position: _toLatLng(userPosition.point),
                       anchor: const Offset(0.5, 0.5),
-                      // Per sobre dels marcadors i dels grups.
-                      zIndexInt: 2,
+                      // Per sota dels marcadors i dels grups (#313): el
+                      // marcador de sobre és el que rep el toc, i el punt
+                      // no ha de deixar sense resposta el grup on és la
+                      // persona.
+                      zIndexInt: -1,
                       consumeTapEvents: true,
                       icon: userIcon,
                     ),

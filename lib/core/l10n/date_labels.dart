@@ -34,3 +34,10 @@ String dateWithYear(DateTime date) =>
 /// «24 d’octubre».
 String dateWithoutYear(DateTime date) =>
     currentL10n.dateNoYear(date.day, monthOf(date.month));
+
+/// «Diumenge 7 de desembre», sense l'any: la data de les targetes (#288).
+String weekdayDateWithoutYear(DateTime date) => currentL10n.dateWeekdayNoYear(
+  weekdayName(date.weekday),
+  date.day,
+  monthOf(date.month),
+);

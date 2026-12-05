@@ -11,6 +11,7 @@ class NotificationPreferences {
 
   static const types = {
     ProfilePreference.reminders,
+    ProfilePreference.ratingReminders,
     ProfilePreference.social,
     ProfilePreference.recommendations,
     ProfilePreference.cancellations,
