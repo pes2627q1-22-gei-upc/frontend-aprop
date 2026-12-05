@@ -19,9 +19,9 @@ class EnrollmentViewModel extends ChangeNotifier {
   final Set<String> _pendingActivityIds = {};
   final Set<String> _unenrollingActivityIds = {};
 
-  /// Activitats cancel·lades durant aquesta sessió (#46).
-  // TODO(DP-069): l'API no diu si una activitat està cancel·lada; en tornar
-  // a obrir l'app es torna a veure com si no ho estigués.
+  /// Activitats cancel·lades durant aquesta sessió (#46) o que el servidor
+  /// ha rebutjat per cancel·lades en apuntar-s'hi (#320). Les que ja arriben
+  /// cancel·lades ho diuen amb `Activity.isCancelled`.
   final Set<String> _cancelledActivityIds = {};
   final Map<String, String> _errors = {};
   final Map<String, String> _unenrollErrors = {};
@@ -132,6 +132,10 @@ class EnrollmentViewModel extends ChangeNotifier {
         activityId,
       });
       _errors.remove(activityId);
+    } on ActivityCancelledFailure {
+      // Cancel·lada mentre es mirava: totes les pantalles la marquen.
+      if (_isDisposed) return;
+      _cancelledActivityIds.add(activityId);
     } catch (_) {
       if (_isDisposed) return;
       _errors[activityId] = currentL10n.enrollSignUpError;

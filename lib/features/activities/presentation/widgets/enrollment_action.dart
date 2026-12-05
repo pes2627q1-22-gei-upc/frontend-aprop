@@ -18,11 +18,16 @@ class EnrollmentAction extends StatelessWidget {
     required this.activityTitle,
     this.primary = false,
     this.showHelper = false,
+    this.cancelled = false,
   });
 
   final EnrollmentViewModel viewModel;
   final String activityId;
   final String activityTitle;
+
+  /// The server says it is cancelled (#320), even if it was not cancelled
+  /// during this session.
+  final bool cancelled;
   final bool primary;
   final bool showHelper;
 
@@ -34,7 +39,7 @@ class EnrollmentAction extends StatelessWidget {
       listenable: viewModel,
       builder: (context, child) {
         // Cancel·lada (#46): ni s'hi pot apuntar ni desapuntar.
-        if (viewModel.isCancelled(activityId)) {
+        if (cancelled || viewModel.isCancelled(activityId)) {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,

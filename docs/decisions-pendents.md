@@ -833,7 +833,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-069 · Cancel·lar una activitat (#46): l'estat només es coneix durant la sessió
-- **Estat:** oberta · 2026-11-21 · Claude Code (Opus 5.5) amb confirmació de l’usuari · Taiga #181 (història #46)
+- **Estat:** resolta 2026-12-05 · obert 2026-11-21 · Claude Code (Opus 5.5) amb confirmació de l’usuari · Taiga #181 (història #46)
 - **Context:** botó «Cancel·lar l’activitat» d’`ActivityDetailsScreen`, `MainShell._cancelActivity`, `ActivityRepository.cancelActivity`, `EnrollmentViewModel.isCancelled`, `EnrollmentAction` (distintiu «Cancel·lada»). Backend consultat a `api-aprop@develop` sense modificar-lo: `POST /events/{id}/cancel` (només qui l’ha creada; 409 si ja ha acabat o ja no està activa; 422 si és oficial) marca l’activitat `Cancelled` i crea un avís «Cancelacio» per a cada persona apuntada.
 - **Dubte:** cap resposta d’activitats (`GET /events`, `/events/{id}`, mapa, cerca) no porta l’estat, i apuntar-se a una activitat cancel·lada continua funcionant al backend.
 - **Decisió de l’usuari:** després de cancel·lar, l’app la marca «Cancel·lada» durant la sessió a la fitxa, l’Agenda, el mapa, Inici i la cerca (on hi ha el botó d’apuntar-se), i no deixa apuntar-s’hi. En tornar a obrir l’app es torna a veure normal. Es demana al backend que torni `state` a l’activitat i que rebutgi les inscripcions a les cancel·lades; aleshores el mapper la marcarà en llegir-la.
@@ -844,7 +844,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   - Qui hi estava apuntat la continua tenint a l’Agenda: l’avís de cancel·lació és la #47.
 - **Codi:** `TODO(DP-069)` a `enrollment_view_model.dart`.
 - **Qui decideix:** backend (`state` a l’activitat i bloqueig d’inscripcions)
-- **Resolució:**
+- **Resolució:** 2026-12-05 · Taiga #320. El backend ja ho fa des del 2026-11-21 (commits `7731dd3` i `56f6c72`): `GET /events/{id}` i l’Agenda (`/users/{id}/events`) porten `state`; les llistes, el mapa i les recomanacions ja no hi inclouen les no actives; i `POST /events/{id}/signup` respon 400 «event has been canceled». L’app llegeix `state` (`Activity.isCancelled`; «Withdrawn» també compta com a cancel·lada perquè tampoc no admet inscripcions) i, si el servidor rebutja una inscripció per cancel·lada, la marca a totes les pantalles. Ja no cal haver-la cancel·lat en la mateixa sessió.
 
 ### DP-070 · Avís d’amistat acceptada sense subtipus al backend (#170)
 - **Estat:** oberta · 2026-11-21 · Taiga #170, història #38 · només frontend.

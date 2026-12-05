@@ -104,6 +104,9 @@ Activity activityFromJson(Map<String, Object?> json) {
     schedule: _text(json['schedule']),
     modality: _modalityFromJson[_text(json['modality'])],
     isPermanent: json['permanent'] == true,
+    // Només les no oficials tenen estat; «Withdrawn» (retirada) tampoc no
+    // admet inscripcions, i es mostra igual que una cancel·lada (#320).
+    isCancelled: json['state'] == 'Cancelled' || json['state'] == 'Withdrawn',
     onlineUrl: _url(json['activity-url']),
     website: _url(json['url']),
     links: _links(json['related-urls'], json['url-names']),

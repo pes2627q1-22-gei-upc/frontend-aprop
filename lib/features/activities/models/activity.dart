@@ -55,6 +55,7 @@ class Activity {
     this.schedule,
     this.modality,
     this.isPermanent = false,
+    this.isCancelled = false,
     this.onlineUrl,
     this.website,
     Iterable<ActivityLink> links = const [],
@@ -105,6 +106,10 @@ class Activity {
 
   /// Activitat sense data de fi, com una exposició fixa.
   final bool isPermanent;
+
+  /// Cancel·lada per qui l'ha creada (#46): ja no s'hi pot apuntar ningú. Ho
+  /// diu el servidor (`state`, #320), no només la sessió que l'ha cancel·lat.
+  final bool isCancelled;
 
   /// On es connecta qui la segueix en línia.
   final String? onlineUrl;

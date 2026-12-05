@@ -105,7 +105,17 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
     if (_isDisposed) throw StateError('Enrollment repository is closed.');
     if (userId.isEmpty) throw ArgumentError.value(userId, 'userId');
 
-    await apiClient.postJson('events/$activityId/signup');
+    try {
+      await apiClient.postJson('events/$activityId/signup');
+    } on ApiException catch (error) {
+      // 400 «event has been canceled»: the server refuses cancelled
+      // activities (#320). Other 400s stay generic errors.
+      if (error.statusCode == 400 &&
+          error.message.toLowerCase().contains('cancel')) {
+        throw const ActivityCancelledFailure();
+      }
+      rethrow;
+    }
     if (_isDisposed) throw StateError('Enrollment repository is closed.');
 
     final ids = _enrolledByUser.putIfAbsent(userId, () => <String>{});
