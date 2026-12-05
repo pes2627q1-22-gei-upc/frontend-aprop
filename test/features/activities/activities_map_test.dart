@@ -563,6 +563,25 @@ void main() {
       expect(find.byTooltip('La meva ubicació'), findsNothing);
     });
 
+    testWidgets('El botó puja per sobre de la targeta i després torna a baix', (
+      tester,
+    ) async {
+      await pumpWithLocation(tester);
+      final button = find.byTooltip('La meva ubicació');
+      final mapBottom = tester.getBottomLeft(find.byType(GoogleMap)).dy;
+      final resting = tester.getBottomLeft(button).dy;
+      expect(resting, lessThan(mapBottom));
+
+      marker(tester, 'demo-jazz').onTap!();
+      await tester.pumpAndSettle();
+      final cardTop = tester.getTopLeft(find.byType(Card).last).dy;
+      expect(tester.getBottomLeft(button).dy, lessThan(cardTop));
+
+      await tester.tap(find.byTooltip('Tancar'));
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(button).dy, resting);
+    });
+
     testWidgets('El mapa no deixa allunyar-se més enllà del món sencer', (
       tester,
     ) async {
