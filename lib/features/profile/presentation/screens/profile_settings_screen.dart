@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../../../core/theme/theme_mode_controller.dart';
 import '../../../auth/models/app_user.dart';
 import '../../models/profile_settings.dart';
 import '../../repositories/profile_settings_repository.dart';
@@ -20,6 +21,7 @@ class ProfileSettingsScreen extends StatefulWidget {
     this.onOpenInterestTest,
     this.onDeleteAccount,
     this.localeController,
+    this.themeModeController,
     this.blockingRepository,
     this.onOpenBlockedUsers,
     this.googleCalendarExport,
@@ -39,6 +41,9 @@ class ProfileSettingsScreen extends StatefulWidget {
   /// Defaults to the app's [LocaleScope] controller.
   final LocaleController? localeController;
 
+  /// Defaults to the app's [ThemeModeScope] controller.
+  final ThemeModeController? themeModeController;
+
   @override
   State<ProfileSettingsScreen> createState() => _ProfileSettingsScreenState();
 }
@@ -55,6 +60,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       onSignOut: widget.onSignOut,
       onDeleteAccount: widget.onDeleteAccount,
       localeController: widget.localeController ?? LocaleScope.maybeOf(context),
+      themeModeController:
+          widget.themeModeController ?? ThemeModeScope.maybeOf(context),
     )..load();
   }
 
@@ -136,7 +143,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 ],
               ),
               if (settings != null) ...[
-                // TODO(DP-033): Theme stays disabled until dark mode exists.
                 SettingsGroup(
                   title: context.l10n.settingsGroupPreferences,
                   children: [
@@ -155,15 +161,24 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           ? (code) => model.changeLanguage(Locale(code))
                           : null,
                     ),
+                    // Automàtic no surt al mockup: segueix el mòbil (DP-087).
                     _ChoiceRow(
+                      key: const ValueKey('settings-theme'),
                       title: context.l10n.settingsTheme,
-                      icon: Icons.light_mode_outlined,
+                      icon: Theme.of(context).brightness == Brightness.dark
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
                       options: [
-                        ('light', context.l10n.themeLight),
-                        ('dark', context.l10n.themeDark),
+                        (ThemeMode.system.name, context.l10n.themeSystem),
+                        (ThemeMode.light.name, context.l10n.themeLight),
+                        (ThemeMode.dark.name, context.l10n.themeDark),
                       ],
-                      selected: 'light',
-                      tooltip: context.l10n.settingsDarkThemeSoon,
+                      selected: model.themeMode.name,
+                      onChanged: model.hasThemeModeController && !model.isBusy
+                          ? (name) => model.changeThemeMode(
+                              ThemeMode.values.byName(name),
+                            )
+                          : null,
                     ),
                   ],
                 ),
@@ -458,48 +473,44 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 /// Segmented choice. Without [onChanged] it is shown disabled.
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
+    super.key,
     required this.title,
     required this.icon,
     required this.options,
     required this.selected,
     this.onChanged,
-    this.tooltip,
   });
   final String title;
   final IconData icon;
   final List<(String, String)> options;
   final String selected;
   final ValueChanged<String>? onChanged;
-  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final control = Tooltip(
-      message: tooltip ?? '',
-      child: SegmentedButton<String>(
-        segments: [
-          for (final (value, label) in options)
-            ButtonSegment(
-              value: value,
-              label: Text(label),
-              enabled: onChanged != null,
-            ),
-        ],
-        selected: {selected},
-        onSelectionChanged: onChanged == null
-            ? null
-            : (values) => onChanged!(values.first),
-        showSelectedIcon: false,
-        style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-          backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? colors.surface
-                : colors.surfaceContainerHighest,
+    final control = SegmentedButton<String>(
+      segments: [
+        for (final (value, label) in options)
+          ButtonSegment(
+            value: value,
+            label: Text(label),
+            enabled: onChanged != null,
           ),
-          foregroundColor: WidgetStatePropertyAll(colors.onSurface),
+      ],
+      selected: {selected},
+      onSelectionChanged: onChanged == null
+          ? null
+          : (values) => onChanged!(values.first),
+      showSelectedIcon: false,
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.surface
+              : colors.surfaceContainerHighest,
         ),
+        foregroundColor: WidgetStatePropertyAll(colors.onSurface),
       ),
     );
     return Padding(

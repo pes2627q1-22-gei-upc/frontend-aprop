@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
+import 'profile_header.dart';
 import 'profile_palette.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
@@ -97,6 +98,19 @@ class ProfileProgressSection extends StatelessWidget {
                   ),
           ),
         ),
+        const SizedBox(height: 12),
+        _Reward(
+          icon: Icons.check_circle_outline,
+          text: context.l10n.profileRewardCurrent(progress.level!.frameLabel),
+        ),
+        if (next != null)
+          _Reward(
+            icon: Icons.flag_outlined,
+            text: context.l10n.profileRewardNext(
+              next.fullLabel,
+              next.frameLabel,
+            ),
+          ),
       ],
     );
   }
@@ -118,15 +132,7 @@ class _LevelBadge extends StatelessWidget {
     final palette = theme.extension<ProfilePalette>()!;
     final isCurrent = level == current;
     final foreground = reached ? palette.goldInk : palette.lockedInk;
-    final icon = !reached
-        ? Icons.lock_outline
-        : switch (level) {
-            ProfileLevel.curious => Icons.visibility_outlined,
-            ProfileLevel.explorer => Icons.explore_outlined,
-            ProfileLevel.adventurer => Icons.hiking,
-            ProfileLevel.discoverer => Icons.travel_explore,
-            ProfileLevel.ambassador => Icons.workspace_premium_outlined,
-          };
+    final icon = reached ? profileLevelIcon(level) : Icons.lock_outline;
     return Semantics(
       label:
           '${level.fullLabel}: ${isCurrent
@@ -186,4 +192,23 @@ class _LevelBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Reward extends StatelessWidget {
+  const _Reward({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 6),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }

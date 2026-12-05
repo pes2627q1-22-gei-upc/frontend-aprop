@@ -748,11 +748,11 @@ abstract class AppLocalizations {
   /// **'Fosc'**
   String get themeDark;
 
-  /// No description provided for @settingsDarkThemeSoon.
+  /// No description provided for @themeSystem.
   ///
   /// In ca, this message translates to:
-  /// **'Tema fosc disponible properament'**
-  String get settingsDarkThemeSoon;
+  /// **'Automàtic'**
+  String get themeSystem;
 
   /// No description provided for @settingsGroupPrivacy.
   ///
@@ -4210,6 +4210,96 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.'**
   String get googleCalendarExportUnexpectedError;
+
+  /// No description provided for @profileDecorate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Decora'**
+  String get profileDecorate;
+
+  /// No description provided for @profileBadgeSheetTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Decora el teu perfil'**
+  String get profileBadgeSheetTitle;
+
+  /// No description provided for @profileBadgeSheetHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria el distintiu, el marc i el títol que es veuen al teu perfil. Cada nivell en desbloqueja un de nou.'**
+  String get profileBadgeSheetHint;
+
+  /// No description provided for @profileBadgeAutomatic.
+  ///
+  /// In ca, this message translates to:
+  /// **'El del meu nivell'**
+  String get profileBadgeAutomatic;
+
+  /// No description provided for @profileBadgeAutomaticHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Canvia sol quan puges de nivell'**
+  String get profileBadgeAutomaticHint;
+
+  /// No description provided for @frameGreen.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marc verd'**
+  String get frameGreen;
+
+  /// No description provided for @frameRed.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marc vermell'**
+  String get frameRed;
+
+  /// No description provided for @frameBlue.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marc blau'**
+  String get frameBlue;
+
+  /// No description provided for @framePurple.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marc lila'**
+  String get framePurple;
+
+  /// No description provided for @frameGold.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marc daurat'**
+  String get frameGold;
+
+  /// No description provided for @badgeLockedAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'S\'aconsegueix en ser {level}'**
+  String badgeLockedAt(String level);
+
+  /// No description provided for @profileRewardCurrent.
+  ///
+  /// In ca, this message translates to:
+  /// **'Recompensa del teu nivell: {frame}'**
+  String profileRewardCurrent(String frame);
+
+  /// No description provided for @profileRewardNext.
+  ///
+  /// In ca, this message translates to:
+  /// **'En ser {level}: {frame}'**
+  String profileRewardNext(String level, String frame);
+
+  /// No description provided for @profileBadgeSaveError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s\'ha pogut canviar el distintiu. Torna-ho a provar.'**
+  String get profileBadgeSaveError;
+
+  /// No description provided for @profileBadgeLocked.
+  ///
+  /// In ca, this message translates to:
+  /// **'Encara no has desbloquejat aquest distintiu.'**
+  String get profileBadgeLocked;
 
   /// No description provided for @settingsRatingReminders.
   ///

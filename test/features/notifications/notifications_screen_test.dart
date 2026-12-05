@@ -76,6 +76,31 @@ void main() {
   }
 
   testWidgets(
+    'A friend joining an activity shows who and where, under Social, and opens the activity',
+    (tester) async {
+      repository.inboxes['user-a'] = [
+        eventNotice(id: 'friend-joined', type: NotificationType.friendEnrolled),
+      ];
+      await pumpScreen(tester);
+      expect(
+        find.text('Marc Vidal s’ha apuntat a “Jazz al parc”.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+
+      await select(tester, 'reminders');
+      expect(find.textContaining('Marc Vidal'), findsNothing);
+      await select(tester, 'social');
+      expect(find.textContaining('Marc Vidal'), findsOneWidget);
+
+      await tester.tap(find.textContaining('Marc Vidal'));
+      await tester.pumpAndSettle();
+      expect(activities, ['demo-jazz']);
+      expect(people, isEmpty);
+    },
+  );
+
+  testWidgets(
     'A reminder to rate goes under Reminders and its button opens the activity to rate it',
     (tester) async {
       repository.inboxes['user-a'] = [

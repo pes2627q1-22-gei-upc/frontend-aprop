@@ -389,7 +389,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeDark => 'Oscuro';
 
   @override
-  String get settingsDarkThemeSoon => 'Tema oscuro disponible próximamente';
+  String get themeSystem => 'Automático';
 
   @override
   String get settingsGroupPrivacy => 'PRIVACIDAD';
@@ -2569,6 +2569,60 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'No hemos podido exportar los planes a Google Calendar. Vuelve a intentarlo.';
+
+  @override
+  String get profileDecorate => 'Decorar';
+
+  @override
+  String get profileBadgeSheetTitle => 'Decora tu perfil';
+
+  @override
+  String get profileBadgeSheetHint =>
+      'Elige el distintivo, el marco y el título que se ven en tu perfil. Cada nivel desbloquea uno nuevo.';
+
+  @override
+  String get profileBadgeAutomatic => 'El de mi nivel';
+
+  @override
+  String get profileBadgeAutomaticHint => 'Cambia solo cuando subes de nivel';
+
+  @override
+  String get frameGreen => 'Marco verde';
+
+  @override
+  String get frameRed => 'Marco rojo';
+
+  @override
+  String get frameBlue => 'Marco azul';
+
+  @override
+  String get framePurple => 'Marco lila';
+
+  @override
+  String get frameGold => 'Marco dorado';
+
+  @override
+  String badgeLockedAt(String level) {
+    return 'Se consigue al ser $level';
+  }
+
+  @override
+  String profileRewardCurrent(String frame) {
+    return 'Recompensa de tu nivel: $frame';
+  }
+
+  @override
+  String profileRewardNext(String level, String frame) {
+    return 'Al ser $level: $frame';
+  }
+
+  @override
+  String get profileBadgeSaveError =>
+      'No se ha podido cambiar el distintivo. Vuelve a intentarlo.';
+
+  @override
+  String get profileBadgeLocked =>
+      'Todavía no has desbloqueado este distintivo.';
 
   @override
   String get settingsRatingReminders => 'Recordatorios para valorar';

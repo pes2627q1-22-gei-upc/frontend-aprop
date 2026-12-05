@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/l10n/pending_language.dart';
 import '../../../../core/calendar_export/google_calendar_export.dart';
 import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../../../core/theme/theme_mode_controller.dart';
 import '../../models/profile_settings.dart';
 import '../../models/notification_preferences.dart';
 import '../../repositories/profile_settings_repository.dart';
@@ -18,10 +20,12 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     required this.onSignOut,
     this.onDeleteAccount,
     this.localeController,
+    this.themeModeController,
     this.blockingRepository,
     this.googleCalendarExport,
   }) {
     googleCalendarExport?.addListener(_onGoogleCalendarExportChanged);
+    themeModeController?.addListener(_onThemeModeChanged);
     _blockChanges = blockingRepository?.watchBlocks(userId).listen((_) {
       if (!_isDisposed) notifyListeners();
     });
@@ -52,6 +56,9 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   }
 
   final LocaleController? localeController;
+
+  /// Tema de l'app (#29): es guarda al dispositiu i s'aplica a l'instant.
+  final ThemeModeController? themeModeController;
   final String userId;
   final ProfileSettingsRepository repository;
   final Future<void> Function() onSignOut;
@@ -93,6 +100,8 @@ class ProfileSettingsViewModel extends ChangeNotifier {
       : _notifications!.valueOf(preference);
   bool get persistsPreferences => repository.persistsPreferences;
   bool get hasLocaleController => localeController != null;
+  bool get hasThemeModeController => themeModeController != null;
+  ThemeMode get themeMode => themeModeController?.mode ?? ThemeMode.system;
   bool get isLoading => _isLoading;
   bool get isSigningOut => _isSigningOut;
   bool get canDeleteAccount => onDeleteAccount != null;
@@ -244,6 +253,16 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     await updatePreference(change.preference, change.enabled);
   }
 
+  /// Applies the theme to the whole app at once and stores it on the device.
+  Future<void> changeThemeMode(ThemeMode mode) async {
+    if (_isDisposed || _isSigningOut || _isDeletingAccount) return;
+    await themeModeController?.setMode(mode);
+  }
+
+  void _onThemeModeChanged() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   /// Applies the language to the whole app at once (and stores it locally),
   /// then tells the account. A failed sync keeps the new language.
   int _languageRequest = 0;
@@ -354,6 +373,7 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     googleCalendarExport?.removeListener(_onGoogleCalendarExportChanged);
+    themeModeController?.removeListener(_onThemeModeChanged);
     unawaited(_blockChanges?.cancel());
     super.dispose();
   }
