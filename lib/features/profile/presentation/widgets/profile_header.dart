@@ -21,6 +21,7 @@ class ProfileHeader extends StatelessWidget {
     this.primaryAction,
     this.secondaryAction,
     this.onFriendsPressed,
+    this.onDecorate,
   });
 
   final UserProfile profile;
@@ -43,6 +44,9 @@ class ProfileHeader extends StatelessWidget {
 
   /// Opens the friends list (#54); null leaves the counter as a number.
   final VoidCallback? onFriendsPressed;
+
+  /// Opens the badge picker (#67); null hides «Decora».
+  final VoidCallback? onDecorate;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +86,14 @@ class ProfileHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _ProfileAvatar(profile: profile),
+                if (onDecorate case final decorate?)
+                  TextButton.icon(
+                    key: const ValueKey('profile-decorate'),
+                    onPressed: decorate,
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                    icon: const Icon(Icons.brush_outlined),
+                    label: Text(context.l10n.profileDecorate),
+                  ),
                 if (showAvatarAction)
                   TextButton.icon(
                     onPressed: isChangingAvatar ? null : onChangeAvatar,
@@ -131,8 +143,9 @@ class ProfileHeader extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            if (profile.progress.level case final level?)
+            if (profile.progress.displayedBadge case final level?)
               DecoratedBox(
+                key: const ValueKey('profile-badge-title'),
                 decoration: BoxDecoration(
                   color: palette.goldSoft,
                   borderRadius: BorderRadius.circular(12),
@@ -303,6 +316,7 @@ class _ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final palette = Theme.of(context).extension<ProfilePalette>()!;
+    final badge = profile.progress.displayedBadge;
     return SizedBox(
       width: 96,
       height: 100,
@@ -314,7 +328,12 @@ class _ProfileAvatar extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: colors.primary, width: 2),
+              border: Border.all(
+                color: badge == null
+                    ? colors.primary
+                    : profileFrameColor(context, badge),
+                width: badge == null ? 2 : 4,
+              ),
             ),
             child: ClipOval(
               child: ContentImage(
@@ -325,8 +344,9 @@ class _ProfileAvatar extends StatelessWidget {
               ),
             ),
           ),
-          if (profile.progress.level case final level?)
+          if (badge case final level?)
             Positioned(
+              key: const ValueKey('profile-badge-icon'),
               right: 0,
               bottom: 0,
               child: Container(
@@ -340,13 +360,7 @@ class _ProfileAvatar extends StatelessWidget {
                   ),
                 ),
                 child: Icon(
-                  switch (level) {
-                    ProfileLevel.curious => Icons.visibility_outlined,
-                    ProfileLevel.explorer => Icons.explore_outlined,
-                    ProfileLevel.adventurer => Icons.hiking,
-                    ProfileLevel.discoverer => Icons.travel_explore,
-                    ProfileLevel.ambassador => Icons.workspace_premium_outlined,
-                  },
+                  profileLevelIcon(level),
                   size: 20,
                   color: palette.goldInk,
                 ),
@@ -356,4 +370,26 @@ class _ProfileAvatar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Icon of each level badge, shared by the header, the progress and «Decora».
+IconData profileLevelIcon(ProfileLevel level) => switch (level) {
+  ProfileLevel.curious => Icons.visibility_outlined,
+  ProfileLevel.explorer => Icons.explore_outlined,
+  ProfileLevel.adventurer => Icons.hiking,
+  ProfileLevel.discoverer => Icons.travel_explore,
+  ProfileLevel.ambassador => Icons.workspace_premium_outlined,
+};
+
+/// Colour of the photo frame each level unlocks (#67), from the theme.
+Color profileFrameColor(BuildContext context, ProfileLevel level) {
+  final theme = Theme.of(context);
+  final palette = theme.extension<ProfilePalette>()!;
+  return switch (level) {
+    ProfileLevel.curious => theme.colorScheme.primary,
+    ProfileLevel.explorer => theme.colorScheme.secondary,
+    ProfileLevel.adventurer => palette.frameBlue,
+    ProfileLevel.discoverer => palette.framePurple,
+    ProfileLevel.ambassador => palette.gold,
+  };
 }

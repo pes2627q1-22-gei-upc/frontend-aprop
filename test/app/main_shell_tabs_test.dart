@@ -87,6 +87,58 @@ void main() {
     expect(navigationBar(tester).selectedIndex, 0);
   });
 
+  group('#300: la barra inferior respon des de la Cerca', () {
+    Future<void> openSearch(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('discover-search')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsOneWidget);
+    }
+
+    Future<void> tapTab(WidgetTester tester, String label) async {
+      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Tocar una altra pestanya hi porta', (tester) async {
+      await pumpApp(tester);
+      await openSearch(tester);
+
+      await tapTab(tester, 'Mapa');
+      expect(navigationBar(tester).selectedIndex, 2);
+      expect(find.byType(MapFilterBar), findsOneWidget);
+
+      await tapTab(tester, 'Avisos');
+      expect(navigationBar(tester).selectedIndex, 3);
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsNothing);
+    });
+
+    testWidgets('Tocar Inici des de la Cerca torna a Inici', (tester) async {
+      await pumpApp(tester);
+      await openSearch(tester);
+
+      await tapTab(tester, 'Inici');
+
+      expect(navigationBar(tester).selectedIndex, 0);
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsNothing);
+      expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
+    });
+
+    testWidgets('Una pestanya conserva la Cerca fins que es torna a tocar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSearch(tester);
+      await tapTab(tester, 'Mapa');
+
+      await tapTab(tester, 'Inici');
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsOneWidget);
+
+      await tapTab(tester, 'Inici');
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsNothing);
+      expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
+    });
+  });
+
   testWidgets('La barra del mapa obre la cerca a la mateixa pestanya', (
     tester,
   ) async {

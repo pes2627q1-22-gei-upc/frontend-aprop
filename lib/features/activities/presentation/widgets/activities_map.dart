@@ -82,6 +82,11 @@ GeoBounds boundsAround(GeoPoint center, double radiusMeters) {
 // TODO(DP-057): posició sense mockup.
 const _locationButtonBottom = 16.0;
 
+/// Marge de sota del botó «Llegenda» quan no hi ha targeta. Google posa el
+/// seu logotip (obligatori) a la cantonada de baix a l'esquerra: amb menys,
+/// el botó el tapa i en queda el text a sota (#315).
+const _legendBottom = 40.0;
+
 /// Identificador del punt «ets aquí» i del seu cercle de precisió.
 const userLocationMarkerId = 'user-location';
 
@@ -699,8 +704,11 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
                       markerId: const MarkerId(userLocationMarkerId),
                       position: _toLatLng(userPosition.point),
                       anchor: const Offset(0.5, 0.5),
-                      // Per sobre dels marcadors i dels grups.
-                      zIndexInt: 2,
+                      // Per sota dels marcadors i dels grups (#313): el
+                      // marcador de sobre és el que rep el toc, i el punt
+                      // no ha de deixar sense resposta el grup on és la
+                      // persona.
+                      zIndexInt: -1,
                       consumeTapEvents: true,
                       icon: userIcon,
                     ),
@@ -731,7 +739,7 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
           duration: mapOverlayAnimationDuration,
           curve: _overlayCurve,
           left: 12,
-          bottom: overlay == 0 ? 24 : overlay + _cardMargin,
+          bottom: overlay == 0 ? _legendBottom : overlay + _cardMargin,
           child: _LegendChip(
             onPressed: () => _showSheet(
               (context) => _LegendSheet(
@@ -878,65 +886,69 @@ class _LegendSheet extends StatelessWidget {
       title: Text(label),
     );
 
+    // En un mòbil petit o amb la lletra gran no hi cap sencera: es desplaça
+    // en lloc de quedar tallada sota la barra (#315).
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(
-              context.l10n.actLegend,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                context.l10n.actLegend,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          row(ActivityMarkerKind.official, context.l10n.actLegendOfficial),
-          row(ActivityMarkerKind.community, context.l10n.actLegendCommunity),
-          row(ActivityMarkerKind.friend, context.l10n.actLegendFriend),
-          ListTile(
-            leading: CircleAvatar(
-              radius: 14,
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              child: const Text('3', style: TextStyle(fontSize: 12)),
-            ),
-            title: Text(context.l10n.actLegendCluster),
-          ),
-          if (userDot case final dot?)
+            row(ActivityMarkerKind.official, context.l10n.actLegendOfficial),
+            row(ActivityMarkerKind.community, context.l10n.actLegendCommunity),
+            row(ActivityMarkerKind.friend, context.l10n.actLegendFriend),
             ListTile(
-              leading: SizedBox(
-                width: 28,
-                child: Center(
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: dot,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: theme.colorScheme.surface,
-                        width: 3,
+              leading: CircleAvatar(
+                radius: 14,
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                child: const Text('3', style: TextStyle(fontSize: 12)),
+              ),
+              title: Text(context.l10n.actLegendCluster),
+            ),
+            if (userDot case final dot?)
+              ListTile(
+                leading: SizedBox(
+                  width: 28,
+                  child: Center(
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: dot,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: theme.colorScheme.surface,
+                          width: 3,
+                        ),
                       ),
                     ),
                   ),
                 ),
+                title: Text(context.l10n.mapYouAreHere),
               ),
-              title: Text(context.l10n.mapYouAreHere),
-            ),
-          if (withoutLocation > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: Text(
-                context.l10n.actWithoutLocation(withoutLocation),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            if (withoutLocation > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(
+                  context.l10n.actWithoutLocation(withoutLocation),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-          const SizedBox(height: 16),
-        ],
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }

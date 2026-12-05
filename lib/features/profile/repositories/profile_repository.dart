@@ -28,4 +28,12 @@ abstract interface class ProfileRepository {
     required AppUser user,
     required ProfileAvatar avatar,
   });
+
+  /// Chooses the level badge shown on the profile (#67); null goes back to
+  /// the badge of the current level. Throws [ProfileFailure.badgeLocked] for
+  /// a level not reached yet.
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
+  });
 }

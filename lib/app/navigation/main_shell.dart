@@ -302,7 +302,14 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _selectDestination(int index) {
-    if (index == _selectedIndex) return;
+    if (index == _selectedIndex) {
+      // Tocar la pestanya on ja s'és torna a la seva pantalla principal
+      // (#300): des de la Cerca o una fitxa, sense haver d'anar enrere.
+      _sectionNavigatorKeys[index].currentState?.popUntil(
+        (route) => route.isFirst,
+      );
+      return;
+    }
     // Refresh ownership/history after changes made in another section.
     if (index == 4) _profileViewModel.load();
     // «Més tard» only lasts for one visit to the Agenda.
@@ -1088,6 +1095,9 @@ class _MainShellState extends State<MainShell> {
                       : (id) {
                           if (_selectedIndex == 3) _openUserProfile(id);
                         },
+                  onOwnProfileSelected: () {
+                    if (_selectedIndex == 3) _selectDestination(_profileTab);
+                  },
                 ),
               ),
             ),
