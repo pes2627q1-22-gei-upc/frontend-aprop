@@ -1085,3 +1085,21 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (backend: Lluc).
 
 - **Resolució:**
+
+### DP-093 · Historial d'experiència: accés des de Perfil i dia de concessió (#220)
+- **Estat:** oberta · 2026-12-05 · Taiga #220, història #68 · només frontend.
+- **Context:** hi ha mockup del Perfil (fig. 18), però no una pantalla pròpia d'historial. El contracte
+  #219 de `api-aprop@2b2ccfa` retorna accions, punts i `earned-at`, sense ID ni activitat. La data
+  prové de `xp_gains.date` (SQL DATE), serialitzada a mitjanit UTC.
+- **Disseny provisional:** accés «Historial d'experiència» sota la barra d'XP; pantalla dins del
+  navegador de Perfil amb retorn, barra inferior conservada, targetes informatives, reintent,
+  refresc i «Carregar més registres». Mateixos tema i textos ca/es/en de l'app.
+- **Dades:** es mostra el dia UTC desat, sense afegir hores ni canviar-lo segons el fus del mòbil.
+  Les quatre accions conegudes es tradueixen; `other` i valors futurs mostren «Altres accions».
+  No s'inventen noms d'activitats, navegació als esdeveniments, recompenses, totals d'XP o nivells.
+- **Paginació:** es manté l'ordre del servidor i no es deduplica per acció/dia/punts: hi pot haver
+  guanys legítims idèntics. Si canvia `total` entre pàgines, es torna a carregar la primera per no
+  combinar offsets de snapshots diferents. El backend continua sent l'única font de l'historial.
+- **Codi:** `TODO(DP-093)` a `xp_history_screen.dart`. Guia `docs/xp-history.md`.
+- **Qui decideix:** frontend/PO per a la ubicació i presentació. El contracte existent no canvia.
+- **Resolució:**

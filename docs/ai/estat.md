@@ -4,12 +4,13 @@
 
 ## Sprint
 
-- Sprint 2 · només frontend. Tasca activa #132: secció d’interruptors d’avisos, ViewModel i proves.
+- Només frontend. Tasca activa #220: historial d'experiència (història #68), pantalla, ViewModel i proves.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | 1289 proves (34 noves), anàlisi, format i APK correctes; captures revisades i revisió tècnica independent aprovada; DP-093; sense commit/push |
 | #321 | [Mejora] Pujar la foto de portada en crear o editar una activitat: «Puja una foto» obre la galeria i la portada (foto o plantilla) es puja amb `POST /events/{id}/image`; si falla, l’activitat es desa igualment i es diu. DP-019 actualitzada | `feature/fix-foto-portada` | Implementada amb proves; PR cap a `develop` pendent; falta provar-la amb el backend real (S3) |
 | #320 | [Bug] Activitats cancel·lades: l’app llegeix `state` del backend i les mostra «Cancel·lada» a la fitxa i l’Agenda després de tornar a obrir l’app; si el servidor rebutja la inscripció per cancel·lada, també. DP-069 resolta | `feature/fix-activitats-cancellades` | Implementada amb proves; PR cap a `develop` pendent |
 | #318 | [Mejora] Eliminar un amic des del seu perfil (comentari del professor): el botó «Amiga/Amic ⌄» obre «Eliminar amistat» amb la mateixa confirmació, sense el menú ⋮ | `feature/fix-eliminar-amic-perfil` | Implementada amb proves; PR cap a `develop` pendent |
@@ -57,7 +58,23 @@
 | #277 | [FE] Perfil d'un altre usuari amb GET /users/{id} i privacitat dels plans (CA3) + tests | `feature/perfil-altre-usuari` | Implementada (HTTP i Demo); DP-063 oberta; pendent revisió humana |
 | #117 | [FE] Acció i diàleg de confirmació a Configuració + tancament de sessió + tests (història #10) | `feature/eliminar-compte` | Integrada a develop amb PR #73; DP-075 oberta |
 
-## Base i abast actual (#132)
+## Base i abast actual (#220)
+
+- Branca pròpia des d'`origin/develop@c5337a4`; backend `2b2ccfa` només consultat, sense modificar.
+- Contracte #219: GET `/users/me/xp-history`, pàgines des de 0, `items`, `total`, `page-num`,
+  `page-size`; cada registre té `action`, `points` i `earned-at`, sense ID o activitat.
+- Models purs i contracte a Perfil, mapper/HTTP amb bearer i compte fixats, Demo explícit.
+- ViewModel amb càrrega i continuació separades, reintent, refresc, invalidació i dispose.
+- Accés sota la barra d'XP, navegador de Perfil conservat, ca/es/en i tema clar/fosc.
+- Verificació final: **1289 proves superades**, 34 noves; 16 comprovacions d'interfície,
+  recorregut i render superades després de l'ajust d'amplada. Format de 454 fitxers sense canvis,
+  anàlisi sense incidències, `git diff --check` i APK debug correctes.
+- Revisió tècnica independent aprovada, inclòs l'ajust final de les targetes. Captures Flutter
+  amb Roboto i fixtures revisades a `PES/output/frontend/task-220-history-{light,dark,empty,error}.png`.
+- Backend net a `2b2ccfa`; sense migracions, escriptures al servidor, commit ni push. Prova real
+  amb compte/Android, CI i revisió humana pendents abans de fusionar.
+
+## Context anterior (#132)
 
 - Branca des de `origin/develop@dcecb75`; backend `4f98835` només consultat, sense canvis.
 - L’usuari aprova representar els quatre tipus reals: Recordatoris, Social, Recomanacions i Cancel·lacions.
