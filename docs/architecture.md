@@ -55,6 +55,19 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 
 ## Flux de dades
 
+### Historial d'experiència — Taiga #220
+
+`XpHistoryRepository`, a `features/profile`, separa la lectura paginada de l'historial propi del
+perfil i del càlcul de nivell. `HttpXpHistoryRepository` reutilitza `ProfileApi` per fixar bearer
+i compte; `xp_history_json_mapper.dart` valida el protocol i converteix les accions públiques.
+`XpHistoryViewModel` conserva el snapshot i els estats de consulta/continuació; el refresc invalida
+les continuacions antigues. No es calcula l'XP total ni es modifiquen perfils, inscripcions o avisos.
+
+`main.dart` injecta HTTP a través d'`APropApp` i `AuthGate`; Demo té historial buit per defecte.
+`ProfileScreen` emet un callback, i `MainShell` obre `/profile/xp-history` al navegador de Perfil.
+`XpHistoryScreen` crea/allibera el ViewModel i el substitueix si canvien repositori o compte.
+Vegeu [Historial d'experiència](xp-history.md) i DP-093.
+
 ```text
 Pantalla i widgets
        │ mostren estat i envien accions

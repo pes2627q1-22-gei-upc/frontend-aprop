@@ -1549,5 +1549,25 @@
         "type": "String"
       }
     }
+  },
+  "xpHistoryTitle": "Historial d’experiència",
+  "xpHistoryLoading": "Carregant l’historial d’experiència",
+  "xpHistoryEmpty": "Encara no tens historial d’experiència",
+  "xpHistoryEmptyDetail": "Aquí veuràs els punts que guanyis amb les teves accions a AProp!.",
+  "xpHistoryLoadError": "No hem pogut carregar l’historial d’experiència.",
+  "xpHistoryMoreError": "No hem pogut carregar més registres.",
+  "xpHistoryLoadMore": "Carregar més registres",
+  "xpHistoryInterestTest": "Test d’interessos completat",
+  "xpHistoryAttendance": "Assistència confirmada",
+  "xpHistoryRating": "Activitat valorada",
+  "xpHistoryEventCreation": "Activitat publicada",
+  "xpHistoryOther": "Altres accions",
+  "xpHistoryPoints": "+{points} XP",
+  "@xpHistoryPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
   }
 }

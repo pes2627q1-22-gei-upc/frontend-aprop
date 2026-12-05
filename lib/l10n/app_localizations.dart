@@ -4348,6 +4348,84 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'{weekday} {day} {monthOf}'**
   String dateWeekdayNoYear(String weekday, int day, String monthOf);
+
+  /// No description provided for @xpHistoryTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Historial d’experiència'**
+  String get xpHistoryTitle;
+
+  /// No description provided for @xpHistoryLoading.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregant l’historial d’experiència'**
+  String get xpHistoryLoading;
+
+  /// No description provided for @xpHistoryEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'Encara no tens historial d’experiència'**
+  String get xpHistoryEmpty;
+
+  /// No description provided for @xpHistoryEmptyDetail.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí veuràs els punts que guanyis amb les teves accions a AProp!.'**
+  String get xpHistoryEmptyDetail;
+
+  /// No description provided for @xpHistoryLoadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut carregar l’historial d’experiència.'**
+  String get xpHistoryLoadError;
+
+  /// No description provided for @xpHistoryMoreError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut carregar més registres.'**
+  String get xpHistoryMoreError;
+
+  /// No description provided for @xpHistoryLoadMore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregar més registres'**
+  String get xpHistoryLoadMore;
+
+  /// No description provided for @xpHistoryInterestTest.
+  ///
+  /// In ca, this message translates to:
+  /// **'Test d’interessos completat'**
+  String get xpHistoryInterestTest;
+
+  /// No description provided for @xpHistoryAttendance.
+  ///
+  /// In ca, this message translates to:
+  /// **'Assistència confirmada'**
+  String get xpHistoryAttendance;
+
+  /// No description provided for @xpHistoryRating.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitat valorada'**
+  String get xpHistoryRating;
+
+  /// No description provided for @xpHistoryEventCreation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitat publicada'**
+  String get xpHistoryEventCreation;
+
+  /// No description provided for @xpHistoryOther.
+  ///
+  /// In ca, this message translates to:
+  /// **'Altres accions'**
+  String get xpHistoryOther;
+
+  /// No description provided for @xpHistoryPoints.
+  ///
+  /// In ca, this message translates to:
+  /// **'+{points} XP'**
+  String xpHistoryPoints(int points);
 }
 
 class _AppLocalizationsDelegate

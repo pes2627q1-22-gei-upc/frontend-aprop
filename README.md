@@ -4,6 +4,12 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+Historial d'experiència (**Taiga #220, història #68**): des de Perfil, sota la barra d'XP,
+s'obre una llista privada amb l'acció, els punts i el dia de concessió. Consulta
+`GET /users/me/xp-history` amb autenticació i paginació; inclou càrrega, buit, errors amb
+reintent i refresc que conserva les dades confirmades. Textos ca/es/en i tema clar/fosc.
+[Contracte, arquitectura i proves](docs/xp-history.md).
+
 Preferències d’avisos (**Taiga #132**): Configuració mostra Recordatoris, Avisos socials,
 Recomanacions i Cancel·lacions segons els tipus reals del servidor. Càrrega independent, confirmació
 per lectura, progrés i reintent al mateix control; els avisos rebuts es conserven. La persistència
