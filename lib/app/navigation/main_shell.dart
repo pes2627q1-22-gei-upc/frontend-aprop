@@ -559,6 +559,7 @@ class _MainShellState extends State<MainShell> {
               viewModel: _enrollmentViewModel,
               activityId: activity.id,
               activityTitle: activity.title,
+              cancelled: activity.isCancelled,
             ),
           ),
         ),
@@ -653,6 +654,7 @@ class _MainShellState extends State<MainShell> {
         (creatorId == widget.user.serverId || creatorId == widget.user.id) &&
         activity.startsAt.isAfter(DateTime.now()) &&
         // Una activitat cancel·lada ja no es pot modificar (#46).
+        !activity.isCancelled &&
         !_enrollmentViewModel.isCancelled(activity.id);
   }
 
@@ -1045,6 +1047,7 @@ class _MainShellState extends State<MainShell> {
                     viewModel: _enrollmentViewModel,
                     activityId: activity.id,
                     activityTitle: activity.title,
+                    cancelled: activity.isCancelled,
                   ),
                   ratingBuilder: _buildRating,
                   attendanceViewModel: _attendanceViewModel,

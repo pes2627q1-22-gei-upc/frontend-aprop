@@ -175,6 +175,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     viewModel: enrollmentViewModel,
     activityId: activity.id,
     activityTitle: activity.title,
+    cancelled: activity.isCancelled,
   );
   ValueChanged<String> get onActivitySelected => widget.onActivitySelected;
 
@@ -411,6 +412,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                         viewModel: enrollmentViewModel,
                         activityId: activity.id,
                         activityTitle: activity.title,
+                        cancelled: activity.isCancelled,
                       ),
                     );
                   },

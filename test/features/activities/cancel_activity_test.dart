@@ -1,13 +1,20 @@
 import 'dart:convert';
 
+import 'package:aprop/app/theme/app_theme.dart';
 import 'package:aprop/core/network/api_client.dart';
+import 'package:aprop/features/activities/data/activity_json_mapper.dart';
 import 'package:aprop/features/activities/data/http_activity_repository.dart';
+import 'package:aprop/features/activities/data/http_enrollment_repository.dart';
 import 'package:aprop/features/activities/presentation/view_models/enrollment_view_model.dart';
+import 'package:aprop/features/activities/presentation/widgets/enrollment_action.dart';
 import 'package:aprop/features/activities/repositories/activity_repository.dart';
+import 'package:aprop/features/activities/repositories/enrollment_repository.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'backend_event_fixture.dart';
 import 'fake_enrollment_repository.dart';
 
 http.Response _json(Object? body, [int status = 200]) => http.Response.bytes(
@@ -93,5 +100,95 @@ void main() {
 
     expect(model.isCancelled('a1'), isTrue);
     expect(enrollments.enrolledRequests, isEmpty);
+  });
+
+  group('#320: el servidor diu quines activitats estan cancel·lades', () {
+    test(
+      'Llegeix `state`: Cancelled i Withdrawn, sí; Active o sense estat, no',
+      () {
+        Map<String, Object?> event(String? state) => {
+          ...backendEvent(7),
+          'is-official': false,
+          'state': state,
+        };
+        expect(activityFromJson(event('Cancelled')).isCancelled, isTrue);
+        expect(activityFromJson(event('Withdrawn')).isCancelled, isTrue);
+        expect(activityFromJson(event('Active')).isCancelled, isFalse);
+        expect(activityFromJson(event(null)).isCancelled, isFalse);
+        expect(activityFromJson(backendEvent(7)).isCancelled, isFalse);
+      },
+    );
+
+    test('Apuntar-se a una cancel·lada (400) ho diu; altres 400 no', () async {
+      HttpEnrollmentRepository repository(String error) =>
+          HttpEnrollmentRepository(
+            apiClient: ApiClient(
+              idToken: () async => 'token',
+              client: MockClient(
+                (request) async => _json({'error': error}, 400),
+              ),
+            ),
+          );
+
+      await expectLater(
+        repository('event has been canceled')
+            .enroll(userId: 'u', activityId: '7'),
+        throwsA(isA<ActivityCancelledFailure>()),
+      );
+      await expectLater(
+        repository('invalid event id').enroll(userId: 'u', activityId: '7'),
+        throwsA(isA<ApiException>()),
+      );
+    });
+
+    test(
+      'Si el servidor la rebutja per cancel·lada, passa a «Cancel·lada»',
+      () async {
+        final enrollments = FakeEnrollmentRepository()
+          ..onEnroll = (_, _) async => throw const ActivityCancelledFailure();
+        addTearDown(enrollments.dispose);
+        final model = EnrollmentViewModel(userId: 'u', repository: enrollments);
+        addTearDown(model.dispose);
+        await model.load();
+        await Future<void>.delayed(Duration.zero);
+
+        await model.enroll('7');
+
+        expect(model.isCancelled('7'), isTrue);
+        expect(model.errorFor('7'), isNull);
+        expect(model.isEnrolled('7'), isFalse);
+      },
+    );
+
+    testWidgets('Una activitat que arriba cancel·lada no deixa apuntar-s’hi', (
+      tester,
+    ) async {
+      final enrollments = FakeEnrollmentRepository();
+      addTearDown(enrollments.dispose);
+      final model = EnrollmentViewModel(userId: 'u', repository: enrollments);
+      addTearDown(model.dispose);
+      await model.load();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: EnrollmentAction(
+              viewModel: model,
+              activityId: '7',
+              activityTitle: 'Concert',
+              cancelled: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cancel·lada'), findsOneWidget);
+      expect(find.text('M’hi apunto'), findsNothing);
+      await tester.tap(find.text('Cancel·lada'));
+      await tester.pumpAndSettle();
+      expect(enrollments.enrolledRequests, isEmpty);
+    });
   });
 }

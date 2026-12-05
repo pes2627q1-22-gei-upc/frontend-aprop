@@ -68,8 +68,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _viewModel.load();
   }
 
-  // TODO(DP-069): the notices are the only way the people who joined learn
-  // that an activity was cancelled; the activities do not say it.
+  // The activities also say it (`state`, #320); the notice marks it at once,
+  // before the Agenda or the details are loaded again.
   void _reportCancelled() {
     final report = widget.onActivitiesCancelled;
     if (report == null) return;

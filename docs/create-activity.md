@@ -59,6 +59,6 @@ El formatador de dates escriu «d’octubre», «d’abril» i «d’agost» en 
 
 A la fitxa, qui ha creat una activitat no oficial que encara no ha començat veu «Cancel·lar l’activitat» (en vermell, sota el xat). Un diàleg demana confirmació: no es pot desfer i s’avisa les persones apuntades. `MainShell._cancelActivity` crida `ActivityRepository.cancelActivity` (`POST /events/{id}/cancel`); si va bé, `EnrollmentViewModel.markCancelled` la marca i tots els botons d’apuntar-se (fitxa, Agenda, mapa, Inici i cerca) passen a mostrar el distintiu «Cancel·lada». Ja no s’hi pot apuntar ni editar-la. Errors: ja ha començat o acabat, no ets qui l’ha creada, o error de connexió (avís a la part de baix).
 
-L’API no torna l’estat de les activitats: en tornar a obrir l’app es veu com si no estigués cancel·lada (DP-069).
+Des de #320, l’app llegeix l’estat que torna el backend (`state` a la fitxa i a l’Agenda): en tornar a obrir l’app continua sortint «Cancel·lada», i si el servidor rebutja una inscripció perquè està cancel·lada, també la marca (DP-069, resolta).
 
 Proves: `test/features/activities/cancel_activity_test.dart` (HTTP i que no s’hi pugui apuntar) i `test/app/cancel_activity_flow_test.dart` (diàleg, «Tornar», cancel·lar, distintiu a la fitxa i al mapa, i que qui no l’ha creada no ho pugui fer).
