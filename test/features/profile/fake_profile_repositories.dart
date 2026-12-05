@@ -130,6 +130,7 @@ class FakeProfileSettingsRepository implements ProfileSettingsRepository {
     ProfilePreference.reminders: true,
     ProfilePreference.social: true,
     ProfilePreference.recommendations: false,
+    ProfilePreference.ratingReminders: true,
     ProfilePreference.cancellations: true,
   });
   Future<NotificationPreferences> Function(String)? onGetNotifications;

@@ -1069,6 +1069,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifMessageRateReminderGeneric => 'You have an activity to rate.';
+
+  @override
+  String notifMessageRateReminder(String title) {
+    return 'How was “$title”? Rate it.';
+  }
+
+  @override
+  String get notifRateAction => 'Rate';
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name signed up for “$title”.';
   }
@@ -2573,4 +2584,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileBadgeLocked => 'You haven\'t unlocked this badge yet.';
+
+  @override
+  String get settingsRatingReminders => 'Rating reminders';
+
+  @override
+  String get settingsRatingRemindersHint =>
+      'After going to an activity, we remind you to rate it';
 }

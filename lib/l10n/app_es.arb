@@ -288,6 +288,9 @@
   "notifMessageCancelled": "Se ha cancelado una actividad a la que te habías apuntado.",
   "pushView": "Ver",
   "notifMessagePublished": "{name} ha publicado “{title}”.",
+  "notifMessageRateReminderGeneric": "Tienes una actividad por valorar.",
+  "notifMessageRateReminder": "¿Qué tal fue “{title}”? Valórala.",
+  "notifRateAction": "Valorar",
   "notifMessageEnrolled": "{name} se ha apuntado a “{title}”.",
   "notifMessageFriendRequest": "{name} te ha enviado una solicitud de amistad.",
   "notifMessageFriendAccepted": "{name} ha aceptado tu solicitud de amistad.",
@@ -810,5 +813,7 @@
   "profileRewardCurrent": "Recompensa de tu nivel: {frame}",
   "profileRewardNext": "Al ser {level}: {frame}",
   "profileBadgeSaveError": "No se ha podido cambiar el distintivo. Vuelve a intentarlo.",
-  "profileBadgeLocked": "Todavía no has desbloqueado este distintivo."
+  "profileBadgeLocked": "Todavía no has desbloqueado este distintivo.",
+  "settingsRatingReminders": "Recordatorios para valorar",
+  "settingsRatingRemindersHint": "Después de ir a una actividad, te recordamos que la valores"
 }

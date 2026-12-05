@@ -288,6 +288,9 @@
   "notifMessageCancelled": "An activity you signed up for has been cancelled.",
   "pushView": "View",
   "notifMessagePublished": "{name} published “{title}”.",
+  "notifMessageRateReminderGeneric": "You have an activity to rate.",
+  "notifMessageRateReminder": "How was “{title}”? Rate it.",
+  "notifRateAction": "Rate",
   "notifMessageEnrolled": "{name} signed up for “{title}”.",
   "notifMessageFriendRequest": "{name} sent you a friend request.",
   "notifMessageFriendAccepted": "{name} accepted your friend request.",
@@ -810,5 +813,7 @@
   "profileRewardCurrent": "Your level reward: {frame}",
   "profileRewardNext": "As {level}: {frame}",
   "profileBadgeSaveError": "The badge couldn't be changed. Try again.",
-  "profileBadgeLocked": "You haven't unlocked this badge yet."
+  "profileBadgeLocked": "You haven't unlocked this badge yet.",
+  "settingsRatingReminders": "Rating reminders",
+  "settingsRatingRemindersHint": "After going to an activity, we remind you to rate it"
 }

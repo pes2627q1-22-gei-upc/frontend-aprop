@@ -101,6 +101,32 @@ void main() {
   );
 
   testWidgets(
+    'A reminder to rate goes under Reminders and its button opens the activity to rate it',
+    (tester) async {
+      repository.inboxes['user-a'] = [
+        eventNotice(id: 'rate-jazz', type: NotificationType.ratingReminder),
+      ];
+      await pumpScreen(tester);
+      expect(
+        find.text('Com va anar “Jazz al parc”? Valora-la.'),
+        findsOneWidget,
+      );
+
+      await select(tester, 'social');
+      expect(find.textContaining('Jazz al parc'), findsNothing);
+      await select(tester, 'reminders');
+      expect(find.textContaining('Jazz al parc'), findsWidgets);
+
+      await tester.tap(
+        find.byKey(const ValueKey('notification-rate-rate-jazz')),
+      );
+      await tester.pumpAndSettle();
+      expect(activities, ['demo-jazz']);
+      expect(repository.reads, contains('user-a/rate-jazz'));
+    },
+  );
+
+  testWidgets(
     'Each filter starts at its own position and retains it when returning',
     (tester) async {
       repository.inboxes['user-a'] = [

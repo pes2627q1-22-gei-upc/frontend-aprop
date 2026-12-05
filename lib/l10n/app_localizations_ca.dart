@@ -1078,6 +1078,18 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get notifMessageRateReminderGeneric =>
+      'Tens una activitat per valorar.';
+
+  @override
+  String notifMessageRateReminder(String title) {
+    return 'Com va anar “$title”? Valora-la.';
+  }
+
+  @override
+  String get notifRateAction => 'Valorar';
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name s’ha apuntat a “$title”.';
   }
@@ -2600,4 +2612,11 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get profileBadgeLocked =>
       'Encara no has desbloquejat aquest distintiu.';
+
+  @override
+  String get settingsRatingReminders => 'Recordatoris per valorar';
+
+  @override
+  String get settingsRatingRemindersHint =>
+      'Després d\'anar a una activitat, et recordem que la valoris';
 }

@@ -698,6 +698,16 @@
       }
     }
   },
+  "notifMessageRateReminderGeneric": "Tens una activitat per valorar.",
+  "notifMessageRateReminder": "Com va anar “{title}”? Valora-la.",
+  "@notifMessageRateReminder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRateAction": "Valorar",
   "notifMessageEnrolled": "{name} s’ha apuntat a “{title}”.",
   "@notifMessageEnrolled": {
     "placeholders": {
@@ -1510,5 +1520,7 @@
     }
   },
   "profileBadgeSaveError": "No s'ha pogut canviar el distintiu. Torna-ho a provar.",
-  "profileBadgeLocked": "Encara no has desbloquejat aquest distintiu."
+  "profileBadgeLocked": "Encara no has desbloquejat aquest distintiu.",
+  "settingsRatingReminders": "Recordatoris per valorar",
+  "settingsRatingRemindersHint": "Després d'anar a una activitat, et recordem que la valoris"
 }
