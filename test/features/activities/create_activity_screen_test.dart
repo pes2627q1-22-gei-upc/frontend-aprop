@@ -232,6 +232,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (problem, message) in [
+    (ActivityCoverProblem.tooBig, 'La foto és massa gran: com a màxim, 5 MB.'),
+    (ActivityCoverProblem.wrongFormat, 'Tria una foto JPG, PNG o WebP.'),
+  ]) {
+    testWidgets(
+      '#321: una foto no vàlida (${problem.name}) es diu i no es posa',
+      (tester) async {
+        await pumpForm(tester, coverSource: _FakeCoverSource(problem: problem));
+        repository.canUploadCover = true;
+
+        await tester.tap(find.byTooltip('Canvia la imatge'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('create-cover-upload')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(message), findsOneWidget);
+        expect(find.byKey(const ValueKey('create-cover-photo')), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('#321: si la foto no es pot mostrar, surt la icona d’imatge', (
+    tester,
+  ) async {
+    await pumpForm(tester, coverSource: _FakeCoverSource(bytes: [1, 2, 3]));
+    repository.canUploadCover = true;
+
+    await tester.tap(find.byTooltip('Canvia la imatge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-cover-upload')));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+  });
+
   testWidgets('#321: si la portada no es puja, es diu però es publica', (
     tester,
   ) async {
@@ -401,9 +436,16 @@ final _tinyPng = base64Decode(
 );
 
 class _FakeCoverSource implements ActivityCoverSource {
+  _FakeCoverSource({this.problem, this.bytes});
+
+  final ActivityCoverProblem? problem;
+  final List<int>? bytes;
+
   @override
-  Future<ActivityCoverPhoto?> pickFromGallery() async =>
-      ActivityCoverPhoto(bytes: _tinyPng, filename: 'meva.png');
+  Future<ActivityCoverPhoto?> pickFromGallery() async {
+    if (problem != null) throw ActivityCoverException(problem!);
+    return ActivityCoverPhoto(bytes: bytes ?? _tinyPng, filename: 'meva.png');
+  }
 
   @override
   Future<ActivityCoverPhoto> loadTemplate(String asset) async =>
