@@ -2,9 +2,24 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual #130 · Recomanacions a Avisos (història #18)
+
+- Branca `feature/recommendation-notifications-130` des d'`origin/develop@c5337a4`.
+  Independent de #220 i #111 (PR #104 i #105 obertes); les seves branques es conserven.
+- Reutilitza bústia, lectura, ViewModel i ruta de fitxa existents. Categories amb el formatador
+  ca/es/en compartit; mateix disseny aprovat de targeta pulsable, sense botons d'inscripció.
+- 17 proves noves focalitzades superades: UI i transport HTTP amb inscripcions reals simulades.
+  Suite completa: **1272 proves superades**, anàlisi i APK debug correctes. Format de 445
+  fitxers sense canvis i `git diff --check` correcte. [Abast, contracte i proves](../recommendation-notifications.md).
+- Backend només consultat, net a `2b2ccfa`. Generació automàtica pendent de #129 (DP-039).
+- Revisió tècnica independent sense bloquejants; observacions d'estat/documentació aplicades.
+  Captures de fixtures renderitzades amb Flutter i revisades a
+  `PES/output/frontend/task-130-recommendations-{ca-light,en-dark}.png`.
+- Sense commit, push ni PR de #130; CI, revisió humana i recepció real pendents.
+
 ## Sprint
 
-- Sprint 2 · només frontend. Tasca activa #132: secció d’interruptors d’avisos, ViewModel i proves.
+- Només frontend. Tasca activa #130 (història #18): recomanacions rebudes a Avisos, fitxa i proves.
 
 ## En curs
 
