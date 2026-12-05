@@ -116,4 +116,11 @@ void main() {
       '21 de novembre de 2026 · 20 h',
     );
   });
+
+  test('A reminder to rate an activity belongs to Reminders', () {
+    expect(
+      NotificationType.ratingReminder.category,
+      NotificationCategory.reminders,
+    );
+  });
 }

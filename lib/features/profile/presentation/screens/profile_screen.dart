@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../activities/models/activity.dart';
 import '../view_models/profile_view_model.dart';
 import '../widgets/edit_profile_sheet.dart';
+import '../widgets/profile_badge_sheet.dart';
 import '../widgets/profile_activity_tile.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_progress_section.dart';
@@ -47,6 +48,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       isDismissible: false,
       enableDrag: false,
       builder: (context) => EditProfileSheet(viewModel: widget.viewModel),
+    );
+  }
+
+  void _decorate() {
+    widget.viewModel.clearBadgeError();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => ProfileBadgeSheet(viewModel: widget.viewModel),
     );
   }
 
@@ -147,6 +158,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               : _edit,
                           onShare: widget.onSharePressed,
                           onFriendsPressed: widget.onFriendsPressed,
+                          onDecorate: profile.progress.level == null
+                              ? null
+                              : _decorate,
                           showAvatarAction: model.canChangeAvatar,
                           onChangeAvatar: model.isLoading || model.isSaving
                               ? null
