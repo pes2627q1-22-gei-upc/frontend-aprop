@@ -1019,3 +1019,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (configuració Google Cloud / OAuth i validació visual).
 - **Actualització 2026-12-03:** la configuració de Google Cloud (OAuth, client IDs d'Android/iOS) la farà l'usuari, que hi té accés. Continua oberta fins que estigui configurada.
 - **Resolució:**
+
+### DP-092 · Text dels avisos (#311): el backend l'escriu només en català
+- **Estat:** oberta · 2026-12-05 · issue #311 · frontend.
+- **Context:** la #311 demana mostrar el text que envia el backend en lloc dels genèrics («Tens un nou avís social.»). Ara la targeta mostra el `text` de l'avís quan l'app no té una frase pròpia: recordatoris, avisos socials (amistat acceptada, rebutjada o eliminada; un amic que s'apunta), recomanacions i cancel·lacions sense activitat, i «altres». Quan l'app sap què ha passat i té l'activitat (cancel·lació, recomanació), es queda la seva frase traduïda.
+- **Dubte:** el backend escriu el text en català en crear l'avís (`notifications.sql`, `user_service.go`), així que en castellà o anglès aquests avisos barregen idiomes.
+- **Opcions:** A) mostrar el text del backend tal com arriba · B) que el backend desi l'avís amb un subtipus i les dades (persona, activitat) i l'app el tradueixi · C) que el backend escrigui el text en l'idioma de la persona (`language`).
+- **Provisionalment:** A (`TODO(DP-092)` a `notification_formatter.dart`). Sense text o amb text buit, es manté el missatge de l'app.
+- **Qui decideix:** equip (backend: Lluc).
+- **Resolució:**

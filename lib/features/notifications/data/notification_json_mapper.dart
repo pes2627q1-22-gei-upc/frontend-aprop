@@ -19,6 +19,7 @@ class NotificationRecord {
            ? null
            : positiveNotificationId(json['event']),
        requestDate = _requestDate(json['request-date']),
+       text = json['text'] is String ? json['text'] as String : null,
        personId = json['friend-id'] == null
            ? null
            : notificationUserId(json['friend-id']) {
@@ -34,6 +35,9 @@ class NotificationRecord {
   final String? activityId;
   final String? personId;
   final DateTime? requestDate;
+
+  /// Free text written by the backend (always in Catalan).
+  final String? text;
 }
 
 String positiveNotificationId(Object? value) {

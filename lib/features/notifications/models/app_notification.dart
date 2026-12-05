@@ -54,6 +54,7 @@ class AppNotification {
     this.requestStatus,
     this.relatedActivityId,
     this.activityUnavailable = false,
+    this.text,
   });
 
   factory AppNotification.activity({
@@ -127,6 +128,7 @@ class AppNotification {
     String? activityId,
     NotificationPerson? person,
     bool activityUnavailable = false,
+    String? text,
   }) {
     if (!{
       NotificationType.reminder,
@@ -166,6 +168,10 @@ class AppNotification {
       relatedActivityId: activityId,
       activityUnavailable: activityUnavailable,
       person: person,
+      text: switch (text?.trim()) {
+        final value? when value.isNotEmpty => value,
+        _ => null,
+      },
     );
   }
 
@@ -185,6 +191,11 @@ class AppNotification {
   final NotificationPerson? person;
   final String? requestId;
   final FriendRequestStatus? requestStatus;
+
+  /// Text the backend wrote for a received notice («pepe ha acceptat la teva
+  /// sol·licitud d'amistat», «… comença aviat. No hi faltis!»). Null when it
+  /// sent none (#311).
+  final String? text;
 
   NotificationCategory? get category => type.category;
 
@@ -213,5 +224,6 @@ class AppNotification {
         requestStatus: requestStatus ?? this.requestStatus,
         relatedActivityId: relatedActivityId,
         activityUnavailable: activityUnavailable,
+        text: text,
       );
 }

@@ -22,26 +22,32 @@ String notificationFilterLabel(NotificationCategory? category) =>
         currentL10n.notifFilterRecommendations,
     };
 
+/// The app's own sentence when it knows what happened; otherwise, the text
+/// the backend wrote (#311), which names the person and the activity.
+// TODO(DP-092): the backend writes its text only in Catalan, so in Spanish
+// or English these notices mix languages.
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
+  final text = notice.text;
   return switch (notice.type) {
     NotificationType.reminder =>
-      notice.activity?.title ?? l10n.notifMessageReminder,
+      text ?? notice.activity?.title ?? l10n.notifMessageReminder,
     NotificationType.recommendation =>
       notice.activity == null
-          ? l10n.notifMessageRecommendation
+          ? text ?? l10n.notifMessageRecommendation
           : l10n.notifMessageRecommendationFor(notice.activity!.title),
     NotificationType.socialUpdate =>
-      notice.activity != null
-          ? l10n.notifMessageSocialAbout(notice.activity!.title)
-          : notice.person != null
-          ? l10n.notifMessageSocialPerson(notice.person!.name)
-          : l10n.notifMessageSocial,
+      text ??
+          (notice.activity != null
+              ? l10n.notifMessageSocialAbout(notice.activity!.title)
+              : notice.person != null
+              ? l10n.notifMessageSocialPerson(notice.person!.name)
+              : l10n.notifMessageSocial),
     NotificationType.activityCancelled =>
       notice.activity == null
-          ? l10n.notifMessageCancelled
+          ? text ?? l10n.notifMessageCancelled
           : l10n.notifMessageCancelledFor(notice.activity!.title),
-    NotificationType.other => l10n.notifMessageOther,
+    NotificationType.other => text ?? l10n.notifMessageOther,
     NotificationType.activityPublished => l10n.notifMessagePublished(
       notice.person!.name,
       notice.activity!.title,

@@ -76,6 +76,8 @@ void main() {
     expect(notice.person!.id, backendOtherUserId);
     expect(notice.requestId, isNull);
     expect(notice.requestStatus, isNull);
+    // #311: the backend's text, with the username, reaches the card.
+    expect(notice.text, "Marc ha acceptat la teva sol·licitud d'amistat");
   });
 
   test(
