@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #315 | [Bug] Queda text sota el botó «Llegenda» del mapa: el panell de la llegenda no es podia desplaçar i quedava tallat en mòbils petits o amb la lletra gran; ara es desplaça, i el botó puja per deixar a la vista el logotip de Google | `feature/fix-llegenda-mapa` | Implementada amb proves i comprovada a l’emulador; PR cap a `develop` pendent |
 | #313 | [Bug] Amb la ubicació activada, tocar un grup del mapa no l’amplia: el punt «ets aquí» passa per sota dels grups i dels marcadors i ja no se’n queda el toc | `feature/fix-grup-mapa-ubicacio` | Implementada amb proves i comprovada a l’emulador; PR cap a `develop` pendent |
 | #311 | [Millora] Els avisos mostren el text que envia el backend («marc_v ha acceptat la teva sol·licitud d’amistat») en lloc dels genèrics | `feature/fix-text-avisos` | Implementada amb proves; DP-092 oberta (text només en català); PR cap a `develop` pendent |
 | #288 | [Bug] La data no es veu a la llista d’esdeveniments: les targetes diuen «Diumenge 7 de desembre · 19.00 h» i no només «Diumenge» | `feature/fix-data-llista` | Implementada amb proves; l’assistent manté el format curt; PR cap a `develop` pendent |
