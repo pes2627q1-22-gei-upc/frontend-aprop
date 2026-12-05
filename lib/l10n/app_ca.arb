@@ -1530,5 +1530,20 @@
   "profileBadgeSaveError": "No s'ha pogut canviar el distintiu. Torna-ho a provar.",
   "profileBadgeLocked": "Encara no has desbloquejat aquest distintiu.",
   "settingsRatingReminders": "Recordatoris per valorar",
-  "settingsRatingRemindersHint": "Després d'anar a una activitat, et recordem que la valoris"
+  "settingsRatingRemindersHint": "Després d'anar a una activitat, et recordem que la valoris",
+  "dateWeekdayNoYear": "{weekday} {day} {monthOf}",
+  "@dateWeekdayNoYear": {
+    "description": "Data de les targetes de la llista (#288): «Diumenge 7 de desembre».",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "monthOf": {
+        "type": "String"
+      }
+    }
+  }
 }

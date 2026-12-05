@@ -2596,4 +2596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsRatingRemindersHint =>
       'After going to an activity, we remind you to rate it';
+
+  @override
+  String dateWeekdayNoYear(String weekday, int day, String monthOf) {
+    return '$weekday, $monthOf $day';
+  }
 }

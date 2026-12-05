@@ -816,5 +816,6 @@
   "profileBadgeSaveError": "No se ha podido cambiar el distintivo. Vuelve a intentarlo.",
   "profileBadgeLocked": "Todavía no has desbloqueado este distintivo.",
   "settingsRatingReminders": "Recordatorios para valorar",
-  "settingsRatingRemindersHint": "Después de ir a una actividad, te recordamos que la valores"
+  "settingsRatingRemindersHint": "Después de ir a una actividad, te recordamos que la valores",
+  "dateWeekdayNoYear": "{weekday} {day} {monthOf}"
 }

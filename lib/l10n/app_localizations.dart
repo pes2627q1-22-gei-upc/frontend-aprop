@@ -4318,6 +4318,12 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Després d\'anar a una activitat, et recordem que la valoris'**
   String get settingsRatingRemindersHint;
+
+  /// Data de les targetes de la llista (#288): «Diumenge 7 de desembre».
+  ///
+  /// In ca, this message translates to:
+  /// **'{weekday} {day} {monthOf}'**
+  String dateWeekdayNoYear(String weekday, int day, String monthOf);
 }
 
 class _AppLocalizationsDelegate

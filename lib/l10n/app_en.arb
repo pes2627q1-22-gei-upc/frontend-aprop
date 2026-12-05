@@ -816,5 +816,6 @@
   "profileBadgeSaveError": "The badge couldn't be changed. Try again.",
   "profileBadgeLocked": "You haven't unlocked this badge yet.",
   "settingsRatingReminders": "Rating reminders",
-  "settingsRatingRemindersHint": "After going to an activity, we remind you to rate it"
+  "settingsRatingRemindersHint": "After going to an activity, we remind you to rate it",
+  "dateWeekdayNoYear": "{weekday}, {monthOf} {day}"
 }
