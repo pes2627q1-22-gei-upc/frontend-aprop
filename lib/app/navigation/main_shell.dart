@@ -1114,6 +1114,9 @@ class _MainShellState extends State<MainShell> {
                       : (id) {
                           if (_selectedIndex == 3) _openUserProfile(id);
                         },
+                  onOwnProfileSelected: () {
+                    if (_selectedIndex == 3) _selectDestination(_profileTab);
+                  },
                 ),
               ),
             ),

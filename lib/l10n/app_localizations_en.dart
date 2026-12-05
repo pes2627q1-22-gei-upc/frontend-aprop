@@ -1080,6 +1080,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifRateAction => 'Rate';
 
   @override
+  String notifMessageLevelUp(String level) {
+    return 'You levelled up! You are now $level.';
+  }
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name signed up for “$title”.';
   }

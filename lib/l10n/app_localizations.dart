@@ -1846,6 +1846,12 @@ abstract class AppLocalizations {
   /// **'Valorar'**
   String get notifRateAction;
 
+  /// No description provided for @notifMessageLevelUp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Has pujat de nivell! Ara ets {level}.'**
+  String notifMessageLevelUp(String level);
+
   /// No description provided for @notifMessageEnrolled.
   ///
   /// In ca, this message translates to:

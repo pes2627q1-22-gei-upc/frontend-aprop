@@ -1090,6 +1090,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get notifRateAction => 'Valorar';
 
   @override
+  String notifMessageLevelUp(String level) {
+    return 'Has pujat de nivell! Ara ets $level.';
+  }
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name s’ha apuntat a “$title”.';
   }

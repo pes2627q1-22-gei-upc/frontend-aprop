@@ -291,6 +291,7 @@
   "notifMessageRateReminderGeneric": "Tienes una actividad por valorar.",
   "notifMessageRateReminder": "¿Qué tal fue “{title}”? Valórala.",
   "notifRateAction": "Valorar",
+  "notifMessageLevelUp": "¡Has subido de nivel! Ahora eres {level}.",
   "notifMessageEnrolled": "{name} se ha apuntado a “{title}”.",
   "notifMessageFriendRequest": "{name} te ha enviado una solicitud de amistad.",
   "notifMessageFriendAccepted": "{name} ha aceptado tu solicitud de amistad.",
