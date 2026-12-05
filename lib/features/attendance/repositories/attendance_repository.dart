@@ -23,14 +23,3 @@ enum AttendanceFailure implements Exception {
   /// The person is no longer signed up (404).
   notEnrolled,
 }
-
-/// Where the answers «No hi vaig anar» are kept on this device.
-abstract interface class AttendanceMemory {
-  Future<bool> saidNo({required String userId, required String activityId});
-
-  Future<void> remember({
-    required String userId,
-    required String activityId,
-    required bool saidNo,
-  });
-}

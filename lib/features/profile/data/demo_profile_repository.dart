@@ -6,6 +6,7 @@ import '../../auth/models/app_user.dart';
 import '../models/user_profile.dart';
 import '../models/profile_capabilities.dart';
 import '../models/profile_avatar.dart';
+import '../models/profile_failure.dart';
 import '../../activities/models/activity.dart';
 import '../repositories/profile_repository.dart';
 import 'demo_friendship_repository.dart';
@@ -41,6 +42,7 @@ class DemoProfileRepository implements ProfileRepository {
   @override
   ProfileCapabilities get capabilities => ProfileCapabilities.demo;
   final _details = <String, ({String biography, String municipality})>{};
+  final _badges = <String, ProfileLevel?>{};
 
   @override
   Future<UserProfile> getProfile(AppUser user) async {
@@ -81,12 +83,17 @@ class DemoProfileRepository implements ProfileRepository {
           _organizerRating(user.id, catalogue) ??
           (isExampleAccount ? 4.7 : null),
       progress: isExampleAccount
-          ? const ProfileProgress(
+          ? ProfileProgress(
               level: ProfileLevel.adventurer,
               experience: 340,
               nextLevelTarget: 500,
+              activeBadge: _badges[user.id],
             )
-          : const ProfileProgress(level: ProfileLevel.curious, experience: 0),
+          : ProfileProgress(
+              level: ProfileLevel.curious,
+              experience: 0,
+              activeBadge: _badges[user.id],
+            ),
       completedPlans: completed,
       // Names are not identifiers: two people can have the same display name.
       createdActivities: catalogue.where((a) => a.creator?.userId == user.id),
@@ -104,6 +111,19 @@ class DemoProfileRepository implements ProfileRepository {
   }) async => throw UnsupportedError(
     'Avatar upload is not available in the demo source',
   );
+
+  @override
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
+  }) async {
+    final profile = await getProfile(user);
+    if (badge != null && !profile.progress.isLevelReached(badge)) {
+      throw ProfileFailure.badgeLocked;
+    }
+    _badges[user.id] = badge;
+    return profile.withProgress(profile.progress.withActiveBadge(badge));
+  }
 
   @override
   Future<UserProfile> updateDetails({

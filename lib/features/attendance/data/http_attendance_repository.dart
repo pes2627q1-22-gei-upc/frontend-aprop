@@ -1,11 +1,13 @@
 import '../../../core/network/api_client.dart';
 import '../repositories/attendance_repository.dart';
 
-/// `GET` and `PATCH /events/{id}/enrollment/attendance`; the person comes
-/// from the session token.
-// TODO(DP-068): `GET` only says `has-attended`, so «did not go» and «not
-// answered» both read as null here. `RememberedAttendanceRepository` keeps the
-// «No» answers on the device until the API returns the stored value.
+/// Reads the answer from `GET /events/{id}/enrollment` and stores it with
+/// `PATCH /events/{id}/enrollment/attendance`; the person comes from the
+/// session token.
+///
+/// `has-attended` is the stored value (#319): true = went, false = did not
+/// go, null = not answered. «No» is therefore kept on the server, not only on
+/// this device (DP-068).
 class HttpAttendanceRepository implements AttendanceRepository {
   HttpAttendanceRepository({required this.apiClient});
 
@@ -17,12 +19,17 @@ class HttpAttendanceRepository implements AttendanceRepository {
     required String activityId,
   }) async {
     final decoded = await apiClient.getJson(
-      'events/${Uri.encodeComponent(activityId)}/enrollment/attendance',
+      'events/${Uri.encodeComponent(activityId)}/enrollment',
     );
-    if (decoded is! Map<String, Object?> || decoded['has-attended'] is! bool) {
+    // A missing field is an older server, not «not answered».
+    if (decoded is! Map<String, Object?> ||
+        !decoded.containsKey('has-attended') ||
+        decoded['has-attended'] is! bool?) {
       throw const FormatException('Expected has-attended');
     }
-    return decoded['has-attended'] == true ? true : null;
+    // Without a sign-up there is nothing to answer.
+    if (decoded['is-enrolled'] == false) return null;
+    return decoded['has-attended'] as bool?;
   }
 
   @override

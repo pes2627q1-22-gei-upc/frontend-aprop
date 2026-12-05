@@ -7,7 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'app_navigation.dart';
 
 void main() {
-  testWidgets('El botó flotant puja per sobre de la targeta del mapa', (
+  testWidgets('#317: el botó «Assistent» és a Inici però no tapa el Mapa', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -18,39 +18,21 @@ void main() {
     await auth.signIn(usernameOrEmail: 'laiasoler', password: 'Aprop2026!');
     await tester.pumpWidget(APropApp(authRepository: auth));
     await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(FloatingActionButton, 'Assistent'),
+      findsOneWidget,
+    );
+
     await openMapTab(tester);
+    expect(find.byType(FloatingActionButton), findsNothing);
 
-    final button = find.byType(FloatingActionButton);
-    final restingTop = tester.getTopLeft(button).dy;
-
+    // La targeta d'un marcador s'obre i es pot tancar com sempre.
     final map = tester.widget<GoogleMap>(find.byType(GoogleMap));
     map.markers.singleWhere((m) => m.markerId.value == 'demo-jazz').onTap!();
     await tester.pumpAndSettle();
-
-    final cardTop = tester.getTopLeft(find.byType(Card).last).dy;
-    expect(tester.getBottomLeft(button).dy, lessThan(cardTop));
-    expect(tester.getTopLeft(button).dy, lessThan(restingTop));
-
-    await tester.tap(find.byTooltip('Tancar'));
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(button).dy, restingTop);
-
-    // Tornar a obrir la mateixa targeta també el fa pujar.
-    // Un toc al mapa just després d'un clic a sobre seu es pren pel mateix
-    // clic (DP-045): la persona no toca tan de pressa.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 600)),
-    );
-    tester
-        .widget<GoogleMap>(find.byType(GoogleMap))
-        .markers
-        .singleWhere((m) => m.markerId.value == 'demo-jazz')
-        .onTap!();
-    await tester.pumpAndSettle();
-    expect(
-      tester.getBottomLeft(button).dy,
-      lessThan(tester.getTopLeft(find.byType(Card).last).dy),
-    );
+    expect(find.byTooltip('Tancar'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

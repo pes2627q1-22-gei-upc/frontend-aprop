@@ -61,6 +61,7 @@ class ProfileViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isSavingDetails = false;
   bool _isChangingAvatar = false;
+  bool _isSavingBadge = false;
   bool _isLoadingCreated = false;
   bool _hasLoadedCreated = false;
   bool _isDisposed = false;
@@ -70,11 +71,14 @@ class ProfileViewModel extends ChangeNotifier {
   String? _saveError;
   String? _createdError;
   String? _avatarError;
+  String? _badgeError;
 
   UserProfile? get profile => _profile;
   ProfileCapabilities get capabilities => repository.capabilities;
   bool get isLoading => _isLoading;
-  bool get isSaving => _isSavingDetails || _isChangingAvatar;
+  bool get isSaving => _isSavingDetails || _isChangingAvatar || _isSavingBadge;
+  bool get isSavingBadge => _isSavingBadge;
+  String? get badgeError => _badgeError;
   bool get isChangingAvatar => _isChangingAvatar;
   bool get canChangeAvatar => capabilities.uploadAvatar && _imagePicker != null;
   bool get isLoadingCreated => _isLoadingCreated;
@@ -209,6 +213,47 @@ class ProfileViewModel extends ChangeNotifier {
     } finally {
       if (!_isDisposed) {
         _isSavingDetails = false;
+        notifyListeners();
+        _flushFriendRefresh();
+      }
+    }
+  }
+
+  void clearBadgeError() {
+    if (_isDisposed || _badgeError == null) return;
+    _badgeError = null;
+    notifyListeners();
+  }
+
+  /// Shows [badge] on the profile (#67); null follows the current level.
+  /// Only reached levels can be chosen; the server has the last word.
+  Future<bool> selectBadge(ProfileLevel? badge) async {
+    final current = _profile;
+    if (_isDisposed || current == null || _isLoading || isSaving) return false;
+    if (badge != null && !current.progress.isLevelReached(badge)) {
+      _badgeError = currentL10n.profileBadgeLocked;
+      notifyListeners();
+      return false;
+    }
+    _isSavingBadge = true;
+    _badgeError = null;
+    notifyListeners();
+    try {
+      final result = await repository.setActiveBadge(user: user, badge: badge);
+      if (_isDisposed) return false;
+      if (result.userId != user.id) throw StateError('Profile account changed');
+      _profile = result.withCreatedActivities(_profile!.createdActivities);
+      return true;
+    } catch (error) {
+      if (!_isDisposed) {
+        _badgeError = error == ProfileFailure.badgeLocked
+            ? currentL10n.profileBadgeLocked
+            : currentL10n.profileBadgeSaveError;
+      }
+      return false;
+    } finally {
+      if (!_isDisposed) {
+        _isSavingBadge = false;
         notifyListeners();
         _flushFriendRefresh();
       }

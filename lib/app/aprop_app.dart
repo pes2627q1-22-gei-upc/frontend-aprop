@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/l10n/locale_controller.dart';
+import '../core/theme/theme_mode_controller.dart';
 import '../features/activities/repositories/activity_category_repository.dart';
 import '../features/activities/repositories/activity_map_repository.dart';
 import '../features/activities/repositories/activity_repository.dart';
@@ -57,10 +58,14 @@ class APropApp extends StatelessWidget {
     this.activityChatRepository,
     this.googleCalendarExportRepository,
     this.localeController,
+    this.themeModeController,
   });
 
   /// Drives the UI language. Without one the app stays in Catalan.
   final LocaleController? localeController;
+
+  /// Light, dark or the phone's setting. Without one the app follows the phone.
+  final ThemeModeController? themeModeController;
 
   final AuthRepository authRepository;
 
@@ -156,10 +161,13 @@ class APropApp extends StatelessWidget {
     );
 
     final controller = localeController;
+    final themeController = themeModeController;
     Widget app(Locale locale) => MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeController?.mode ?? ThemeMode.system,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -168,18 +176,31 @@ class APropApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: controller == null
+      builder: controller == null && themeController == null
           ? null
-          : (context, child) =>
-                LocaleScope(controller: controller, child: child!),
+          : (context, child) {
+              var scoped = child!;
+              if (themeController != null) {
+                scoped = ThemeModeScope(
+                  controller: themeController,
+                  child: scoped,
+                );
+              }
+              if (controller != null) {
+                scoped = LocaleScope(controller: controller, child: scoped);
+              }
+              return scoped;
+            },
       home: controller != null && controller.needsInitialSelection
           ? LanguageSelectionScreen(controller: controller)
           : authGate,
     );
-    if (controller == null) return app(LocaleController.defaultLocale);
+    final listenables = <Listenable>[?controller, ?themeController];
+    if (listenables.isEmpty) return app(LocaleController.defaultLocale);
     return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => app(controller.locale),
+      listenable: Listenable.merge(listenables),
+      builder: (context, _) =>
+          app(controller?.locale ?? LocaleController.defaultLocale),
     );
   }
 }

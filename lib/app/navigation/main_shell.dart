@@ -14,7 +14,6 @@ import '../../features/activities/presentation/view_models/activities_map_view_m
 import '../../features/activities/presentation/view_models/activities_view_model.dart';
 import '../../features/activities/presentation/view_models/enrollment_view_model.dart';
 import '../../features/activities/presentation/view_models/user_location_view_model.dart';
-import '../../features/activities/presentation/widgets/activities_map.dart';
 import '../../features/activities/presentation/widgets/enrollment_action.dart';
 import '../../features/activities/repositories/activity_category_repository.dart';
 import '../../features/activities/repositories/activity_details_repository.dart';
@@ -171,7 +170,6 @@ class _MainShellState extends State<MainShell> {
 
   /// Quant ha de pujar el botó de l'assistent perquè no el tapi la targeta
   /// del mapa.
-  final _assistantButtonLift = ValueNotifier<double>(0);
 
   /// Avisa que una activitat ha canviat (s'ha editat), perquè les pantalles
   /// que en guarden una còpia, com l'Agenda, la tornin a carregar.
@@ -288,7 +286,6 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     _localeController?.removeListener(_onLocaleChanged);
-    _assistantButtonLift.dispose();
     _activitiesChanged.dispose();
     _activitiesViewModel.dispose();
     _activitiesMapViewModel?.dispose();
@@ -305,7 +302,14 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _selectDestination(int index) {
-    if (index == _selectedIndex) return;
+    if (index == _selectedIndex) {
+      // Tocar la pestanya on ja s'és torna a la seva pantalla principal
+      // (#300): des de la Cerca o una fitxa, sense haver d'anar enrere.
+      _sectionNavigatorKeys[index].currentState?.popUntil(
+        (route) => route.isFirst,
+      );
+      return;
+    }
     // Refresh ownership/history after changes made in another section.
     if (index == 4) _profileViewModel.load();
     // «Més tard» only lasts for one visit to the Agenda.
@@ -459,9 +463,7 @@ class _MainShellState extends State<MainShell> {
 
   /// Leaves the assistant and shows the screen one of its replies suggested.
   void _openAssistantTarget(AssistantScreenTarget target) {
-    _sectionNavigatorKeys[_assistantTab].currentState!.popUntil(
-      (r) => r.isFirst,
-    );
+    _sectionNavigatorKeys[_homeTab].currentState!.popUntil((r) => r.isFirst);
     final index = switch (target) {
       // Inici ja mostra el que era Descobreix (#273).
       // TODO(DP-060): cap enllaç de l'assistent no porta al Mapa.
@@ -504,13 +506,9 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  /// Pestanya des d'on s'ha obert l'assistent (Inici o Mapa).
-  int _assistantTab = _homeTab;
-
   Future<void> _openAssistant() async {
     final navigator = _sectionNavigatorKeys[_selectedIndex].currentState!;
     if (_isAssistantOpen || navigator.canPop()) return;
-    _assistantTab = _selectedIndex;
     // TODO(DP-048): Confirm that details opened from chat keep this full-body
     // flow. The section's history and shared ViewModels remain mounted.
     setState(() => _isAssistantOpen = true);
@@ -1005,21 +1003,8 @@ class _MainShellState extends State<MainShell> {
     return Scaffold(
       appBar: appBar,
       body: child,
-      floatingActionButton: switch (index) {
-        _homeTab => assistantButton,
-        _mapTab => ValueListenableBuilder<double>(
-          valueListenable: _assistantButtonLift,
-          // Puja suaument fins a sobre de la targeta, en lloc de saltar.
-          builder: (context, lift, child) => AnimatedPadding(
-            duration: mapOverlayAnimationDuration,
-            curve: Curves.easeOutCubic,
-            padding: EdgeInsets.only(bottom: lift),
-            child: child,
-          ),
-          child: assistantButton,
-        ),
-        _ => null,
-      },
+      // Només a Inici (#317): al Mapa el botó tapava els marcadors.
+      floatingActionButton: index == _homeTab ? assistantButton : null,
     );
   }
 
@@ -1082,10 +1067,6 @@ class _MainShellState extends State<MainShell> {
                     activityId,
                     repository: widget.activityMapRepository,
                   ),
-                  // El botó ja té 16 de marge: amb 12 menys queda a 12 de la
-                  // targeta, com la llegenda.
-                  onMapOverlayChanged: (overlay) => _assistantButtonLift.value =
-                      overlay == 0 ? 0 : overlay - 4,
                 ),
               ),
             ),
@@ -1114,6 +1095,9 @@ class _MainShellState extends State<MainShell> {
                       : (id) {
                           if (_selectedIndex == 3) _openUserProfile(id);
                         },
+                  onOwnProfileSelected: () {
+                    if (_selectedIndex == 3) _selectDestination(_profileTab);
+                  },
                 ),
               ),
             ),
