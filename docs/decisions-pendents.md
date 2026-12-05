@@ -1019,6 +1019,8 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Provisionalment:** A (`TODO(DP-085)` a `google_sign_in_calendar_authorizer.dart`). En mode Demo (sense `googleCalendarExportRepository` injectat) l’opció de Configuració continua com a pendent i el botó no surt a l’Agenda.
 - **Qui decideix:** equip (configuració Google Cloud / OAuth i validació visual).
 - **Actualització 2026-12-03:** la configuració de Google Cloud (OAuth, client IDs d'Android/iOS) la farà l'usuari, que hi té accés. Continua oberta fins que estigui configurada.
+- **Resolució:**
+
 ### DP-087 · Mode fosc: preferència al dispositiu i opció «Automàtic» (#29)
 - **Estat:** oberta · 2026-11-30 · Taiga #153, història #29 · només frontend.
 - **Dubte:** el criteri demana persistència a `Configuració.tema`, però `GET /users/me/settings` no té cap camp de tema i no s'inventa contracte.
