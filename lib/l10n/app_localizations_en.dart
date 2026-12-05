@@ -382,7 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get settingsDarkThemeSoon => 'Dark theme coming soon';
+  String get themeSystem => 'Automatic';
 
   @override
   String get settingsGroupPrivacy => 'PRIVACY';
@@ -1067,6 +1067,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifMessagePublished(String name, String title) {
     return '$name published “$title”.';
   }
+
+  @override
+  String get notifMessageRateReminderGeneric => 'You have an activity to rate.';
+
+  @override
+  String notifMessageRateReminder(String title) {
+    return 'How was “$title”? Rate it.';
+  }
+
+  @override
+  String get notifRateAction => 'Rate';
 
   @override
   String notifMessageLevelUp(String level) {
@@ -2525,4 +2536,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'Could not export your plans to Google Calendar. Please try again.';
+
+  @override
+  String get profileDecorate => 'Decorate';
+
+  @override
+  String get profileBadgeSheetTitle => 'Decorate your profile';
+
+  @override
+  String get profileBadgeSheetHint =>
+      'Choose the badge, frame and title shown on your profile. Each level unlocks a new one.';
+
+  @override
+  String get profileBadgeAutomatic => 'My current level';
+
+  @override
+  String get profileBadgeAutomaticHint => 'Changes when you level up';
+
+  @override
+  String get frameGreen => 'Green frame';
+
+  @override
+  String get frameRed => 'Red frame';
+
+  @override
+  String get frameBlue => 'Blue frame';
+
+  @override
+  String get framePurple => 'Purple frame';
+
+  @override
+  String get frameGold => 'Gold frame';
+
+  @override
+  String badgeLockedAt(String level) {
+    return 'Unlocked as $level';
+  }
+
+  @override
+  String profileRewardCurrent(String frame) {
+    return 'Your level reward: $frame';
+  }
+
+  @override
+  String profileRewardNext(String level, String frame) {
+    return 'As $level: $frame';
+  }
+
+  @override
+  String get profileBadgeSaveError =>
+      'The badge couldn\'t be changed. Try again.';
+
+  @override
+  String get profileBadgeLocked => 'You haven\'t unlocked this badge yet.';
+
+  @override
+  String get settingsRatingReminders => 'Rating reminders';
+
+  @override
+  String get settingsRatingRemindersHint =>
+      'After going to an activity, we remind you to rate it';
 }

@@ -19,6 +19,7 @@ class NotificationRecord {
            ? null
            : positiveNotificationId(json['event']),
        requestDate = _requestDate(json['request-date']),
+       text = json['text'] is String ? json['text'] as String : null,
        personId = json['friend-id'] == null
            ? null
            : notificationUserId(json['friend-id']) {
@@ -34,6 +35,19 @@ class NotificationRecord {
   final String? activityId;
   final String? personId;
   final DateTime? requestDate;
+
+  /// Free text written by the backend (always in Catalan).
+  final String? text;
+
+  /// A friend joined or left [activityId]: a Social notice that names both a
+  /// person and an activity, and is not a friend request.
+  // TODO(DP-088): the API has no field to tell joining from leaving, so a
+  // notice whose text says «s'ha desapuntat» is not treated as joining.
+  bool get isFriendSignup =>
+      personId != null &&
+      activityId != null &&
+      requestDate == null &&
+      !(text?.contains("s'ha desapuntat de") ?? false);
 }
 
 String positiveNotificationId(Object? value) {
@@ -85,6 +99,9 @@ Map<String, NotificationType> notificationTypesFromJson(Object? decoded) {
       'social' => NotificationType.socialUpdate,
       'recomanacio' => NotificationType.recommendation,
       'recordatori' => NotificationType.reminder,
+      // Created by the backend for each confirmed attendance not rated yet
+      // (#62, #207).
+      'valoracio' => NotificationType.ratingReminder,
       // Created by the backend for each person signed up when the creator
       // cancels an activity (#46, #47).
       'cancelacio' => NotificationType.activityCancelled,

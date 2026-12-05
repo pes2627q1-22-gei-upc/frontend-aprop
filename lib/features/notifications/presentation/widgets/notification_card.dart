@@ -222,6 +222,21 @@ class NotificationCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (notice.type == NotificationType.ratingReminder &&
+              notice.canOpenActivity)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey('notification-rate-${notice.id}'),
+                  onPressed: busy ? null : onOpen,
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  icon: const Icon(Icons.star_outline),
+                  label: Text(context.l10n.notifRateAction),
+                ),
+              ),
+            ),
           if (opensOwnProfile)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -276,6 +291,8 @@ class _NotificationAvatar extends StatelessWidget {
                   .map((s) => s[0])
                   .join(),
             )
+          : notification.type == NotificationType.ratingReminder
+          ? const Icon(Icons.star_outline)
           : notification.type == NotificationType.levelUp
           ? const Icon(Icons.emoji_events_outlined)
           : Icon(switch (notification.category) {

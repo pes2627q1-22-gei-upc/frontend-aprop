@@ -203,6 +203,12 @@ class DemoNotificationRepository implements NotificationRepository {
       DateTime(2026, 9, 27, 19),
     );
     addActivity(
+      'demo-rate-jazz',
+      'demo-jazz',
+      NotificationType.ratingReminder,
+      DateTime(2026, 9, 27, 10),
+    );
+    addActivity(
       'demo-reminder-exhibition',
       'demo-exhibition',
       NotificationType.reminder,

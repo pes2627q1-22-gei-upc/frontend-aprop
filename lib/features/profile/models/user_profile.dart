@@ -23,6 +23,7 @@ class ProfileProgress {
     this.serverLevel,
     this.currentLevelExperience,
     this.unlockedLevels,
+    this.activeBadge,
   }) : assert(experience >= 0),
        assert(nextLevelTarget == null || nextLevelTarget > 0),
        assert(currentLevelExperience == null || currentLevelExperience >= 0);
@@ -44,6 +45,27 @@ class ProfileProgress {
   /// Badges the server marked `unlocked`. Null means every level up to
   /// [level] counts as reached (demo data and responses without `badges`).
   final Set<ProfileLevel>? unlockedLevels;
+
+  /// Badge the person chose to show (`active-badge`, #67). Null means the
+  /// profile shows the badge of the current [level].
+  final ProfileLevel? activeBadge;
+
+  /// Badge, frame and title shown on the profile: the chosen one while it is
+  /// still unlocked, otherwise the current level.
+  ProfileLevel? get displayedBadge => switch (activeBadge) {
+    final badge? when isLevelReached(badge) => badge,
+    _ => level,
+  };
+
+  ProfileProgress withActiveBadge(ProfileLevel? badge) => ProfileProgress(
+    level: level,
+    experience: experience,
+    nextLevelTarget: nextLevelTarget,
+    serverLevel: serverLevel,
+    currentLevelExperience: currentLevelExperience,
+    unlockedLevels: unlockedLevels,
+    activeBadge: badge,
+  );
 
   /// True when [candidate] is colored in, including the current level.
   bool isLevelReached(ProfileLevel candidate) {
@@ -129,6 +151,22 @@ class UserProfile {
       createdActivities: createdActivities,
     );
   }
+
+  UserProfile withProgress(ProfileProgress progress) => UserProfile(
+    userId: userId,
+    displayName: displayName,
+    progress: progress,
+    username: username,
+    biography: biography,
+    municipality: municipality,
+    avatarAsset: avatarAsset,
+    avatarUrl: avatarUrl,
+    planCount: planCount,
+    friendCount: friendCount,
+    organizerRating: organizerRating,
+    completedPlans: completedPlans,
+    createdActivities: createdActivities,
+  );
 
   UserProfile withCreatedActivities(Iterable<Activity> activities) =>
       UserProfile(

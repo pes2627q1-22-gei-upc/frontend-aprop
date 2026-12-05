@@ -19,6 +19,9 @@ enum NotificationType {
   /// An activity the person joined was cancelled by its creator (#47).
   activityCancelled,
 
+  /// The person went to an activity and has not rated it yet (#62).
+  ratingReminder,
+
   /// The person reached a new experience level (#66).
   levelUp,
   other;
@@ -26,7 +29,9 @@ enum NotificationType {
   NotificationCategory? get category => switch (this) {
     // TODO(DP-071): no filter of the mockup is for cancellations; they are
     // about the person's plans, like the reminders.
-    reminder || activityCancelled => NotificationCategory.reminders,
+    reminder ||
+    activityCancelled ||
+    ratingReminder => NotificationCategory.reminders,
     recommendation => NotificationCategory.recommendations,
     // TODO(DP-091): no filter of the mockup is about levels; only in «Tots».
     other || levelUp => null,
@@ -153,6 +158,7 @@ class AppNotification {
       NotificationType.recommendation,
       NotificationType.socialUpdate,
       NotificationType.activityCancelled,
+      NotificationType.ratingReminder,
       NotificationType.other,
     }.contains(type)) {
       throw ArgumentError(
@@ -166,7 +172,8 @@ class AppNotification {
     }
     if ((type == NotificationType.reminder ||
             type == NotificationType.recommendation ||
-            type == NotificationType.activityCancelled) &&
+            type == NotificationType.activityCancelled ||
+            type == NotificationType.ratingReminder) &&
         person != null) {
       throw ArgumentError(
         'Reminders and recommendations do not have an actor.',

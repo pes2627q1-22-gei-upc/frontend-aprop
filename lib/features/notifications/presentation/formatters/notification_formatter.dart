@@ -42,6 +42,10 @@ String notificationMessage(AppNotification notice) {
       notice.activity == null
           ? l10n.notifMessageCancelled
           : l10n.notifMessageCancelledFor(notice.activity!.title),
+    NotificationType.ratingReminder =>
+      notice.activity == null
+          ? l10n.notifMessageRateReminderGeneric
+          : l10n.notifMessageRateReminder(notice.activity!.title),
     NotificationType.levelUp => l10n.notifMessageLevelUp(
       notice.level!.fullLabel,
     ),
