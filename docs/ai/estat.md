@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #300 | [Bug] La barra inferior no respon a les pantalles apilades (Cerca): tocar la pestanya on ja s’és torna a la seva pantalla principal | `feature/fix-navegacio-pestanya` | Implementada amb proves; PR cap a `develop` pendent |
 | #201 | [FE] Flux OAuth de Google Calendar (`calendar.events`) i acció d’exportació a Agenda i Configuració + tests (història #57) | `feature/google-calendar-export-201` | PR #87 aprovada (VM única, `failed`, 401 de token Google); conflicte amb `develop` resolt. Pendent verificació amb dispositiu real i OAuth natiu (DP-085) |
 | #214 | [FE] Insígnies dels 5 nivells i barra d’XP a ProfileScreen (història #65) | `feature/level-badges-214` | Integrada a develop amb PR #85; contracte #213 mapejat; perfil aliè sense la secció |
 | #216 | [FE] Avís de pujada de nivell a `NotificationsScreen` + navegació al Perfil + proves (història #66) | `feature/avis-pujar-nivell` | Implementada amb dades de demostració; el backend no crea l'avís (#215, DP-091); PR cap a `develop` pendent |
