@@ -235,6 +235,52 @@ void main() {
   );
 
   testWidgets(
+    '#318: el botó «Amiga/Amic» del perfil permet eliminar l’amistat sense el menú ⋮',
+    (tester) async {
+      await pumpScreen(tester, profile: true);
+      final friend = find.byKey(const ValueKey('public-profile-friend'));
+      expect(
+        find.descendant(of: friend, matching: find.text('Amiga/Amic')),
+        findsOneWidget,
+      );
+
+      // Tancar el panell sense triar res no fa cap canvi.
+      await tester.tap(friend);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('friend-sheet-remove')), findsOneWidget);
+      await tester.tapAt(const Offset(10, 100));
+      await tester.pumpAndSettle();
+      expect(friendships.removals, isEmpty);
+
+      // Cancel·lar la confirmació tampoc.
+      await tester.tap(friend);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('friend-sheet-remove')));
+      await tester.pumpAndSettle();
+      expect(find.text('Eliminar aquesta amistat?'), findsOneWidget);
+      await tester.tap(find.text('Cancel·lar'));
+      await tester.pumpAndSettle();
+      expect(friendships.removals, isEmpty);
+      expect(find.text('Amiga/Amic'), findsOneWidget);
+
+      // Confirmar-la l'elimina i el botó torna a «Afegeix com a amic».
+      friendships.onRemove = () async {
+        profiles.friends = false;
+      };
+      await tester.tap(friend);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('friend-sheet-remove')));
+      await tester.pumpAndSettle();
+      await tester.tap(confirm());
+      await tester.pumpAndSettle();
+      expect(friendships.removals, hasLength(1));
+      expect(find.text('Afegeix com a amic'), findsOneWidget);
+      expect(find.text('Amiga/Amic'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'An old confirmation cannot remove a friend after changing account',
     (tester) async {
       await pumpScreen(tester);

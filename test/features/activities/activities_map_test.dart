@@ -135,6 +135,44 @@ void main() {
     expect(asset('demo-theatre'), 'assets/icons/marker_friend.png');
   });
 
+  testWidgets('#315: la llegenda deixa a la vista el logotip de Google', (
+    tester,
+  ) async {
+    await pumpInici(tester);
+
+    // Google posa el logotip a baix a l'esquerra, on hi ha la llegenda: el
+    // botó ha de quedar per sobre (el logotip i el seu marge fan uns 30 px).
+    final mapBottom = tester.getBottomLeft(find.byType(GoogleMap)).dy;
+    final legend = find.ancestor(
+      of: find.text('Llegenda'),
+      matching: find.byType(ActionChip),
+    );
+    expect(
+      mapBottom - tester.getBottomLeft(legend).dy,
+      greaterThanOrEqualTo(36),
+    );
+  });
+
+  testWidgets('#315: en una pantalla petita, la llegenda es pot desplaçar', (
+    tester,
+  ) async {
+    await pumpInici(tester);
+    // Un mòbil petit o amb la lletra gran: la llegenda no hi cap sencera.
+    tester.view.physicalSize = const Size(390, 560);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Llegenda'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // L'última fila no es queda tallada: s'hi arriba desplaçant el panell.
+    final last = find.text('Diverses activitats a prop: toca per veure-les');
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(560));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Tocar un marcador mostra la targeta, que obre la fitxa', (
     tester,
   ) async {
@@ -563,6 +601,25 @@ void main() {
       expect(find.byTooltip('La meva ubicació'), findsNothing);
     });
 
+    testWidgets('El botó puja per sobre de la targeta i després torna a baix', (
+      tester,
+    ) async {
+      await pumpWithLocation(tester);
+      final button = find.byTooltip('La meva ubicació');
+      final mapBottom = tester.getBottomLeft(find.byType(GoogleMap)).dy;
+      final resting = tester.getBottomLeft(button).dy;
+      expect(resting, lessThan(mapBottom));
+
+      marker(tester, 'demo-jazz').onTap!();
+      await tester.pumpAndSettle();
+      final cardTop = tester.getTopLeft(find.byType(Card).last).dy;
+      expect(tester.getBottomLeft(button).dy, lessThan(cardTop));
+
+      await tester.tap(find.byTooltip('Tancar'));
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(button).dy, resting);
+    });
+
     testWidgets('El mapa no deixa allunyar-se més enllà del món sencer', (
       tester,
     ) async {
@@ -601,6 +658,30 @@ void main() {
       await tester.tap(find.text('Llegenda'));
       await tester.pumpAndSettle();
       expect(find.text('On ets tu'), findsOneWidget);
+    });
+
+    testWidgets('#313: el punt «ets aquí» no tapa els grups ni els marcadors', (
+      tester,
+    ) async {
+      await pumpWithLocation(tester, access: LocationAccess.granted);
+      repository.positions.add(here);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+
+      // Al mapa, el marcador de més amunt és el que rep el toc: el punt ha
+      // de quedar per sota perquè el grup on és la persona es pugui obrir.
+      final markers = map(tester).markers;
+      final user = markers.singleWhere(
+        (m) => m.markerId.value == userLocationMarkerId,
+      );
+      final others = markers.where((m) => m != user);
+      expect(others, isNotEmpty);
+      for (final marker in others) {
+        expect(user.zIndexInt, lessThan(marker.zIndexInt));
+      }
     });
 
     testWidgets('Si en obrir el mapa es denega, el botó ho torna a demanar', (

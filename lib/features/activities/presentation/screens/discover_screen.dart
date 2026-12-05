@@ -209,6 +209,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         viewModel: widget.enrollmentViewModel,
                         activityId: activity.id,
                         activityTitle: activity.title,
+                        cancelled: activity.isCancelled,
                       ),
                     );
                   },

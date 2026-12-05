@@ -127,8 +127,14 @@ ProfileProgress _progressFromJson(
     serverLevel: serverLevel,
     currentLevelExperience: currentLevelExperience,
     unlockedLevels: unlocked,
+    activeBadge: _activeBadge(json['active-badge']),
   );
 }
+
+/// `active-badge` (#217): 1..5 or null. Anything else is ignored rather than
+/// failing the whole profile, and the current level is shown instead.
+ProfileLevel? _activeBadge(Object? value) =>
+    value is int ? _profileLevel(value) : null;
 
 ProfileLevel? _profileLevel(int? level) {
   if (level == null || level < 1 || level > ProfileLevel.values.length) {

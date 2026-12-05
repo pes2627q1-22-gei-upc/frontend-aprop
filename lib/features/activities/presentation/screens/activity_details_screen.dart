@@ -450,7 +450,8 @@ class _ActivityDetailsContent extends StatelessWidget {
           ListenableBuilder(
             listenable: enrollmentViewModel,
             builder: (context, child) {
-              if (enrollmentViewModel.isCancelled(activity.id)) {
+              if (activity.isCancelled ||
+                  enrollmentViewModel.isCancelled(activity.id)) {
                 return const SizedBox.shrink();
               }
               return Padding(
@@ -726,6 +727,7 @@ class _ParticipationAction extends StatelessWidget {
           listenable: viewModel,
           builder: (context, _) =>
               activityHasEnded(activity, clock()) &&
+                  !activity.isCancelled &&
                   !viewModel.isCancelled(activity.id)
               ? Text(
                   context.l10n.actPastEvent,
@@ -739,6 +741,7 @@ class _ParticipationAction extends StatelessWidget {
                   activityTitle: activity.title,
                   primary: true,
                   showHelper: true,
+                  cancelled: activity.isCancelled,
                 ),
         ),
       ),

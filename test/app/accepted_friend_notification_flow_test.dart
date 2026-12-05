@@ -77,7 +77,8 @@ void main() {
         find.descendant(of: friend, matching: find.text('Amiga/Amic')),
         findsOneWidget,
       );
-      expect(tester.widget<ButtonStyleButton>(friend).onPressed, isNull);
+      // #318: ja amics, el botó obre les opcions d'amistat.
+      expect(tester.widget<ButtonStyleButton>(friend).onPressed, isNotNull);
       expect(
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
         3,
