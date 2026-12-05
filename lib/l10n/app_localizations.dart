@@ -748,11 +748,11 @@ abstract class AppLocalizations {
   /// **'Fosc'**
   String get themeDark;
 
-  /// No description provided for @settingsDarkThemeSoon.
+  /// No description provided for @themeSystem.
   ///
   /// In ca, this message translates to:
-  /// **'Tema fosc disponible properament'**
-  String get settingsDarkThemeSoon;
+  /// **'Automàtic'**
+  String get themeSystem;
 
   /// No description provided for @settingsGroupPrivacy.
   ///

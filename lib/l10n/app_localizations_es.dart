@@ -389,7 +389,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeDark => 'Oscuro';
 
   @override
-  String get settingsDarkThemeSoon => 'Tema oscuro disponible próximamente';
+  String get themeSystem => 'Automático';
 
   @override
   String get settingsGroupPrivacy => 'PRIVACIDAD';
