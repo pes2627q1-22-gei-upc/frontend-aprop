@@ -191,6 +191,7 @@ class HttpNotificationRepository implements NotificationRepository {
             person: types[record.typeId] == NotificationType.socialUpdate
                 ? people[record.personId]
                 : null,
+            text: record.text,
           ),
         );
       }

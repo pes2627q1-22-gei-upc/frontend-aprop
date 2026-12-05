@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #311 | [Millora] Els avisos mostren el text que envia el backend («marc_v ha acceptat la teva sol·licitud d’amistat») en lloc dels genèrics | `feature/fix-text-avisos` | Implementada amb proves; DP-092 oberta (text només en català); PR cap a `develop` pendent |
 | #288 | [Bug] La data no es veu a la llista d’esdeveniments: les targetes diuen «Diumenge 7 de desembre · 19.00 h» i no només «Diumenge» | `feature/fix-data-llista` | Implementada amb proves; l’assistent manté el format curt; PR cap a `develop` pendent |
 | #300 | [Bug] La barra inferior no respon a les pantalles apilades (Cerca): tocar la pestanya on ja s’és torna a la seva pantalla principal | `feature/fix-navegacio-pestanya` | Implementada amb proves; PR cap a `develop` pendent |
 | #201 | [FE] Flux OAuth de Google Calendar (`calendar.events`) i acció d’exportació a Agenda i Configuració + tests (història #57) | `feature/google-calendar-export-201` | PR #87 aprovada (VM única, `failed`, 401 de token Google); conflicte amb `develop` resolt. Pendent verificació amb dispositiu real i OAuth natiu (DP-085) |
