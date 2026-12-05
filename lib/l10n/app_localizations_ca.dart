@@ -388,7 +388,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get themeDark => 'Fosc';
 
   @override
-  String get settingsDarkThemeSoon => 'Tema fosc disponible properament';
+  String get themeSystem => 'Automàtic';
 
   @override
   String get settingsGroupPrivacy => 'PRIVACITAT';

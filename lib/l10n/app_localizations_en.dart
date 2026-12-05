@@ -382,7 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get settingsDarkThemeSoon => 'Dark theme coming soon';
+  String get themeSystem => 'Automatic';
 
   @override
   String get settingsGroupPrivacy => 'PRIVACY';

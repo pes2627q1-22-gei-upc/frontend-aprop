@@ -108,7 +108,7 @@
   "settingsTheme": "Theme",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "settingsDarkThemeSoon": "Dark theme coming soon",
+  "themeSystem": "Automatic",
   "settingsGroupPrivacy": "PRIVACY",
   "settingsShowMyPlans": "Show my plans",
   "settingsPlansShared": "Sharing with friends is on",
