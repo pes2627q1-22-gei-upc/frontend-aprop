@@ -238,6 +238,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Dubte:** el CA1 diu que el cartell és opcional i es puja a S3; les plantilles definitives no existeixen i la pujada (#94) necessita un paquet (com `image_picker`) i un endpoint.
 - **Opcions:** A) imatge obligatòria, amb una plantilla per defecte (com ara) · B) imatge opcional amb un marcador quan no n'hi ha.
 - **Provisionalment:** les tres fotografies de demostració fan de plantilla; la primera és la portada per defecte; «Puja una foto» és al panell però desactivat (`TODO(DP-019)`).
+- **Pujada (2026-12-05, Taiga #321):** «Puja una foto» obre la galeria (`image_picker`, el paquet que ja feia servir la foto de perfil) i, després de crear o editar l’activitat, la portada es puja amb `POST /events/{id}/image` (backend, tasca #94). Si no s’ha triat cap foto, es puja la plantilla, perquè fins ara les altres persones veien l’activitat sense portada. Queda l’opció A (sempre hi ha una imatge). Continua obert: les plantilles definitives (ara són fotografies de demostració).
 - **Qui decideix:** equip
 - **Resolució:**
 

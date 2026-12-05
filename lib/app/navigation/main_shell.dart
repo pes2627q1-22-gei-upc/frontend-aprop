@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/locale_controller.dart';
 import '../../core/widgets/aprop_logo.dart';
 import '../../features/activities/data/demo_location_repository.dart';
+import '../../features/activities/data/gallery_activity_cover_source.dart';
 import '../../features/activities/models/activity.dart';
 import '../../features/activities/models/activity_start.dart';
 import '../../features/activities/presentation/screens/activities_screen.dart';
@@ -16,6 +17,7 @@ import '../../features/activities/presentation/view_models/enrollment_view_model
 import '../../features/activities/presentation/view_models/user_location_view_model.dart';
 import '../../features/activities/presentation/widgets/enrollment_action.dart';
 import '../../features/activities/repositories/activity_category_repository.dart';
+import '../../features/activities/repositories/activity_cover_source.dart';
 import '../../features/activities/repositories/activity_details_repository.dart';
 import '../../features/activities/repositories/activity_map_repository.dart';
 import '../../features/activities/repositories/activity_repository.dart';
@@ -179,6 +181,9 @@ class _MainShellState extends State<MainShell> {
     (_) => GlobalKey<NavigatorState>(),
   );
   late final ActivityRepository _activityRepository;
+
+  /// Galeria per pujar portades (#321), només si hi ha servidor on desar-les.
+  late final ActivityCoverSource? _coverSource;
   late final ActivitiesViewModel _activitiesViewModel;
   ActivitiesMapViewModel? _activitiesMapViewModel;
   UserLocationViewModel? _userLocationViewModel;
@@ -212,6 +217,9 @@ class _MainShellState extends State<MainShell> {
     super.initState();
 
     _activityRepository = widget.activityRepository;
+    _coverSource = _activityRepository.canUploadCover
+        ? GalleryActivityCoverSource()
+        : null;
     _activitiesViewModel = ActivitiesViewModel(repository: _activityRepository);
     if (widget.activityMapRepository case final mapRepository?) {
       _activitiesMapViewModel = ActivitiesMapViewModel(
@@ -638,6 +646,7 @@ class _MainShellState extends State<MainShell> {
           repository: _activityRepository,
           locationRepository: const DemoLocationRepository(),
           categoryRepository: widget.activityCategoryRepository,
+          coverSource: _coverSource,
           creator: _currentCreator,
           onCreated: (activity) => _showCreatedActivity(navigator, activity),
         ),
@@ -703,6 +712,7 @@ class _MainShellState extends State<MainShell> {
           repository: _activityRepository,
           locationRepository: const DemoLocationRepository(),
           categoryRepository: widget.activityCategoryRepository,
+          coverSource: _coverSource,
           creator: _currentCreator,
           activity: activity,
           onCreated: (updated) => Navigator.of(context).pop(updated),

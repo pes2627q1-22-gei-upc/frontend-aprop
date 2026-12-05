@@ -2110,6 +2110,19 @@ class AppLocalizationsCa extends AppLocalizations {
   String get createOrPickOurs => 'O tria una de les nostres';
 
   @override
+  String get createUploadPhoto => 'Puja una foto';
+
+  @override
+  String get createCoverTooBig => 'La foto és massa gran: com a màxim, 5 MB.';
+
+  @override
+  String get createCoverWrongFormat => 'Tria una foto JPG, PNG o WebP.';
+
+  @override
+  String get createCoverUploadError =>
+      'S’ha desat l’activitat, però no s’ha pogut pujar la portada. Torna-ho a provar editant-la.';
+
+  @override
   String createImageOption(int number) {
     return 'Imatge $number';
   }

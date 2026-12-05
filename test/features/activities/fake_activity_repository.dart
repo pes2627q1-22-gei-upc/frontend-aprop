@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aprop/features/activities/models/activity.dart';
+import 'package:aprop/features/activities/models/activity_cover_photo.dart';
 import 'package:aprop/features/activities/models/activity_filters.dart';
 import 'package:aprop/features/activities/models/activity_page.dart';
 import 'package:aprop/features/activities/models/new_activity.dart';
@@ -64,6 +65,21 @@ class FakeActivityRepository implements ActivityRepository {
   Future<void> cancelActivity(String id) async {
     cancelled.add(id);
     if (cancelError case final error?) throw error;
+  }
+
+  /// Portades rebudes per [uploadCover], amb l'ID de l'activitat (#321).
+  final List<(String, ActivityCoverPhoto)> uploadedCovers = [];
+
+  /// Si no és nul, [uploadCover] el llança.
+  Object? uploadCoverError;
+
+  @override
+  bool canUploadCover = false;
+
+  @override
+  Future<void> uploadCover(String id, ActivityCoverPhoto photo) async {
+    uploadedCovers.add((id, photo));
+    if (uploadCoverError case final error?) throw error;
   }
 
   @override

@@ -1218,6 +1218,10 @@
   "createUploadSoonTooltip": "Pujar fotos estarà disponible properament",
   "createUploadSoon": "Puja una foto (properament)",
   "createOrPickOurs": "O tria una de les nostres",
+  "createUploadPhoto": "Puja una foto",
+  "createCoverTooBig": "La foto és massa gran: com a màxim, 5 MB.",
+  "createCoverWrongFormat": "Tria una foto JPG, PNG o WebP.",
+  "createCoverUploadError": "S’ha desat l’activitat, però no s’ha pogut pujar la portada. Torna-ho a provar editant-la.",
   "createImageOption": "Imatge {number}",
   "@createImageOption": {
     "placeholders": {

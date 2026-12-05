@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../models/activity.dart';
+import '../models/activity_cover_photo.dart';
 import '../models/activity_category.dart';
 import '../models/activity_category_labels.dart';
 import '../models/activity_filters.dart';
@@ -229,6 +230,19 @@ class HttpActivityRepository
       ticketsUrl: parsed.ticketsUrl,
     );
   }
+
+  @override
+  bool get canUploadCover => true;
+
+  /// La portada triada al formulari (#321). El servidor la desa a S3 i la
+  /// torna a `images`, així que la veuen totes les persones.
+  @override
+  Future<void> uploadCover(String id, ActivityCoverPhoto photo) =>
+      uploadEventImage(
+        eventId: id,
+        bytes: photo.bytes,
+        filename: photo.filename,
+      );
 
   /// Puja una imatge per a un esdeveniment (`POST /events/{id}/image`).
   Future<String?> uploadEventImage({

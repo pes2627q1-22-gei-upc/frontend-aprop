@@ -4,7 +4,7 @@
 
 - A Inici hi ha el botó flotant «Crear activitat» (CA1). Obre el formulari «Crea una activitat» dins de la mateixa secció; la navegació inferior continua visible.
 - Camps: títol (obligatori, màxim 80 caràcters), descripció (obligatòria, màxim 1.000), categoria (obligatòria, una sola, en una fila horitzontal que es pot desplaçar), data i hora d'inici (obligatòria i posterior al moment de crear-la), municipi (obligatori), indicacions per arribar-hi (opcionals, màxim 200 caràcters), preu (opcional; buit vol dir gratuïta) i imatge de portada.
-- La portada surt a dalt del formulari, gran, amb la primera plantilla per defecte. El botó del llapis obre un panell amb «Puja una foto» (desactivat fins a la tasca #94) i les plantilles per triar-ne una altra.
+- La portada surt a dalt del formulari, gran, amb la primera plantilla per defecte. El botó del llapis obre un panell amb «Puja una foto» (galeria del mòbil, #321) i les plantilles per triar-ne una altra.
 - Sota el municipi i les indicacions hi ha un **mapa de Google**: en escriure un municipi conegut, el marcador es posa al seu centre i l'usuari toca el mapa o arrossega el marcador fins al lloc exacte. El text de sota diu en quin estat és. El punt es desa a `Activity.location` (opcional: si el municipi no es coneix i no es toca el mapa, queda buit). Sense clau d'API el mapa surt en gris; vegeu [Google Maps](google-maps.md).
 - La data i l'hora es trien en un panell inferior amb rodes (dia, mes i any, i l'hora cada 15 minuts), amb un resum a dalt. Per defecte proposa demà a les 19.00 i no deixa acceptar un moment que ja ha passat. Els mesos surten en català i l'hora en format de 24 hores.
 - No hi ha hora de final: és opcional al CA1 i l'equip ha decidit no demanar-la de moment.
@@ -43,7 +43,7 @@ El formatador de dates escriu «d’octubre», «d’abril» i «d’agost» en 
 
 - Les activitats creades es guarden en memòria i es perden en tancar l'aplicació.
 - Categories provisionals: Música, Teatre i Exposicions. L'equip encara ha de tancar la llista; es canvia a `activity_options.dart`.
-- Imatges: de moment, les tres fotografies de demostració fan de plantilla. Pujar fotos pròpies és la tasca #94: caldrà un paquet per obrir la galeria (com `image_picker`) i que el backend guardi la foto (S3, segons el CA1). El botó «Puja una foto» ja és al panell, desactivat.
+- Imatges (#321): «Puja una foto» obre la galeria (`image_picker`, com la foto de perfil; JPG, PNG o WebP de 5 MB com a màxim) i la foto es veu a la portada del formulari. Després de crear l’activitat, la portada es puja amb `POST /events/{id}/image` (S3): la foto triada o, si no n’hi ha, la plantilla, perquè les altres persones també la vegin. En editar, només es puja si es canvia, i mentrestant es veu la que ja té. Si la pujada falla, l’activitat queda desada i un avís diu que la portada no s’ha pogut pujar. Sense servidor (demostració), el botó continua desactivat i només hi ha les plantilles.
 - Ubicació: municipi, indicacions i punt al mapa. Els municipis coneguts són una llista de demostració; caldrà geocodificació real (backend o API de Google). Mostrar les activitats al mapa d'Inici (CA2) és la història #21. Vegeu DP-020 i DP-004.
 - Quan el backend apunti la persona creadora en crear l'activitat, la crida a `enroll` de `MainShell` sobrarà (`TODO(DP-017)`).
 - Editar-les és la #50. Cancel·lar-les és la #46: secció següent.

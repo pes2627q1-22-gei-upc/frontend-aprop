@@ -5,10 +5,12 @@ import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../../models/activity_category.dart';
 import '../../models/activity_category_labels.dart';
+import '../../models/activity_cover_photo.dart';
 import '../../models/activity_options.dart';
 import '../../models/geo_point.dart';
 import '../../models/new_activity.dart';
 import '../../repositories/activity_category_repository.dart';
+import '../../repositories/activity_cover_source.dart';
 import '../../repositories/activity_repository.dart';
 import '../../repositories/location_repository.dart';
 
@@ -39,6 +41,7 @@ class CreateActivityViewModel extends ChangeNotifier {
     required this._locationRepository,
     required this._creator,
     this._categoryRepository,
+    this._coverSource,
     this._now = DateTime.now,
     this.editing,
   }) : _categories = _categoryRepository == null
@@ -68,6 +71,8 @@ class CreateActivityViewModel extends ChangeNotifier {
     if (activityImageTemplates.contains(activity.imageAsset)) {
       _imageAsset = activity.imageAsset;
     }
+    // La portada que ja té al servidor es manté si no se'n tria cap altra.
+    _currentCoverUrl = activity.imageUrl;
     _location = activity.location;
     // El lloc ja estava triat: escriure el municipi no el mou.
     _locationAdjusted = activity.location != null;
@@ -102,6 +107,21 @@ class CreateActivityViewModel extends ChangeNotifier {
 
   /// Sempre n'hi ha una: per defecte, la primera plantilla.
   String _imageAsset = activityImageTemplates.first;
+
+  /// D'on surten les fotos que es pugen (#321). Sense, no se'n pugen.
+  final ActivityCoverSource? _coverSource;
+
+  /// Foto de la galeria triada com a portada; nul si és una plantilla.
+  ActivityCoverPhoto? _coverPhoto;
+
+  /// En editar, la portada que ja té al servidor.
+  String? _currentCoverUrl;
+
+  /// La portada s'ha de pujar: en crear, sempre; en editar, només si s'ha
+  /// canviat.
+  bool _coverChanged = false;
+  bool _isPickingCover = false;
+  bool _coverUploadFailed = false;
 
   /// Punt del marcador al mapa. Es posa al centre del municipi quan se'l
   /// troba, i l'usuari el pot ajustar.
@@ -139,6 +159,19 @@ class CreateActivityViewModel extends ChangeNotifier {
   DateTime? get startsAt => _startsAt;
   DateTime? get endsAt => _endsAt;
   String get imageAsset => _imageAsset;
+
+  /// Es poden pujar fotos de la galeria (#321).
+  bool get canPickCoverPhoto => _coverSource != null;
+
+  /// La foto de la galeria triada, si n'hi ha.
+  ActivityCoverPhoto? get coverPhoto => _coverPhoto;
+
+  /// En editar, la portada que ja té, mentre no se'n triï una altra.
+  String? get currentCoverUrl => _coverChanged ? null : _currentCoverUrl;
+  bool get isPickingCover => _isPickingCover;
+
+  /// L'activitat s'ha desat però la portada no s'ha pogut pujar.
+  bool get coverUploadFailed => _coverUploadFailed;
   GeoPoint? get location => _location;
 
   /// `true` si el marcador és al centre del municipi trobat i encara no
@@ -256,7 +289,34 @@ class CreateActivityViewModel extends ChangeNotifier {
 
   void setImageAsset(String imageAsset) {
     _imageAsset = imageAsset;
+    _coverPhoto = null;
+    _coverChanged = true;
     notifyListeners();
+  }
+
+  /// Obre la galeria i, si se'n tria una foto vàlida, en fa la portada.
+  /// Torna per què no s'ha pogut fer servir, o nul si ha anat bé o no se
+  /// n'ha triat cap.
+  Future<ActivityCoverProblem?> pickCoverPhoto() async {
+    final source = _coverSource;
+    if (source == null || _isPickingCover || _isDisposed) return null;
+    _isPickingCover = true;
+    notifyListeners();
+    try {
+      final photo = await source.pickFromGallery();
+      if (photo != null && !_isDisposed) {
+        _coverPhoto = photo;
+        _coverChanged = true;
+      }
+      return null;
+    } on ActivityCoverException catch (error) {
+      return error.problem;
+    } finally {
+      if (!_isDisposed) {
+        _isPickingCover = false;
+        notifyListeners();
+      }
+    }
   }
 
   /// Busca el municipi escrit per centrar-hi el mapa. Si el troba i és un
@@ -369,10 +429,12 @@ class CreateActivityViewModel extends ChangeNotifier {
         isPermanent: _isPermanent,
         onlineUrl: isOnline && link.isNotEmpty ? link : null,
       );
-      return await switch (editing) {
+      final saved = await switch (editing) {
         final edited? => _repository.updateActivity(edited.id, activity),
         null => _repository.createActivity(activity),
       };
+      await _uploadCover(saved.id);
+      return saved;
     } catch (_) {
       _errorMessage = isEditing
           ? updateActivityErrorMessage
@@ -383,6 +445,21 @@ class CreateActivityViewModel extends ChangeNotifier {
         _isPublishing = false;
         notifyListeners();
       }
+    }
+  }
+
+  /// Puja la portada després de desar l'activitat (el servidor necessita
+  /// l'ID). Si falla, l'activitat ja està desada: es diu, però no es perd.
+  Future<void> _uploadCover(String id) async {
+    _coverUploadFailed = false;
+    final source = _coverSource;
+    if (source == null || !_repository.canUploadCover) return;
+    if (isEditing && !_coverChanged) return;
+    try {
+      final photo = _coverPhoto ?? await source.loadTemplate(_imageAsset);
+      await _repository.uploadCover(id, photo);
+    } catch (_) {
+      _coverUploadFailed = true;
     }
   }
 

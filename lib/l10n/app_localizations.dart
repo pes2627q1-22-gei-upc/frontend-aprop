@@ -3562,6 +3562,30 @@ abstract class AppLocalizations {
   /// **'O tria una de les nostres'**
   String get createOrPickOurs;
 
+  /// No description provided for @createUploadPhoto.
+  ///
+  /// In ca, this message translates to:
+  /// **'Puja una foto'**
+  String get createUploadPhoto;
+
+  /// No description provided for @createCoverTooBig.
+  ///
+  /// In ca, this message translates to:
+  /// **'La foto és massa gran: com a màxim, 5 MB.'**
+  String get createCoverTooBig;
+
+  /// No description provided for @createCoverWrongFormat.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria una foto JPG, PNG o WebP.'**
+  String get createCoverWrongFormat;
+
+  /// No description provided for @createCoverUploadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’ha desat l’activitat, però no s’ha pogut pujar la portada. Torna-ho a provar editant-la.'**
+  String get createCoverUploadError;
+
   /// No description provided for @createImageOption.
   ///
   /// In ca, this message translates to:
