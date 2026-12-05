@@ -818,7 +818,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-068 · Confirmar l’assistència (#64): el «No» només es recorda al dispositiu
-- **Estat:** oberta · 2026-11-21 · Claude Code (Opus 5.5) amb confirmació de l’usuari · Taiga #212 (història #64)
+- **Estat:** resolta 2026-12-05 · obert 2026-11-21 · Claude Code (Opus 5.5) amb confirmació de l’usuari · Taiga #212 (història #64)
 - **Context:** `features/attendance/` (`AttendanceViewModel`, `HowDidItGoCard`, `HttpAttendanceRepository`, `RememberedAttendanceRepository`), `AgendaScreen`, `_buildRating` a `main_shell.dart`. Backend consultat a `api-aprop@develop` sense modificar-lo: `PATCH /events/{id}/enrollment/attendance` (`{"attendance": true|false|null}`, 404 sense inscripció, 409 abans de començar) i `GET /events/{id}/enrollment/attendance` (`{has-attended}`).
 - **Dubte:** el backend desa true/false/null, però cap resposta de lectura no torna el valor: `GET` només diu `has-attended`. L’app no pot distingir «No hi vaig anar» de «sense contestar», i el CA1 demana preguntar només en el segon cas.
 - **Decisió de l’usuari:** l’app recorda al dispositiu (`shared_preferences`, per compte) les activitats contestades «No», i es demana al backend que torni el valor (per exemple, `attendance` a `GET /events/{id}/enrollment`). Quan hi sigui, només canvia `HttpAttendanceRepository` i sobra `RememberedAttendanceRepository`.
@@ -832,7 +832,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   - Les estrelles de valoració (fitxa i Agenda) surten només si s’ha contestat «Sí, hi vaig anar» (R10): substitueix el criteri provisional de DP-053.
 - **Codi:** `TODO(DP-068)` a `http_attendance_repository.dart` i `main.dart`.
 - **Qui decideix:** backend (tornar el valor de l’assistència)
-- **Resolució:**
+- **Resolució:** 2026-12-05 · Taiga #319. Des del commit `85b3621` del backend (2026-11-21), `GET /events/{id}/enrollment` torna `has-attended` amb el valor desat (true, false o null). `HttpAttendanceRepository` el llegeix d’aquí i desapareixen `RememberedAttendanceRepository` i la memòria del dispositiu: el «No» ja no es torna a preguntar en un altre mòbil. Sense inscripció (`is-enrolled: false`) es tracta com a «sense resposta»; si el camp no hi és, és un error (no «sense resposta»).
 
 ### DP-069 · Cancel·lar una activitat (#46): l'estat només es coneix durant la sessió
 - **Estat:** oberta · 2026-11-21 · Claude Code (Opus 5.5) amb confirmació de l’usuari · Taiga #181 (història #46)

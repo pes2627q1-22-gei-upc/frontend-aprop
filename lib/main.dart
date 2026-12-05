@@ -18,8 +18,6 @@ import 'features/agenda/data/google_sign_in_calendar_authorizer.dart';
 import 'features/agenda/data/http_google_calendar_export_repository.dart';
 import 'features/assistant/data/http_assistant_repository.dart';
 import 'features/attendance/data/http_attendance_repository.dart';
-import 'features/attendance/data/remembered_attendance_repository.dart';
-import 'features/attendance/data/shared_preferences_attendance_memory.dart';
 import 'features/auth/data/demo_auth_repository.dart';
 import 'features/auth/data/demo_user_sync_repository.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
@@ -103,11 +101,7 @@ Future<APropApp> createConfiguredApp() async {
         ? FirebasePushMessaging()
         : null,
     pushDeviceRepository: HttpPushDeviceRepository(apiClient: apiClient),
-    // TODO(DP-068): the API cannot say «did not go»; the device remembers it.
-    attendanceRepository: RememberedAttendanceRepository(
-      inner: HttpAttendanceRepository(apiClient: apiClient),
-      memory: const SharedPreferencesAttendanceMemory(),
-    ),
+    attendanceRepository: HttpAttendanceRepository(apiClient: apiClient),
     profileSettingsRepository: HttpProfileSettingsRepository(
       apiClient: apiClient,
     ),

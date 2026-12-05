@@ -10,6 +10,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #319 | [Mejora] «Hi he anat» llegeix la resposta desada al backend (`has-attended` de `GET /events/{id}/enrollment`): el «No» ja no es guarda només al mòbil. DP-068 resolta | `feature/fix-assistencia-backend` | Implementada amb proves; PR cap a `develop` pendent |
 | #317 | [Mejora] Treure el botó «Assistent» del Mapa (comentari del professor): només surt a Inici i el botó «La meva ubicació» baixa a la cantonada | `feature/fix-assistent-mapa` | Implementada amb proves; PR cap a `develop` pendent |
 | #315 | [Bug] Queda text sota el botó «Llegenda» del mapa: el panell de la llegenda no es podia desplaçar i quedava tallat en mòbils petits o amb la lletra gran; ara es desplaça, i el botó puja per deixar a la vista el logotip de Google | `feature/fix-llegenda-mapa` | Implementada amb proves i comprovada a l’emulador; PR cap a `develop` pendent |
 | #313 | [Bug] Amb la ubicació activada, tocar un grup del mapa no l’amplia: el punt «ets aquí» passa per sota dels grups i dels marcadors i ja no se’n queda el toc | `feature/fix-grup-mapa-ubicacio` | Implementada amb proves i comprovada a l’emulador; PR cap a `develop` pendent |
