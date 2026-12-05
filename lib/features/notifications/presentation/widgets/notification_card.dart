@@ -13,6 +13,7 @@ class NotificationCard extends StatelessWidget {
     required this.onOpen,
     required this.onRespond,
     required this.profileAvailable,
+    this.ownProfileAvailable = false,
     this.reading = false,
     this.responding = false,
     this.error,
@@ -24,6 +25,9 @@ class NotificationCard extends StatelessWidget {
   final VoidCallback onOpen;
   final ValueChanged<bool> onRespond;
   final bool profileAvailable;
+
+  /// A level-up notice (#66) opens the person's own profile.
+  final bool ownProfileAvailable;
   final bool reading;
   final bool responding;
   final String? error;
@@ -39,7 +43,10 @@ class NotificationCard extends StatelessWidget {
     final activity = notice.activity;
     final unavailableProfile =
         notice.activityId == null && notice.person != null && !profileAvailable;
+    final opensOwnProfile =
+        notice.type == NotificationType.levelUp && ownProfileAvailable;
     final hasDestination =
+        opensOwnProfile ||
         notice.canOpenActivity ||
         (notice.activityId == null &&
             notice.person != null &&
@@ -215,6 +222,20 @@ class NotificationCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (opensOwnProfile)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey('notification-own-profile-${notice.id}'),
+                  onPressed: busy ? null : onOpen,
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  icon: const Icon(Icons.person_outline),
+                  label: Text(context.l10n.actViewProfile),
+                ),
+              ),
+            ),
           if (error != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -255,6 +276,8 @@ class _NotificationAvatar extends StatelessWidget {
                   .map((s) => s[0])
                   .join(),
             )
+          : notification.type == NotificationType.levelUp
+          ? const Icon(Icons.emoji_events_outlined)
           : Icon(switch (notification.category) {
               NotificationCategory.reminders => Icons.notifications_none,
               NotificationCategory.recommendations => Icons.lightbulb_outline,

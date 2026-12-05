@@ -1,4 +1,5 @@
 import '../../activities/models/activity.dart';
+import '../../profile/models/user_profile.dart' show ProfileLevel;
 import '../../profile/models/received_friend_request.dart';
 export '../../profile/models/received_friend_request.dart'
     show FriendRequestStatus;
@@ -17,6 +18,9 @@ enum NotificationType {
 
   /// An activity the person joined was cancelled by its creator (#47).
   activityCancelled,
+
+  /// The person reached a new experience level (#66).
+  levelUp,
   other;
 
   NotificationCategory? get category => switch (this) {
@@ -24,7 +28,8 @@ enum NotificationType {
     // about the person's plans, like the reminders.
     reminder || activityCancelled => NotificationCategory.reminders,
     recommendation => NotificationCategory.recommendations,
-    other => null,
+    // TODO(DP-091): no filter of the mockup is about levels; only in «Tots».
+    other || levelUp => null,
     _ => NotificationCategory.social,
   };
 }
@@ -54,6 +59,7 @@ class AppNotification {
     this.requestStatus,
     this.relatedActivityId,
     this.activityUnavailable = false,
+    this.level,
   });
 
   factory AppNotification.activity({
@@ -114,6 +120,20 @@ class AppNotification {
     receivedAt: receivedAt,
     person: person,
     isRead: isRead,
+  );
+
+  /// The person reached [level]; opening it shows their own profile.
+  factory AppNotification.levelUp({
+    required String id,
+    required DateTime receivedAt,
+    required ProfileLevel level,
+    bool isRead = false,
+  }) => AppNotification._(
+    id: id,
+    type: NotificationType.levelUp,
+    receivedAt: receivedAt,
+    isRead: isRead,
+    level: level,
   );
 
   /// A received backend notice. A broad social category does not imply a
@@ -177,6 +197,9 @@ class AppNotification {
   final String? relatedActivityId;
   final bool activityUnavailable;
 
+  /// New level of a [NotificationType.levelUp] notice.
+  final ProfileLevel? level;
+
   String? get activityId => activity?.id ?? relatedActivityId;
   bool get canOpenActivity => activityId != null && !activityUnavailable;
 
@@ -213,5 +236,6 @@ class AppNotification {
         requestStatus: requestStatus ?? this.requestStatus,
         relatedActivityId: relatedActivityId,
         activityUnavailable: activityUnavailable,
+        level: level,
       );
 }

@@ -2,6 +2,7 @@ import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../activities/models/activity.dart';
 import '../../../activities/presentation/formatters/activity_date_formatter.dart';
+import '../../../profile/presentation/formatters/profile_level_formatter.dart';
 import '../../models/app_notification.dart';
 
 String notificationCategoryLabel(NotificationCategory? category) =>
@@ -41,6 +42,9 @@ String notificationMessage(AppNotification notice) {
       notice.activity == null
           ? l10n.notifMessageCancelled
           : l10n.notifMessageCancelledFor(notice.activity!.title),
+    NotificationType.levelUp => l10n.notifMessageLevelUp(
+      notice.level!.fullLabel,
+    ),
     NotificationType.other => l10n.notifMessageOther,
     NotificationType.activityPublished => l10n.notifMessagePublished(
       notice.person!.name,

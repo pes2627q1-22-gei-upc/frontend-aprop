@@ -288,6 +288,7 @@
   "notifMessageCancelled": "An activity you signed up for has been cancelled.",
   "pushView": "View",
   "notifMessagePublished": "{name} published “{title}”.",
+  "notifMessageLevelUp": "You levelled up! You are now {level}.",
   "notifMessageEnrolled": "{name} signed up for “{title}”.",
   "notifMessageFriendRequest": "{name} sent you a friend request.",
   "notifMessageFriendAccepted": "{name} accepted your friend request.",

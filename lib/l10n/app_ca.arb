@@ -698,6 +698,14 @@
       }
     }
   },
+  "notifMessageLevelUp": "Has pujat de nivell! Ara ets {level}.",
+  "@notifMessageLevelUp": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "notifMessageEnrolled": "{name} s’ha apuntat a “{title}”.",
   "@notifMessageEnrolled": {
     "placeholders": {

@@ -1083,6 +1083,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String notifMessageLevelUp(String level) {
+    return '¡Has subido de nivel! Ahora eres $level.';
+  }
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name se ha apuntado a “$title”.';
   }

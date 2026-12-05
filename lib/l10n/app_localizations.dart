@@ -1828,6 +1828,12 @@ abstract class AppLocalizations {
   /// **'{name} ha publicat “{title}”.'**
   String notifMessagePublished(String name, String title);
 
+  /// No description provided for @notifMessageLevelUp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Has pujat de nivell! Ara ets {level}.'**
+  String notifMessageLevelUp(String level);
+
   /// No description provided for @notifMessageEnrolled.
   ///
   /// In ca, this message translates to:

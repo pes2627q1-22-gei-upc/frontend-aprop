@@ -1019,3 +1019,15 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (configuració Google Cloud / OAuth i validació visual).
 - **Actualització 2026-12-03:** la configuració de Google Cloud (OAuth, client IDs d'Android/iOS) la farà l'usuari, que hi té accés. Continua oberta fins que estigui configurada.
 - **Resolució:**
+
+### DP-091 · Avís de pujada de nivell (#66): sense avís al backend i sense filtre
+- **Estat:** oberta · 2026-12-05 · Taiga #216, història #66 · només frontend.
+- **Context:** `api-aprop@origin/develop` ja suma experiència (#209) i retorna el nivell al perfil (#213), però la tasca #215 (`NotificacióNivell`) no existeix en cap branca: el backend no crea cap avís en pujar de nivell i el catàleg de `/notificationtypes` no té cap tipus de nivell.
+- **Provisionalment:** el frontend té l'avís `levelUp` amb el nou nivell («Has pujat de nivell! Ara ets Explorador/a.»), una icona de trofeu i el botó «Veure perfil», que el marca com a llegit i obre la pestanya Perfil. Es veu amb les dades de demostració. Amb l'API real no arriba cap avís d'aquest tipus.
+- **Filtre:** el mockup només té Tots, Social, Recordatoris i Recomanacions; cap encaixa amb els nivells, i l'avís surt només a «Tots».
+- **Petició al backend:** un tipus propi al catàleg (p. ex. `Nivell`) creat en pujar de nivell, amb el nivell assolit com a camp estructurat (no al text). Després, afegir-lo a `notificationTypesFromJson` amb una prova del JSON real.
+- **Alternativa sense backend:** que l'app detecti la pujada comparant el nivell de `GET /users/me` amb l'últim vist al dispositiu. No s'ha fet perquè l'avís no quedaria a la bústia del compte ni arribaria per push.
+- **Codi:** `TODO(DP-091)` a `app_notification.dart` i `notification_json_mapper.dart`.
+- **Qui decideix:** frontend + backend (#215).
+- **Resolució:**
+
