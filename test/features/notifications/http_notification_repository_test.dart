@@ -112,7 +112,8 @@ void main() {
         NotificationCategory.recommendations,
         NotificationCategory.social,
       ]);
-      expect(notices.last.type, NotificationType.socialUpdate);
+      // A Social notice with a friend and an activity is a friend joining it.
+      expect(notices.last.type, NotificationType.friendEnrolled);
       expect(notices.last.requestStatus, isNull);
       expect(notices.last.person!.name, 'Laia Soler');
       expect(activities.requestedIds, ['7']);
@@ -125,6 +126,64 @@ void main() {
       expect(() => notices.clear(), throwsUnsupportedError);
     },
   );
+
+  group('A friend joining an activity (#17)', () {
+    Future<List<AppNotification>> inbox(
+      Map<String, Object?> notice, {
+      bool activityExists = true,
+    }) {
+      if (!activityExists) activities.findActivity = (_) async => null;
+      return repository((request) async {
+        switch (request.url.path) {
+          case '/users/me':
+            return json(backendOwnProfile());
+          case '/notifications/user/$backendUserId':
+            return json([notice]);
+          case '/notificationtypes':
+            return json(backendNotificationTypes);
+          case '/users/$backendOtherUserId':
+            return json({'id': backendOtherUserId, 'name': 'Laia Soler'});
+          default:
+            throw StateError('Unexpected endpoint ${request.url}');
+        }
+      }).getNotifications(firebaseAccountId);
+    }
+
+    Map<String, Object?> signup(String text) => {
+      ...backendNotification(5, type: 41, event: 12),
+      'friend-id': backendOtherUserId,
+      'text': text,
+    };
+
+    test('becomes a card with the friend and the activity to open', () async {
+      final notice = (await inbox(signup("laia s'ha apuntat a Activitat 12")))
+          .single;
+      expect(notice.type, NotificationType.friendEnrolled);
+      expect(notice.category, NotificationCategory.social);
+      expect(notice.person!.id, backendOtherUserId);
+      expect(notice.person!.name, 'Laia Soler');
+      expect(notice.activity!.id, '12');
+      expect(notice.canOpenActivity, isTrue);
+      expect(notice.isRead, isFalse);
+    });
+
+    test('a friend leaving the activity is not shown as joining', () async {
+      final notice = (await inbox(
+        signup("laia s'ha desapuntat de Activitat 12"),
+      )).single;
+      expect(notice.type, NotificationType.socialUpdate);
+      expect(notice.activityId, '12');
+    });
+
+    test('without the activity it stays a generic Social notice', () async {
+      final notice = (await inbox(
+        signup("laia s'ha apuntat a Activitat 12"),
+        activityExists: false,
+      )).single;
+      expect(notice.type, NotificationType.socialUpdate);
+      expect(notice.activityUnavailable, isTrue);
+    });
+  });
 
   test('A genuine empty inbox needs no type/context lookups', () async {
     final paths = <String>[];
@@ -469,4 +528,36 @@ void main() {
     );
     expect(calls, 0);
   });
+
+  test(
+    'A backend rating reminder (#207) becomes the card to rate the activity',
+    () async {
+      final repo = repository(
+        (request) async => switch (request.url.path) {
+          '/users/me' => json(backendOwnProfile()),
+          '/notifications/user/$backendUserId' => json([
+            {
+              ...backendNotification(31, type: 57, event: 7),
+              'text': "No t'oblidis de valorar l'esdeveniment Jazz al parc!",
+            },
+            backendNotification(32, type: 19, event: 7),
+          ]),
+          '/notificationtypes' => json([
+            ...backendNotificationTypes,
+            {'id': 57, 'name': 'Valoracio'},
+          ]),
+          _ => throw StateError('Unexpected endpoint ${request.url}'),
+        },
+      );
+      final notices = await repo.getNotifications(firebaseAccountId);
+      final rate = notices.singleWhere((n) => n.id == '31');
+      expect(rate.type, NotificationType.ratingReminder);
+      expect(rate.category, NotificationCategory.reminders);
+      expect(rate.activity!.id, '7');
+      expect(
+        notices.singleWhere((n) => n.id == '32').type,
+        NotificationType.reminder,
+      );
+    },
+  );
 }

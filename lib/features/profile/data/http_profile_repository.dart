@@ -81,6 +81,25 @@ class HttpProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
+  }) async {
+    final session = await _profiles.own(user.id);
+    try {
+      final decoded = await apiClient.patchJson(
+        'users/me',
+        headers: session.headers,
+        body: {'active-badge': badge == null ? null : badge.index + 1},
+      );
+      return profileFromJson(validateOwnProfile(decoded, user.id), user);
+    } on ApiException catch (error) {
+      if (error.statusCode == 403) throw ProfileFailure.badgeLocked;
+      rethrow;
+    }
+  }
+
+  @override
   Future<UserProfile> uploadAvatar({
     required AppUser user,
     required ProfileAvatar avatar,

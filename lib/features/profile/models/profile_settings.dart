@@ -1,6 +1,7 @@
 enum ProfilePreference {
   showMyPlans,
   reminders,
+  ratingReminders,
   social,
   recommendations,
   cancellations,
