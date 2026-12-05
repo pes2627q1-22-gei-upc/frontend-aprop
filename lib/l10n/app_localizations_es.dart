@@ -1083,6 +1083,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get notifMessageRateReminderGeneric =>
+      'Tienes una actividad por valorar.';
+
+  @override
   String notifMessageRateReminder(String title) {
     return '¿Qué tal fue “$title”? Valórala.';
   }

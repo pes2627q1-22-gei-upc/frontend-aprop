@@ -1828,6 +1828,12 @@ abstract class AppLocalizations {
   /// **'{name} ha publicat “{title}”.'**
   String notifMessagePublished(String name, String title);
 
+  /// No description provided for @notifMessageRateReminderGeneric.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tens una activitat per valorar.'**
+  String get notifMessageRateReminderGeneric;
+
   /// No description provided for @notifMessageRateReminder.
   ///
   /// In ca, this message translates to:

@@ -73,6 +73,19 @@ void main() {
     },
   );
 
+  test('A rating reminder without its activity uses a generic text', () {
+    final notice = AppNotification.received(
+      id: '2',
+      type: NotificationType.ratingReminder,
+      receivedAt: notificationNow,
+      isRead: false,
+      activityId: '7',
+      activityUnavailable: true,
+    );
+    expect(notificationMessage(notice), 'Tens una activitat per valorar.');
+    expect(notice.canOpenActivity, isFalse);
+  });
+
   test('Generic notices preserve missing context through a confirmed read', () {
     final original = AppNotification.received(
       id: '1',

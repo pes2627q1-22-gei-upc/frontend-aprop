@@ -1069,6 +1069,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifMessageRateReminderGeneric => 'You have an activity to rate.';
+
+  @override
   String notifMessageRateReminder(String title) {
     return 'How was “$title”? Rate it.';
   }

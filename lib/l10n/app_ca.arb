@@ -698,6 +698,7 @@
       }
     }
   },
+  "notifMessageRateReminderGeneric": "Tens una activitat per valorar.",
   "notifMessageRateReminder": "Com va anar “{title}”? Valora-la.",
   "@notifMessageRateReminder": {
     "placeholders": {

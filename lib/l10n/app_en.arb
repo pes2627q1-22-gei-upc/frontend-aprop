@@ -288,6 +288,7 @@
   "notifMessageCancelled": "An activity you signed up for has been cancelled.",
   "pushView": "View",
   "notifMessagePublished": "{name} published “{title}”.",
+  "notifMessageRateReminderGeneric": "You have an activity to rate.",
   "notifMessageRateReminder": "How was “{title}”? Rate it.",
   "notifRateAction": "Rate",
   "notifMessageEnrolled": "{name} signed up for “{title}”.",
