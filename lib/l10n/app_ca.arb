@@ -698,6 +698,15 @@
       }
     }
   },
+  "notifMessageRateReminder": "Com va anar “{title}”? Valora-la.",
+  "@notifMessageRateReminder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRateAction": "Valorar",
   "notifMessageEnrolled": "{name} s’ha apuntat a “{title}”.",
   "@notifMessageEnrolled": {
     "placeholders": {
@@ -1471,5 +1480,7 @@
   "googleCalendarExportNetworkError": "No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.",
   "googleCalendarExportAuthError": "No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.",
   "googleCalendarExportUnavailable": "L’exportació a Google Calendar no està configurada en aquesta plataforma.",
-  "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar."
+  "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.",
+  "settingsRatingReminders": "Recordatoris per valorar",
+  "settingsRatingRemindersHint": "Després d'anar a una activitat, et recordem que la valoris"
 }

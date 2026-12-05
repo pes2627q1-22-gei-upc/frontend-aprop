@@ -1828,6 +1828,18 @@ abstract class AppLocalizations {
   /// **'{name} ha publicat “{title}”.'**
   String notifMessagePublished(String name, String title);
 
+  /// No description provided for @notifMessageRateReminder.
+  ///
+  /// In ca, this message translates to:
+  /// **'Com va anar “{title}”? Valora-la.'**
+  String notifMessageRateReminder(String title);
+
+  /// No description provided for @notifRateAction.
+  ///
+  /// In ca, this message translates to:
+  /// **'Valorar'**
+  String get notifRateAction;
+
   /// No description provided for @notifMessageEnrolled.
   ///
   /// In ca, this message translates to:
@@ -4192,6 +4204,18 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.'**
   String get googleCalendarExportUnexpectedError;
+
+  /// No description provided for @settingsRatingReminders.
+  ///
+  /// In ca, this message translates to:
+  /// **'Recordatoris per valorar'**
+  String get settingsRatingReminders;
+
+  /// No description provided for @settingsRatingRemindersHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Després d\'anar a una activitat, et recordem que la valoris'**
+  String get settingsRatingRemindersHint;
 }
 
 class _AppLocalizationsDelegate

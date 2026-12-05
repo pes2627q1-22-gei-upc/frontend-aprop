@@ -354,6 +354,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             context.l10n.settingsReminders,
             context.l10n.settingsRemindersHint,
           ),
+          _preference(
+            ProfilePreference.ratingReminders,
+            Icons.star_outline,
+            context.l10n.settingsRatingReminders,
+            context.l10n.settingsRatingRemindersHint,
+          ),
           // TODO(DP-084): Social is one server type; it cannot be split into
           // friend activity and friend requests without a backend contract.
           _preference(

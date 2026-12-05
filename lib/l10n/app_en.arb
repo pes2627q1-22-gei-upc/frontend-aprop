@@ -288,6 +288,8 @@
   "notifMessageCancelled": "An activity you signed up for has been cancelled.",
   "pushView": "View",
   "notifMessagePublished": "{name} published “{title}”.",
+  "notifMessageRateReminder": "How was “{title}”? Rate it.",
+  "notifRateAction": "Rate",
   "notifMessageEnrolled": "{name} signed up for “{title}”.",
   "notifMessageFriendRequest": "{name} sent you a friend request.",
   "notifMessageFriendAccepted": "{name} accepted your friend request.",
@@ -795,5 +797,7 @@
   "googleCalendarExportNetworkError": "Could not connect to export to Google Calendar. Please try again.",
   "googleCalendarExportAuthError": "Could not get permission for Google Calendar. Please try again.",
   "googleCalendarExportUnavailable": "Google Calendar export is not configured on this platform.",
-  "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again."
+  "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again.",
+  "settingsRatingReminders": "Rating reminders",
+  "settingsRatingRemindersHint": "After going to an activity, we remind you to rate it"
 }

@@ -469,4 +469,36 @@ void main() {
     );
     expect(calls, 0);
   });
+
+  test(
+    'A backend rating reminder (#207) becomes the card to rate the activity',
+    () async {
+      final repo = repository(
+        (request) async => switch (request.url.path) {
+          '/users/me' => json(backendOwnProfile()),
+          '/notifications/user/$backendUserId' => json([
+            {
+              ...backendNotification(31, type: 57, event: 7),
+              'text': "No t'oblidis de valorar l'esdeveniment Jazz al parc!",
+            },
+            backendNotification(32, type: 19, event: 7),
+          ]),
+          '/notificationtypes' => json([
+            ...backendNotificationTypes,
+            {'id': 57, 'name': 'Valoracio'},
+          ]),
+          _ => throw StateError('Unexpected endpoint ${request.url}'),
+        },
+      );
+      final notices = await repo.getNotifications(firebaseAccountId);
+      final rate = notices.singleWhere((n) => n.id == '31');
+      expect(rate.type, NotificationType.ratingReminder);
+      expect(rate.category, NotificationCategory.reminders);
+      expect(rate.activity!.id, '7');
+      expect(
+        notices.singleWhere((n) => n.id == '32').type,
+        NotificationType.reminder,
+      );
+    },
+  );
 }

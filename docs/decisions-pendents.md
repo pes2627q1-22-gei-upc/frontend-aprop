@@ -1019,3 +1019,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (configuració Google Cloud / OAuth i validació visual).
 - **Actualització 2026-12-03:** la configuració de Google Cloud (OAuth, client IDs d'Android/iOS) la farà l'usuari, que hi té accés. Continua oberta fins que estigui configurada.
 - **Resolució:**
+
+### DP-090 · Recordatori per valorar (#62): comptes antics sense el tipus `Valoracio`
+- **Estat:** oberta · 2026-12-05 · Taiga #208, història #62 · frontend sobre el contracte #207 del backend.
+- **Contracte contrastat:** `api-aprop@origin/develop` (PR #90, #207): tipus `Valoracio` al catàleg de `/notificationtypes`; `CreateRatingReminders` crea un avís amb `event` i el text «No t'oblidis de valorar l'esdeveniment …!» per a cada assistència confirmada (`attendance`) sense valoració, una sola vegada, i només si el compte té el tipus permès.
+- **Frontend:** `valoracio` es mostra com la targeta «Com va anar “…”? Valora-la.» amb el botó «Valorar», a Avisos › Recordatoris. A Configuració hi ha l'interruptor «Recordatoris per valorar» (el recordatori es pot desactivar, decisió de l'equip).
+- **Dubte:** el backend afegeix el tipus en arrencar, però els comptes creats abans no el tenen a `AllowedNotifications`, així que no reben el recordatori fins que activin l'interruptor.
+- **Petició al backend:** una migració que afegeixi `Valoracio` als permesos de tots els comptes existents (i comprovar que el registre l'afegeix als nous).
+- **Codi:** `TODO(DP-090)` a `lib/features/profile/data/notification_preferences_payload.dart`.
+- **Qui decideix:** backend (Lluc, #207).
+- **Resolució:**
+

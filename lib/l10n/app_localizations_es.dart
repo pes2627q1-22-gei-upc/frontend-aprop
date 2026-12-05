@@ -1083,6 +1083,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String notifMessageRateReminder(String title) {
+    return '¿Qué tal fue “$title”? Valórala.';
+  }
+
+  @override
+  String get notifRateAction => 'Valorar';
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name se ha apuntado a “$title”.';
   }
@@ -2557,4 +2565,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'No hemos podido exportar los planes a Google Calendar. Vuelve a intentarlo.';
+
+  @override
+  String get settingsRatingReminders => 'Recordatorios para valorar';
+
+  @override
+  String get settingsRatingRemindersHint =>
+      'Después de ir a una actividad, te recordamos que la valores';
 }
