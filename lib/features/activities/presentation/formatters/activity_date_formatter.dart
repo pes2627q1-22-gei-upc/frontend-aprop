@@ -41,13 +41,20 @@ String? activityTimeLabel(Activity activity, {bool short = false}) {
 
 const _shortScheduleLength = 40;
 
-/// «Dissabte · 17.30 h», o amb [includeDate] «Dissabte 24 d’octubre de 2026
-/// · 17.30 h». Sense hora coneguda, només el dia.
-String formatActivityWhen(Activity activity, {bool includeDate = false}) {
+/// «Dissabte · 17.30 h»; amb [includeDayMonth], «Dissabte 24 d’octubre ·
+/// 17.30 h»; amb [includeDate], «Dissabte 24 d’octubre de 2026 · 17.30 h».
+/// Sense hora coneguda, només el dia.
+String formatActivityWhen(
+  Activity activity, {
+  bool includeDate = false,
+  bool includeDayMonth = false,
+}) {
   final date = activity.startsAt;
   if (_isUnknownDate(date)) return currentL10n.dateUnknown;
   final day = includeDate
       ? formatActivityDate(date)
+      : includeDayMonth
+      ? weekdayDateWithoutYear(date)
       : weekdayName(date.weekday);
   final time = activityTimeLabel(activity, short: !includeDate);
   return time == null ? day : currentL10n.scheduleJoin(day, time);
