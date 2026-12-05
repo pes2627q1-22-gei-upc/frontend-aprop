@@ -381,4 +381,44 @@ void main() {
     );
     expect(written, isTrue);
   });
+
+  test('The rating reminder (#207) has its own switch', () async {
+    var allowed = [17, 29, 61];
+    final writes = <Object?>[];
+    const catalogue = [
+      ..._catalogue,
+      {'id': 61, 'name': 'Valoracio'},
+    ];
+    final client = _client((request) async {
+      if (request.method == 'PATCH') {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        allowed = (body['allowed-notif-types'] as List).cast<int>();
+        writes.add(body);
+      }
+      return _json(switch (request.url.path) {
+        '/users/me' => backendProfile(),
+        '/notificationtypes' => catalogue,
+        _ => _settings(allowed),
+      });
+    });
+    addTearDown(client.close);
+    final repo = HttpProfileSettingsRepository(apiClient: client);
+
+    final loaded = await repo.getNotificationPreferences('user-a');
+    expect(loaded.valueOf(ProfilePreference.ratingReminders), isTrue);
+    expect(loaded.valueOf(ProfilePreference.reminders), isTrue);
+
+    final result = await repo.updateNotificationPreference(
+      userId: 'user-a',
+      preference: ProfilePreference.ratingReminders,
+      enabled: false,
+    );
+    expect(result.valueOf(ProfilePreference.ratingReminders), isFalse);
+    expect(result.valueOf(ProfilePreference.reminders), isTrue);
+    expect(writes, [
+      {
+        'allowed-notif-types': [17, 29],
+      },
+    ]);
+  });
 }

@@ -2,6 +2,7 @@ import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../activities/models/activity.dart';
 import '../../../activities/presentation/formatters/activity_date_formatter.dart';
+import '../../../profile/presentation/formatters/profile_level_formatter.dart';
 import '../../models/app_notification.dart';
 
 String notificationCategoryLabel(NotificationCategory? category) =>
@@ -22,26 +23,39 @@ String notificationFilterLabel(NotificationCategory? category) =>
         currentL10n.notifFilterRecommendations,
     };
 
+/// The app's own sentence when it knows what happened; otherwise, the text
+/// the backend wrote (#311), which names the person and the activity.
+// TODO(DP-092): the backend writes its text only in Catalan, so in Spanish
+// or English these notices mix languages.
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
+  final text = notice.text;
   return switch (notice.type) {
     NotificationType.reminder =>
-      notice.activity?.title ?? l10n.notifMessageReminder,
+      text ?? notice.activity?.title ?? l10n.notifMessageReminder,
     NotificationType.recommendation =>
       notice.activity == null
-          ? l10n.notifMessageRecommendation
+          ? text ?? l10n.notifMessageRecommendation
           : l10n.notifMessageRecommendationFor(notice.activity!.title),
     NotificationType.socialUpdate =>
-      notice.activity != null
-          ? l10n.notifMessageSocialAbout(notice.activity!.title)
-          : notice.person != null
-          ? l10n.notifMessageSocialPerson(notice.person!.name)
-          : l10n.notifMessageSocial,
+      text ??
+          (notice.activity != null
+              ? l10n.notifMessageSocialAbout(notice.activity!.title)
+              : notice.person != null
+              ? l10n.notifMessageSocialPerson(notice.person!.name)
+              : l10n.notifMessageSocial),
     NotificationType.activityCancelled =>
       notice.activity == null
-          ? l10n.notifMessageCancelled
+          ? text ?? l10n.notifMessageCancelled
           : l10n.notifMessageCancelledFor(notice.activity!.title),
-    NotificationType.other => l10n.notifMessageOther,
+    NotificationType.ratingReminder =>
+      notice.activity == null
+          ? text ?? l10n.notifMessageRateReminderGeneric
+          : l10n.notifMessageRateReminder(notice.activity!.title),
+    NotificationType.levelUp => l10n.notifMessageLevelUp(
+      notice.level!.fullLabel,
+    ),
+    NotificationType.other => text ?? l10n.notifMessageOther,
     NotificationType.activityPublished => l10n.notifMessagePublished(
       notice.person!.name,
       notice.activity!.title,

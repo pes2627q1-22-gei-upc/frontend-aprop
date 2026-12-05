@@ -131,12 +131,22 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Recordatoris'));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widgetList<NotificationCard>(find.byType(NotificationCard))
-            .any((card) => card.notification.id == reminder.id),
-        isTrue,
+      final reminderCard = find.byWidgetPredicate(
+        (widget) =>
+            widget is NotificationCard && widget.notification.id == reminder.id,
       );
+      // The list builds lazily; there are more reminders than fit on screen.
+      await tester.scrollUntilVisible(
+        reminderCard,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .last,
+      );
+      expect(reminderCard, findsOneWidget);
       final after = (await tester.runAsync(
         () => inbox.getNotifications(user.id),
       ))!;

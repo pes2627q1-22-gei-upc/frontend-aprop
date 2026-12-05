@@ -73,6 +73,19 @@ void main() {
     },
   );
 
+  test('A rating reminder without its activity uses a generic text', () {
+    final notice = AppNotification.received(
+      id: '2',
+      type: NotificationType.ratingReminder,
+      receivedAt: notificationNow,
+      isRead: false,
+      activityId: '7',
+      activityUnavailable: true,
+    );
+    expect(notificationMessage(notice), 'Tens una activitat per valorar.');
+    expect(notice.canOpenActivity, isFalse);
+  });
+
   test('Generic notices preserve missing context through a confirmed read', () {
     final original = AppNotification.received(
       id: '1',
@@ -107,6 +120,81 @@ void main() {
       () => original.resolveRequest(FriendRequestStatus.accepted),
       throwsArgumentError,
     );
+  });
+
+  group('#311: el text del backend', () {
+    AppNotification received(
+      NotificationType type, {
+      String? text,
+      Activity? activity,
+      NotificationPerson? person,
+    }) => AppNotification.received(
+      id: '1',
+      type: type,
+      receivedAt: notificationNow,
+      isRead: false,
+      activity: activity,
+      person: person,
+      text: text,
+    );
+
+    test('Substitueix els textos genèrics', () {
+      expect(
+        notificationMessage(
+          received(
+            NotificationType.socialUpdate,
+            person: const NotificationPerson(id: 'marc', name: 'Marc Vidal'),
+            text: "marc_v ha acceptat la teva sol·licitud d'amistat",
+          ),
+        ),
+        "marc_v ha acceptat la teva sol·licitud d'amistat",
+      );
+      expect(
+        notificationMessage(
+          received(
+            NotificationType.reminder,
+            activity: notificationActivity,
+            text: 'Jazz al parc comença aviat. No hi faltis!',
+          ),
+        ),
+        'Jazz al parc comença aviat. No hi faltis!',
+      );
+      expect(
+        notificationMessage(received(NotificationType.other, text: 'Hola!')),
+        'Hola!',
+      );
+    });
+
+    test('Sense text, o amb text buit, es queda el de l’app', () {
+      expect(
+        notificationMessage(received(NotificationType.other, text: '   ')),
+        'Tens un nou avís.',
+      );
+      expect(
+        notificationMessage(
+          received(NotificationType.reminder, activity: notificationActivity),
+        ),
+        'Jazz al parc',
+      );
+    });
+
+    test('Es conserva en marcar-lo com a llegit', () {
+      final read = received(NotificationType.other, text: 'Hola!').markRead();
+      expect(read.text, 'Hola!');
+    });
+
+    test('Si l’app sap què ha passat, en fa servir la frase traduïda', () {
+      expect(
+        notificationMessage(
+          received(
+            NotificationType.activityCancelled,
+            activity: notificationActivity,
+            text: "Jazz al parc s'ha cancel·lat.",
+          ),
+        ),
+        'S’ha cancel·lat «Jazz al parc».',
+      );
+    });
   });
 
   test('A broad backend category cannot manufacture a social action or mismatched context', () {
