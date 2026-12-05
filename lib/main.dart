@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app/aprop_app.dart';
 import 'core/config/api_config.dart';
 import 'core/l10n/locale_controller.dart';
+import 'core/theme/theme_mode_controller.dart';
 import 'core/network/api_client.dart';
 import 'features/activities/data/geolocator_user_location_repository.dart';
 import 'features/activities/data/http_activity_map_repository.dart';
@@ -50,6 +51,8 @@ Future<APropApp> createConfiguredApp() async {
   const userLocationRepository = GeolocatorUserLocationRepository();
   final localeController = LocaleController();
   await localeController.load();
+  final themeModeController = ThemeModeController();
+  await themeModeController.load();
   // Existing installs have no stored language: don't ask a signed-in user.
   if (Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null) {
     localeController.skipInitialSelection();
@@ -60,6 +63,7 @@ Future<APropApp> createConfiguredApp() async {
       authRepository: authRepository,
       userLocationRepository: userLocationRepository,
       localeController: localeController,
+      themeModeController: themeModeController,
     );
   }
 
@@ -75,6 +79,7 @@ Future<APropApp> createConfiguredApp() async {
   return APropApp(
     authRepository: authRepository,
     localeController: localeController,
+    themeModeController: themeModeController,
     activityRepository: activityRepository,
     activityCategoryRepository: activityRepository,
     activityMapRepository: HttpActivityMapRepository(apiClient: apiClient),

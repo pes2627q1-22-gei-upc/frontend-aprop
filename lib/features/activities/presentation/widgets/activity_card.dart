@@ -141,7 +141,12 @@ class ActivityCard extends StatelessWidget {
                         ],
                         ActivityInformationRow(
                           icon: Icons.calendar_today_outlined,
-                          text: formatActivityWhen(activity),
+                          // Amb la data i no només el dia de la setmana
+                          // (#288): «Diumenge» podria ser qualsevol diumenge.
+                          text: formatActivityWhen(
+                            activity,
+                            includeDayMonth: true,
+                          ),
                         ),
                       ],
                     ),

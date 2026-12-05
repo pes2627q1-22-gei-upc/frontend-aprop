@@ -16,6 +16,7 @@ class NotificationsScreen extends StatefulWidget {
     required this.repository,
     required this.onActivitySelected,
     this.onPersonSelected,
+    this.onOwnProfileSelected,
     this.friendshipRepository,
     this.onActivitiesCancelled,
     this.reload,
@@ -28,6 +29,9 @@ class NotificationsScreen extends StatefulWidget {
   final ValueChanged<String> onActivitySelected;
   // App composition supplies the profile destination; responding is independent.
   final ValueChanged<String>? onPersonSelected;
+
+  /// Opens the person's own profile, for a level-up notice (#66).
+  final VoidCallback? onOwnProfileSelected;
 
   /// Activities that the received notices say were cancelled (#47): the app
   /// shows them as cancelled everywhere.
@@ -105,7 +109,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           !(ModalRoute.of(context)?.isCurrent ?? true)) {
         return;
       }
-      if (notice.canOpenActivity) {
+      if (notice.type == NotificationType.levelUp) {
+        widget.onOwnProfileSelected?.call();
+      } else if (notice.canOpenActivity) {
         widget.onActivitySelected(notice.activityId!);
       } else if (notice.activityId == null && notice.person != null) {
         widget.onPersonSelected?.call(notice.person!.id);
@@ -286,6 +292,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   onRespond: (accept) =>
                       _viewModel.respond(notice.id, accept: accept),
                   profileAvailable: widget.onPersonSelected != null,
+                  ownProfileAvailable: widget.onOwnProfileSelected != null,
                   reading: _viewModel.isReading(notice.id),
                   responding:
                       notice.requestId != null &&

@@ -74,6 +74,20 @@ class FakeProfileRepository implements ProfileRepository {
     return onUpload == null ? profile : await onUpload!(avatar);
   }
 
+  Future<UserProfile> Function(ProfileLevel? badge)? onSetBadge;
+  final badges = <ProfileLevel?>[];
+
+  @override
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
+  }) async {
+    badges.add(badge);
+    if (onSetBadge != null) return onSetBadge!(badge);
+    profile = profile.withProgress(profile.progress.withActiveBadge(badge));
+    return profile;
+  }
+
   @override
   Future<UserProfile> getProfile(AppUser user) {
     users.add(user.id);
@@ -116,6 +130,7 @@ class FakeProfileSettingsRepository implements ProfileSettingsRepository {
     ProfilePreference.reminders: true,
     ProfilePreference.social: true,
     ProfilePreference.recommendations: false,
+    ProfilePreference.ratingReminders: true,
     ProfilePreference.cancellations: true,
   });
   Future<NotificationPreferences> Function(String)? onGetNotifications;
