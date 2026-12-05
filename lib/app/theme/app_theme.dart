@@ -31,6 +31,9 @@ class AppTheme {
         goldInk: Color(0xFF805E09),
         lockedBackground: Color(0xFFE9E4D5),
         lockedInk: Color(0xFF62695F),
+        // TODO(DP-089): marcs sense colors al mockup.
+        frameBlue: Color(0xFF2F6FA8),
+        framePurple: Color(0xFF6E4FAE),
       ),
       NotificationBadgeTheme(
         socialBackground: Color(0xFFFFF1CC),

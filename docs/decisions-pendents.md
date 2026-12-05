@@ -1019,3 +1019,15 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (configuració Google Cloud / OAuth i validació visual).
 - **Actualització 2026-12-03:** la configuració de Google Cloud (OAuth, client IDs d'Android/iOS) la farà l'usuari, que hi té accés. Continua oberta fins que estigui configurada.
 - **Resolució:**
+
+### DP-089 · Distintiu actiu del perfil (#67): marcs per nivell i opció «El del meu nivell»
+- **Estat:** oberta · 2026-12-05 · Taiga #218, història #67 · frontend sobre el contracte #217 del backend.
+- **Contracte contrastat:** `api-aprop@origin/develop` (#217): `GET /users/me` i `GET /users/{id}` retornen `active-badge` (1..5 o `null`); es canvia amb `PATCH /users/me` `{"active-badge": n}` (`null` el treu) i respon 403 si el nivell no està desbloquejat.
+- **Provisionalment:**
+  1. El distintiu triat decideix el marc de la foto, la icona i el títol que es veuen al perfil (propi i aliè). La secció de progrés continua mostrant el nivell real.
+  2. Cada nivell desbloqueja un marc: Curiós/a verd, Explorador/a vermell, Aventurer/a blau, Descobridor/a lila i Ambaixador/a daurat. El mockup (disseny B) només en mostra un; la resta de colors són deduïts (`frameBlue` i `framePurple` a `AppTheme`).
+  3. «Decora» (del disseny A) obre un selector amb l'opció **El del meu nivell** (`active-badge: null`, canvia sol en pujar de nivell) i els cinc nivells; els no assolits surten bloquejats amb el nivell que cal.
+  4. Si el distintiu desat ja no està desbloquejat, es mostra el del nivell actual.
+- **Codi:** `TODO(DP-089)` a `lib/app/theme/app_theme.dart`.
+- **Qui decideix:** frontend i equip (colors i textos dels marcs).
+- **Resolució:**
