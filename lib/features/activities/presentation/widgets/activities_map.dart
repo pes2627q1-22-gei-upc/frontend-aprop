@@ -77,11 +77,10 @@ GeoBounds boundsAround(GeoPoint center, double radiusMeters) {
   );
 }
 
-/// Distància des de baix del botó «La meva ubicació»: queda just per sobre del
-/// botó «Assistent» (`FloatingActionButton.extended` de 56 amb 16 de marge,
-/// a MainShell), que també puja amb la targeta.
+/// Distància des de baix del botó «La meva ubicació», a la cantonada: el Mapa
+/// ja no té el botó «Assistent» a sota (#317).
 // TODO(DP-057): posició sense mockup.
-const _locationButtonBottom = 16.0 + 56.0 + 12.0;
+const _locationButtonBottom = 16.0;
 
 /// Identificador del punt «ets aquí» i del seu cercle de precisió.
 const userLocationMarkerId = 'user-location';
@@ -747,9 +746,10 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
             duration: mapOverlayAnimationDuration,
             curve: _overlayCurve,
             right: 16,
-            // Puja amb «Assistent» quan hi ha la targeta (MainShell el puja 4
-            // menys que la targeta).
-            bottom: _locationButtonBottom + (overlay == 0 ? 0 : overlay - 4),
+            // Puja per sobre de la targeta quan n'hi ha, com la llegenda.
+            bottom: overlay == 0
+                ? _locationButtonBottom
+                : overlay + _cardMargin,
             child: _MyLocationButton(
               isLocating: location.isLocating,
               isLocated: userPosition != null,
