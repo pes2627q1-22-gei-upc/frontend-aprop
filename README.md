@@ -136,3 +136,10 @@ flutter test
 ## Col·laboració
 
 Treballa en una branca de funcionalitat i obre la PR cap a `develop`, amb revisió d’un altre membre. Utilitza el número real de Taiga; per a la llista, **#77**. Explica quines parts funcionen amb dades de demostració i quina integració continua pendent. La carpeta creada no implica que la funcionalitat estigui implementada.
+
+### Activitats retirades — Taiga #323 (part Flutter)
+
+`Withdrawn` es mostra com «Retirat» a la fitxa, l'Agenda i els avisos amb context, diferenciat de la
+cancel·lació. Es conserva el pla i es bloquegen les accions de participació. La web d'administració
+i l'endpoint de retirada encara no estan disponibles: la tasca completa segueix pendent.
+[Contracte, flux i proves](docs/withdrawn-activities.md) · DP-096.

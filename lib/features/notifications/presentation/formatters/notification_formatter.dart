@@ -30,6 +30,12 @@ String notificationFilterLabel(NotificationCategory? category) =>
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
   final text = notice.text;
+  // TODO(DP-096): no withdrawal notification subtype exists yet.
+  // Use the authoritative activity state, never infer withdrawal from text
+  // or invent a backend notification subtype that does not exist (#323).
+  if (notice.activity?.isWithdrawn == true) {
+    return l10n.notifMessageWithdrawnFor(notice.activity!.title);
+  }
   return switch (notice.type) {
     NotificationType.reminder =>
       text ?? notice.activity?.title ?? l10n.notifMessageReminder,

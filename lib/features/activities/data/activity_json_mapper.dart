@@ -104,9 +104,9 @@ Activity activityFromJson(Map<String, Object?> json) {
     schedule: _text(json['schedule']),
     modality: _modalityFromJson[_text(json['modality'])],
     isPermanent: json['permanent'] == true,
-    // Només les no oficials tenen estat; «Withdrawn» (retirada) tampoc no
-    // admet inscripcions, i es mostra igual que una cancel·lada (#320).
-    isCancelled: json['state'] == 'Cancelled' || json['state'] == 'Withdrawn',
+    // R7: withdrawal only applies to community events. Official imports do
+    // not inherit a moderation state, even in an inconsistent payload.
+    state: isOfficial ? ActivityState.active : _activityState(json['state']),
     onlineUrl: _url(json['activity-url']),
     website: _url(json['url']),
     links: _links(json['related-urls'], json['url-names']),
@@ -280,3 +280,11 @@ String? _municipality(Object? tag) {
 
 String _capitalize(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+// TODO(DP-096): state is readable; the admin withdrawal action has no contract yet.
+ActivityState _activityState(Object? value) => switch (value) {
+  null || '' || 'Active' => ActivityState.active,
+  'Cancelled' => ActivityState.cancelled,
+  'Withdrawn' => ActivityState.withdrawn,
+  _ => throw const FormatException('Unknown community activity state'),
+};

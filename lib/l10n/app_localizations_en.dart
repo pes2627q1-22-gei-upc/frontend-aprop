@@ -2614,4 +2614,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateWeekdayNoYear(String weekday, int day, String monthOf) {
     return '$weekday, $monthOf $day';
   }
+
+  @override
+  String get activityWithdrawnBadge => 'Withdrawn';
+
+  @override
+  String get activityWithdrawnInfo =>
+      'This activity has been withdrawn and is no longer available.';
+
+  @override
+  String get activityWithdrawnChat =>
+      'Chat is unavailable because the activity has been withdrawn.';
+
+  @override
+  String notifMessageWithdrawnFor(String title) {
+    return '“$title” has been withdrawn.';
+  }
 }

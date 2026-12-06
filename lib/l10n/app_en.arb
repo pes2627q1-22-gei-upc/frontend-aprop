@@ -821,5 +821,9 @@
   "profileBadgeLocked": "You haven't unlocked this badge yet.",
   "settingsRatingReminders": "Rating reminders",
   "settingsRatingRemindersHint": "After going to an activity, we remind you to rate it",
-  "dateWeekdayNoYear": "{weekday}, {monthOf} {day}"
+  "dateWeekdayNoYear": "{weekday}, {monthOf} {day}",
+  "activityWithdrawnBadge": "Withdrawn",
+  "activityWithdrawnInfo": "This activity has been withdrawn and is no longer available.",
+  "activityWithdrawnChat": "Chat is unavailable because the activity has been withdrawn.",
+  "notifMessageWithdrawnFor": "“{title}” has been withdrawn."
 }

@@ -821,5 +821,9 @@
   "profileBadgeLocked": "Todavía no has desbloqueado este distintivo.",
   "settingsRatingReminders": "Recordatorios para valorar",
   "settingsRatingRemindersHint": "Después de ir a una actividad, te recordamos que la valores",
-  "dateWeekdayNoYear": "{weekday} {day} {monthOf}"
+  "dateWeekdayNoYear": "{weekday} {day} {monthOf}",
+  "activityWithdrawnBadge": "Retirado",
+  "activityWithdrawnInfo": "Esta actividad ha sido retirada y ya no está disponible.",
+  "activityWithdrawnChat": "El chat no está disponible porque la actividad ha sido retirada.",
+  "notifMessageWithdrawnFor": "Se ha retirado «{title}»."
 }

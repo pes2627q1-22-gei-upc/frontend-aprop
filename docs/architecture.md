@@ -55,6 +55,15 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 
 ## Flux de dades
 
+### Activitats retirades — #323 (part Flutter)
+
+`ActivityState` representa l'estat rebut del servidor; retirada, cancel·lació i inscripció són
+conceptes separats. El mapper compartit descodifica `state`. `EnrollmentViewModel` propaga els
+estats terminals confirmats sense eliminar la inscripció, i `EnrollmentAction` en presenta l'efecte.
+La composició refresca l'Agenda/mapa quan coneix una retirada nova. Els avisos reutilitzen l'estat
+del context sense inventar un tipus de notificació. La part administrativa continua pendent.
+Vegeu [contracte i proves](withdrawn-activities.md), DP-096.
+
 ```text
 Pantalla i widgets
        │ mostren estat i envien accions

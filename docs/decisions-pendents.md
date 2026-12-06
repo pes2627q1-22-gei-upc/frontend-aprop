@@ -1085,3 +1085,21 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (backend: Lluc).
 
 - **Resolució:**
+
+### DP-096 · Retirada de NoOficial: part Flutter i contracte admin pendent (#323)
+
+- **Estat:** oberta · 2026-12-05 · només frontend.
+- **Context:** #323, història #43; [Activitats retirades](withdrawn-activities.md). Contracte revisat a
+  `api-aprop@2b2ccfa`: `state` pot ser Active/Cancelled/Withdrawn, però cap endpoint estableix Withdrawn.
+- **Falta:** repositori web/admin, endpoint de retirada amb motiu i autorització, respostes i avís
+  estructurat. L'organització visible conté frontend-aprop/api-aprop i els serveis externs, sense web admin.
+- **Provisionalment:** `ActivityState.withdrawn` i distintiu «Retirat»; fitxa de lectura, pla conservat
+  i accions desactivades, sense preguntar assistència ni oferir valoració o xat. No es mostra un motiu
+  que el DTO no retorna. L'avís conserva el tipus rebut i el context confirma la retirada.
+- **Sincronització:** només estats terminals confirmats a la sessió; retirada preval sobre cancel·lació
+  antiga. L'Agenda refresca el DTO; no es dedueix una retirada a partir d'un error o del text d'un avís.
+- **Límit:** no es pot provar el canvi administratiu real ni donar la tasca completa per acabada.
+  No es creen endpoints, JSON, rols o una web nova sense el contracte. El servidor ha de fer complir R7.
+- **Codi:** `TODO(DP-096)` a `activity_json_mapper.dart` i `notification_formatter.dart`.
+- **Qui decideix:** equip backend/admin per al contracte; frontend/PO per a la presentació.
+- **Resolució:** pendent de la part administrativa i prova conjunta; Flutter preparat per llegir l'estat.

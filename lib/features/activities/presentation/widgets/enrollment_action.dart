@@ -1,3 +1,5 @@
+import '../../models/activity.dart';
+
 import 'package:flutter/material.dart';
 
 import '../view_models/enrollment_view_model.dart';
@@ -18,16 +20,15 @@ class EnrollmentAction extends StatelessWidget {
     required this.activityTitle,
     this.primary = false,
     this.showHelper = false,
-    this.cancelled = false,
+    this.state = ActivityState.active,
   });
 
   final EnrollmentViewModel viewModel;
   final String activityId;
   final String activityTitle;
 
-  /// The server says it is cancelled (#320), even if it was not cancelled
-  /// during this session.
-  final bool cancelled;
+  /// Persisted event state, combined with newer confirmed session updates.
+  final ActivityState state;
   final bool primary;
   final bool showHelper;
 
@@ -38,15 +39,17 @@ class EnrollmentAction extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, child) {
-        // Cancel·lada (#46): ni s'hi pot apuntar ni desapuntar.
-        if (cancelled || viewModel.isCancelled(activityId)) {
+        final effectiveState = viewModel.stateFor(activityId, fallback: state);
+        if (effectiveState != ActivityState.active) {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
             onTap: () {},
             child: Align(
               alignment: primary ? Alignment.center : Alignment.centerRight,
-              child: const CancelledBadge(),
+              child: effectiveState == ActivityState.withdrawn
+                  ? const WithdrawnBadge()
+                  : const CancelledBadge(),
             ),
           );
         }
@@ -80,7 +83,7 @@ class EnrollmentAction extends StatelessWidget {
             ? (readFailed ? null : () => _unenrollWithUndo(context))
             : readFailed
             ? viewModel.load
-            : () => viewModel.enroll(activityId);
+            : () => viewModel.enroll(activityId, state: state);
         final content = Row(
           mainAxisSize: MainAxisSize.min,
           children: [

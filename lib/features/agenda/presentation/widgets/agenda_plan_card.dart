@@ -135,7 +135,12 @@ class AgendaPlanCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(_sourceLabel(activity), style: secondaryStyle),
                     const SizedBox(height: 8),
-                    participationAction ?? const EnrolledBadge(),
+                    participationAction ??
+                        switch (activity.state) {
+                          ActivityState.withdrawn => const WithdrawnBadge(),
+                          ActivityState.cancelled => const CancelledBadge(),
+                          ActivityState.active => const EnrolledBadge(),
+                        },
                     ?rating,
                   ],
                 ),

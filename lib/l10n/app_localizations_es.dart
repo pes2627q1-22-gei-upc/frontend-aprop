@@ -2654,4 +2654,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String dateWeekdayNoYear(String weekday, int day, String monthOf) {
     return '$weekday $day $monthOf';
   }
+
+  @override
+  String get activityWithdrawnBadge => 'Retirado';
+
+  @override
+  String get activityWithdrawnInfo =>
+      'Esta actividad ha sido retirada y ya no está disponible.';
+
+  @override
+  String get activityWithdrawnChat =>
+      'El chat no está disponible porque la actividad ha sido retirada.';
+
+  @override
+  String notifMessageWithdrawnFor(String title) {
+    return 'Se ha retirado «$title».';
+  }
 }

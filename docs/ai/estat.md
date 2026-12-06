@@ -2,9 +2,24 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual #323 · Retirada de NoOficial (part Flutter)
+
+- Branca `feature/withdrawn-events-323` des d'`origin/develop@c5337a4`; backend net a `2b2ccfa`.
+- El DTO `state` diferencia ara `Withdrawn` de `Cancelled`; mateix estat a fitxa, Agenda i avisos.
+  Es conserva la inscripció i es bloquegen les accions. [Contracte i proves](../withdrawn-activities.md).
+- 28 proves noves focalitzades superades; regressió de cancel·lació (11 proves) correcta.
+  Suite completa: **1283 proves superades**, anàlisi i APK debug correctes. Format de 448 fitxers
+  sense canvis i `git diff --check` correcte. DP-096 oberta.
+- Revisió tècnica independent: corregides la cancel·lació tardana i l'assistència amb DTO antic;
+  segona revisió sense bloquejants. Captures Flutter revisades a
+  `PES/output/frontend/task-323-withdrawn-{detail,agenda,notices}.png` (fixtures, no servidor real).
+- Abast pendent de #323: web d'administració i endpoint de retirada amb motiu/confirmació.
+  No localitzats al workspace ni a l'organització; no s'han inventat ni modificat backend.
+- Sense commit, push ni PR de #323. El borrador de #174 continua separat al stash.
+
 ## Sprint
 
-- Sprint 2 · només frontend. Tasca activa #132: secció d’interruptors d’avisos, ViewModel i proves.
+- Només frontend. Tasca activa #323 (part Flutter), història #43; part administrativa pendent.
 
 ## En curs
 
