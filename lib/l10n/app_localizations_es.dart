@@ -1694,9 +1694,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count actividades no tienen ubicación y solo aparecen en la lista.',
-      one: '1 actividad no tiene ubicación y solo aparece en la lista.',
+      other: '$count actividades no tienen ubicación y no aparecen en el mapa.',
+      one: '1 actividad no tiene ubicación y no aparece en el mapa.',
     );
     return '$_temp0';
   }

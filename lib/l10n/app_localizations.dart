@@ -2851,7 +2851,7 @@ abstract class AppLocalizations {
   /// No description provided for @actWithoutLocation.
   ///
   /// In ca, this message translates to:
-  /// **'{count, plural, one{1 activitat no té ubicació i només surt a la llista.} other{{count} activitats no tenen ubicació i només surten a la llista.}}'**
+  /// **'{count, plural, one{1 activitat no té ubicació i no surt al mapa.} other{{count} activitats no tenen ubicació i no surten al mapa.}}'**
   String actWithoutLocation(int count);
 
   /// No description provided for @mapMyLocation.

@@ -1673,8 +1673,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count activities have no location and only appear in the list.',
-      one: '1 activity has no location and only appears in the list.',
+      other: '$count activities have no location and are not shown on the map.',
+      one: '1 activity has no location and is not shown on the map.',
     );
     return '$_temp0';
   }

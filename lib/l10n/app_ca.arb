@@ -1036,7 +1036,7 @@
   "actLegendCommunity": "Publicada per un usuari",
   "actLegendFriend": "Publicada per una amistat",
   "actLegendCluster": "Diverses activitats a prop: toca per veure-les",
-  "actWithoutLocation": "{count, plural, one{1 activitat no té ubicació i només surt a la llista.} other{{count} activitats no tenen ubicació i només surten a la llista.}}",
+  "actWithoutLocation": "{count, plural, one{1 activitat no té ubicació i no surt al mapa.} other{{count} activitats no tenen ubicació i no surten al mapa.}}",
   "@actWithoutLocation": {
     "placeholders": {
       "count": {

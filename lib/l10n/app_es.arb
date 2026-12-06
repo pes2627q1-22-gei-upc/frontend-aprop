@@ -479,7 +479,7 @@
   "actLegendCommunity": "Publicada por un usuario",
   "actLegendFriend": "Publicada por una amistad",
   "actLegendCluster": "Varias actividades cerca: toca para verlas",
-  "actWithoutLocation": "{count, plural, one{1 actividad no tiene ubicación y solo aparece en la lista.} other{{count} actividades no tienen ubicación y solo aparecen en la lista.}}",
+  "actWithoutLocation": "{count, plural, one{1 actividad no tiene ubicación y no aparece en el mapa.} other{{count} actividades no tienen ubicación y no aparecen en el mapa.}}",
   "mapMyLocation": "Mi ubicación",
   "mapYouAreHere": "Dónde estás",
   "mapLocateError": "No hemos podido encontrar dónde estás. Vuelve a intentarlo.",
