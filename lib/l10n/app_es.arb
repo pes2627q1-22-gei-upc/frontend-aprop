@@ -841,5 +841,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "actExternalBadge": "Externo",
+  "actSourceTalaia": "Fuente: Talaia",
+  "actLegendExternal": "Externo · Talaia"
 }

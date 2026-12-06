@@ -96,7 +96,9 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Opcions:** —
 - **Provisionalment:** interfície + fake al backend quan es comenci la integració.
 - **Qui decideix:** altre equip + backend
-- **Resolució:**
+- **Resolució parcial (#111, 2026-12-05):** Talaia ja s'importa al backend. El frontend consumeix
+  el catàleg normal i reconeix les categories reservades `talaia:`; `is-official` també és cert per
+  a aquests esdeveniments. Vegeu [contracte i flux](talaia-events.md). Mobilicat no es modifica.
 
 ### DP-007 · Contrast de `AppTheme.muted` sobre `cream`
 - **Estat:** resolta · 2026-11-30 · Taiga #153
@@ -1103,3 +1105,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-093)` a `xp_history_screen.dart`. Guia `docs/xp-history.md`.
 - **Qui decideix:** frontend/PO per a la ubicació i presentació. El contracte existent no canvia.
 - **Resolució:**
+
+### DP-094 · Distintiu i identificació de Talaia al catàleg (#111)
+
+- **Estat:** oberta
+- **Obert per:** 2026-12-05 · frontend (#111, història #100)
+- **Context:** [Esdeveniments externs de Talaia](talaia-events.md).
+- **Dubte:** la tasca demana mostrar «Extern» a mapa, llista i Agenda, sense un mockup específic.
+  L'API no té un discriminador de font; Talaia també retorna `is-official: true`.
+- **Evidència:** l'importador de `api-aprop@2b2ccfa` assigna `talaia:ambits/astronomic` i
+  `talaia:categories/<tipus>`. `setCategories` impedeix que les activitats comunitàries usin el prefix.
+- **Provisionalment:** `ActivitySource.external` es deriva del namespace cru, abans de traduir-lo.
+  Distintiu «Extern» amb estrella i «Font: Talaia», pin amb estrella i fila de llegenda; colors del
+  tema i ARB ca/es/en. No es dedueix l'origen del títol, del creador o de l'etiqueta «Astronomia».
+- **Qui decideix:** equip frontend (disseny) i backend (si introdueix un camp explícit de font).
+- **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
+- **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.
