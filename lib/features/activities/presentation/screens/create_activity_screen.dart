@@ -569,7 +569,6 @@ class _CategorySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final languageCode = context.l10n.localeName;
 
     return SizedBox(
@@ -587,7 +586,10 @@ class _CategorySelector extends StatelessWidget {
           return _CategoryPill(
             label: label,
             icon: _categoryIcon(category.label),
-            colors: ActivityCategoryBadge.colorsFor(category.label, colors),
+            colors: ActivityCategoryBadge.colorsFor(
+              category.label,
+              Theme.of(context),
+            ),
             isSelected: selected.contains(category.value),
             onTap: () => onSelected(category.value),
           );

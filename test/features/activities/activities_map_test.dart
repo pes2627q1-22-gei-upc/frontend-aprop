@@ -364,7 +364,7 @@ void main() {
     expect(style, isNotNull);
     final rules = (jsonDecode(style!) as List).cast<Map<String, Object?>>();
     expect(rules.firstWhere((rule) => rule['featureType'] == null)['stylers'], [
-      {'color': '#18241f'},
+      {'color': '#3a4044'},
     ]);
     expect(rules.any((rule) => rule['featureType'] == 'water'), isTrue);
   });

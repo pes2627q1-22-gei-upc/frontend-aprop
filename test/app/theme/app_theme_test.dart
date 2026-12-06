@@ -1,4 +1,5 @@
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/features/activities/presentation/widgets/activity_badges.dart';
 import 'package:aprop/features/notifications/presentation/widgets/notification_badge_theme.dart';
 import 'package:aprop/features/profile/presentation/widgets/profile_palette.dart';
 import 'package:flutter/material.dart';
@@ -78,8 +79,47 @@ void main() {
           _readable('locked level'),
         );
       });
+
+      test('category and friendship badges', () {
+        final badges = theme.extension<ActivityBadgeTheme>()!;
+        for (final (name, foreground, background) in [
+          ('music', badges.musicForeground, badges.musicBackground),
+          (
+            'exhibition',
+            badges.exhibitionForeground,
+            badges.exhibitionBackground,
+          ),
+          ('theatre', badges.theatreForeground, badges.theatreBackground),
+          ('friend', badges.friendForeground, badges.friendBackground),
+        ]) {
+          expect(_contrast(foreground, background), _readable('$name badge'));
+        }
+      });
+
+      test('tonal buttons read and stand out from the cards', () {
+        expect(
+          _contrast(colors.onSecondaryContainer, colors.secondaryContainer),
+          _readable('tonal button'),
+        );
+        // In dark mode they looked like part of the card: they must be
+        // visibly different from it.
+        if (theme.brightness == Brightness.dark) {
+          expect(
+            _contrast(colors.secondaryContainer, colors.surface),
+            greaterThanOrEqualTo(1.3),
+          );
+        }
+      });
     });
   }
+
+  test('in dark mode, badges are not the light pastel ones', () {
+    final light = AppTheme.light.extension<ActivityBadgeTheme>()!;
+    final dark = AppTheme.dark.extension<ActivityBadgeTheme>()!;
+    expect(dark.musicBackground.computeLuminance(), lessThan(.1));
+    expect(dark.musicBackground, isNot(light.musicBackground));
+    expect(dark.friendBackground, isNot(light.friendBackground));
+  });
 
   test('the dark theme is really dark and the light one light', () {
     expect(AppTheme.dark.brightness, Brightness.dark);
