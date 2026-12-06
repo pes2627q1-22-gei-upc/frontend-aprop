@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/activities/presentation/widgets/map_style_theme.dart';
 import '../../features/activities/presentation/widgets/user_location_marker.dart';
 import '../../features/notifications/presentation/widgets/notification_badge_theme.dart';
 import '../../features/profile/presentation/widgets/profile_palette.dart';
@@ -145,6 +146,16 @@ class AppTheme {
         unreadBackground: Color(0xFF22342D),
       ),
       UserLocationTheme(dot: Color(0xFF4C8DF6)),
+      // El mapa de Google també es posa fosc (#347).
+      MapStyleTheme(
+        land: darkSurface,
+        water: Color(0xFF12283A),
+        road: Color(0xFF2B3B35),
+        park: Color(0xFF1F3329),
+        label: darkMuted,
+        labelHalo: darkBackground,
+        border: darkBorder,
+      ),
     ],
     colorScheme: ColorScheme.fromSeed(
       seedColor: forest,

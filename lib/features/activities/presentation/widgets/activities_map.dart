@@ -17,6 +17,7 @@ import 'activity_information_row.dart';
 import 'activity_map_groups.dart';
 import 'activity_source_label.dart';
 import 'map_group_icon.dart';
+import 'map_style_theme.dart';
 import 'user_location_marker.dart';
 
 /// Durada de les transicions de la targeta i dels botons que s'hi aparten.
@@ -633,6 +634,8 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
             label: context.l10n.actMapLabel,
             child: LayoutBuilder(
               builder: (context, constraints) => GoogleMap(
+                // Fosc amb el tema fosc (#347); amb el clar, el de Google.
+                style: Theme.of(context).extension<MapStyleTheme>()?.json,
                 initialCameraPosition: CameraPosition(
                   target: _toLatLng(cataloniaCenter),
                   zoom: _initialZoom,
