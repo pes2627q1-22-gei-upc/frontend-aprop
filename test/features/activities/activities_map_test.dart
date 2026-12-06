@@ -351,6 +351,22 @@ void main() {
     );
   });
 
+  testWidgets('La targeta mostra el dia i el mes, no només el dia de la '
+      'setmana (#344)', (tester) async {
+    await pumpInici(tester);
+
+    marker(tester, 'demo-jazz').onTap!();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(Card).last,
+        matching: find.textContaining('Dissabte 26 de setembre'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Tocar el mapa tanca la targeta', (tester) async {
     await pumpInici(tester);
 
