@@ -18,6 +18,7 @@ class ProfileScreen extends StatefulWidget {
     this.onSharePressed,
     this.onFindPeople,
     this.onFriendsPressed,
+    this.onXpHistoryPressed,
   });
   final ProfileViewModel viewModel;
   final VoidCallback onSettingsPressed;
@@ -29,6 +30,8 @@ class ProfileScreen extends StatefulWidget {
 
   /// Opens your friends list (#54).
   final VoidCallback? onFriendsPressed;
+
+  final VoidCallback? onXpHistoryPressed;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -181,6 +184,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                         const SizedBox(height: 24),
                         ProfileProgressSection(progress: profile.progress),
+                        if (widget.onXpHistoryPressed case final open?) ...[
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: TextButton.icon(
+                              key: const ValueKey('profile-xp-history'),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              onPressed: open,
+                              icon: const Icon(Icons.history),
+                              label: Text(context.l10n.xpHistoryTitle),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
