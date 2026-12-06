@@ -5,6 +5,7 @@ import '../../../../core/widgets/content_image.dart';
 
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
+import 'profile_level_arch.dart';
 import 'profile_palette.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
@@ -315,7 +316,6 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final palette = Theme.of(context).extension<ProfilePalette>()!;
     final badge = profile.progress.displayedBadge;
     return SizedBox(
       width: 96,
@@ -349,21 +349,13 @@ class _ProfileAvatar extends StatelessWidget {
               key: const ValueKey('profile-badge-icon'),
               right: 0,
               bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: palette.gold,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    width: 3,
-                  ),
-                ),
-                child: Icon(
-                  profileLevelIcon(level),
-                  size: 20,
-                  color: palette.goldInk,
-                ),
+              // The same arch as the cultural path (design B).
+              child: ProfileLevelArch(
+                level: level,
+                state: ProfileLevelArchState.reached,
+                width: 30,
+                showNumeral: false,
+                showCorner: false,
               ),
             ),
         ],
