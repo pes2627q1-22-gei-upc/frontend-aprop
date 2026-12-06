@@ -90,12 +90,16 @@ String notificationDate(DateTime date) => dateWithYear(date.toLocal());
 
 /// «26 de setembre de 2026 · 19.00 h». The hour follows the activity's
 /// schedule, as in its card and detail; never «00.00 h» when it is unknown.
-String notificationActivitySchedule(Activity activity) {
+/// A long activity that has already started says until when it lasts
+/// (#345), as in the cards.
+String notificationActivitySchedule(Activity activity, {DateTime? now}) {
   final date = activity.startsAt;
   if (date.year == 1 && date.month == 1 && date.day == 1) {
     return currentL10n.dateUnknown;
   }
-  final day = notificationDate(date);
+  final day =
+      ongoingActivityLabel(activity, now ?? DateTime.now()) ??
+      notificationDate(date);
   final time = activityTimeLabel(activity, short: true);
   return time == null ? day : currentL10n.scheduleJoin(day, time);
 }
