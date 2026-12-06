@@ -2,9 +2,32 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual #334 · Base web admin / US #332
+
+- Branca `feature/admin-login-334`, independent de #323 i des de develop.
+- Flutter Web al mateix repositori, entrada `lib/main_admin.dart`, MVVM i composició
+  `app/admin/`; tema/ARB/transport compartits. [Guia](../admin-web.md).
+- Login Firebase (correu + Google), sense formulari de registre, verificació estricta amb
+  `GET /admin/me` i menú lateral/calaix Alertes · Backlog · Usuaris · Denúncies.
+- Contracte consultat de la branca backend `origin/feature/admin-access-333@0f7aad0`;
+  backend local develop net a `2b2ccfa`. Només fetch/lectura; no canvis de codi backend.
+- Cap fallback de demostració, rol local, compte creat ni acció administrativa simulada.
+  La UI dels quatre mòduls queda pendent de les tasques següents. DP-097 oberta.
+- #323 Flutter guardada en la seva branca; #174 es manté al stash, sense barrejar-les.
+- **Verificat:** 68 proves focals noves i suite completa de **1323 proves superades**;
+  format de 464 fitxers sense canvis, anàlisi neta i APK debug correcta.
+- Compilacions web de l’app i del panell correctes; host admin sense Maps/manifest,
+  provat amb `--base-href=/admin/`. CI ampliada per compilar també `main_admin.dart`.
+- Revisió tècnica independent aprovada després de cobrir les carreres de suspensió
+  i sortida. Secció triada conservada només per al mateix moderador verificat.
+- Captures de login, escriptori, fosc i 403 revisades a
+  `PES/output/frontend/task-334-admin-{login,desktop,dark,forbidden}.png` (fixtures).
+- Pendent prova real conjunta amb #333 desplegada, domini/CORS i compte moderador.
+  Sense commit/push/PR de #334; revisió humana i CI remota pendents.
+
 ## Sprint
 
-- Sprint 2 · només frontend. Tasca activa #132: secció d’interruptors d’avisos, ViewModel i proves.
+- Frontend mòbil + web admin. Tasca activa #334 (US #332): base i accés restringit del panell.
 
 ## En curs
 

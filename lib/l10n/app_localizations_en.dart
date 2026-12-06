@@ -2614,4 +2614,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateWeekdayNoYear(String weekday, int day, String monthOf) {
     return '$weekday, $monthOf $day';
   }
+
+  @override
+  String get adminTitle => 'AProp! · Administration';
+
+  @override
+  String get adminLoginBody => 'Sign in with your moderator account.';
+
+  @override
+  String get adminRestrictedNote =>
+      'Access is restricted to authorized moderators. Signing in does not grant administrator permissions.';
+
+  @override
+  String get adminCheckingTitle => 'Checking access';
+
+  @override
+  String get adminCheckingBody =>
+      'We are checking your permissions with the server.';
+
+  @override
+  String get adminForbiddenTitle => '403 · Access denied';
+
+  @override
+  String get adminForbiddenBody =>
+      'This account cannot access the administration panel. Contact the team if you need permission, or sign in with another account.';
+
+  @override
+  String get adminAccessErrorTitle => 'Unable to verify access';
+
+  @override
+  String get adminSessionExpired =>
+      'The session is invalid or the account is not registered on the server. Sign out and sign in again with a moderator account.';
+
+  @override
+  String get adminServiceUnavailable =>
+      'The administration service is not available on this server yet. Try again later.';
+
+  @override
+  String get adminInvalidResponse =>
+      'The server did not return valid authorization. The panel has not been opened.';
+
+  @override
+  String get adminSetupErrorTitle => 'Unable to start the panel';
+
+  @override
+  String get adminSetupErrorBody =>
+      'Check your connection and the Firebase and API configuration. Open this panel in a web browser.';
+
+  @override
+  String get adminAlerts => 'Alerts';
+
+  @override
+  String get adminBacklog => 'Backlog';
+
+  @override
+  String get adminUsers => 'Users';
+
+  @override
+  String get adminReports => 'Reports';
+
+  @override
+  String get adminSectionPending => 'Feature pending';
+
+  @override
+  String get adminAlertsPending =>
+      'Activities with content alerts that need review will appear here. Moderation tools are not available yet.';
+
+  @override
+  String get adminBacklogPending =>
+      'Unofficial activities awaiting approval will be reviewed here. Review tools are not available yet.';
+
+  @override
+  String get adminUsersPending =>
+      'Users and their accounts will be searchable here. User moderation tools are not available yet.';
+
+  @override
+  String get adminReportsPending =>
+      'Reports will be listed and resolved here. Report management tools are not available yet.';
 }

@@ -2654,4 +2654,81 @@ class AppLocalizationsEs extends AppLocalizations {
   String dateWeekdayNoYear(String weekday, int day, String monthOf) {
     return '$weekday $day $monthOf';
   }
+
+  @override
+  String get adminTitle => 'AProp! · Administración';
+
+  @override
+  String get adminLoginBody => 'Accede con tu cuenta de moderador.';
+
+  @override
+  String get adminRestrictedNote =>
+      'Acceso restringido a moderadores autorizados. Iniciar sesión no concede permisos de administración.';
+
+  @override
+  String get adminCheckingTitle => 'Comprobando el acceso';
+
+  @override
+  String get adminCheckingBody =>
+      'Estamos comprobando los permisos con el servidor.';
+
+  @override
+  String get adminForbiddenTitle => '403 · Acceso denegado';
+
+  @override
+  String get adminForbiddenBody =>
+      'Esta cuenta no tiene acceso al panel de administración. Contacta con el equipo si necesitas permisos o accede con otra cuenta.';
+
+  @override
+  String get adminAccessErrorTitle => 'No hemos podido verificar el acceso';
+
+  @override
+  String get adminSessionExpired =>
+      'La sesión no es válida o la cuenta no está registrada en el servidor. Cierra sesión y vuelve a entrar con una cuenta de moderador.';
+
+  @override
+  String get adminServiceUnavailable =>
+      'El servicio de administración todavía no está disponible en este servidor. Vuelve a intentarlo más adelante.';
+
+  @override
+  String get adminInvalidResponse =>
+      'El servidor no ha devuelto una autorización válida. No se ha abierto el panel.';
+
+  @override
+  String get adminSetupErrorTitle => 'No se ha podido iniciar el panel';
+
+  @override
+  String get adminSetupErrorBody =>
+      'Comprueba la conexión y la configuración de Firebase y de la API. Este panel debe abrirse en un navegador.';
+
+  @override
+  String get adminAlerts => 'Alertas';
+
+  @override
+  String get adminBacklog => 'Backlog';
+
+  @override
+  String get adminUsers => 'Usuarios';
+
+  @override
+  String get adminReports => 'Denuncias';
+
+  @override
+  String get adminSectionPending => 'Funcionalidad pendiente';
+
+  @override
+  String get adminAlertsPending =>
+      'Aquí se mostrarán las actividades con alertas de contenido que necesiten revisión. Las herramientas de moderación todavía no están disponibles.';
+
+  @override
+  String get adminBacklogPending =>
+      'Aquí se podrán revisar las actividades no oficiales pendientes de aprobación. Las herramientas de revisión todavía no están disponibles.';
+
+  @override
+  String get adminUsersPending =>
+      'Aquí se podrán buscar usuarios y consultar sus cuentas. Las herramientas de moderación de usuarios todavía no están disponibles.';
+
+  @override
+  String get adminReportsPending =>
+      'Aquí se podrán consultar y resolver las denuncias. Las herramientas de gestión de denuncias todavía no están disponibles.';
 }

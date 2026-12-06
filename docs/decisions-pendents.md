@@ -1085,3 +1085,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (backend: Lluc).
 
 - **Resolució:**
+
+### DP-097 · Base Flutter Web admin (#334): contracte publicat i validació conjunta pendent
+- **Estat:** oberta · 2026-12-06 · Taiga #334 / US #332.
+- **Acord de l’usuari:** Flutter Web dins `frontend-aprop`, amb una entrada independent, mateix MVVM, tema i traduccions. Backend en el seu repositori i sense modificar-lo.
+- **Contracte:** `GET /admin/me` de `origin/feature/admin-access-333@0f7aad0`, amb `{id, username, name, email, profile-picture, account-state, is-admin}`. Només `Active` i `is-admin: true` obren el panell. La branca encara no és a develop; la resposta 404 es presenta com a servei no disponible, sense fallback de permisos.
+- **Presentació provisional:** no hi ha mockup admin aprovat; menú lateral/calaix responsive amb Alertes, Backlog, Usuaris i Denúncies. Les destinacions indiquen funcionalitat pendent, reservada a les tasques corresponents. `TODO(DP-097)` al shell.
+- **Sessió:** app Firebase amb nom `aprop-admin`, mateix projecte que l’app, persistència de sessió al navegador i cap rol local. Adaptador de Firebase separat per no executar sincronització de perfil/onboarding mòbil ni generar escriptures abans de verificar l’accés.
+- **Pendent de l’equip:** fusionar/desplegar #333, compte moderador designat per backend, origen de hosting, domini autoritzat de Firebase i CORS. Provar al navegador amb un moderador, un usuari normal, revocació de rol i sortida. El frontend no concedeix permisos ni modifica Supabase/Firebase Admin.
+- **Traçabilitat:** DP-093…096 pertanyen a altres branques/tasques obertes; es conserva la numeració sense reutilitzar-les.
+- **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
+- **Resolució:**
