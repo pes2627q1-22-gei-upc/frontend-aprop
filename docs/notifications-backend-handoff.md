@@ -3,6 +3,15 @@
 Contracte revisat el 26 d’octubre de 2026 a `origin/develop@d01f231`. Frontend basat en #86;
 no s’ha modificat ni executat el backend. Aquest text està preparat perquè Adam el revisi i el comuniqui.
 
+## Actualització #130 · 5 de desembre de 2026
+
+A `api-aprop@2b2ccfa` el tipus `Recomanacio` i el contracte de bústia/lectura continuen disponibles.
+Hi ha productors de recordatoris i altres avisos, però no un productor automàtic de recomanacions.
+Per completar la història #18, #129 ha de crear els avisos amb `event` i destinatari vàlids, respectant
+les preferències. El frontend ja prova la presentació i el recorregut sense autoinscripció amb HTTP
+simulat. [Contracte i comprovacions](recommendation-notifications.md). La resta del text conserva
+el traspàs original de l'Sprint 1; no descriu l'estat actual de tots els productors ni accions socials.
+
 ## Missatge per a l’equip
 
 He connectat la bústia d’Avisos del frontend amb `/users/me`, `/notifications/user/{uuid}`,

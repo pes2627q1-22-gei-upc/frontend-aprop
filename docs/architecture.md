@@ -2,6 +2,15 @@
 
 ## Objectiu i estat
 
+### Web d'administració (#334)
+
+`lib/main_admin.dart` és una segona entrada Flutter Web en aquest repositori. Compon
+`app/admin/` i la feature `admin/` amb models/contractes purs, adaptadors Firebase/HTTP,
+ViewModel de sessió i pantalles. Comparteix `core/`, tema i ARB amb l'app; el menú admin
+és independent de `MainShell`. No carrega l'onboarding ni el catàleg mòbil. L'accés
+només s'autoritza amb `GET /admin/me` i mai amb un rol desat al dispositiu. Cada canvi
+de compte invalida les respostes pendents. Vegeu [accés i desplegament](admin-web.md).
+
 Organitzem el projecte per funcionalitats i separem presentació, estat i dades amb un patró MVVM. Aquesta estructura orienta la implementació de la tasca #77 i les funcionalitats següents. Ja existeixen l’arrencada, el tema, el menú, l'accés amb comptes de demostració i la llista d'activitats amb dades de demostració i capçalera fixa.
 
 La qualitat depèn de respectar les responsabilitats i revisar els canvis, no del nombre de carpetes. No creem implementacions fictícies, dependències o capes que encara no necessitem.
@@ -29,7 +38,7 @@ Les tasques #75 i #82 afegeixen el detall i les inscripcions compartides entre l
 | `features/push/` | Notificacions push (#265): registre del mòbil al backend i pushes rebuts o tocats; només Android. Vegeu [Notificacions push](push-notifications.md). |
 | `features/attendance/` | «Com va anar?» (#64): respostes d’assistència compartides per l’Agenda i les valoracions; el «Sí», el «No» i «sense resposta» es llegeixen de `GET /events/{id}/enrollment` (#319, DP-068). |
 | `features/activity_chat/` | Xat de cada activitat entre les persones apuntades (#148): missatges, enviament i refresc periòdic. Vegeu [Xat de l’activitat](activity-chat.md). |
-| `features/notifications/` | Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
+| `features/notifications/` | #130 reutilitza la bústia i la fitxa compartida per a recomanacions, amb categories traduïdes i sense autoinscripció ([flux](recommendation-notifications.md)). Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
 | `assets/images/` | Fotografies i imatges de contingut. |
 | `assets/branding/` | Logotip i recursos d’identitat d’AProp!. |
 | `assets/icons/` | Icones de tercers que no ofereix Material, com el logotip de Google. |

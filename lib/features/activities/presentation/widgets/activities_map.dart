@@ -1144,7 +1144,12 @@ class _MapActivityCard extends StatelessWidget {
                         ],
                         ActivityInformationRow(
                           icon: Icons.calendar_today_outlined,
-                          text: formatActivityWhen(activity),
+                          // Amb el dia i el mes, com la resta de targetes
+                          // (#344): «Dimecres» sol podria ser qualsevol.
+                          text: formatActivityWhen(
+                            activity,
+                            includeDayMonth: true,
+                          ),
                         ),
                       ],
                     ),

@@ -354,6 +354,22 @@ void main() {
     );
   });
 
+  testWidgets('La targeta mostra el dia i el mes, no només el dia de la '
+      'setmana (#344)', (tester) async {
+    await pumpInici(tester);
+
+    marker(tester, 'demo-jazz').onTap!();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(Card).last,
+        matching: find.textContaining('Dissabte 26 de setembre'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Amb el tema fosc el mapa també és fosc; amb el clar, el de '
       'Google (#347)', (tester) async {
     await pumpInici(tester);
@@ -558,7 +574,7 @@ void main() {
     expect(find.text('Activitat de l’Agenda Cultural'), findsOneWidget);
     expect(find.text('Publicada per una amistat'), findsOneWidget);
     expect(
-      find.text('1 activitat no té ubicació i només surt a la llista.'),
+      find.text('1 activitat no té ubicació i no surt al mapa.'),
       findsOneWidget,
     );
   });
