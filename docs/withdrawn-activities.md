@@ -2,18 +2,25 @@
 
 ## Abast i estat
 
-**Implementació parcial de #323: la part Flutter.** La tasca també demana una acció amb motiu i
-confirmació a la web d'administració. No hi ha aquesta web al workspace ni als repositoris visibles
-de l'organització consultats, i `api-aprop@2b2ccfa` no exposa cap endpoint de retirada. No s'ha creat
-un panell fictici ni s'ha reutilitzat la cancel·lació del creador per simular una retirada.
+La tasca queda implementada al frontend mòbil i a la web admin del mateix repositori.
+L'acció administrativa reutilitza #337: `AdminEventDetailsScreen` demana confirmació i motiu,
+`AdminEventDetailsViewModel` comprova R14 i espera la resposta de
+`HttpAdminEventsRepository.withdraw`. No hi ha una segona implementació del diàleg ni del POST.
 
-La part administrativa i el canvi real d'estat al servidor queden pendents de contracte. La història
-#43 i la tasca #323 completa no es donen per acabades només amb aquests canvis de Flutter.
+La branca #323 inclou la base publicada de #337 (PR #120, pendent de fusió quan es prepara
+la integració). Fusionar primer aquesta PR perquè la comparació amb `develop` mostri només #323.
+El backend és de només lectura; les comprovacions fan servir el seu contracte publicat.
 
 ## Contracte real
 
 El backend ja defineix `Active`, `Cancelled` i `Withdrawn` a `event_model.Event`, amb `state` a la
-fitxa i a les activitats de l'Agenda. `Withdrawn` encara no es pot establir amb cap endpoint.
+fitxa i a les activitats de l'Agenda. La branca publicada
+`feature/unofficial-review-336-176@6bc93a4` implementa
+`POST /admin/events/{id}/withdraw` amb `{"reason":"…"}` i retorna
+`event`, `report-id`, `accepted-reports` i `notified-users`.
+La retirada queda persistida al servidor, que justifica l'acció amb una denúncia d'ofici si cal,
+accepta les denúncies pendents i crea els avisos. Requereix rol admin i impedeix retirar activitats pròpies.
+El client valida la confirmació i no altera l'estat abans de rebre-la.
 Les llistes i el mapa exclouen els NoOficial no actius. La consulta de plans de l'usuari conserva
 les activitats retornades pel servidor, incloses les retirades: Flutter no n'esborra la inscripció.
 
@@ -39,7 +46,10 @@ fonts no canvien. No es creen dades ni s'executen migracions al backend.
 `EnrollmentViewModel` conserva estats terminals confirmats per usuari. La retirada té precedència
 sobre una cancel·lació antiga, sense esborrar els IDs d'inscripció. Si hi havia una desinscripció
 encara ajornada per «Desfer», es cancel·la el temporitzador quan es confirma la retirada.
-`MainShell` observa només les retirades noves i refresca l'Agenda i el mapa. No hi ha sondeig nou.
+`MainShell` observa només les retirades noves i refresca l'Agenda i el mapa. No hi ha sondeig nou. El xat ja obert també
+observa aquest estat: si es confirma la retirada, es desmunta la pantalla i el seu ViewModel,
+s'atura el sondeig i es mostra una explicació amb retorn a la fitxa. No es pot enviar un
+missatge nou després d'aquest canvi conegut.
 L'Agenda observa també l'estat compartit per amagar immediatament «Com va anar?» encara que el DTO
 anterior fos actiu i el refresc falli. `AttendanceViewModel` torna a comprovar aquesta disponibilitat
 abans d'enviar una resposta; no depèn només que el botó ja s'hagi reconstruït. Una resposta antiga
@@ -51,20 +61,34 @@ Si la consulta falla o no confirma un dels estats, conserva l'error original: no
 
 ## Avisos i dependències d'administració
 
-El backend no té un tipus estructurat de notificació de retirada ni un productor de retirada.
-No se n'inventa un al client, no es dedueix d'una frase i no es mouen avisos entre filtres segons
-supòsits. Es conserva el tipus rebut; l'estat verificat de l'activitat determina el distintiu i el
-missatge actual. Sense context disponible, es manté el tractament existent d'activitat no disponible.
+El contracte publicat crea dos avisos diferents:
 
-Per completar la part web/admin cal que l'equip concreti:
+- **Persones inscrites:** tipus `Cancelacio` amb referència a l'activitat, respectant les
+  preferències d'avisos d'aquest tipus. Quan el context confirma `Withdrawn`, la targeta
+  mostra el missatge traduït de retirada i el distintiu «Retirat»; queda a Recordatoris.
+- **Creador:** tipus `Administracio`, sempre enviat, amb el motiu de moderació al camp `text`.
+  `/notificationtypes` només enumera tipus configurables i omet aquest tipus intern.
+  Es conserva com a avís genèric a Tots, sense assignar un ID fix ni deduir el tipus a partir
+  d'una frase. Es mostra el text original complet, inclòs el motiu, i el distintiu quan el
+  context confirma la retirada. No s'afegeix un interruptor per silenciar-lo.
 
-1. Repositori i arquitectura de la web, identitat i autorització de l'administrador.
-2. Ruta, cos del motiu, límits i respostes d'èxit/error de la retirada.
-3. Validació R7 al servidor: només NoOficial i retirada justificada, sense substituir-la per cancel·lació.
-4. Persistència de `Withdrawn`, contingut dels avisos, preferències i referència a l'activitat.
-5. Prova conjunta: confirmació a admin → canvi persistit → fitxa/Agenda/avís en un altre client.
+L'estat verificat del context proporciona el distintiu; el text no es fa servir per fabricar
+un estat, eliminar la inscripció o habilitar accions. Si la lectura del context falla,
+la bústia conserva l'avís i el text rebut. La lectura i l'obertura no inscriuen l'usuari.
+El text original del backend pot estar en català amb l'app en un altre idioma (DP-092).
 
-No s'han acordat rutes ni JSON nous. DP-096 recull aquesta dependència i les decisions de presentació.
+El backend ha d'integrar/desplegar #333, #336/#176 i les dependències de denúncies,
+notificacions i base de dades. El frontend no executa migracions ni crea avisos pel seu compte.
+DP-096 registra el contracte ara disponible i la validació conjunta pendent al desplegament.
+
+## Petició concreta pendent de backend
+
+A la branca publicada, `MessageService.checkSignUp` només comprova existència de l'activitat
++ inscripció; no consulta `state`. Com que la retirada conserva les inscripcions, el servidor
+encara pot admetre missatges d'un client que no hagi actualitzat l'estat. Cal rebutjar
+`GET /events/{id}/messages` i `POST /events/{id}/messages` quan el NoOficial sigui `Withdrawn`,
+sense esborrar la inscripció. El bloqueig visual/client no substitueix aquesta comprovació del servidor.
+No s'ha modificat backend ni s'ha inventat un codi d'error nou. DP-096 ho registra.
 
 ## Verificació
 
@@ -77,7 +101,20 @@ No s'han acordat rutes ni JSON nous. DP-096 recull aquesta dependència i les de
   Un avís antic de cancel·lació no sobreescriu un context que ara confirma `Withdrawn`.
 - `withdrawn_attendance_prompt_test.dart`: retirada coneguda amb DTO antic i refresc fallit;
   desapareix la pregunta d'assistència i una resposta antiga no pot escriure.
+- `withdrawn_open_chat_test.dart`: chat obert → retirada confirmada a l'estat compartit →
+  pantalla d'indisponibilitat, entrada eliminada, sondeig aturat i cap enviament nou; es conserva el pla.
 - Es mantenen les proves de cancel·lació i de la resta del projecte.
 
-Les fixtures representen respostes que el contracte ja pot llegir; no són retirades fetes al servidor.
-La confirmació de retirada real, el motiu administratiu i la generació de l'avís continuen pendents.
+- `moderation_withdrawal_flow_test.dart`: moderador autenticat → detall admin → confirmació i
+  POST amb motiu → estat retornat per l'API → nova instància de l'app → Agenda i avisos del
+  participant/creador → fitxa sense accions → reobertura. Només s'envien la retirada administrativa
+  i la lectura de l'avís; no hi ha inscripcions ni desinscripcions automàtiques.
+- `withdrawal_notification_test.dart`: el motiu original es conserva en ca/es/en i després de
+  marcar com llegit, sense inferir estats ni tipus a partir del text.
+
+Les proves de transport usen respostes simulades del contracte publicat. No s'han fet escriptures
+reals de moderació a Render. La validació amb comptes reals requereix el desplegament conjunt.
+
+Verificació final (2026-12-07): **1509 proves superades**, format i anàlisi sense incidències,
+APK debug i compilacions web de l'app i del panell admin correctes. Revisió tècnica independent
+sense bloquejants. Captures amb fixtures d'Agenda, fitxa i avís del creador amb el motiu revisades.

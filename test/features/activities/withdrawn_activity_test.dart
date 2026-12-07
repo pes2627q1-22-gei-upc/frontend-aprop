@@ -42,6 +42,16 @@ void main() {
     expect(official.isWithdrawn, isFalse);
   });
 
+  test('R7 external Talaia imports cannot acquire a moderation state', () {
+    final external = activityFromJson({
+      ...withdrawnEvent(),
+      'is-official': false,
+      'categories': ['talaia:ambits/astronomic'],
+    });
+    expect(external.source, ActivitySource.external);
+    expect(external.state, ActivityState.active);
+  });
+
   test('An unknown community state is not silently treated as active', () {
     expect(
       () => activityFromJson(withdrawnEvent(state: 'Unexpected')),

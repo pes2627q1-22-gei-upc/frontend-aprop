@@ -15,7 +15,9 @@ import 'activity_badges.dart';
 import 'activity_image.dart';
 import 'activity_information_row.dart';
 import 'activity_map_groups.dart';
+import 'activity_source_label.dart';
 import 'map_group_icon.dart';
+import 'map_style_theme.dart';
 import 'user_location_marker.dart';
 
 /// Durada de les transicions de la targeta i dels botons que s'hi aparten.
@@ -90,10 +92,13 @@ const _legendBottom = 40.0;
 /// Identificador del punt «ets aquí» i del seu cercle de precisió.
 const userLocationMarkerId = 'user-location';
 
-/// Tipus de marcador: oficial (Agenda Cultural), d'un usuari o d'una amistat.
-enum ActivityMarkerKind { official, community, friend }
+/// Marcadors de l'Agenda Cultural, usuaris, amistats i Talaia (Extern).
+enum ActivityMarkerKind { official, community, friend, external }
 
 ActivityMarkerKind activityMarkerKind(Activity activity) {
+  if (activity.source == ActivitySource.external) {
+    return ActivityMarkerKind.external;
+  }
   if (activity.source == ActivitySource.culturalAgenda) {
     return ActivityMarkerKind.official;
   }
@@ -103,6 +108,7 @@ ActivityMarkerKind activityMarkerKind(Activity activity) {
 }
 
 const activityMarkerAssets = {
+  ActivityMarkerKind.external: 'assets/icons/marker_external.png',
   ActivityMarkerKind.official: 'assets/icons/marker_official.png',
   ActivityMarkerKind.community: 'assets/icons/marker_community.png',
   ActivityMarkerKind.friend: 'assets/icons/marker_friend.png',
@@ -628,6 +634,8 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
             label: context.l10n.actMapLabel,
             child: LayoutBuilder(
               builder: (context, constraints) => GoogleMap(
+                // Fosc amb el tema fosc (#347); amb el clar, el de Google.
+                style: Theme.of(context).extension<MapStyleTheme>()?.json,
                 initialCameraPosition: CameraPosition(
                   target: _toLatLng(cataloniaCenter),
                   zoom: _initialZoom,
@@ -904,6 +912,7 @@ class _LegendSheet extends StatelessWidget {
               ),
             ),
             row(ActivityMarkerKind.official, context.l10n.actLegendOfficial),
+            row(ActivityMarkerKind.external, context.l10n.actLegendExternal),
             row(ActivityMarkerKind.community, context.l10n.actLegendCommunity),
             row(ActivityMarkerKind.friend, context.l10n.actLegendFriend),
             ListTile(
@@ -1065,12 +1074,7 @@ class _MapActivityCard extends StatelessWidget {
               ],
             ],
           )
-        : Text(
-            context.l10n.agendaSourceOfficial,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          );
+        : ActivitySourceLabel(activity: activity);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -1140,7 +1144,12 @@ class _MapActivityCard extends StatelessWidget {
                         ],
                         ActivityInformationRow(
                           icon: Icons.calendar_today_outlined,
-                          text: formatActivityWhen(activity),
+                          // Amb el dia i el mes, com la resta de targetes
+                          // (#344): «Dimecres» sol podria ser qualsevol.
+                          text: formatActivityWhen(
+                            activity,
+                            includeDayMonth: true,
+                          ),
                         ),
                       ],
                     ),

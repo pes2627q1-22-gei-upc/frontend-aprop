@@ -2,7 +2,101 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #323 · Retirada de NoOficial (part Flutter)
+## Tasca actual #323 · Retirada de NoOficial / US #43
+
+- Branca `feature/withdrawn-events-323`, commit inicial `e975393` conservat.
+  Actualització preparada amb `origin/feature/admin-backlog-337@d85974f` (PR #120 encara oberta);
+  fusionar #337 abans de comparar/obrir la PR de #323 cap a `develop`.
+- La retirada admin reutilitza la implementació de #337; cap diàleg, repositori ni endpoint duplicat.
+  El model Flutter diferencia `Active`, `Cancelled` i `Withdrawn` i propaga l'estat a fitxa,
+  Agenda i avisos; conserva les inscripcions i bloqueja accions incompatibles.
+- Contracte backend #176 publicat: inscrits amb `Cancelacio`, creador amb `Administracio`
+  no configurable. La bústia preserva el text original i el motiu del creador sense inventar IDs/tipus.
+- Proves noves del recorregut admin → API → app reiniciada → Agenda/avisos/fitxa, per a inscrit
+  i creador; escriptures limitades a la retirada administrativa i la lectura de l'avís.
+- DP-096 actualitzada amb el contracte disponible. [Guia completa](../withdrawn-activities.md).
+  Backend només consultat (`origin/develop@840a400` i branca de moderació); cap canvi ni escriptura real.
+- El xat ja obert es desmunta quan es confirma la retirada: s'atura el sondeig i no es poden
+  enviar missatges nous. DP-096 identifica la comprovació equivalent pendent al servidor.
+- **Verificat:** suite completa de **1509 proves superades**, format i anàlisi nets, APK debug
+  i compilacions web mòbil/admin correctes. Revisió tècnica independent sense bloquejants.
+  Captures del detall, Agenda i avisos amb motiu revisades amb fixtures de transport.
+  Sense commit/push de l'actualització de #323; prova real conjunta pendent del desplegament.
+
+## Registre de la tasca #337 · Backlog admin / US #335
+
+- Branca `feature/admin-backlog-337` creada des d'`origin/develop@e2b5c7e`;
+  #334 integrada amb PR #107 i #130 amb PR #106. Commit `f0ceff0`, PR #120 oberta.
+  Combinació amb `origin/develop@dc56ff9` publicada amb `d85974f`; PR #120 oberta i sense conflictes.
+- Resolució del merge amb `dc56ff9`: es conserva DP-098 per al perfil i DP-099 per al tema;
+  el backlog passa a DP-100 amb totes les referències actualitzades. Verificació: **1471 proves**,
+  format de 502 fitxers sense canvis, anàlisi neta, ARB/generats coherents, APK debug i webs
+  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; CI de PR #120 en verd.
+- Backlog paginat, cerca per títol/usuari/correu, filtres de revisió i alertes, fitxa amb
+  autor, imatge, text, dates, ubicació i denúncies. Navegador intern que conserva la llista.
+- Aprovar i retirar contra el contracte publicat de backend; confirmació amb motiu per retirar,
+  R14, escriptures sense actualització optimista i recàrrega de denúncies després del canvi.
+- Guard de consulta i sessió abans/després d'obtenir token; pèrdua de rol, logout, canvi de
+  compte i revalidació del mateix compte no envien operacions antigues ni conserven dades privilegiades.
+- DP-100: el filtre sense alertes recorre pàgines del contracte existent, sense totals ni buits falsos.
+  No hi ha serveis simulats al producte. [Contracte, flux i proves](../admin-backlog.md).
+- Verificació final: **1450 proves superades**, format de 499 fitxers sense canvis,
+  anàlisi neta, ARB ca/es/en i generats sincronitzats, APK debug i webs mòbil/admin correctes.
+  51 proves noves de transport, VM, UI i recorreguts. Captures Flutter amb fonts reals
+  de backlog, fitxa i retirada revisades en clar/fosc a `PES/output/frontend/task-337-*.png`.
+- Revisió tècnica independent i de seguretat completades; ajustos de reintent i token aplicats,
+  incloent proves de logout/canvi de compte/revalidació i absència de POST tardà.
+- Backend només consultat en branques publicades; desplegament conjunt de les dependències
+  documentat a la guia. No s'han fet escriptures a Render ni canvis de backend.
+
+## Registre de la tasca #334 · Base web admin / US #332
+
+- Branca `feature/admin-login-334`, independent de #323 i des de develop.
+- Flutter Web al mateix repositori, entrada `lib/main_admin.dart`, MVVM i composició
+  `app/admin/`; tema/ARB/transport compartits. [Guia](../admin-web.md).
+- Login Firebase (correu + Google), sense formulari de registre, verificació estricta amb
+  `GET /admin/me` i menú lateral/calaix Alertes · Backlog · Usuaris · Denúncies.
+- Contracte consultat de la branca backend `origin/feature/admin-access-333@0f7aad0`;
+  backend local develop net a `2b2ccfa`. Només fetch/lectura; no canvis de codi backend.
+- Cap fallback de demostració, rol local, compte creat ni acció administrativa simulada.
+  La UI dels quatre mòduls queda pendent de les tasques següents. DP-097 oberta.
+- #323 Flutter guardada en la seva branca; #174 es manté al stash, sense barrejar-les.
+- **Verificat:** 68 proves focals noves i suite completa de **1323 proves superades**;
+  format de 464 fitxers sense canvis, anàlisi neta i APK debug correcta.
+- Compilacions web de l’app i del panell correctes; host admin sense Maps/manifest,
+  provat amb `--base-href=/admin/`. CI ampliada per compilar també `main_admin.dart`.
+- Revisió tècnica independent aprovada després de cobrir les carreres de suspensió
+  i sortida. Secció triada conservada només per al mateix moderador verificat.
+- Captures de login, escriptori, fosc i 403 revisades a
+  `PES/output/frontend/task-334-admin-{login,desktop,dark,forbidden}.png` (fixtures).
+- Pendent prova real conjunta amb #333 desplegada, domini/CORS i compte moderador.
+  Integrada a `develop` amb PR #107, revisió humana i CI correctes després de resoldre el merge.
+- Verificació del merge (2026-12-07): **1398 proves superades**, format de 483 fitxers sense canvis,
+  anàlisi neta, ARB ca/es/en i generats sincronitzats, APK debug i compilacions web mòbil/admin correctes.
+  Es conserven totes les traduccions de les dues branques i les decisions DP-093, DP-094 i DP-097.
+  Revisió tècnica independent sense bloquejants; cap canvi al backend ni publicació de la resolució.
+
+## Registre de la tasca #130 · Recomanacions a Avisos (història #18)
+
+- Branca `feature/recommendation-notifications-130` creada des d'`origin/develop@c5337a4`.
+  Actualitzada amb `origin/develop@ceab63a`, que ja incorpora #220 i #111 (PR #104 i #105).
+- Reutilitza bústia, lectura, ViewModel i ruta de fitxa existents. Categories amb el formatador
+  ca/es/en compartit; mateix disseny aprovat de targeta pulsable, sense botons d'inscripció.
+- 17 proves noves focalitzades superades: UI i transport HTTP amb inscripcions reals simulades.
+  Suite completa: **1272 proves superades**, anàlisi i APK debug correctes. Format de 445
+  fitxers sense canvis i `git diff --check` correcte. [Abast, contracte i proves](../recommendation-notifications.md).
+- Backend només consultat, net a `2b2ccfa`. Generació automàtica pendent de #129 (DP-039).
+- Revisió tècnica independent sense bloquejants; observacions d'estat/documentació aplicades.
+  Captures de fixtures renderitzades amb Flutter i revisades a
+  `PES/output/frontend/task-130-recommendations-{ca-light,en-dark}.png`.
+- Commit funcional `ed4b274`, PR #106 aprovada i amb les comprovacions anteriors correctes.
+  Integrada a `develop` amb PR #106, després de resoldre el conflicte i passar la CI; recepció real pendent.
+- Verificació de la combinació amb `ceab63a` (2026-12-07): **1330 proves superades**, format
+  de 462 fitxers sense canvis, anàlisi sense incidències, traduccions regenerades sense diferències,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent sense bloquejants.
+
+
+## Registre inicial #323 · Retirada de NoOficial (part Flutter)
 
 - Branca `feature/withdrawn-events-323` des d'`origin/develop@c5337a4`; backend net a `2b2ccfa`.
 - El DTO `state` diferencia ara `Withdrawn` de `Cancelled`; mateix estat a fitxa, Agenda i avisos.
@@ -17,14 +111,22 @@
   No localitzats al workspace ni a l'organització; no s'han inventat ni modificat backend.
 - Sense commit, push ni PR de #323. El borrador de #174 continua separat al stash.
 
+
 ## Sprint
 
-- Només frontend. Tasca activa #323 (part Flutter), història #43; part administrativa pendent.
+- Frontend mòbil i web admin. Tasca activa #323 (US #43): retirada administrativa i estat Retirat compartit.
+- Base #337 (PR #120 encara oberta); fusionar-la abans de comparar la PR de #323 amb develop.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #323 | [FE/Web] Retirada de NoOficial i estat Retirat (US #43) | `feature/withdrawn-events-323` | Implementació completada sobre #337; verificació final en curs, DP-096; sense commit/push |
+| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), pendent de publicar la resolució |
+| #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
+| #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
+| #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |
+| #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | Integrada a `develop` amb PR #104; 1289 proves (34 noves), anàlisi, format i APK correctes; DP-093 |
 | #321 | [Mejora] Pujar la foto de portada en crear o editar una activitat: «Puja una foto» obre la galeria i la portada (foto o plantilla) es puja amb `POST /events/{id}/image`; si falla, l’activitat es desa igualment i es diu. DP-019 actualitzada | `feature/fix-foto-portada` | Implementada amb proves; PR cap a `develop` pendent; falta provar-la amb el backend real (S3) |
 | #320 | [Bug] Activitats cancel·lades: l’app llegeix `state` del backend i les mostra «Cancel·lada» a la fitxa i l’Agenda després de tornar a obrir l’app; si el servidor rebutja la inscripció per cancel·lada, també. DP-069 resolta | `feature/fix-activitats-cancellades` | Implementada amb proves; PR cap a `develop` pendent |
 | #318 | [Mejora] Eliminar un amic des del seu perfil (comentari del professor): el botó «Amiga/Amic ⌄» obre «Eliminar amistat» amb la mateixa confirmació, sense el menú ⋮ | `feature/fix-eliminar-amic-perfil` | Implementada amb proves; PR cap a `develop` pendent |
@@ -72,7 +174,39 @@
 | #277 | [FE] Perfil d'un altre usuari amb GET /users/{id} i privacitat dels plans (CA3) + tests | `feature/perfil-altre-usuari` | Implementada (HTTP i Demo); DP-063 oberta; pendent revisió humana |
 | #117 | [FE] Acció i diàleg de confirmació a Configuració + tancament de sessió + tests (història #10) | `feature/eliminar-compte` | Integrada a develop amb PR #73; DP-075 oberta |
 
-## Base i abast actual (#132)
+## Registre de la implementació #111 (abans del merge de les PR #104 i #105)
+
+- Branca `feature/talaia-events-111` des de `7b5b7c1` (#220); `origin/develop@c5337a4`.
+  La PR #104 de #220 era oberta: confirmar-ne el merge abans de preparar la PR #111 cap a `develop`.
+- Backend net a `2b2ccfa`, només consultat. No s'han modificat backend ni importacions.
+- `ActivitySource.external`, detecció del namespace reservat, etiqueta i pin compartits;
+  ca/es/en i temes existents. No es confon el màxim UTC amb l'hora d'inici.
+- [Contracte, recorregut i proves](../talaia-events.md). DP-006 actualitzada parcialment i DP-094 oberta.
+- Verificació final: **1313 proves superades**, 24 noves; 53 focalitzades. Format de 459 fitxers
+  sense canvis, anàlisi sense incidències, `git diff --check` i APK debug correctes.
+- Revisió tècnica independent aprovada. Captures Flutter amb Roboto i icones revisades a
+  `PES/output/frontend/task-111-{list,agenda}-{light,dark}.png` (fixtures de targetes).
+- PR #104 encara oberta en la comprovació final: no obrir la de #111 cap a `develop` sense
+  confirmar primer la fusió de #220. Sense commit, push ni PR de #111.
+- Prova amb la importació real del servidor, CI i revisió humana pendents.
+
+## Registre de la implementació #220 (abans del merge de la PR #104)
+
+- Branca pròpia des d'`origin/develop@c5337a4`; backend `2b2ccfa` només consultat, sense modificar.
+- Contracte #219: GET `/users/me/xp-history`, pàgines des de 0, `items`, `total`, `page-num`,
+  `page-size`; cada registre té `action`, `points` i `earned-at`, sense ID o activitat.
+- Models purs i contracte a Perfil, mapper/HTTP amb bearer i compte fixats, Demo explícit.
+- ViewModel amb càrrega i continuació separades, reintent, refresc, invalidació i dispose.
+- Accés sota la barra d'XP, navegador de Perfil conservat, ca/es/en i tema clar/fosc.
+- Verificació final: **1289 proves superades**, 34 noves; 16 comprovacions d'interfície,
+  recorregut i render superades després de l'ajust d'amplada. Format de 454 fitxers sense canvis,
+  anàlisi sense incidències, `git diff --check` i APK debug correctes.
+- Revisió tècnica independent aprovada, inclòs l'ajust final de les targetes. Captures Flutter
+  amb Roboto i fixtures revisades a `PES/output/frontend/task-220-history-{light,dark,empty,error}.png`.
+- Backend net a `2b2ccfa`; sense migracions, escriptures al servidor, commit ni push. Prova real
+  amb compte/Android, CI i revisió humana pendents abans de fusionar.
+
+## Context anterior (#132)
 
 - Branca des de `origin/develop@dcecb75`; backend `4f98835` només consultat, sense canvis.
 - L’usuari aprova representar els quatre tipus reals: Recordatoris, Social, Recomanacions i Cancel·lacions.

@@ -96,7 +96,9 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Opcions:** —
 - **Provisionalment:** interfície + fake al backend quan es comenci la integració.
 - **Qui decideix:** altre equip + backend
-- **Resolució:**
+- **Resolució parcial (#111, 2026-12-05):** Talaia ja s'importa al backend. El frontend consumeix
+  el catàleg normal i reconeix les categories reservades `talaia:`; `is-official` també és cert per
+  a aquests esdeveniments. Vegeu [contracte i flux](talaia-events.md). Mobilicat no es modifica.
 
 ### DP-007 · Contrast de `AppTheme.muted` sobre `cream`
 - **Estat:** resolta · 2026-11-30 · Taiga #153
@@ -451,6 +453,11 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Fora de l’Sprint 1:** acceptar/rebutjar amistats, subtipus i estat de sol·licituds, graf social. L’adaptador HTTP no emet sol·licituds accionables ni simula una confirmació. Demo conserva els exemples del projecte final.
 - **Qui decideix:** equip frontend/backend. Guia `docs/notifications-backend.md`; missatge revisable per comunicar `docs/notifications-backend-handoff.md`.
 - **Actualització 2026-10-27 · PR #31:** sincronitzada amb `origin/develop@572612a`, que ja resol l’UID al backend. Avisos envia només bearer; desapareix `X-User-ID` i la dependència de `ApiClient.isCanonicalUuid`. La validació del UUID real es conserva al mapper; les proves comproven que no s’envia cap identitat auxiliar. Es conserven DP-040 (Perfil), DP-031 (verificació web) i la resolució de DP-036.
+- **Actualització 2026-12-05 · #130 (història #18):** contracte verificat a `api-aprop@2b2ccfa`.
+  `Recomanacio` identifica el filtre i conserva `event`; consulta i lectura no toquen inscripcions.
+  Hi ha productors de recordatoris, però encara no de recomanacions rebudes: pendent #129.
+  Proves HTTP específiques de lectura, reobertura, inscripció prèvia, acció explícita a la fitxa,
+  404 i fallada temporal. Guia [Recomanacions a Avisos](recommendation-notifications.md).
 - **Resolució:**
 
 ### DP-040 · Perfil HTTP, capacitats i camps sense contracte
@@ -1086,20 +1093,97 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 
 - **Resolució:**
 
-### DP-096 · Retirada de NoOficial: part Flutter i contracte admin pendent (#323)
+### DP-093 · Historial d'experiència: accés des de Perfil i dia de concessió (#220)
+- **Estat:** oberta · 2026-12-05 · Taiga #220, història #68 · només frontend.
+- **Context:** hi ha mockup del Perfil (fig. 18), però no una pantalla pròpia d'historial. El contracte
+  #219 de `api-aprop@2b2ccfa` retorna accions, punts i `earned-at`, sense ID ni activitat. La data
+  prové de `xp_gains.date` (SQL DATE), serialitzada a mitjanit UTC.
+- **Disseny provisional:** accés «Historial d'experiència» sota la barra d'XP; pantalla dins del
+  navegador de Perfil amb retorn, barra inferior conservada, targetes informatives, reintent,
+  refresc i «Carregar més registres». Mateixos tema i textos ca/es/en de l'app.
+- **Dades:** es mostra el dia UTC desat, sense afegir hores ni canviar-lo segons el fus del mòbil.
+  Les quatre accions conegudes es tradueixen; `other` i valors futurs mostren «Altres accions».
+  No s'inventen noms d'activitats, navegació als esdeveniments, recompenses, totals d'XP o nivells.
+- **Paginació:** es manté l'ordre del servidor i no es deduplica per acció/dia/punts: hi pot haver
+  guanys legítims idèntics. Si canvia `total` entre pàgines, es torna a carregar la primera per no
+  combinar offsets de snapshots diferents. El backend continua sent l'única font de l'historial.
+- **Codi:** `TODO(DP-093)` a `xp_history_screen.dart`. Guia `docs/xp-history.md`.
+- **Qui decideix:** frontend/PO per a la ubicació i presentació. El contracte existent no canvia.
+- **Resolució:**
 
-- **Estat:** oberta · 2026-12-05 · només frontend.
-- **Context:** #323, història #43; [Activitats retirades](withdrawn-activities.md). Contracte revisat a
-  `api-aprop@2b2ccfa`: `state` pot ser Active/Cancelled/Withdrawn, però cap endpoint estableix Withdrawn.
-- **Falta:** repositori web/admin, endpoint de retirada amb motiu i autorització, respostes i avís
-  estructurat. L'organització visible conté frontend-aprop/api-aprop i els serveis externs, sense web admin.
-- **Provisionalment:** `ActivityState.withdrawn` i distintiu «Retirat»; fitxa de lectura, pla conservat
-  i accions desactivades, sense preguntar assistència ni oferir valoració o xat. No es mostra un motiu
-  que el DTO no retorna. L'avís conserva el tipus rebut i el context confirma la retirada.
-- **Sincronització:** només estats terminals confirmats a la sessió; retirada preval sobre cancel·lació
-  antiga. L'Agenda refresca el DTO; no es dedueix una retirada a partir d'un error o del text d'un avís.
-- **Límit:** no es pot provar el canvi administratiu real ni donar la tasca completa per acabada.
-  No es creen endpoints, JSON, rols o una web nova sense el contracte. El servidor ha de fer complir R7.
-- **Codi:** `TODO(DP-096)` a `activity_json_mapper.dart` i `notification_formatter.dart`.
-- **Qui decideix:** equip backend/admin per al contracte; frontend/PO per a la presentació.
-- **Resolució:** pendent de la part administrativa i prova conjunta; Flutter preparat per llegir l'estat.
+### DP-094 · Distintiu i identificació de Talaia al catàleg (#111)
+
+- **Estat:** oberta
+- **Obert per:** 2026-12-05 · frontend (#111, història #100)
+- **Context:** [Esdeveniments externs de Talaia](talaia-events.md).
+- **Dubte:** la tasca demana mostrar «Extern» a mapa, llista i Agenda, sense un mockup específic.
+  L'API no té un discriminador de font; Talaia també retorna `is-official: true`.
+- **Evidència:** l'importador de `api-aprop@2b2ccfa` assigna `talaia:ambits/astronomic` i
+  `talaia:categories/<tipus>`. `setCategories` impedeix que les activitats comunitàries usin el prefix.
+- **Provisionalment:** `ActivitySource.external` es deriva del namespace cru, abans de traduir-lo.
+  Distintiu «Extern» amb estrella i «Font: Talaia», pin amb estrella i fila de llegenda; colors del
+  tema i ARB ca/es/en. No es dedueix l'origen del títol, del creador o de l'etiqueta «Astronomia».
+- **Qui decideix:** equip frontend (disseny) i backend (si introdueix un camp explícit de font).
+- **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
+- **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.
+
+### DP-097 · Base Flutter Web admin (#334): contracte publicat i validació conjunta pendent
+- **Estat:** oberta · 2026-12-06 · Taiga #334 / US #332.
+- **Acord de l’usuari:** Flutter Web dins `frontend-aprop`, amb una entrada independent, mateix MVVM, tema i traduccions. Backend en el seu repositori i sense modificar-lo.
+- **Contracte:** `GET /admin/me` de `origin/feature/admin-access-333@0f7aad0`, amb `{id, username, name, email, profile-picture, account-state, is-admin}`. Només `Active` i `is-admin: true` obren el panell. La branca encara no és a develop; la resposta 404 es presenta com a servei no disponible, sense fallback de permisos.
+- **Presentació provisional:** no hi ha mockup admin aprovat; menú lateral/calaix responsive amb Alertes, Backlog, Usuaris i Denúncies. Les destinacions indiquen funcionalitat pendent, reservada a les tasques corresponents. `TODO(DP-097)` al shell.
+- **Sessió:** app Firebase amb nom `aprop-admin`, mateix projecte que l’app, persistència de sessió al navegador i cap rol local. Adaptador de Firebase separat per no executar sincronització de perfil/onboarding mòbil ni generar escriptures abans de verificar l’accés.
+- **Pendent de l’equip:** fusionar/desplegar #333, compte moderador designat per backend, origen de hosting, domini autoritzat de Firebase i CORS. Provar al navegador amb un moderador, un usuari normal, revocació de rol i sortida. El frontend no concedeix permisos ni modifica Supabase/Firebase Admin.
+- **Traçabilitat:** DP-093 i DP-094 ja estan integrades a `develop` amb #220 i #111. Es conserva la numeració de les decisions d'altres tasques sense reutilitzar-la.
+- **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
+
+### DP-099 · Mode fosc (#347): colors sense mockup
+- **Estat:** oberta · 2026-12-06 · issue #347 · només frontend.
+- **Context:** els mockups només són del mode clar. En fosc, els botons tonals i perfilats no semblaven clicables, les etiquetes de categoria eren les pastel del mode clar, els títols de «Plans fets» no es llegien i el mapa verd fosc amagava els marcadors (també verd fosc).
+- **Provisionalment:**
+  1. Etiquetes de categoria i d’amistat amb fons fosc i text clar del mateix to (`ActivityBadgeTheme`), amb contrast ≥ 4,5.
+  2. Botons perfilats amb vora menta de 1,5 i un fons menta molt suau; botons tonals d’un verd més clar que les targetes.
+  3. Mapa fosc en gris neutre (no verd) perquè els marcadors i els grups destaquin.
+  4. Vores i separadors més clars (`outline`).
+- **Codi:** `TODO(DP-099)` a `app_theme.dart`.
+- **Qui decideix:** usuari i equip (disseny).
+- **Resolució:**
+
+### DP-098 · «El teu camí cultural» (#67): camí de nivells del disseny B
+- **Estat:** oberta · 2026-12-06 · història #67 · només frontend.
+- **Context:** la secció de nivells del perfil (#214/#218) era una fila de cercles, la barra d’XP i dues línies de recompensa; no seguia el disseny B triat per l’usuari. Ara és la targeta «El teu camí cultural» del disseny: arcs de nivell units per una línia, l’actual amb vora daurada i etiqueta, els bloquejats puntejats amb cadenat, i la targeta «Nivell N · … — ETS AQUÍ» amb el que falta i la recompensa. La insígnia de la foto també és un arc petit.
+- **Provisionalment:**
+  1. Cada arc té el color del marc que desbloqueja el nivell (DP-089). Al disseny, Curiós/a és terracota i Explorador/a verd; aquí s’ha prioritzat que el color sigui el mateix que el marc.
+  2. El disseny no té barra d’XP: el progrés és el tram daurat de la línia cap al nivell següent (l’XP guanyada des del llindar del nivell actual, `current-level-experience`, fins al del següent), i l’XP surt a la capçalera («0 / 100 XP») i a la targeta («100 XP per a Explorador/a»).
+  3. La targeta mostra la recompensa del nivell actual; la del següent ja no surt en text (el color de l’arc bloquejat l’anticipa).
+  4. El text «fes plans de 2 categories diferents» del disseny no s’inclou: no hi ha reptes (decisió de l’equip: només nivells d’XP).
+  5. El títol del disseny fa servir una lletra amb serifa; l’app no en té cap i no se n’afegeix cap.
+- **Codi:** `TODO(DP-098)` a `profile_progress_section.dart`.
+- **Qui decideix:** usuari i equip (disseny).
+- **Resolució:** punt 2 decidit per l’usuari (2026-12-07): es queda sense barra d’XP, com al disseny B; el progrés el mostra el tram daurat. Les hores del redisseny s’imputen a la tasca #214. La resta de punts (1, 3, 4 i 5) continuen provisionals fins que l’equip els validi.
+
+### DP-100 · Backlog admin (#337): filtre sense alertes i contracte publicat
+- **Estat:** oberta · 2026-12-07 · Taiga #337 / US #335.
+- **Obert per:** 2026-12-07 · frontend.
+- **Context:** contractes reals de #336/#176 i #328/#330 publicats en branques de backend, encara pendents de desplegament conjunt. No hi ha mockup propi de Backlog; es reutilitzen tema, navegació responsive i components Material de #334.
+- **Limitació:** `flagged=true` selecciona alertes, però `flagged=false` retorna totes les activitats. No existeix un filtre negatiu al servidor. Els camps `text-warning` i `image-warning` són necessaris; la seva absència no indica que l'activitat sigui segura.
+- **Decisió provisional:** filtrar sense alertes al repositori frontend per pàgina del servidor; conservar cursor, no mostrar un total fals, consultar com a màxim cinc pàgines per interacció i permetre continuar. No es declara buit el conjunt mentre hi hagi pàgines pendents. `TODO(DP-100)` a `http_admin_events_repository.dart`.
+- **Detall:** el backend retorna com a màxim 100 denúncies per activitat; es mostren els registres rebuts. Les operacions de revisió/retirada es confirmen amb la resposta real, sense accions administratives simulades ni modificacions al backend.
+- **Pendent de l'equip:** validar presentació admin i desplegar el contracte conjunt. Si backend afegeix un filtre triestat d'alertes, substituir el recorregut local per aquesta consulta, conservant els tests de comportament.
+- **Qui decideix:** frontend/PO per a presentació; backend per al filtre i el contracte definitiu.
+- **Guia:** `docs/admin-backlog.md`.
+- **Resolució:**
+
+### DP-096 · Retirada de NoOficial (#323): contracte admin i avisos
+
+- **Estat:** oberta · creada 2026-12-05, actualitzada 2026-12-07 · només frontend.
+- **Obert per:** frontend (implementació inicial de #323).
+- **Context:** #323, història #43; [Activitats retirades](withdrawn-activities.md). La limitació inicial era la falta de web admin i d'endpoint de retirada. Ara #337 implementa el diàleg/acció i el backend publica `POST /admin/events/{id}/withdraw` a `feature/unofficial-review-336-176@6bc93a4`.
+- **Contracte:** motiu obligatori retallat d'1–1000 punts de codi Unicode, comprovació de rol/R14 al servidor, resposta `event` amb estat `Withdrawn` i resultat de denúncia/notificacions. El frontend espera confirmació i conserva els plans de l'Agenda sense esborrar inscripcions.
+- **Avisos:** el backend usa `Cancelacio` per als inscrits i `Administracio` per al creador. Aquest últim no apareix a `/notificationtypes`, que enumera els tipus configurables. Es conserva com `other`, amb el text original i el motiu; no es dedueix un tipus a partir d'un ID o d'una frase. `TODO(DP-096)` a `notification_formatter.dart`.
+- **Presentació:** distintiu «Retirat» i fitxa informativa coherent amb l'Agenda i els avisos; no es permet participar, editar, cancel·lar, valorar, contestar assistència ni obrir xat. Es diferencia de la cancel·lació del creador. Les còpies antigues respecten l'estat confirmat compartit.
+- **Validació:** proves de transport admin → estat retornat → nova instància de l'app → Agenda/avisos → fitxa/reobertura per a inscrit i creador. No s'han fet escriptures al desplegament real.
+- **Guard pendent al servidor:** `MessageService.checkSignUp` de la branca publicada només comprova existència i inscripció, no `state`. Cal rebutjar GET/POST `/events/{id}/messages` per a `Withdrawn`, conservant la inscripció. El frontend ja desmunta el xat i atura el sondeig quan coneix la retirada; no pot revocar una petició que el servidor ja estigui processant. `TODO(DP-096)` també a `MainShell`.
+- **Pendent de l'equip:** desplegament conjunt del backend, configuració/compte moderador i validació amb comptes reals. El frontend implementa el contracte publicat; el text lliure del motiu conserva l'idioma del servidor (DP-092).
+- **Qui decideix:** equip backend/admin per al contracte definitiu i frontend/PO per a la presentació.
+- **Resolució:** contracte i part administrativa disponibles en branques publicades; pendent validació conjunta, sense tancar aquesta decisió automàticament.

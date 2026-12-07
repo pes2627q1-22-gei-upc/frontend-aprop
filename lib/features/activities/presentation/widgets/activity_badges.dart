@@ -8,34 +8,41 @@ class ActivityCategoryBadge extends StatelessWidget {
 
   final String category;
 
-  static const _backgrounds = {
-    'musica': Color(0xFFFFE8E2),
-    'exposicions': Color(0xFFE3F2E5),
-    'teatre': Color(0xFFECE8FF),
-  };
-
-  static const _foregrounds = {
-    'musica': Color(0xFFA83220),
-    'exposicions': Color(0xFF225B36),
-    'teatre': Color(0xFF4934A3),
-  };
-
   /// Colors de la categoria, perquè altres controls (com el selector del
-  /// formulari de creació) facin servir els mateixos que la insígnia.
+  /// formulari de creació) facin servir els mateixos que la insígnia. Els
+  /// dona AppTheme, amb una versió per al mode fosc.
   static ({Color background, Color foreground}) colorsFor(
     String category,
-    ColorScheme colors,
+    ThemeData theme,
   ) {
-    final key = canonicalActivityCategoryKey(category);
-    return (
-      background: _backgrounds[key] ?? colors.primaryContainer,
-      foreground: _foregrounds[key] ?? colors.onPrimaryContainer,
+    final colors = theme.colorScheme;
+    final fallback = (
+      background: colors.primaryContainer,
+      foreground: colors.onPrimaryContainer,
     );
+    // A theme without the extension (e.g. a plain ThemeData) still works.
+    final badges = theme.extension<ActivityBadgeTheme>();
+    if (badges == null) return fallback;
+    return switch (canonicalActivityCategoryKey(category)) {
+      'musica' => (
+        background: badges.musicBackground,
+        foreground: badges.musicForeground,
+      ),
+      'exposicions' => (
+        background: badges.exhibitionBackground,
+        foreground: badges.exhibitionForeground,
+      ),
+      'teatre' => (
+        background: badges.theatreBackground,
+        foreground: badges.theatreForeground,
+      ),
+      _ => fallback,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
-    final categoryColors = colorsFor(category, Theme.of(context).colorScheme);
+    final categoryColors = colorsFor(category, Theme.of(context));
     final label = localizeActivityCategory(
       category,
       languageCode: context.l10n.localeName,
@@ -103,15 +110,35 @@ class ActivityCategoriesSummary extends StatelessWidget {
   }
 }
 
+/// A star and a label distinguish external events without relying on color.
+class ExternalActivityBadge extends StatelessWidget {
+  const ExternalActivityBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return _ActivityBadge(
+      label: context.l10n.actExternalBadge,
+      background: colors.secondaryContainer,
+      foreground: colors.onSecondaryContainer,
+      icon: Icons.auto_awesome_outlined,
+    );
+  }
+}
+
 class FriendshipBadge extends StatelessWidget {
   const FriendshipBadge({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final badges = theme.extension<ActivityBadgeTheme>();
     return _ActivityBadge(
       label: context.l10n.actFriendBadge,
-      background: Color(0xFFFFF1CC),
-      foreground: Color(0xFF785400),
+      background:
+          badges?.friendBackground ?? theme.colorScheme.tertiaryContainer,
+      foreground:
+          badges?.friendForeground ?? theme.colorScheme.onTertiaryContainer,
       icon: Icons.people_outline,
     );
   }
@@ -160,3 +187,70 @@ class _ActivityBadge extends StatelessWidget {
   }
 }
 //Empaqueta diseños para que sean llamdos desde activity_card.dart y se pueda mostrar el badge de amistad o el badge de categoria de actividad.
+
+/// Colors of the category and friendship badges; supplied by AppTheme so the
+/// dark mode gets its own (light pastel badges glare on a dark card).
+class ActivityBadgeTheme extends ThemeExtension<ActivityBadgeTheme> {
+  const ActivityBadgeTheme({
+    required this.musicBackground,
+    required this.musicForeground,
+    required this.exhibitionBackground,
+    required this.exhibitionForeground,
+    required this.theatreBackground,
+    required this.theatreForeground,
+    required this.friendBackground,
+    required this.friendForeground,
+  });
+
+  final Color musicBackground;
+  final Color musicForeground;
+  final Color exhibitionBackground;
+  final Color exhibitionForeground;
+  final Color theatreBackground;
+  final Color theatreForeground;
+  final Color friendBackground;
+  final Color friendForeground;
+
+  @override
+  ActivityBadgeTheme copyWith({
+    Color? musicBackground,
+    Color? musicForeground,
+    Color? exhibitionBackground,
+    Color? exhibitionForeground,
+    Color? theatreBackground,
+    Color? theatreForeground,
+    Color? friendBackground,
+    Color? friendForeground,
+  }) => ActivityBadgeTheme(
+    musicBackground: musicBackground ?? this.musicBackground,
+    musicForeground: musicForeground ?? this.musicForeground,
+    exhibitionBackground: exhibitionBackground ?? this.exhibitionBackground,
+    exhibitionForeground: exhibitionForeground ?? this.exhibitionForeground,
+    theatreBackground: theatreBackground ?? this.theatreBackground,
+    theatreForeground: theatreForeground ?? this.theatreForeground,
+    friendBackground: friendBackground ?? this.friendBackground,
+    friendForeground: friendForeground ?? this.friendForeground,
+  );
+
+  @override
+  ActivityBadgeTheme lerp(ActivityBadgeTheme? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return ActivityBadgeTheme(
+      musicBackground: mix(musicBackground, other.musicBackground),
+      musicForeground: mix(musicForeground, other.musicForeground),
+      exhibitionBackground: mix(
+        exhibitionBackground,
+        other.exhibitionBackground,
+      ),
+      exhibitionForeground: mix(
+        exhibitionForeground,
+        other.exhibitionForeground,
+      ),
+      theatreBackground: mix(theatreBackground, other.theatreBackground),
+      theatreForeground: mix(theatreForeground, other.theatreForeground),
+      friendBackground: mix(friendBackground, other.friendBackground),
+      friendForeground: mix(friendForeground, other.friendForeground),
+    );
+  }
+}

@@ -1688,8 +1688,8 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count activitats no tenen ubicació i només surten a la llista.',
-      one: '1 activitat no té ubicació i només surt a la llista.',
+      other: '$count activitats no tenen ubicació i no surten al mapa.',
+      one: '1 activitat no té ubicació i no surt al mapa.',
     );
     return '$_temp0';
   }
@@ -2614,13 +2614,19 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String profileRewardCurrent(String frame) {
-    return 'Recompensa del teu nivell: $frame';
+  String get profileCulturalPath => 'El teu camí cultural';
+
+  @override
+  String get profileYouAreHere => 'Ets aquí';
+
+  @override
+  String profileLevelNumbered(String number, String name) {
+    return 'Nivell $number · $name';
   }
 
   @override
-  String profileRewardNext(String level, String frame) {
-    return 'En ser $level: $frame';
+  String profileRewardShort(String frame) {
+    return 'Recompensa: $frame';
   }
 
   @override
@@ -2642,6 +2648,370 @@ class AppLocalizationsCa extends AppLocalizations {
   String dateWeekdayNoYear(String weekday, int day, String monthOf) {
     return '$weekday $day $monthOf';
   }
+
+  @override
+  String get adminTitle => 'AProp! · Administració';
+
+  @override
+  String get adminLoginBody => 'Entra amb el teu compte de moderador.';
+
+  @override
+  String get adminRestrictedNote =>
+      'Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.';
+
+  @override
+  String get adminCheckingTitle => 'Comprovant l’accés';
+
+  @override
+  String get adminCheckingBody =>
+      'Estem comprovant els permisos amb el servidor.';
+
+  @override
+  String get adminForbiddenTitle => '403 · Accés denegat';
+
+  @override
+  String get adminForbiddenBody =>
+      'Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.';
+
+  @override
+  String get adminAccessErrorTitle => 'No hem pogut verificar l’accés';
+
+  @override
+  String get adminSessionExpired =>
+      'La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.';
+
+  @override
+  String get adminServiceUnavailable =>
+      'El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.';
+
+  @override
+  String get adminInvalidResponse =>
+      'El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.';
+
+  @override
+  String get adminSetupErrorTitle => 'No s’ha pogut iniciar el panell';
+
+  @override
+  String get adminSetupErrorBody =>
+      'Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.';
+
+  @override
+  String get adminAlerts => 'Alertes';
+
+  @override
+  String get adminBacklog => 'Backlog';
+
+  @override
+  String get adminUsers => 'Usuaris';
+
+  @override
+  String get adminReports => 'Denúncies';
+
+  @override
+  String get adminSectionPending => 'Funcionalitat pendent';
+
+  @override
+  String get adminAlertsPending =>
+      'Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.';
+
+  @override
+  String get adminBacklogPending =>
+      'Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.';
+
+  @override
+  String get adminUsersPending =>
+      'Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.';
+
+  @override
+  String get adminReportsPending =>
+      'Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.';
+
+  @override
+  String get xpHistoryTitle => 'Historial d’experiència';
+
+  @override
+  String get xpHistoryLoading => 'Carregant l’historial d’experiència';
+
+  @override
+  String get xpHistoryEmpty => 'Encara no tens historial d’experiència';
+
+  @override
+  String get xpHistoryEmptyDetail =>
+      'Aquí veuràs els punts que guanyis amb les teves accions a AProp!.';
+
+  @override
+  String get xpHistoryLoadError =>
+      'No hem pogut carregar l’historial d’experiència.';
+
+  @override
+  String get xpHistoryMoreError => 'No hem pogut carregar més registres.';
+
+  @override
+  String get xpHistoryLoadMore => 'Carregar més registres';
+
+  @override
+  String get xpHistoryInterestTest => 'Test d’interessos completat';
+
+  @override
+  String get xpHistoryAttendance => 'Assistència confirmada';
+
+  @override
+  String get xpHistoryRating => 'Activitat valorada';
+
+  @override
+  String get xpHistoryEventCreation => 'Activitat publicada';
+
+  @override
+  String get xpHistoryOther => 'Altres accions';
+
+  @override
+  String xpHistoryPoints(int points) {
+    return '+$points XP';
+  }
+
+  @override
+  String get actExternalBadge => 'Extern';
+
+  @override
+  String get actSourceTalaia => 'Font: Talaia';
+
+  @override
+  String get actLegendExternal => 'Extern · Talaia';
+
+  @override
+  String get adminBacklogTitle => 'Revisió d’activitats no oficials';
+
+  @override
+  String get adminSearchHint => 'Títol, nom d’usuari o correu del creador';
+
+  @override
+  String get adminSearch => 'Cercar';
+
+  @override
+  String get adminReviewFilter => 'Estat de revisió';
+
+  @override
+  String get adminPending => 'Pendents';
+
+  @override
+  String get adminApproved => 'Revisades';
+
+  @override
+  String get adminWithdrawn => 'Retirades';
+
+  @override
+  String get adminAllStates => 'Tots els estats';
+
+  @override
+  String get adminAlertFilter => 'Alertes de contingut';
+
+  @override
+  String get adminAllAlerts => 'Amb i sense alertes';
+
+  @override
+  String get adminWithAlerts => 'Amb alertes';
+
+  @override
+  String get adminWithoutAlerts => 'Sense alertes';
+
+  @override
+  String get adminRefresh => 'Actualitzar';
+
+  @override
+  String get adminBacklogEmpty => 'No hi ha activitats amb aquests filtres.';
+
+  @override
+  String get adminScanContinue =>
+      'Encara no s’han trobat coincidències a les pàgines consultades. Pots continuar carregant.';
+
+  @override
+  String get adminLoadMore => 'Carregar més activitats';
+
+  @override
+  String adminBacklogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activitats pendents de revisió en total',
+      one: '1 activitat pendent de revisió en total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultats amb aquests filtres',
+      one: '1 resultat amb aquests filtres',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminViewEvent => 'Veure activitat';
+
+  @override
+  String get adminBackToBacklog => 'Tornar al backlog';
+
+  @override
+  String get adminReviewPending => 'Pendent de revisió';
+
+  @override
+  String get adminReviewApproved => 'Revisada';
+
+  @override
+  String get adminReviewWithdrawn => 'Retirada';
+
+  @override
+  String get adminStateActive => 'Activa';
+
+  @override
+  String get adminStateCancelled => 'Cancel·lada';
+
+  @override
+  String get adminStateWithdrawn => 'Retirada per moderació';
+
+  @override
+  String get adminTextAlert => 'Alerta de text';
+
+  @override
+  String get adminImageAlert => 'Alerta d’imatge';
+
+  @override
+  String get adminAlertsUnknown => 'Anàlisi d’alertes no disponible';
+
+  @override
+  String get adminNoAlerts => 'Sense alertes registrades';
+
+  @override
+  String adminReportsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count denúncies pendents',
+      one: '1 denúncia pendent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCreator => 'Creador/a';
+
+  @override
+  String get adminCreatedAt => 'Publicada';
+
+  @override
+  String get adminSchedule => 'Dates de l’activitat';
+
+  @override
+  String get adminDescription => 'Descripció';
+
+  @override
+  String get adminLocation => 'Ubicació';
+
+  @override
+  String get adminReportsTitle => 'Denúncies de l’activitat';
+
+  @override
+  String get adminNoReports => 'No s’han rebut denúncies d’aquesta activitat.';
+
+  @override
+  String get adminReportsStale =>
+      'Actualitza la fitxa per consultar les denúncies després del canvi.';
+
+  @override
+  String get adminReportPending => 'Pendent';
+
+  @override
+  String get adminReportAccepted => 'Acceptada';
+
+  @override
+  String get adminReportRejected => 'Rebutjada';
+
+  @override
+  String get adminExOfficio => 'Denúncia d’ofici';
+
+  @override
+  String get adminDeletedReporter => 'Compte eliminat';
+
+  @override
+  String get adminReviewedBy => 'Revisada per';
+
+  @override
+  String get adminOwnEvent =>
+      'No pots aprovar ni retirar una activitat creada per tu.';
+
+  @override
+  String get adminApprove => 'Aprovar';
+
+  @override
+  String get adminWithdraw => 'Retirar activitat';
+
+  @override
+  String get adminWithdrawalTitle => 'Retirar aquesta activitat?';
+
+  @override
+  String get adminWithdrawalBody =>
+      'L’activitat deixarà d’estar disponible. El servidor registrarà el motiu i avisarà les persones afectades.';
+
+  @override
+  String get adminReason => 'Motiu de la retirada';
+
+  @override
+  String get adminReasonInvalid =>
+      'Escriu un motiu d’entre 1 i 1000 caràcters.';
+
+  @override
+  String get adminApproveDone => 'Activitat aprovada.';
+
+  @override
+  String get adminWithdrawDone => 'Activitat retirada.';
+
+  @override
+  String get adminModerationNotFound => 'L’activitat ja no està disponible.';
+
+  @override
+  String get adminModerationConflict =>
+      'L’activitat ha canviat o ja s’ha retirat. Actualitza la fitxa abans de continuar.';
+
+  @override
+  String get adminModerationInvalid =>
+      'La petició no és vàlida per a aquesta activitat. Actualitza la fitxa i revisa les dades.';
+
+  @override
+  String get adminModerationNetwork =>
+      'No hem pogut confirmar la resposta del servidor. Actualitza abans de repetir una acció.';
+
+  @override
+  String get adminAlertsUnavailable =>
+      'El servidor encara no retorna les dades d’alertes necessàries per a aquest filtre.';
+
+  @override
+  String get adminModerationError =>
+      'No hem pogut completar l’operació. Torna-ho a provar.';
+
+  @override
+  String get adminImageUnavailable => 'Imatge no disponible';
+
+  @override
+  String get adminNoDescription => 'Sense descripció';
+
+  @override
+  String get adminNoLocation => 'Sense ubicació indicada';
+
+  @override
+  String get adminResolution => 'Resolució';
+
+  @override
+  String get adminAccountState => 'Estat del compte';
+
+  @override
+  String get adminAccountActive => 'Actiu';
+
+  @override
+  String get adminAccountDeactivated => 'Desactivat';
 
   @override
   String get activityWithdrawnBadge => 'Retirat';

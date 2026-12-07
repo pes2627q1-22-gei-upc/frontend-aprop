@@ -1,6 +1,6 @@
 import 'geo_point.dart';
 
-enum ActivitySource { culturalAgenda, community }
+enum ActivitySource { culturalAgenda, community, external }
 
 /// Authoritative state of a community activity, distinct from enrollment.
 enum ActivityState { active, cancelled, withdrawn }

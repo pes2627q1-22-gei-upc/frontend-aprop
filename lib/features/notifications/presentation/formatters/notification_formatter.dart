@@ -30,10 +30,12 @@ String notificationFilterLabel(NotificationCategory? category) =>
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
   final text = notice.text;
-  // TODO(DP-096): no withdrawal notification subtype exists yet.
-  // Use the authoritative activity state, never infer withdrawal from text
-  // or invent a backend notification subtype that does not exist (#323).
+  // TODO(DP-096): the backend uses Cancelacio for attendees and Administracio
+  // for the creator; the latter is omitted from /notificationtypes and maps
+  // to "other". Preserve its original reason without parsing free text or IDs.
+  // The authoritative activity state supplies the withdrawal badge (#323).
   if (notice.activity?.isWithdrawn == true) {
+    if (notice.type == NotificationType.other && text != null) return text;
     return l10n.notifMessageWithdrawnFor(notice.activity!.title);
   }
   return switch (notice.type) {
@@ -96,12 +98,19 @@ String notificationDate(DateTime date) => dateWithYear(date.toLocal());
 
 /// «26 de setembre de 2026 · 19.00 h». The hour follows the activity's
 /// schedule, as in its card and detail; never «00.00 h» when it is unknown.
-String notificationActivitySchedule(Activity activity) {
+/// A long activity that has already started says until when it lasts
+/// (#345), as in the cards.
+String notificationActivitySchedule(Activity activity, {DateTime? now}) {
   final date = activity.startsAt;
   if (date.year == 1 && date.month == 1 && date.day == 1) {
     return currentL10n.dateUnknown;
   }
-  final day = notificationDate(date);
-  final time = activityTimeLabel(activity, short: true);
+  final ongoing = ongoingActivityLabel(activity, now ?? DateTime.now());
+  final day = ongoing ?? notificationDate(date);
+  final time = activityTimeLabel(
+    activity,
+    short: true,
+    scheduleOnly: ongoing != null,
+  );
   return time == null ? day : currentL10n.scheduleJoin(day, time);
 }
