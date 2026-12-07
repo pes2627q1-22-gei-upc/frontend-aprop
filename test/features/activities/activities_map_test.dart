@@ -556,7 +556,7 @@ void main() {
     expect(find.text('Activitat de l’Agenda Cultural'), findsOneWidget);
     expect(find.text('Publicada per una amistat'), findsOneWidget);
     expect(
-      find.text('1 activitat no té ubicació i només surt a la llista.'),
+      find.text('1 activitat no té ubicació i no surt al mapa.'),
       findsOneWidget,
     );
   });
