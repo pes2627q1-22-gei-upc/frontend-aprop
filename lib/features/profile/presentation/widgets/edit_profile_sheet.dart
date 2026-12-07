@@ -92,7 +92,11 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       controller: _username,
                       enabled: !saving,
                       autocorrect: false,
-                      validator: ProfileViewModel.validateUsername,
+                      // Like the server, keep a legacy username that is unchanged.
+                      validator: (value) =>
+                          value?.trim() == widget.viewModel.profile!.username
+                          ? null
+                          : ProfileViewModel.validateUsername(value),
                       maxLength: UsernameValidator.maxLength,
                       onChanged: (_) => widget.viewModel.clearSaveError(),
                       decoration: InputDecoration(

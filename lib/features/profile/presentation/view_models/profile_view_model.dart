@@ -183,7 +183,9 @@ class ProfileViewModel extends ChangeNotifier {
         (capabilities.editIdentity && name != null
             ? validateName(name)
             : null) ??
-        (capabilities.editIdentity && username != null
+        (capabilities.editIdentity &&
+                username != null &&
+                username.trim() != _profile!.username
             ? validateUsername(username)
             : null);
     if (_saveError != null) {
