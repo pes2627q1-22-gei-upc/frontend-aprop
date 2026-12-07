@@ -1136,4 +1136,15 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Pendent de l’equip:** fusionar/desplegar #333, compte moderador designat per backend, origen de hosting, domini autoritzat de Firebase i CORS. Provar al navegador amb un moderador, un usuari normal, revocació de rol i sortida. El frontend no concedeix permisos ni modifica Supabase/Firebase Admin.
 - **Traçabilitat:** DP-093 i DP-094 ja estan integrades a `develop` amb #220 i #111. Es conserva la numeració de les decisions d'altres tasques sense reutilitzar-la.
 - **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
+
+### DP-099 · Mode fosc (#347): colors sense mockup
+- **Estat:** oberta · 2026-12-06 · issue #347 · només frontend.
+- **Context:** els mockups només són del mode clar. En fosc, els botons tonals i perfilats no semblaven clicables, les etiquetes de categoria eren les pastel del mode clar, els títols de «Plans fets» no es llegien i el mapa verd fosc amagava els marcadors (també verd fosc).
+- **Provisionalment:**
+  1. Etiquetes de categoria i d’amistat amb fons fosc i text clar del mateix to (`ActivityBadgeTheme`), amb contrast ≥ 4,5.
+  2. Botons perfilats amb vora menta de 1,5 i un fons menta molt suau; botons tonals d’un verd més clar que les targetes.
+  3. Mapa fosc en gris neutre (no verd) perquè els marcadors i els grups destaquin.
+  4. Vores i separadors més clars (`outline`).
+- **Codi:** `TODO(DP-099)` a `app_theme.dart`.
+- **Qui decideix:** usuari i equip (disseny).
 - **Resolució:**
