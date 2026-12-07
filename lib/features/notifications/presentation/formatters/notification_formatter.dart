@@ -97,9 +97,12 @@ String notificationActivitySchedule(Activity activity, {DateTime? now}) {
   if (date.year == 1 && date.month == 1 && date.day == 1) {
     return currentL10n.dateUnknown;
   }
-  final day =
-      ongoingActivityLabel(activity, now ?? DateTime.now()) ??
-      notificationDate(date);
-  final time = activityTimeLabel(activity, short: true);
+  final ongoing = ongoingActivityLabel(activity, now ?? DateTime.now());
+  final day = ongoing ?? notificationDate(date);
+  final time = activityTimeLabel(
+    activity,
+    short: true,
+    scheduleOnly: ongoing != null,
+  );
   return time == null ? day : currentL10n.scheduleJoin(day, time);
 }

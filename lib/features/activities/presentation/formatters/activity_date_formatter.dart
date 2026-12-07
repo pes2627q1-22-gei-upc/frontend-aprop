@@ -26,7 +26,13 @@ String formatActivitySchedule(DateTime date, {bool includeDate = false}) {
 /// l'inici (DP-029), així que mana el seu «Horari» («17.30 h», «A les 10 h»);
 /// si no en té, l'hora de l'inici, llevat que sigui mitjanit (l'hora que
 /// surt quan no se'n sap). Amb [short], només la primera línia i retallada.
-String? activityTimeLabel(Activity activity, {bool short = false}) {
+/// Amb [scheduleOnly], només l'«Horari»: al costat de «Fins al …», l'hora de
+/// l'inici semblaria la de tancament.
+String? activityTimeLabel(
+  Activity activity, {
+  bool short = false,
+  bool scheduleOnly = false,
+}) {
   // Talaia describes a maximum in UTC, not an opening hour. Compact cards
   // show the calendar date; the detail keeps its full wording and time zone.
   final schedule = activity.source == ActivitySource.external && short
@@ -39,6 +45,7 @@ String? activityTimeLabel(Activity activity, {bool short = false}) {
         ? line
         : '${line.substring(0, _shortScheduleLength - 1).trimRight()}…';
   }
+  if (scheduleOnly) return null;
   final start = activity.startsAt;
   if (start.hour == 0 && start.minute == 0) return null;
   return formatActivityTime(start);
@@ -71,7 +78,11 @@ String formatActivityWhen(
           : includeDayMonth
           ? weekdayDateWithoutYear(date)
           : weekdayName(date.weekday));
-  final time = activityTimeLabel(activity, short: !includeDate);
+  final time = activityTimeLabel(
+    activity,
+    short: !includeDate,
+    scheduleOnly: ongoing != null,
+  );
   return time == null ? day : currentL10n.scheduleJoin(day, time);
 }
 

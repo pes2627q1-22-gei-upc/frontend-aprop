@@ -51,6 +51,32 @@ void main() {
       );
     });
 
+    test('Sense horari, no s’hi afegeix l’hora d’inici: semblaria la de '
+        'tancament', () {
+      final workshop = _activity(
+        startsAt: DateTime(2026, 12, 1, 18),
+        endsAt: DateTime(2026, 12, 20),
+      );
+
+      expect(
+        formatActivityWhen(workshop, includeDayMonth: true, now: now),
+        'Fins al 20 de desembre',
+      );
+      expect(
+        notificationActivitySchedule(workshop, now: now),
+        'Fins al 20 de desembre',
+      );
+      // Before it starts, the start time is still shown.
+      expect(
+        formatActivityWhen(
+          workshop,
+          includeDayMonth: true,
+          now: DateTime(2026, 11, 30),
+        ),
+        contains('18.00 h'),
+      );
+    });
+
     test('Una de permanent ja començada diu que és permanent', () {
       final permanent = _activity(
         startsAt: DateTime(2020, 3, 1),
