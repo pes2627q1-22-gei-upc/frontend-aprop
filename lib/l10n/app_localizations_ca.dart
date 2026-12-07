@@ -2644,6 +2644,83 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get adminTitle => 'AProp! · Administració';
+
+  @override
+  String get adminLoginBody => 'Entra amb el teu compte de moderador.';
+
+  @override
+  String get adminRestrictedNote =>
+      'Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.';
+
+  @override
+  String get adminCheckingTitle => 'Comprovant l’accés';
+
+  @override
+  String get adminCheckingBody =>
+      'Estem comprovant els permisos amb el servidor.';
+
+  @override
+  String get adminForbiddenTitle => '403 · Accés denegat';
+
+  @override
+  String get adminForbiddenBody =>
+      'Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.';
+
+  @override
+  String get adminAccessErrorTitle => 'No hem pogut verificar l’accés';
+
+  @override
+  String get adminSessionExpired =>
+      'La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.';
+
+  @override
+  String get adminServiceUnavailable =>
+      'El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.';
+
+  @override
+  String get adminInvalidResponse =>
+      'El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.';
+
+  @override
+  String get adminSetupErrorTitle => 'No s’ha pogut iniciar el panell';
+
+  @override
+  String get adminSetupErrorBody =>
+      'Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.';
+
+  @override
+  String get adminAlerts => 'Alertes';
+
+  @override
+  String get adminBacklog => 'Backlog';
+
+  @override
+  String get adminUsers => 'Usuaris';
+
+  @override
+  String get adminReports => 'Denúncies';
+
+  @override
+  String get adminSectionPending => 'Funcionalitat pendent';
+
+  @override
+  String get adminAlertsPending =>
+      'Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.';
+
+  @override
+  String get adminBacklogPending =>
+      'Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.';
+
+  @override
+  String get adminUsersPending =>
+      'Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.';
+
+  @override
+  String get adminReportsPending =>
+      'Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.';
+
+  @override
   String get xpHistoryTitle => 'Historial d’experiència';
 
   @override

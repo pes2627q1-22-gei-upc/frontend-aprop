@@ -148,6 +148,16 @@ flutter test
 
 Treballa en una branca de funcionalitat i obre la PR cap a `develop`, amb revisió d’un altre membre. Utilitza el número real de Taiga; per a la llista, **#77**. Explica quines parts funcionen amb dades de demostració i quina integració continua pendent. La carpeta creada no implica que la funcionalitat estigui implementada.
 
+## Web d’administració (#334)
+
+Entrada independent `lib/main_admin.dart`, mateix repositori i Flutter Web/MVVM.
+Login Firebase + comprovació real amb `GET /admin/me`, 403, error/reintent i menú
+Alertes · Backlog · Usuaris · Denúncies. Les eines de moderació són tasques posteriors.
+`flutter run -d chrome -t lib/main_admin.dart --web-port 7357` obre el panell;
+`sh tool/build_admin_web.sh` compila a `build/admin/` sense publicar-lo.
+Requereix desplegar backend #333, CORS/domini Firebase i un compte amb rol assignat.
+[Arquitectura, contracte, comprovacions i pendents](docs/admin-web.md) · DP-097.
+
 ### Recomanacions rebudes — Taiga #130
 
 Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les categories es tradueixen

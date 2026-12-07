@@ -265,6 +265,9 @@ jobs:
 
       - run: flutter build web --no-pub
 
+      - name: Build Admin Web (#334)
+        run: sh tool/build_admin_web.sh --no-pub
+
   integration-android:
     name: Android Integration Smoke Test
     # En PR només si porta l'etiqueta `run-e2e`; sempre en push a develop/master o execució manual.

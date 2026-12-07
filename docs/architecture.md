@@ -2,6 +2,15 @@
 
 ## Objectiu i estat
 
+### Web d'administració (#334)
+
+`lib/main_admin.dart` és una segona entrada Flutter Web en aquest repositori. Compon
+`app/admin/` i la feature `admin/` amb models/contractes purs, adaptadors Firebase/HTTP,
+ViewModel de sessió i pantalles. Comparteix `core/`, tema i ARB amb l'app; el menú admin
+és independent de `MainShell`. No carrega l'onboarding ni el catàleg mòbil. L'accés
+només s'autoritza amb `GET /admin/me` i mai amb un rol desat al dispositiu. Cada canvi
+de compte invalida les respostes pendents. Vegeu [accés i desplegament](admin-web.md).
+
 Organitzem el projecte per funcionalitats i separem presentació, estat i dades amb un patró MVVM. Aquesta estructura orienta la implementació de la tasca #77 i les funcionalitats següents. Ja existeixen l’arrencada, el tema, el menú, l'accés amb comptes de demostració i la llista d'activitats amb dades de demostració i capçalera fixa.
 
 La qualitat depèn de respectar les responsabilitats i revisar els canvis, no del nombre de carpetes. No creem implementacions fictícies, dependències o capes que encara no necessitem.

@@ -2,7 +2,34 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #130 · Recomanacions a Avisos (història #18)
+## Tasca actual #334 · Base web admin / US #332
+
+- Branca `feature/admin-login-334`, independent de #323 i des de develop.
+- Flutter Web al mateix repositori, entrada `lib/main_admin.dart`, MVVM i composició
+  `app/admin/`; tema/ARB/transport compartits. [Guia](../admin-web.md).
+- Login Firebase (correu + Google), sense formulari de registre, verificació estricta amb
+  `GET /admin/me` i menú lateral/calaix Alertes · Backlog · Usuaris · Denúncies.
+- Contracte consultat de la branca backend `origin/feature/admin-access-333@0f7aad0`;
+  backend local develop net a `2b2ccfa`. Només fetch/lectura; no canvis de codi backend.
+- Cap fallback de demostració, rol local, compte creat ni acció administrativa simulada.
+  La UI dels quatre mòduls queda pendent de les tasques següents. DP-097 oberta.
+- #323 Flutter guardada en la seva branca; #174 es manté al stash, sense barrejar-les.
+- **Verificat:** 68 proves focals noves i suite completa de **1323 proves superades**;
+  format de 464 fitxers sense canvis, anàlisi neta i APK debug correcta.
+- Compilacions web de l’app i del panell correctes; host admin sense Maps/manifest,
+  provat amb `--base-href=/admin/`. CI ampliada per compilar també `main_admin.dart`.
+- Revisió tècnica independent aprovada després de cobrir les carreres de suspensió
+  i sortida. Secció triada conservada només per al mateix moderador verificat.
+- Captures de login, escriptori, fosc i 403 revisades a
+  `PES/output/frontend/task-334-admin-{login,desktop,dark,forbidden}.png` (fixtures).
+- Pendent prova real conjunta amb #333 desplegada, domini/CORS i compte moderador.
+  PR #107 aprovada; combinació amb `origin/develop@e61d764` preparada, pendent de commit, push i nova CI.
+- Verificació del merge (2026-12-07): **1398 proves superades**, format de 483 fitxers sense canvis,
+  anàlisi neta, ARB ca/es/en i generats sincronitzats, APK debug i compilacions web mòbil/admin correctes.
+  Es conserven totes les traduccions de les dues branques i les decisions DP-093, DP-094 i DP-097.
+  Revisió tècnica independent sense bloquejants; cap canvi al backend ni publicació de la resolució.
+
+## Registre de la tasca #130 · Recomanacions a Avisos (història #18)
 
 - Branca `feature/recommendation-notifications-130` creada des d'`origin/develop@c5337a4`.
   Actualitzada amb `origin/develop@ceab63a`, que ja incorpora #220 i #111 (PR #104 i #105).
@@ -16,21 +43,22 @@
   Captures de fixtures renderitzades amb Flutter i revisades a
   `PES/output/frontend/task-130-recommendations-{ca-light,en-dark}.png`.
 - Commit funcional `ed4b274`, PR #106 aprovada i amb les comprovacions anteriors correctes.
-  Resolució del conflicte amb `develop` pendent de commit, push i nova CI; recepció real pendent.
+  Integrada a `develop` amb PR #106, després de resoldre el conflicte i passar la CI; recepció real pendent.
 - Verificació de la combinació amb `ceab63a` (2026-12-07): **1330 proves superades**, format
   de 462 fitxers sense canvis, anàlisi sense incidències, traduccions regenerades sense diferències,
   `git diff --cached --check` i APK debug correctes. Revisió tècnica independent sense bloquejants.
 
 ## Sprint
 
-- Només frontend. Tasca activa #130 (història #18): recomanacions rebudes a Avisos, fitxa i proves.
-- #111 (Talaia, història #100) i #220 (historial d'XP, història #68) ja estan integrades a `develop`.
+- Frontend mòbil + web admin. Tasca activa #334 (US #332): base i accés restringit del panell.
+- #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | PR #106 aprovada; actualització amb `develop` preparada, pendent de publicar i tornar a passar la CI |
+| #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | PR #107 aprovada; conflictes amb `develop` resolts, pendent de publicar i nova CI |
+| #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
 | #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |
 | #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | Integrada a `develop` amb PR #104; 1289 proves (34 noves), anàlisi, format i APK correctes; DP-093 |
 | #321 | [Mejora] Pujar la foto de portada en crear o editar una activitat: «Puja una foto» obre la galeria i la portada (foto o plantilla) es puja amb `POST /events/{id}/image`; si falla, l’activitat es desa igualment i es diu. DP-019 actualitzada | `feature/fix-foto-portada` | Implementada amb proves; PR cap a `develop` pendent; falta provar-la amb el backend real (S3) |
