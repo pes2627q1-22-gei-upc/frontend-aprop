@@ -650,6 +650,14 @@
   "notifFilterReminders": "Recordatoris",
   "notifFilterRecommendations": "Recomanacions",
   "notifMessageReminder": "Tens un recordatori cultural.",
+  "notifMessageReminderFor": "“{title}” comença aviat.",
+  "@notifMessageReminderFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notifMessageRecommendation": "Tens una recomanació cultural.",
   "notifMessageRecommendationFor": "“{title}” et pot interessar.",
   "@notifMessageRecommendationFor": {
@@ -739,6 +747,33 @@
   "@notifMessageFriendAccepted": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendRejected": "{name} ha rebutjat la teva sol·licitud d’amistat.",
+  "@notifMessageFriendRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendRemoved": "{name} ha eliminat l’amistat amb tu.",
+  "@notifMessageFriendRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendUnenrolled": "{name} s’ha desapuntat de “{title}”.",
+  "@notifMessageFriendUnenrolled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
         "type": "String"
       }
     }

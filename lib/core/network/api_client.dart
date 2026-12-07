@@ -66,12 +66,13 @@ class ApiClient {
   final http.Client _client;
   final Duration timeout;
 
-  /// Current UI language; sent as `lang` on the `events` and
-  /// `preferences/test` endpoints so the backend can return translated texts.
+  /// Current UI language; sent as `lang` on the `events`,
+  /// `preferences/test` and `notifications` endpoints so the backend can
+  /// return translated texts.
   final String Function()? language;
 
   static final _translatedPaths = RegExp(
-    r'^(events(/|$)|users/[^/]+/(events|created-events)$|preferences/test$)',
+    r'^(events(/|$)|users/[^/]+/(events|created-events)$|preferences/test$|notifications(/|$))',
   );
 
   /// Construeix la URI completa a partir d'un camí relatiu i paràmetres opcionals.
