@@ -15,8 +15,14 @@ class ActivityCategoryBadge extends StatelessWidget {
     String category,
     ThemeData theme,
   ) {
-    final badges = theme.extension<ActivityBadgeTheme>()!;
     final colors = theme.colorScheme;
+    final fallback = (
+      background: colors.primaryContainer,
+      foreground: colors.onPrimaryContainer,
+    );
+    // A theme without the extension (e.g. a plain ThemeData) still works.
+    final badges = theme.extension<ActivityBadgeTheme>();
+    if (badges == null) return fallback;
     return switch (canonicalActivityCategoryKey(category)) {
       'musica' => (
         background: badges.musicBackground,
@@ -30,10 +36,7 @@ class ActivityCategoryBadge extends StatelessWidget {
         background: badges.theatreBackground,
         foreground: badges.theatreForeground,
       ),
-      _ => (
-        background: colors.primaryContainer,
-        foreground: colors.onPrimaryContainer,
-      ),
+      _ => fallback,
     };
   }
 
@@ -128,11 +131,14 @@ class FriendshipBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badges = Theme.of(context).extension<ActivityBadgeTheme>()!;
+    final theme = Theme.of(context);
+    final badges = theme.extension<ActivityBadgeTheme>();
     return _ActivityBadge(
       label: context.l10n.actFriendBadge,
-      background: badges.friendBackground,
-      foreground: badges.friendForeground,
+      background:
+          badges?.friendBackground ?? theme.colorScheme.tertiaryContainer,
+      foreground:
+          badges?.friendForeground ?? theme.colorScheme.onTertiaryContainer,
       icon: Icons.people_outline,
     );
   }
