@@ -67,7 +67,7 @@ void main() {
         const ProfileProgress(
           level: ProfileLevel.adventurer,
           experience: 340,
-          currentLevelExperience: 340,
+          currentLevelExperience: 300,
           nextLevelTarget: 500,
           unlockedLevels: reached,
         ),
@@ -135,7 +135,7 @@ void main() {
         find.text(l10n.profileLevelNumbered('III', l10n.levelAdventurer)),
         findsOneWidget,
       );
-      expect(find.text(l10n.profileYouAreHere), findsOneWidget);
+      expect(find.text(l10n.profileYouAreHere.toUpperCase()), findsOneWidget);
       expect(
         find.text(
           l10n.xpRemainingForLevel(
@@ -153,6 +153,86 @@ void main() {
       semantics.dispose();
     },
   );
+
+  group('The gold stretch fills the progress within the current level', () {
+    test('from the floor of the level, not from 0 XP', () {
+      // Explorer from 100 XP to 300: with 150 XP, a quarter of the way.
+      const progress = ProfileProgress(
+        level: ProfileLevel.explorer,
+        experience: 150,
+        currentLevelExperience: 100,
+        nextLevelTarget: 300,
+      );
+      expect(progress.levelFraction, .25);
+    });
+
+    test('empty right after levelling up', () {
+      const progress = ProfileProgress(
+        level: ProfileLevel.adventurer,
+        experience: 300,
+        currentLevelExperience: 300,
+        nextLevelTarget: 500,
+      );
+      expect(progress.levelFraction, 0);
+    });
+
+    test(
+      'without a floor it counts from 0, and without a target it is empty',
+      () {
+        expect(
+          const ProfileProgress(
+            level: ProfileLevel.explorer,
+            experience: 150,
+            nextLevelTarget: 300,
+          ).levelFraction,
+          .5,
+        );
+        expect(
+          const ProfileProgress(
+            level: ProfileLevel.explorer,
+            experience: 150,
+          ).levelFraction,
+          0,
+        );
+      },
+    );
+
+    test('full at the maximum level', () {
+      expect(
+        const ProfileProgress(
+          level: ProfileLevel.ambassador,
+          experience: 1200,
+          currentLevelExperience: 1000,
+        ).levelFraction,
+        1,
+      );
+    });
+  });
+
+  testWidgets('The current level card is read as one announcement', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpProgress(
+      tester,
+      const ProfileProgress(
+        level: ProfileLevel.explorer,
+        experience: 150,
+        currentLevelExperience: 100,
+        nextLevelTarget: 300,
+        unlockedLevels: {ProfileLevel.curious, ProfileLevel.explorer},
+      ),
+    );
+    final node = tester.getSemantics(
+      find.text(l10n.profileYouAreHere.toUpperCase()),
+    );
+    expect(node.label, contains(l10n.profileYouAreHere));
+    expect(
+      node.label,
+      contains(l10n.profileLevelNumbered('II', l10n.levelExplorer)),
+    );
+    semantics.dispose();
+  });
 
   testWidgets('An explicitly locked lower level stays locked', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -288,7 +368,7 @@ void main() {
       scale: 2,
     );
     expect(tester.takeException(), isNull);
-    expect(find.text(l10n.profileYouAreHere), findsOneWidget);
+    expect(find.text(l10n.profileYouAreHere.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('Without a level, only the XP total is shown', (tester) async {

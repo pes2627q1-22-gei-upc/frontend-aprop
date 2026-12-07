@@ -816,7 +816,7 @@
   "frameGold": "Marco dorado",
   "badgeLockedAt": "Se consigue al ser {level}",
   "profileCulturalPath": "Tu camino cultural",
-  "profileYouAreHere": "ESTÁS AQUÍ",
+  "profileYouAreHere": "Estás aquí",
   "profileLevelNumbered": "Nivel {number} · {name}",
   "profileRewardShort": "Recompensa: {frame}",
   "profileBadgeSaveError": "No se ha podido cambiar el distintivo. Vuelve a intentarlo.",

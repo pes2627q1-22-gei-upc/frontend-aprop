@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
-import 'profile_header.dart';
 import 'profile_level_arch.dart';
 import 'profile_palette.dart';
 import '../../../../core/l10n/locale_controller.dart';
@@ -124,7 +123,7 @@ class _LevelPath extends StatelessWidget {
                           progress.isLevelReached(level),
                       ],
                       current: current.index,
-                      fraction: progress.fraction,
+                      fraction: progress.levelFraction,
                       solid: Theme.of(context).colorScheme.primary,
                       progress: Theme.of(context)
                           .extension<ProfilePalette>()!
@@ -153,6 +152,7 @@ class _LevelPath extends StatelessWidget {
                             ? _currentArchWidth
                             : _archWidth,
                         archArea: _archArea,
+                        currentArchWidth: _currentArchWidth,
                       ),
                     ),
                 ],
@@ -177,11 +177,13 @@ class _LevelStep extends StatelessWidget {
     required this.state,
     required this.archWidth,
     required this.archArea,
+    required this.currentArchWidth,
   });
   final ProfileLevel level;
   final ProfileLevelArchState state;
   final double archWidth;
   final double archArea;
+  final double currentArchWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +221,9 @@ class _LevelStep extends StatelessWidget {
                   // The arch is centred; its corner badge hangs to the right.
                   padding: EdgeInsets.only(
                     left: math.max(14, archWidth * .38) / 2,
-                    top: isCurrent ? 0 : (52 - archWidth) * 1.25 / 2,
+                    top: isCurrent
+                        ? 0
+                        : (currentArchWidth - archWidth) * 1.25 / 2,
                   ),
                   child: ProfileLevelArch(
                     level: level,
@@ -348,94 +352,100 @@ class _CurrentLevelCard extends StatelessWidget {
         ? null
         : progress.remainingExperience;
     final levelColor = profileFrameColor(context, level);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.goldSoft,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: levelColor,
-                borderRadius: BorderRadius.circular(12),
+    // One announcement for the whole card.
+    return MergeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: palette.goldSoft,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: levelColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  profileLevelIcon(level),
+                  color: profileInkOn(levelColor, theme.colorScheme),
+                ),
               ),
-              child: Icon(
-                profileLevelIcon(level),
-                color: profileInkOn(levelColor, theme.colorScheme),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 2,
-                    children: [
-                      Text(
-                        context.l10n.profileLevelNumbered(
-                          profileLevelNumeral(level),
-                          level.label,
-                        ),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.profileYouAreHere,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: palette.goldInk,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: .8,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isMaxLevel
-                        ? context.l10n.xpMaxLevel
-                        : remaining == null
-                        ? context.l10n.xpStart
-                        : context.l10n.xpRemainingForLevel(
-                            remaining,
-                            next!.fullLabel,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          context.l10n.profileLevelNumbered(
+                            profileLevelNumeral(level),
+                            level.label,
                           ),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.military_tech_outlined,
-                        size: 16,
-                        color: palette.goldInk,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          context.l10n.profileRewardShort(level.frameLabel),
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          // Stored in sentence case so screen readers do not
+                          // spell it out; shown in capitals as in the design.
+                          context.l10n.profileYouAreHere.toUpperCase(),
+                          semanticsLabel: context.l10n.profileYouAreHere,
+                          style: theme.textTheme.labelSmall?.copyWith(
                             color: palette.goldInk,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: .8,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isMaxLevel
+                          ? context.l10n.xpMaxLevel
+                          : remaining == null
+                          ? context.l10n.xpStart
+                          : context.l10n.xpRemainingForLevel(
+                              remaining,
+                              next!.fullLabel,
+                            ),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.military_tech_outlined,
+                          size: 16,
+                          color: palette.goldInk,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            context.l10n.profileRewardShort(level.frameLabel),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: palette.goldInk,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

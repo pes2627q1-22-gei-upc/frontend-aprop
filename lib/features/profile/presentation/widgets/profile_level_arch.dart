@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../models/user_profile.dart';
-import 'profile_header.dart';
 import 'profile_palette.dart';
 
 enum ProfileLevelArchState { reached, current, locked }
@@ -214,4 +213,26 @@ class _ArchPainter extends CustomPainter {
       old.edgeWidth != edgeWidth ||
       old.dotted != dotted ||
       old.inner != inner;
+}
+
+/// Icon of each level badge, shared by the header, the progress and «Decora».
+IconData profileLevelIcon(ProfileLevel level) => switch (level) {
+  ProfileLevel.curious => Icons.visibility_outlined,
+  ProfileLevel.explorer => Icons.explore_outlined,
+  ProfileLevel.adventurer => Icons.hiking,
+  ProfileLevel.discoverer => Icons.travel_explore,
+  ProfileLevel.ambassador => Icons.workspace_premium_outlined,
+};
+
+/// Colour of the photo frame each level unlocks (#67), from the theme.
+Color profileFrameColor(BuildContext context, ProfileLevel level) {
+  final theme = Theme.of(context);
+  final palette = theme.extension<ProfilePalette>()!;
+  return switch (level) {
+    ProfileLevel.curious => theme.colorScheme.primary,
+    ProfileLevel.explorer => theme.colorScheme.secondary,
+    ProfileLevel.adventurer => palette.frameBlue,
+    ProfileLevel.discoverer => palette.framePurple,
+    ProfileLevel.ambassador => palette.gold,
+  };
 }

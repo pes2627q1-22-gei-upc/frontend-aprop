@@ -2590,7 +2590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileCulturalPath => 'Your cultural path';
 
   @override
-  String get profileYouAreHere => 'YOU ARE HERE';
+  String get profileYouAreHere => 'You are here';
 
   @override
   String profileLevelNumbered(String number, String name) {

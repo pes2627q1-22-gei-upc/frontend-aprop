@@ -2629,7 +2629,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileCulturalPath => 'Tu camino cultural';
 
   @override
-  String get profileYouAreHere => 'ESTÁS AQUÍ';
+  String get profileYouAreHere => 'Estás aquí';
 
   @override
   String profileLevelNumbered(String number, String name) {

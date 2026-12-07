@@ -1513,7 +1513,7 @@
     }
   },
   "profileCulturalPath": "El teu camí cultural",
-  "profileYouAreHere": "ETS AQUÍ",
+  "profileYouAreHere": "Ets aquí",
   "profileLevelNumbered": "Nivell {number} · {name}",
   "@profileLevelNumbered": {
     "placeholders": {

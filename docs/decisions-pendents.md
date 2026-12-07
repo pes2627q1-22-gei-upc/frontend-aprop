@@ -1127,7 +1127,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Context:** la secció de nivells del perfil (#214/#218) era una fila de cercles, la barra d’XP i dues línies de recompensa; no seguia el disseny B triat per l’usuari. Ara és la targeta «El teu camí cultural» del disseny: arcs de nivell units per una línia, l’actual amb vora daurada i etiqueta, els bloquejats puntejats amb cadenat, i la targeta «Nivell N · … — ETS AQUÍ» amb el que falta i la recompensa. La insígnia de la foto també és un arc petit.
 - **Provisionalment:**
   1. Cada arc té el color del marc que desbloqueja el nivell (DP-089). Al disseny, Curiós/a és terracota i Explorador/a verd; aquí s’ha prioritzat que el color sigui el mateix que el marc.
-  2. El disseny no té barra d’XP: el progrés és el tram daurat de la línia cap al nivell següent, i l’XP surt a la capçalera («0 / 100 XP») i a la targeta («100 XP per a Explorador/a»).
+  2. El disseny no té barra d’XP: el progrés és el tram daurat de la línia cap al nivell següent (l’XP guanyada des del llindar del nivell actual, `current-level-experience`, fins al del següent), i l’XP surt a la capçalera («0 / 100 XP») i a la targeta («100 XP per a Explorador/a»).
   3. La targeta mostra la recompensa del nivell actual; la del següent ja no surt en text (el color de l’arc bloquejat l’anticipa).
   4. El text «fes plans de 2 categories diferents» del disseny no s’inclou: no hi ha reptes (decisió de l’equip: només nivells d’XP).
   5. El títol del disseny fa servir una lletra amb serifa; l’app no en té cap i no se n’afegeix cap.

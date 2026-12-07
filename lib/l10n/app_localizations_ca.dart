@@ -2617,7 +2617,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get profileCulturalPath => 'El teu camí cultural';
 
   @override
-  String get profileYouAreHere => 'ETS AQUÍ';
+  String get profileYouAreHere => 'Ets aquí';
 
   @override
   String profileLevelNumbered(String number, String name) {

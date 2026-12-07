@@ -4316,7 +4316,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileYouAreHere.
   ///
   /// In ca, this message translates to:
-  /// **'ETS AQUÍ'**
+  /// **'Ets aquí'**
   String get profileYouAreHere;
 
   /// No description provided for @profileLevelNumbered.

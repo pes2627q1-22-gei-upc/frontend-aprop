@@ -816,7 +816,7 @@
   "frameGold": "Gold frame",
   "badgeLockedAt": "Unlocked as {level}",
   "profileCulturalPath": "Your cultural path",
-  "profileYouAreHere": "YOU ARE HERE",
+  "profileYouAreHere": "You are here",
   "profileLevelNumbered": "Level {number} · {name}",
   "profileRewardShort": "Reward: {frame}",
   "profileBadgeSaveError": "The badge couldn't be changed. Try again.",
