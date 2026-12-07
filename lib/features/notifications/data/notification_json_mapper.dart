@@ -97,6 +97,7 @@ Map<String, NotificationType> notificationTypesFromJson(Object? decoded) {
     // not six social subtypes with fixed integer codes.
     types[id] = switch (name) {
       'social' => NotificationType.socialUpdate,
+      'solicitudamistat' => NotificationType.friendRequest,
       'recomanacio' => NotificationType.recommendation,
       'recordatori' => NotificationType.reminder,
       // Created by the backend for each confirmed attendance not rated yet
