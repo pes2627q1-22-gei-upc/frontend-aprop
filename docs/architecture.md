@@ -55,6 +55,28 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 
 ## Flux de dades
 
+### Talaia — Taiga #111
+
+L'importador del backend exposa Talaia a través dels repositoris de catàleg, mapa i inscripcions.
+El mapper compartit identifica el namespace reservat `talaia:` abans de normalitzar categories i
+assigna `ActivitySource.external`. La UI només consulta aquest valor del model; no coneix tags
+JSON ni crea peticions externes. `ActivitySourceLabel` i `ActivityMarkerKind.external` mantenen la
+procedència entre pantalles, sense duplicar catàleg ni estat d'inscripció.
+Vegeu [contracte i proves](talaia-events.md) i DP-094.
+
+### Historial d'experiència — Taiga #220
+
+`XpHistoryRepository`, a `features/profile`, separa la lectura paginada de l'historial propi del
+perfil i del càlcul de nivell. `HttpXpHistoryRepository` reutilitza `ProfileApi` per fixar bearer
+i compte; `xp_history_json_mapper.dart` valida el protocol i converteix les accions públiques.
+`XpHistoryViewModel` conserva el snapshot i els estats de consulta/continuació; el refresc invalida
+les continuacions antigues. No es calcula l'XP total ni es modifiquen perfils, inscripcions o avisos.
+
+`main.dart` injecta HTTP a través d'`APropApp` i `AuthGate`; Demo té historial buit per defecte.
+`ProfileScreen` emet un callback, i `MainShell` obre `/profile/xp-history` al navegador de Perfil.
+`XpHistoryScreen` crea/allibera el ViewModel i el substitueix si canvien repositori o compte.
+Vegeu [Historial d'experiència](xp-history.md) i DP-093.
+
 ```text
 Pantalla i widgets
        │ mostren estat i envien accions

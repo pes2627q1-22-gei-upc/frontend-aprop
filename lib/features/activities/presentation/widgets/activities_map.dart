@@ -15,6 +15,7 @@ import 'activity_badges.dart';
 import 'activity_image.dart';
 import 'activity_information_row.dart';
 import 'activity_map_groups.dart';
+import 'activity_source_label.dart';
 import 'map_group_icon.dart';
 import 'user_location_marker.dart';
 
@@ -90,10 +91,13 @@ const _legendBottom = 40.0;
 /// Identificador del punt «ets aquí» i del seu cercle de precisió.
 const userLocationMarkerId = 'user-location';
 
-/// Tipus de marcador: oficial (Agenda Cultural), d'un usuari o d'una amistat.
-enum ActivityMarkerKind { official, community, friend }
+/// Marcadors de l'Agenda Cultural, usuaris, amistats i Talaia (Extern).
+enum ActivityMarkerKind { official, community, friend, external }
 
 ActivityMarkerKind activityMarkerKind(Activity activity) {
+  if (activity.source == ActivitySource.external) {
+    return ActivityMarkerKind.external;
+  }
   if (activity.source == ActivitySource.culturalAgenda) {
     return ActivityMarkerKind.official;
   }
@@ -103,6 +107,7 @@ ActivityMarkerKind activityMarkerKind(Activity activity) {
 }
 
 const activityMarkerAssets = {
+  ActivityMarkerKind.external: 'assets/icons/marker_external.png',
   ActivityMarkerKind.official: 'assets/icons/marker_official.png',
   ActivityMarkerKind.community: 'assets/icons/marker_community.png',
   ActivityMarkerKind.friend: 'assets/icons/marker_friend.png',
@@ -904,6 +909,7 @@ class _LegendSheet extends StatelessWidget {
               ),
             ),
             row(ActivityMarkerKind.official, context.l10n.actLegendOfficial),
+            row(ActivityMarkerKind.external, context.l10n.actLegendExternal),
             row(ActivityMarkerKind.community, context.l10n.actLegendCommunity),
             row(ActivityMarkerKind.friend, context.l10n.actLegendFriend),
             ListTile(
@@ -1065,12 +1071,7 @@ class _MapActivityCard extends StatelessWidget {
               ],
             ],
           )
-        : Text(
-            context.l10n.agendaSourceOfficial,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          );
+        : ActivitySourceLabel(activity: activity);
 
     return Card(
       margin: EdgeInsets.zero,

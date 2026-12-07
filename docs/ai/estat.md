@@ -4,8 +4,8 @@
 
 ## Tasca actual #130 · Recomanacions a Avisos (història #18)
 
-- Branca `feature/recommendation-notifications-130` des d'`origin/develop@c5337a4`.
-  Independent de #220 i #111 (PR #104 i #105 obertes); les seves branques es conserven.
+- Branca `feature/recommendation-notifications-130` creada des d'`origin/develop@c5337a4`.
+  Actualitzada amb `origin/develop@ceab63a`, que ja incorpora #220 i #111 (PR #104 i #105).
 - Reutilitza bústia, lectura, ViewModel i ruta de fitxa existents. Categories amb el formatador
   ca/es/en compartit; mateix disseny aprovat de targeta pulsable, sense botons d'inscripció.
 - 17 proves noves focalitzades superades: UI i transport HTTP amb inscripcions reals simulades.
@@ -15,16 +15,24 @@
 - Revisió tècnica independent sense bloquejants; observacions d'estat/documentació aplicades.
   Captures de fixtures renderitzades amb Flutter i revisades a
   `PES/output/frontend/task-130-recommendations-{ca-light,en-dark}.png`.
-- Sense commit, push ni PR de #130; CI, revisió humana i recepció real pendents.
+- Commit funcional `ed4b274`, PR #106 aprovada i amb les comprovacions anteriors correctes.
+  Resolució del conflicte amb `develop` pendent de commit, push i nova CI; recepció real pendent.
+- Verificació de la combinació amb `ceab63a` (2026-12-07): **1330 proves superades**, format
+  de 462 fitxers sense canvis, anàlisi sense incidències, traduccions regenerades sense diferències,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent sense bloquejants.
 
 ## Sprint
 
 - Només frontend. Tasca activa #130 (història #18): recomanacions rebudes a Avisos, fitxa i proves.
+- #111 (Talaia, història #100) i #220 (historial d'XP, història #68) ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | PR #106 aprovada; actualització amb `develop` preparada, pendent de publicar i tornar a passar la CI |
+| #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |
+| #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | Integrada a `develop` amb PR #104; 1289 proves (34 noves), anàlisi, format i APK correctes; DP-093 |
 | #321 | [Mejora] Pujar la foto de portada en crear o editar una activitat: «Puja una foto» obre la galeria i la portada (foto o plantilla) es puja amb `POST /events/{id}/image`; si falla, l’activitat es desa igualment i es diu. DP-019 actualitzada | `feature/fix-foto-portada` | Implementada amb proves; PR cap a `develop` pendent; falta provar-la amb el backend real (S3) |
 | #320 | [Bug] Activitats cancel·lades: l’app llegeix `state` del backend i les mostra «Cancel·lada» a la fitxa i l’Agenda després de tornar a obrir l’app; si el servidor rebutja la inscripció per cancel·lada, també. DP-069 resolta | `feature/fix-activitats-cancellades` | Implementada amb proves; PR cap a `develop` pendent |
 | #318 | [Mejora] Eliminar un amic des del seu perfil (comentari del professor): el botó «Amiga/Amic ⌄» obre «Eliminar amistat» amb la mateixa confirmació, sense el menú ⋮ | `feature/fix-eliminar-amic-perfil` | Implementada amb proves; PR cap a `develop` pendent |
@@ -72,7 +80,39 @@
 | #277 | [FE] Perfil d'un altre usuari amb GET /users/{id} i privacitat dels plans (CA3) + tests | `feature/perfil-altre-usuari` | Implementada (HTTP i Demo); DP-063 oberta; pendent revisió humana |
 | #117 | [FE] Acció i diàleg de confirmació a Configuració + tancament de sessió + tests (història #10) | `feature/eliminar-compte` | Integrada a develop amb PR #73; DP-075 oberta |
 
-## Base i abast actual (#132)
+## Registre de la implementació #111 (abans del merge de les PR #104 i #105)
+
+- Branca `feature/talaia-events-111` des de `7b5b7c1` (#220); `origin/develop@c5337a4`.
+  La PR #104 de #220 era oberta: confirmar-ne el merge abans de preparar la PR #111 cap a `develop`.
+- Backend net a `2b2ccfa`, només consultat. No s'han modificat backend ni importacions.
+- `ActivitySource.external`, detecció del namespace reservat, etiqueta i pin compartits;
+  ca/es/en i temes existents. No es confon el màxim UTC amb l'hora d'inici.
+- [Contracte, recorregut i proves](../talaia-events.md). DP-006 actualitzada parcialment i DP-094 oberta.
+- Verificació final: **1313 proves superades**, 24 noves; 53 focalitzades. Format de 459 fitxers
+  sense canvis, anàlisi sense incidències, `git diff --check` i APK debug correctes.
+- Revisió tècnica independent aprovada. Captures Flutter amb Roboto i icones revisades a
+  `PES/output/frontend/task-111-{list,agenda}-{light,dark}.png` (fixtures de targetes).
+- PR #104 encara oberta en la comprovació final: no obrir la de #111 cap a `develop` sense
+  confirmar primer la fusió de #220. Sense commit, push ni PR de #111.
+- Prova amb la importació real del servidor, CI i revisió humana pendents.
+
+## Registre de la implementació #220 (abans del merge de la PR #104)
+
+- Branca pròpia des d'`origin/develop@c5337a4`; backend `2b2ccfa` només consultat, sense modificar.
+- Contracte #219: GET `/users/me/xp-history`, pàgines des de 0, `items`, `total`, `page-num`,
+  `page-size`; cada registre té `action`, `points` i `earned-at`, sense ID o activitat.
+- Models purs i contracte a Perfil, mapper/HTTP amb bearer i compte fixats, Demo explícit.
+- ViewModel amb càrrega i continuació separades, reintent, refresc, invalidació i dispose.
+- Accés sota la barra d'XP, navegador de Perfil conservat, ca/es/en i tema clar/fosc.
+- Verificació final: **1289 proves superades**, 34 noves; 16 comprovacions d'interfície,
+  recorregut i render superades després de l'ajust d'amplada. Format de 454 fitxers sense canvis,
+  anàlisi sense incidències, `git diff --check` i APK debug correctes.
+- Revisió tècnica independent aprovada, inclòs l'ajust final de les targetes. Captures Flutter
+  amb Roboto i fixtures revisades a `PES/output/frontend/task-220-history-{light,dark,empty,error}.png`.
+- Backend net a `2b2ccfa`; sense migracions, escriptures al servidor, commit ni push. Prova real
+  amb compte/Android, CI i revisió humana pendents abans de fusionar.
+
+## Context anterior (#132)
 
 - Branca des de `origin/develop@dcecb75`; backend `4f98835` només consultat, sense canvis.
 - L’usuari aprova representar els quatre tipus reals: Recordatoris, Social, Recomanacions i Cancel·lacions.

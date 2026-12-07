@@ -96,7 +96,9 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Opcions:** —
 - **Provisionalment:** interfície + fake al backend quan es comenci la integració.
 - **Qui decideix:** altre equip + backend
-- **Resolució:**
+- **Resolució parcial (#111, 2026-12-05):** Talaia ja s'importa al backend. El frontend consumeix
+  el catàleg normal i reconeix les categories reservades `talaia:`; `is-official` també és cert per
+  a aquests esdeveniments. Vegeu [contracte i flux](talaia-events.md). Mobilicat no es modifica.
 
 ### DP-007 · Contrast de `AppTheme.muted` sobre `cream`
 - **Estat:** resolta · 2026-11-30 · Taiga #153
@@ -1090,3 +1092,37 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (backend: Lluc).
 
 - **Resolució:**
+
+### DP-093 · Historial d'experiència: accés des de Perfil i dia de concessió (#220)
+- **Estat:** oberta · 2026-12-05 · Taiga #220, història #68 · només frontend.
+- **Context:** hi ha mockup del Perfil (fig. 18), però no una pantalla pròpia d'historial. El contracte
+  #219 de `api-aprop@2b2ccfa` retorna accions, punts i `earned-at`, sense ID ni activitat. La data
+  prové de `xp_gains.date` (SQL DATE), serialitzada a mitjanit UTC.
+- **Disseny provisional:** accés «Historial d'experiència» sota la barra d'XP; pantalla dins del
+  navegador de Perfil amb retorn, barra inferior conservada, targetes informatives, reintent,
+  refresc i «Carregar més registres». Mateixos tema i textos ca/es/en de l'app.
+- **Dades:** es mostra el dia UTC desat, sense afegir hores ni canviar-lo segons el fus del mòbil.
+  Les quatre accions conegudes es tradueixen; `other` i valors futurs mostren «Altres accions».
+  No s'inventen noms d'activitats, navegació als esdeveniments, recompenses, totals d'XP o nivells.
+- **Paginació:** es manté l'ordre del servidor i no es deduplica per acció/dia/punts: hi pot haver
+  guanys legítims idèntics. Si canvia `total` entre pàgines, es torna a carregar la primera per no
+  combinar offsets de snapshots diferents. El backend continua sent l'única font de l'historial.
+- **Codi:** `TODO(DP-093)` a `xp_history_screen.dart`. Guia `docs/xp-history.md`.
+- **Qui decideix:** frontend/PO per a la ubicació i presentació. El contracte existent no canvia.
+- **Resolució:**
+
+### DP-094 · Distintiu i identificació de Talaia al catàleg (#111)
+
+- **Estat:** oberta
+- **Obert per:** 2026-12-05 · frontend (#111, història #100)
+- **Context:** [Esdeveniments externs de Talaia](talaia-events.md).
+- **Dubte:** la tasca demana mostrar «Extern» a mapa, llista i Agenda, sense un mockup específic.
+  L'API no té un discriminador de font; Talaia també retorna `is-official: true`.
+- **Evidència:** l'importador de `api-aprop@2b2ccfa` assigna `talaia:ambits/astronomic` i
+  `talaia:categories/<tipus>`. `setCategories` impedeix que les activitats comunitàries usin el prefix.
+- **Provisionalment:** `ActivitySource.external` es deriva del namespace cru, abans de traduir-lo.
+  Distintiu «Extern» amb estrella i «Font: Talaia», pin amb estrella i fila de llegenda; colors del
+  tema i ARB ca/es/en. No es dedueix l'origen del títol, del creador o de l'etiqueta «Astronomia».
+- **Qui decideix:** equip frontend (disseny) i backend (si introdueix un camp explícit de font).
+- **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
+- **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.

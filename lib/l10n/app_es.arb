@@ -821,5 +821,28 @@
   "profileBadgeLocked": "Todavía no has desbloqueado este distintivo.",
   "settingsRatingReminders": "Recordatorios para valorar",
   "settingsRatingRemindersHint": "Después de ir a una actividad, te recordamos que la valores",
-  "dateWeekdayNoYear": "{weekday} {day} {monthOf}"
+  "dateWeekdayNoYear": "{weekday} {day} {monthOf}",
+  "xpHistoryTitle": "Historial de experiencia",
+  "xpHistoryLoading": "Cargando el historial de experiencia",
+  "xpHistoryEmpty": "Todavía no tienes historial de experiencia",
+  "xpHistoryEmptyDetail": "Aquí verás los puntos que ganes con tus acciones en AProp!.",
+  "xpHistoryLoadError": "No hemos podido cargar el historial de experiencia.",
+  "xpHistoryMoreError": "No hemos podido cargar más registros.",
+  "xpHistoryLoadMore": "Cargar más registros",
+  "xpHistoryInterestTest": "Test de intereses completado",
+  "xpHistoryAttendance": "Asistencia confirmada",
+  "xpHistoryRating": "Actividad valorada",
+  "xpHistoryEventCreation": "Actividad publicada",
+  "xpHistoryOther": "Otras acciones",
+  "xpHistoryPoints": "+{points} XP",
+  "@xpHistoryPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "actExternalBadge": "Externo",
+  "actSourceTalaia": "Fuente: Talaia",
+  "actLegendExternal": "Externo · Talaia"
 }

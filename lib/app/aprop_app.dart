@@ -24,6 +24,7 @@ import '../features/profile/repositories/profile_repository.dart';
 import '../features/profile/repositories/profile_settings_repository.dart';
 import '../features/profile/repositories/public_profile_repository.dart';
 import '../features/profile/repositories/user_search_repository.dart';
+import '../features/profile/repositories/xp_history_repository.dart';
 import '../features/push/repositories/push_repository.dart';
 import '../features/ratings/repositories/rating_repository.dart';
 import '../l10n/app_localizations.dart';
@@ -48,6 +49,7 @@ class APropApp extends StatelessWidget {
     this.friendshipRepository,
     this.userSearchRepository,
     this.friendsRepository,
+    this.xpHistoryRepository,
     this.attendanceRepository,
     this.pushMessaging,
     this.pushDeviceRepository,
@@ -91,6 +93,7 @@ class APropApp extends StatelessWidget {
   final FriendshipRepository? friendshipRepository;
   final UserSearchRepository? userSearchRepository;
   final FriendsRepository? friendsRepository;
+  final XpHistoryRepository? xpHistoryRepository;
   final AttendanceRepository? attendanceRepository;
 
   /// Notificacions push (#265); només amb Firebase i backend.
@@ -122,6 +125,7 @@ class APropApp extends StatelessWidget {
         friendshipRepository,
         userSearchRepository,
         friendsRepository,
+        xpHistoryRepository,
         attendanceRepository,
         pushMessaging,
         pushDeviceRepository,
@@ -149,6 +153,7 @@ class APropApp extends StatelessWidget {
       friendshipRepository: friendshipRepository,
       userSearchRepository: userSearchRepository,
       friendsRepository: friendsRepository,
+      xpHistoryRepository: xpHistoryRepository,
       attendanceRepository: attendanceRepository,
       pushMessaging: pushMessaging,
       pushDeviceRepository: pushDeviceRepository,
