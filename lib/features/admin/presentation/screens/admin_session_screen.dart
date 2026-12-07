@@ -5,6 +5,7 @@ import '../../repositories/admin_access_repository.dart';
 import '../../models/admin_moderation_failure.dart';
 import '../../repositories/admin_auth_repository.dart';
 import '../../repositories/admin_events_repository.dart';
+import '../../repositories/admin_users_repository.dart';
 import '../view_models/admin_session_view_model.dart';
 import '../widgets/admin_failure_message.dart';
 import 'admin_login_screen.dart';
@@ -17,11 +18,13 @@ class AdminSessionScreen extends StatefulWidget {
     required this.authRepository,
     required this.accessRepository,
     this.eventsRepository,
+    this.usersRepository,
   });
 
   final AdminAuthRepository authRepository;
   final AdminAccessRepository accessRepository;
   final AdminEventsRepository? eventsRepository;
+  final AdminUsersRepository? usersRepository;
 
   @override
   State<AdminSessionScreen> createState() => _AdminSessionScreenState();
@@ -72,6 +75,7 @@ class _AdminSessionScreenState extends State<AdminSessionScreen>
           key: ValueKey((moderator!.id, sessionVersion)),
           moderator: moderator,
           eventsRepository: widget.eventsRepository,
+          usersRepository: widget.usersRepository,
           isSessionCurrent: () =>
               _vm.state == AdminSessionState.authorized &&
               _vm.sessionVersion == sessionVersion &&

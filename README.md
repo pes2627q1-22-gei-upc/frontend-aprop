@@ -167,6 +167,15 @@ contracte existent amb paginació local (DP-100). Requereix desplegar les depend
 de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
 [Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
 
+### Moderació d’usuaris — Taiga #340
+
+La secció Usuaris del panell admin permet cercar per usuari/nom/correu, filtrar per estat
+i denúncies pendents i carregar més resultats. La fitxa mostra dades del compte, esdeveniments
+i denúncies; desactivar requereix confirmació i motiu, i reactivar també demana confirmació.
+Es respecten R14 i la protecció d’altres moderadors, sense canvis anticipats ni POST automàtics
+en reintentar una lectura. Requereix desplegar backend #339/#175 i les seves dependències.
+[Contracte, límits i proves](docs/admin-users.md) · DP-101.
+
 ### Recomanacions rebudes — Taiga #130
 
 Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les categories es tradueixen

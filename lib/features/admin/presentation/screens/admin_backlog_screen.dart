@@ -17,12 +17,14 @@ class AdminBacklogScreen extends StatefulWidget {
     required this.moderatorId,
     required this.onAccessRejected,
     this.isActive = true,
+    this.refreshVersion = 0,
     this.isSessionCurrent,
   });
   final AdminEventsRepository repository;
   final String moderatorId;
   final ValueChanged<AdminModerationFailure> onAccessRejected;
   final bool isActive;
+  final int refreshVersion;
   final bool Function()? isSessionCurrent;
 
   @override
@@ -43,6 +45,20 @@ class _AdminBacklogScreenState extends State<AdminBacklogScreen> {
     );
     _vm.addListener(_checkAccess);
     _vm.refresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminBacklogScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.refreshVersion != oldWidget.refreshVersion) {
+      // Account moderation can withdraw/restore the creator's events. Discard
+      // a stale detail but preserve the list's filters and search controller.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _navigator.currentState?.popUntil((route) => route.isFirst);
+        _vm.refresh();
+      });
+    }
   }
 
   void _checkAccess() {

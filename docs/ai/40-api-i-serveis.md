@@ -5,6 +5,19 @@
 > (`api-aprop/internal/router/router.go`) i cal actualitzar aquest fitxer.
 > **Font:** `incepcio-2.pdf` §9.5 i §11, i l'estat de `api-aprop@develop`.
 
+## Contractes admin publicats en branques (desembre 2026)
+
+No s’han de confondre amb un desplegament real ja validat. La web Flutter admin reutilitza
+Firebase amb comprovació estricta `GET /admin/me`; el contracte i les dependències són a
+[Admin web](../admin-web.md) i [Backlog](../admin-backlog.md).
+
+Per a #340 / US #338 s’ha consultat `feature/user-moderation-339-175@2da1f24`:
+`GET /admin/users`, `GET /admin/users/{id}`, `POST /admin/users/{id}/deactivate`
+amb `reason`, i `POST /admin/users/{id}/reactivate`. Llista paginada amb `q`, `state`,
+`reported`, `pageNum`, `pageSize`; detall relacionat limitat a 50/50 sense cursors.
+`firebase-synced: false` no desfà el canvi confirmat a la BD. Contracte, DTO, permisos,
+errors i límits: [Moderació d’usuaris](../admin-users.md), DP-101.
+
 ## Endpoints existents (backend `develop`)
 
 | Mètode i ruta | Handler | Estat |

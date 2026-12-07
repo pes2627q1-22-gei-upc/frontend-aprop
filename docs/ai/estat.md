@@ -2,15 +2,37 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #337 · Backlog admin / US #335
+## Tasca actual #340 · Moderació d’usuaris admin / US #338
+
+- Branca `feature/admin-users-340` des de `origin/feature/admin-backlog-337@d85974f`;
+  depèn de #337 (PR #120 encara oberta), sense barrejar els canvis de #323 (PR #121).
+- Secció Usuaris amb cerca/filtres/paginació i fitxa amb compte, esdeveniments i denúncies.
+  Desactivar amb confirmació/motiu i reactivar amb confirmació; R14 i protecció de moderadors.
+- Contracte backend publicat `feature/user-moderation-339-175@2da1f24`, només lectura.
+  Cap dada demo al producte, compte real moderat, secret, paquet nou ni canvi de backend.
+- Transport admin compartit, resultat confirmat abans de canviar estat, avís de sincronització
+  Firebase pendent i relectura explícita després d’una operació amb resultat ambigu.
+- La sessió verificada delimita el contingut i les peticions; el Backlog es refresca després
+  de moderar un compte, sense conservar una fitxa d’esdeveniment antiga.
+- DP-101: el detall relacionat retorna com a màxim 50 esdeveniments/50 denúncies sense cursor;
+  s’indica el límit. [Contracte, arquitectura i comprovacions](../admin-users.md).
+- **Verificat:** **1524 proves superades** (53 noves), format de 518 fitxers sense canvis,
+  anàlisi neta, ARB ca/es/en coherents i originals conservats, APK debug i webs mòbil/admin correctes.
+- Revisió tècnica independent i de seguretat sense bloquejants. Corregida i provada la
+  reconciliació d’un POST ambigu: el GET confirmatori invalida Usuaris/Backlog sense repetir el POST.
+- Captures Flutter del llistat, fitxa, confirmació i estat desactivat revisades en clar/fosc a
+  `PES/output/frontend/task-340-*.png` (fixtures). Validació real pendent del desplegament.
+- Sense commit/push/PR de #340; backend i stashes preservats.
+
+## Registre de la tasca #337 · Backlog admin / US #335
 
 - Branca `feature/admin-backlog-337` creada des d'`origin/develop@e2b5c7e`;
   #334 integrada amb PR #107 i #130 amb PR #106. Commit `f0ceff0`, PR #120 oberta.
-  Combinació amb `origin/develop@dc56ff9` preparada, pendent de commit i push de la resolució.
+  Combinació amb `origin/develop@dc56ff9` publicada amb `d85974f`, sense conflictes.
 - Resolució del merge amb `dc56ff9`: es conserva DP-098 per al perfil i DP-099 per al tema;
   el backlog passa a DP-100 amb totes les referències actualitzades. Verificació: **1471 proves**,
   format de 502 fitxers sense canvis, anàlisi neta, ARB/generats coherents, APK debug i webs
-  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; sense commit/push del merge.
+  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; CI de PR #120 en verd en la darrera consulta.
 - Backlog paginat, cerca per títol/usuari/correu, filtres de revisió i alertes, fitxa amb
   autor, imatge, text, dates, ubicació i denúncies. Navegador intern que conserva la llista.
 - Aprovar i retirar contra el contracte publicat de backend; confirmació amb motiu per retirar,
@@ -76,14 +98,15 @@
 
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #337 (US #335): backlog i revisió d’activitats no oficials.
+- Frontend mòbil + web admin. Tasca activa #340 (US #338): moderació d’usuaris al panell admin.
 - #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), pendent de publicar la resolució |
+| #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | Implementada; 1524 proves, anàlisi, APK i webs correctes; DP-101; pendent commit/PR i validació real |
+| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), resolució publicada amb `d85974f` |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
 | #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |

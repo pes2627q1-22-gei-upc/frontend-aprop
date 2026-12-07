@@ -1684,5 +1684,64 @@
         "type": "int"
       }
     }
-  }
+  },
+  "adminSelfModeration": "No pots desactivar ni reactivar el teu propi compte.",
+  "adminProtectedModerator": "No es pot desactivar un altre moderador. Primer cal retirar-li el rol.",
+  "adminModerator": "Moderador/a",
+  "adminUserSearchHint": "Cerca per usuari, nom o correu",
+  "adminUsersReported": "Amb denúncies pendents",
+  "adminUsersEmpty": "No hi ha usuaris amb aquests filtres.",
+  "adminViewUser": "Veure usuari",
+  "adminBackToUsers": "Tornar a usuaris",
+  "adminRegisteredAt": "Data de registre",
+  "adminUserEventsCount": "Esdeveniments no oficials: {count}",
+  "@adminUserEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAcceptedReportsCount": "Denúncies d’usuari acceptades: {count}",
+  "@adminAcceptedReportsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDeactivation": "Desactivació del compte",
+  "adminDeactivate": "Desactivar compte",
+  "adminReactivate": "Reactivar compte",
+  "adminDeactivateBody": "Es desactivarà el compte i es retiraran els seus esdeveniments no oficials. El servidor registrarà el motiu i notificarà les persones afectades.",
+  "adminReactivateBody": "Es reactivarà el compte i es restauraran els esdeveniments que el servidor hagi retirat per aquesta desactivació. Vols continuar?",
+  "adminDeactivateDone": "Compte desactivat. Esdeveniments retirats: {count}.",
+  "@adminDeactivateDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminReactivateDone": "Compte reactivat. Esdeveniments restaurats: {count}.",
+  "@adminReactivateDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminFirebaseSyncPending": "El canvi s’ha desat, però no s’ha pogut sincronitzar l’accés amb Firebase. Cal que l’equip revisi aquesta sincronització.",
+  "adminUserRelatedStale": "El canvi s’ha confirmat. Actualitza la fitxa per tornar a consultar els esdeveniments i les denúncies.",
+  "adminUserEvents": "Esdeveniments no oficials de l’usuari",
+  "adminUserNoEvents": "Aquest usuari no té esdeveniments no oficials.",
+  "adminUserReports": "Denúncies de l’usuari i dels seus esdeveniments",
+  "adminReportAgainstEvent": "Denúncia d’esdeveniment",
+  "adminReportAgainstUser": "Denúncia d’usuari",
+  "adminUserRelatedLimit": "La fitxa mostra com a màxim 50 esdeveniments i 50 denúncies. Pot haver-hi més registres.",
+  "adminReporter": "Denunciant",
+  "adminUserNotFound": "Aquest usuari ja no està disponible.",
+  "adminUserConflict": "L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.",
+  "adminUserInvalid": "La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.",
+  "adminUserReason": "Motiu de la desactivació"
 }

@@ -4990,6 +4990,192 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Desactivat'**
   String get adminAccountDeactivated;
+
+  /// No description provided for @adminSelfModeration.
+  ///
+  /// In ca, this message translates to:
+  /// **'No pots desactivar ni reactivar el teu propi compte.'**
+  String get adminSelfModeration;
+
+  /// No description provided for @adminProtectedModerator.
+  ///
+  /// In ca, this message translates to:
+  /// **'No es pot desactivar un altre moderador. Primer cal retirar-li el rol.'**
+  String get adminProtectedModerator;
+
+  /// No description provided for @adminModerator.
+  ///
+  /// In ca, this message translates to:
+  /// **'Moderador/a'**
+  String get adminModerator;
+
+  /// No description provided for @adminUserSearchHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cerca per usuari, nom o correu'**
+  String get adminUserSearchHint;
+
+  /// No description provided for @adminUsersReported.
+  ///
+  /// In ca, this message translates to:
+  /// **'Amb denúncies pendents'**
+  String get adminUsersReported;
+
+  /// No description provided for @adminUsersEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha usuaris amb aquests filtres.'**
+  String get adminUsersEmpty;
+
+  /// No description provided for @adminViewUser.
+  ///
+  /// In ca, this message translates to:
+  /// **'Veure usuari'**
+  String get adminViewUser;
+
+  /// No description provided for @adminBackToUsers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a usuaris'**
+  String get adminBackToUsers;
+
+  /// No description provided for @adminRegisteredAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Data de registre'**
+  String get adminRegisteredAt;
+
+  /// No description provided for @adminUserEventsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esdeveniments no oficials: {count}'**
+  String adminUserEventsCount(int count);
+
+  /// No description provided for @adminAcceptedReportsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies d’usuari acceptades: {count}'**
+  String adminAcceptedReportsCount(int count);
+
+  /// No description provided for @adminDeactivation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivació del compte'**
+  String get adminDeactivation;
+
+  /// No description provided for @adminDeactivate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivar compte'**
+  String get adminDeactivate;
+
+  /// No description provided for @adminReactivate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Reactivar compte'**
+  String get adminReactivate;
+
+  /// No description provided for @adminDeactivateBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Es desactivarà el compte i es retiraran els seus esdeveniments no oficials. El servidor registrarà el motiu i notificarà les persones afectades.'**
+  String get adminDeactivateBody;
+
+  /// No description provided for @adminReactivateBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Es reactivarà el compte i es restauraran els esdeveniments que el servidor hagi retirat per aquesta desactivació. Vols continuar?'**
+  String get adminReactivateBody;
+
+  /// No description provided for @adminDeactivateDone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte desactivat. Esdeveniments retirats: {count}.'**
+  String adminDeactivateDone(int count);
+
+  /// No description provided for @adminReactivateDone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte reactivat. Esdeveniments restaurats: {count}.'**
+  String adminReactivateDone(int count);
+
+  /// No description provided for @adminFirebaseSyncPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'El canvi s’ha desat, però no s’ha pogut sincronitzar l’accés amb Firebase. Cal que l’equip revisi aquesta sincronització.'**
+  String get adminFirebaseSyncPending;
+
+  /// No description provided for @adminUserRelatedStale.
+  ///
+  /// In ca, this message translates to:
+  /// **'El canvi s’ha confirmat. Actualitza la fitxa per tornar a consultar els esdeveniments i les denúncies.'**
+  String get adminUserRelatedStale;
+
+  /// No description provided for @adminUserEvents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esdeveniments no oficials de l’usuari'**
+  String get adminUserEvents;
+
+  /// No description provided for @adminUserNoEvents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest usuari no té esdeveniments no oficials.'**
+  String get adminUserNoEvents;
+
+  /// No description provided for @adminUserReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies de l’usuari i dels seus esdeveniments'**
+  String get adminUserReports;
+
+  /// No description provided for @adminReportAgainstEvent.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia d’esdeveniment'**
+  String get adminReportAgainstEvent;
+
+  /// No description provided for @adminReportAgainstUser.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia d’usuari'**
+  String get adminReportAgainstUser;
+
+  /// No description provided for @adminUserRelatedLimit.
+  ///
+  /// In ca, this message translates to:
+  /// **'La fitxa mostra com a màxim 50 esdeveniments i 50 denúncies. Pot haver-hi més registres.'**
+  String get adminUserRelatedLimit;
+
+  /// No description provided for @adminReporter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denunciant'**
+  String get adminReporter;
+
+  /// No description provided for @adminUserNotFound.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest usuari ja no està disponible.'**
+  String get adminUserNotFound;
+
+  /// No description provided for @adminUserConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.'**
+  String get adminUserConflict;
+
+  /// No description provided for @adminUserInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.'**
+  String get adminUserInvalid;
+
+  /// No description provided for @adminUserReason.
+  ///
+  /// In ca, this message translates to:
+  /// **'Motiu de la desactivació'**
+  String get adminUserReason;
 }
 
 class _AppLocalizationsDelegate
