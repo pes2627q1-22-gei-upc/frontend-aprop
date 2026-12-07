@@ -105,14 +105,19 @@ class EnrollmentAction extends StatelessWidget {
         );
         final Widget button;
         if (enrolled || !primary) {
+          // In dark mode a thin border on the card colour looked like text:
+          // a soft mint fill shows it can be tapped.
+          final dark = Theme.of(context).brightness == Brightness.dark;
           button = OutlinedButton(
             onPressed: onPressed,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(144, 48),
               foregroundColor: colors.primary,
               disabledForegroundColor: colors.primary,
-              backgroundColor: colors.surface,
-              side: BorderSide(color: colors.primary),
+              backgroundColor: dark
+                  ? colors.primary.withValues(alpha: .12)
+                  : colors.surface,
+              side: BorderSide(color: colors.primary, width: dark ? 1.5 : 1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),

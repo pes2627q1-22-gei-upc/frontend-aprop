@@ -4,15 +4,20 @@
 
 ## Tasca actual #337 · Backlog admin / US #335
 
-- Branca `feature/admin-backlog-337` actualitzada des d'`origin/develop@e2b5c7e`;
-  #334 integrada amb PR #107 i #130 amb PR #106. Cap commit ni push de #337.
+- Branca `feature/admin-backlog-337` creada des d'`origin/develop@e2b5c7e`;
+  #334 integrada amb PR #107 i #130 amb PR #106. Commit `f0ceff0`, PR #120 oberta.
+  Combinació amb `origin/develop@dc56ff9` preparada, pendent de commit i push de la resolució.
+- Resolució del merge amb `dc56ff9`: es conserva DP-098 per al perfil i DP-099 per al tema;
+  el backlog passa a DP-100 amb totes les referències actualitzades. Verificació: **1471 proves**,
+  format de 502 fitxers sense canvis, anàlisi neta, ARB/generats coherents, APK debug i webs
+  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; sense commit/push del merge.
 - Backlog paginat, cerca per títol/usuari/correu, filtres de revisió i alertes, fitxa amb
   autor, imatge, text, dates, ubicació i denúncies. Navegador intern que conserva la llista.
 - Aprovar i retirar contra el contracte publicat de backend; confirmació amb motiu per retirar,
   R14, escriptures sense actualització optimista i recàrrega de denúncies després del canvi.
 - Guard de consulta i sessió abans/després d'obtenir token; pèrdua de rol, logout, canvi de
   compte i revalidació del mateix compte no envien operacions antigues ni conserven dades privilegiades.
-- DP-098: el filtre sense alertes recorre pàgines del contracte existent, sense totals ni buits falsos.
+- DP-100: el filtre sense alertes recorre pàgines del contracte existent, sense totals ni buits falsos.
   No hi ha serveis simulats al producte. [Contracte, flux i proves](../admin-backlog.md).
 - Verificació final: **1450 proves superades**, format de 499 fitxers sense canvis,
   anàlisi neta, ARB ca/es/en i generats sincronitzats, APK debug i webs mòbil/admin correctes.
@@ -78,7 +83,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | 1450 proves (51 noves), format/anàlisi/APK/webs correctes; revisió tècnica i seguretat aprovades; DP-098; sense commit/push |
+| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), pendent de publicar la resolució |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
 | #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |

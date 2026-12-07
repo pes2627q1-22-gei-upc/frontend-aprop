@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:aprop/app/theme/app_theme.dart';
 import 'package:aprop/features/activities/data/activity_json_mapper.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
@@ -35,6 +37,7 @@ void main() {
     UserLocationViewModel? userLocation,
     Set<String> enrolled = const {},
     bool googleMapsAvailable = true,
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -57,7 +60,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         home: Scaffold(
           body: ActivitiesScreen(
             viewModel: viewModel,
@@ -365,6 +368,21 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Amb el tema fosc el mapa també és fosc; amb el clar, el de '
+      'Google (#347)', (tester) async {
+    await pumpInici(tester);
+    expect(map(tester).style, isNull);
+
+    await pumpInici(tester, theme: AppTheme.dark);
+    final style = map(tester).style;
+    expect(style, isNotNull);
+    final rules = (jsonDecode(style!) as List).cast<Map<String, Object?>>();
+    expect(rules.firstWhere((rule) => rule['featureType'] == null)['stylers'], [
+      {'color': '#3a4044'},
+    ]);
+    expect(rules.any((rule) => rule['featureType'] == 'water'), isTrue);
   });
 
   testWidgets('Tocar el mapa tanca la targeta', (tester) async {

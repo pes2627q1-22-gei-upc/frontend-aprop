@@ -1512,20 +1512,22 @@
       }
     }
   },
-  "profileRewardCurrent": "Recompensa del teu nivell: {frame}",
-  "@profileRewardCurrent": {
+  "profileCulturalPath": "El teu camí cultural",
+  "profileYouAreHere": "Ets aquí",
+  "profileLevelNumbered": "Nivell {number} · {name}",
+  "@profileLevelNumbered": {
     "placeholders": {
-      "frame": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
         "type": "String"
       }
     }
   },
-  "profileRewardNext": "En ser {level}: {frame}",
-  "@profileRewardNext": {
+  "profileRewardShort": "Recompensa: {frame}",
+  "@profileRewardShort": {
     "placeholders": {
-      "level": {
-        "type": "String"
-      },
       "frame": {
         "type": "String"
       }

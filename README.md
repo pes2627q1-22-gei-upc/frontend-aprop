@@ -163,7 +163,7 @@ Requereix desplegar backend #333, CORS/domini Firebase i un compte amb rol assig
 Llista paginada amb cerca, filtres de revisió i alertes, fitxa amb creador i denúncies,
 aprovació i retirada amb confirmació/motiu. Les accions estan protegides per rol al
 servidor i per R14; la UI no simula cap operació. El filtre sense alertes usa el
-contracte existent amb paginació local (DP-098). Requereix desplegar les dependències
+contracte existent amb paginació local (DP-100). Requereix desplegar les dependències
 de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
 [Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
 

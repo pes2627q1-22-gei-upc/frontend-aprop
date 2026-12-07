@@ -69,7 +69,7 @@ class AdminBacklogViewModel extends ChangeNotifier {
   Future<void> _read(int revision) async {
     try {
       // Bound each interaction to five requests. Empty filtered pages are not
-      // a global empty state while a server cursor still exists (DP-098).
+      // a global empty state while a server cursor still exists (DP-100).
       for (var scanned = 0; scanned < 5; scanned++) {
         final page = _nextPage;
         if (page == null) break;

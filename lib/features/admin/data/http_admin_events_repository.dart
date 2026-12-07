@@ -100,7 +100,7 @@ class HttpAdminEventsRepository implements AdminEventsRepository {
         }
         return result;
       }
-      // TODO(DP-098): flagged=false means ALL in backend #330. Filter each
+      // TODO(DP-100): flagged=false means ALL in backend #330. Filter each
       // server page, preserving its cursor; never claim an unfiltered total.
       return AdminEventPage(
         events: result.events.where((event) => !event.hasAlerts).toList(),

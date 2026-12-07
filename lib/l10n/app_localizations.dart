@@ -4307,17 +4307,29 @@ abstract class AppLocalizations {
   /// **'S\'aconsegueix en ser {level}'**
   String badgeLockedAt(String level);
 
-  /// No description provided for @profileRewardCurrent.
+  /// No description provided for @profileCulturalPath.
   ///
   /// In ca, this message translates to:
-  /// **'Recompensa del teu nivell: {frame}'**
-  String profileRewardCurrent(String frame);
+  /// **'El teu camí cultural'**
+  String get profileCulturalPath;
 
-  /// No description provided for @profileRewardNext.
+  /// No description provided for @profileYouAreHere.
   ///
   /// In ca, this message translates to:
-  /// **'En ser {level}: {frame}'**
-  String profileRewardNext(String level, String frame);
+  /// **'Ets aquí'**
+  String get profileYouAreHere;
+
+  /// No description provided for @profileLevelNumbered.
+  ///
+  /// In ca, this message translates to:
+  /// **'Nivell {number} · {name}'**
+  String profileLevelNumbered(String number, String name);
+
+  /// No description provided for @profileRewardShort.
+  ///
+  /// In ca, this message translates to:
+  /// **'Recompensa: {frame}'**
+  String profileRewardShort(String frame);
 
   /// No description provided for @profileBadgeSaveError.
   ///

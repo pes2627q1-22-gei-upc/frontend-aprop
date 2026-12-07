@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../features/activities/presentation/widgets/activity_badges.dart';
+import '../../features/activities/presentation/widgets/map_style_theme.dart';
 import '../../features/activities/presentation/widgets/user_location_marker.dart';
 import '../../features/notifications/presentation/widgets/notification_badge_theme.dart';
 import '../../features/profile/presentation/widgets/profile_palette.dart';
@@ -49,6 +51,16 @@ class AppTheme {
       // confon amb els grups verds ni amb els marcadors.
       // TODO(DP-057): color sense mockup.
       UserLocationTheme(dot: Color(0xFF1A73E8)),
+      ActivityBadgeTheme(
+        musicBackground: Color(0xFFFFE8E2),
+        musicForeground: Color(0xFFA83220),
+        exhibitionBackground: Color(0xFFE3F2E5),
+        exhibitionForeground: Color(0xFF225B36),
+        theatreBackground: Color(0xFFECE8FF),
+        theatreForeground: Color(0xFF4934A3),
+        friendBackground: Color(0xFFFFF1CC),
+        friendForeground: Color(0xFF785400),
+      ),
     ],
     colorScheme: ColorScheme.fromSeed(
       seedColor: forest,
@@ -114,12 +126,13 @@ class AppTheme {
   static const darkSurface = Color(0xFF18241F);
   static const darkInk = Color(0xFFECE6DA);
   static const darkMuted = Color(0xFFA9B3AE);
-  static const darkBorder = Color(0xFF34433D);
+  // Prou clar perquè les vores de targetes, xips i camps es vegin.
+  static const darkBorder = Color(0xFF4A5E55);
   static const darkSelectedBackground = Color(0xFF2A3D35);
   static const mint = Color(0xFF9FD8BD);
   static const darkOnMint = Color(0xFF0E2A22);
   static const lightCoral = Color(0xFFF28A75);
-  static const darkSage = Color(0xFF2F4A3E);
+  static const darkSage = Color(0xFF3A5A4C);
   static const darkOnSage = Color(0xFFDCEFE3);
 
   static final dark = ThemeData(
@@ -145,6 +158,29 @@ class AppTheme {
         unreadBackground: Color(0xFF22342D),
       ),
       UserLocationTheme(dot: Color(0xFF4C8DF6)),
+      // TODO(DP-099): colors foscos sense mockup; triats per contrast.
+      ActivityBadgeTheme(
+        musicBackground: Color(0xFF4A2620),
+        musicForeground: Color(0xFFFFB4A3),
+        exhibitionBackground: Color(0xFF1F3D2B),
+        exhibitionForeground: Color(0xFFA9DDB8),
+        theatreBackground: Color(0xFF302A52),
+        theatreForeground: Color(0xFFCFC4FF),
+        friendBackground: Color(0xFF3A3015),
+        friendForeground: Color(0xFFF2D27A),
+      ),
+      // El mapa de Google també es posa fosc (#347): gris neutre i no gaire
+      // negre, perquè els marcadors verd fosc i els carrers es distingeixin.
+      // TODO(DP-099): colors sense mockup.
+      MapStyleTheme(
+        land: Color(0xFF3A4044),
+        water: Color(0xFF223A52),
+        road: Color(0xFF59626A),
+        park: Color(0xFF34493D),
+        label: Color(0xFFD5DADD),
+        labelHalo: Color(0xFF2A2F33),
+        border: Color(0xFF6B757C),
+      ),
     ],
     colorScheme: ColorScheme.fromSeed(
       seedColor: forest,
@@ -161,7 +197,12 @@ class AppTheme {
       surfaceContainer: Color(0xFF202E28),
       surfaceContainerHigh: Color(0xFF24332D),
       surfaceContainerHighest: Color(0xFF2B3B35),
+      outline: Color(0xFF8FA69B),
       outlineVariant: darkBorder,
+      // Botons tonals («Sí, hi vaig anar»): un verd que es distingeix de les
+      // targetes, no el gris verdós que surt de la llavor.
+      secondaryContainer: Color(0xFF2F5A49),
+      onSecondaryContainer: Color(0xFFD9F2E6),
       // El logotip (verd fosc) es posa sobre aquest color en mode fosc.
       inverseSurface: cream,
       onInverseSurface: ink,
@@ -179,6 +220,14 @@ class AppTheme {
       extendedPadding: EdgeInsets.symmetric(horizontal: 16),
       extendedIconLabelSpacing: 8,
       extendedTextStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+    ),
+    // Amb una vora fina gris, els botons de contorn semblaven text: vora
+    // menta i un fons molt suau perquè es vegi que es poden tocar.
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        side: const BorderSide(color: mint, width: 1.5),
+        backgroundColor: mint.withValues(alpha: .08),
+      ),
     ),
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: darkBackground,

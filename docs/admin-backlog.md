@@ -50,7 +50,7 @@ Les dates conserven l'instant UTC del servidor i es presenten al fus del navegad
 El detall del backend limita la llista de denúncies a les primeres 100; la pantalla
 presenta els registres rebuts, sense afirmar que és un historial il·limitat.
 
-## Sense alertes (DP-098)
+## Sense alertes (DP-100)
 
 `flagged=false` NO significa sense alertes al backend actual: significa no aplicar
 el filtre. El client omet aquest paràmetre i descarta els registres amb `text-warning`

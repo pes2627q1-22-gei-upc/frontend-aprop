@@ -1136,14 +1136,38 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Pendent de l’equip:** fusionar/desplegar #333, compte moderador designat per backend, origen de hosting, domini autoritzat de Firebase i CORS. Provar al navegador amb un moderador, un usuari normal, revocació de rol i sortida. El frontend no concedeix permisos ni modifica Supabase/Firebase Admin.
 - **Traçabilitat:** DP-093 i DP-094 ja estan integrades a `develop` amb #220 i #111. Es conserva la numeració de les decisions d'altres tasques sense reutilitzar-la.
 - **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
+
+### DP-099 · Mode fosc (#347): colors sense mockup
+- **Estat:** oberta · 2026-12-06 · issue #347 · només frontend.
+- **Context:** els mockups només són del mode clar. En fosc, els botons tonals i perfilats no semblaven clicables, les etiquetes de categoria eren les pastel del mode clar, els títols de «Plans fets» no es llegien i el mapa verd fosc amagava els marcadors (també verd fosc).
+- **Provisionalment:**
+  1. Etiquetes de categoria i d’amistat amb fons fosc i text clar del mateix to (`ActivityBadgeTheme`), amb contrast ≥ 4,5.
+  2. Botons perfilats amb vora menta de 1,5 i un fons menta molt suau; botons tonals d’un verd més clar que les targetes.
+  3. Mapa fosc en gris neutre (no verd) perquè els marcadors i els grups destaquin.
+  4. Vores i separadors més clars (`outline`).
+- **Codi:** `TODO(DP-099)` a `app_theme.dart`.
+- **Qui decideix:** usuari i equip (disseny).
 - **Resolució:**
 
-### DP-098 · Backlog admin (#337): filtre sense alertes i contracte publicat
+### DP-098 · «El teu camí cultural» (#67): camí de nivells del disseny B
+- **Estat:** oberta · 2026-12-06 · història #67 · només frontend.
+- **Context:** la secció de nivells del perfil (#214/#218) era una fila de cercles, la barra d’XP i dues línies de recompensa; no seguia el disseny B triat per l’usuari. Ara és la targeta «El teu camí cultural» del disseny: arcs de nivell units per una línia, l’actual amb vora daurada i etiqueta, els bloquejats puntejats amb cadenat, i la targeta «Nivell N · … — ETS AQUÍ» amb el que falta i la recompensa. La insígnia de la foto també és un arc petit.
+- **Provisionalment:**
+  1. Cada arc té el color del marc que desbloqueja el nivell (DP-089). Al disseny, Curiós/a és terracota i Explorador/a verd; aquí s’ha prioritzat que el color sigui el mateix que el marc.
+  2. El disseny no té barra d’XP: el progrés és el tram daurat de la línia cap al nivell següent (l’XP guanyada des del llindar del nivell actual, `current-level-experience`, fins al del següent), i l’XP surt a la capçalera («0 / 100 XP») i a la targeta («100 XP per a Explorador/a»).
+  3. La targeta mostra la recompensa del nivell actual; la del següent ja no surt en text (el color de l’arc bloquejat l’anticipa).
+  4. El text «fes plans de 2 categories diferents» del disseny no s’inclou: no hi ha reptes (decisió de l’equip: només nivells d’XP).
+  5. El títol del disseny fa servir una lletra amb serifa; l’app no en té cap i no se n’afegeix cap.
+- **Codi:** `TODO(DP-098)` a `profile_progress_section.dart`.
+- **Qui decideix:** usuari i equip (disseny).
+- **Resolució:** punt 2 decidit per l’usuari (2026-12-07): es queda sense barra d’XP, com al disseny B; el progrés el mostra el tram daurat. Les hores del redisseny s’imputen a la tasca #214. La resta de punts (1, 3, 4 i 5) continuen provisionals fins que l’equip els validi.
+
+### DP-100 · Backlog admin (#337): filtre sense alertes i contracte publicat
 - **Estat:** oberta · 2026-12-07 · Taiga #337 / US #335.
 - **Obert per:** 2026-12-07 · frontend.
 - **Context:** contractes reals de #336/#176 i #328/#330 publicats en branques de backend, encara pendents de desplegament conjunt. No hi ha mockup propi de Backlog; es reutilitzen tema, navegació responsive i components Material de #334.
 - **Limitació:** `flagged=true` selecciona alertes, però `flagged=false` retorna totes les activitats. No existeix un filtre negatiu al servidor. Els camps `text-warning` i `image-warning` són necessaris; la seva absència no indica que l'activitat sigui segura.
-- **Decisió provisional:** filtrar sense alertes al repositori frontend per pàgina del servidor; conservar cursor, no mostrar un total fals, consultar com a màxim cinc pàgines per interacció i permetre continuar. No es declara buit el conjunt mentre hi hagi pàgines pendents. `TODO(DP-098)` a `http_admin_events_repository.dart`.
+- **Decisió provisional:** filtrar sense alertes al repositori frontend per pàgina del servidor; conservar cursor, no mostrar un total fals, consultar com a màxim cinc pàgines per interacció i permetre continuar. No es declara buit el conjunt mentre hi hagi pàgines pendents. `TODO(DP-100)` a `http_admin_events_repository.dart`.
 - **Detall:** el backend retorna com a màxim 100 denúncies per activitat; es mostren els registres rebuts. Les operacions de revisió/retirada es confirmen amb la resposta real, sense accions administratives simulades ni modificacions al backend.
 - **Pendent de l'equip:** validar presentació admin i desplegar el contracte conjunt. Si backend afegeix un filtre triestat d'alertes, substituir el recorregut local per aquesta consulta, conservant els tests de comportament.
 - **Qui decideix:** frontend/PO per a presentació; backend per al filtre i el contracte definitiu.
