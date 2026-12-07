@@ -120,20 +120,37 @@ void main() {
     );
   });
 
-  test('Past plans keep only started activities, newest first', () async {
-    final repo = repository((request) async {
-      expect(request.url.path, '/users/$otherProfileServerId/events');
-      return _json([
-        {...backendEvent(1), 'start-date': '2026-10-01T18:00:00Z'},
-        {...backendEvent(2), 'start-date': '2026-12-01T18:00:00Z'},
-        {...backendEvent(3), 'start-date': '2026-11-10T18:00:00Z'},
-      ]);
-    });
+  test(
+    'Past plans load confirmed attended activities, newest first (#357)',
+    () async {
+      final repo = repository((request) async {
+        expect(request.url.path, '/users/$otherProfileServerId/attended');
+        return _json([
+          {...backendEvent(1), 'start-date': '2026-10-01T18:00:00Z'},
+          {...backendEvent(2), 'start-date': '2026-12-01T18:00:00Z'},
+          {...backendEvent(3), 'start-date': '2026-11-10T18:00:00Z'},
+        ]);
+      });
 
-    final plans = await repo.getPastPlans(otherProfileServerId);
+      final plans = await repo.getPastPlans(otherProfileServerId);
 
-    expect(plans.map((a) => a.id), ['3', '1']);
-  });
+      expect(plans.map((a) => a.id), ['2', '3', '1']);
+    },
+  );
+
+  test(
+    'Past plans fall back to empty list when /attended returns 404 (#357)',
+    () async {
+      final repo = repository((request) async {
+        expect(request.url.path, '/users/$otherProfileServerId/attended');
+        return _json({'error': 'not found'}, 404);
+      });
+
+      final plans = await repo.getPastPlans(otherProfileServerId);
+
+      expect(plans, isEmpty);
+    },
+  );
 
   test('A malformed list is an error, not an empty list', () async {
     final repo = repository((request) async => _json({'events': []}));

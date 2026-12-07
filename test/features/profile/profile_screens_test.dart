@@ -156,11 +156,11 @@ void main() {
       await scrollTo(tester, find.text('Plans fets'));
       await tester.tap(find.text('Plans fets'));
       await tester.pumpAndSettle();
-      await scrollTo(
-        tester,
+      await scrollTo(tester, find.text('Encara no tens plans fets'));
+      expect(
         find.text('Historial d’assistència disponible properament'),
+        findsNothing,
       );
-      expect(find.text('Encara no tens plans fets'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

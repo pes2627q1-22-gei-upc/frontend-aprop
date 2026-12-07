@@ -11,10 +11,9 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
   HttpPublicProfileRepository({
     required this.apiClient,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+  });
 
   final ApiClient apiClient;
-  final DateTime Function() _now;
 
   @override
   Future<PublicProfile> getPublicProfile(String userId) async {
@@ -65,17 +64,18 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
     return activities;
   }
 
-  // TODO(DP-063): the API lists sign-ups, not confirmed attendance; «Plans
-  // fets» shows the ones that have already started.
   @override
   Future<List<Activity>> getPastPlans(String userId) async {
-    final now = _now();
-    final activities = await _activities(
-      'users/${Uri.encodeComponent(userId)}/events',
-    );
-    final past = activities.where((a) => !a.startsAt.isAfter(now)).toList()
-      ..sort((a, b) => b.startsAt.compareTo(a.startsAt));
-    return List.unmodifiable(past);
+    try {
+      final activities = List<Activity>.of(
+        await _activities('users/${Uri.encodeComponent(userId)}/attended'),
+      );
+      activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+      return List.unmodifiable(activities);
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return const [];
+      rethrow;
+    }
   }
 
   @override
