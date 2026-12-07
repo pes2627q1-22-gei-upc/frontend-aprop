@@ -453,6 +453,11 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Fora de l’Sprint 1:** acceptar/rebutjar amistats, subtipus i estat de sol·licituds, graf social. L’adaptador HTTP no emet sol·licituds accionables ni simula una confirmació. Demo conserva els exemples del projecte final.
 - **Qui decideix:** equip frontend/backend. Guia `docs/notifications-backend.md`; missatge revisable per comunicar `docs/notifications-backend-handoff.md`.
 - **Actualització 2026-10-27 · PR #31:** sincronitzada amb `origin/develop@572612a`, que ja resol l’UID al backend. Avisos envia només bearer; desapareix `X-User-ID` i la dependència de `ApiClient.isCanonicalUuid`. La validació del UUID real es conserva al mapper; les proves comproven que no s’envia cap identitat auxiliar. Es conserven DP-040 (Perfil), DP-031 (verificació web) i la resolució de DP-036.
+- **Actualització 2026-12-05 · #130 (història #18):** contracte verificat a `api-aprop@2b2ccfa`.
+  `Recomanacio` identifica el filtre i conserva `event`; consulta i lectura no toquen inscripcions.
+  Hi ha productors de recordatoris, però encara no de recomanacions rebudes: pendent #129.
+  Proves HTTP específiques de lectura, reobertura, inscripció prèvia, acció explícita a la fitxa,
+  404 i fallada temporal. Guia [Recomanacions a Avisos](recommendation-notifications.md).
 - **Resolució:**
 
 ### DP-040 · Perfil HTTP, capacitats i camps sense contracte

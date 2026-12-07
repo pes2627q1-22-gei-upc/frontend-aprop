@@ -2,16 +2,37 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual #130 · Recomanacions a Avisos (història #18)
+
+- Branca `feature/recommendation-notifications-130` creada des d'`origin/develop@c5337a4`.
+  Actualitzada amb `origin/develop@ceab63a`, que ja incorpora #220 i #111 (PR #104 i #105).
+- Reutilitza bústia, lectura, ViewModel i ruta de fitxa existents. Categories amb el formatador
+  ca/es/en compartit; mateix disseny aprovat de targeta pulsable, sense botons d'inscripció.
+- 17 proves noves focalitzades superades: UI i transport HTTP amb inscripcions reals simulades.
+  Suite completa: **1272 proves superades**, anàlisi i APK debug correctes. Format de 445
+  fitxers sense canvis i `git diff --check` correcte. [Abast, contracte i proves](../recommendation-notifications.md).
+- Backend només consultat, net a `2b2ccfa`. Generació automàtica pendent de #129 (DP-039).
+- Revisió tècnica independent sense bloquejants; observacions d'estat/documentació aplicades.
+  Captures de fixtures renderitzades amb Flutter i revisades a
+  `PES/output/frontend/task-130-recommendations-{ca-light,en-dark}.png`.
+- Commit funcional `ed4b274`, PR #106 aprovada i amb les comprovacions anteriors correctes.
+  Resolució del conflicte amb `develop` pendent de commit, push i nova CI; recepció real pendent.
+- Verificació de la combinació amb `ceab63a` (2026-12-07): **1330 proves superades**, format
+  de 462 fitxers sense canvis, anàlisi sense incidències, traduccions regenerades sense diferències,
+  `git diff --cached --check` i APK debug correctes. Revisió tècnica independent sense bloquejants.
+
 ## Sprint
 
-- Només frontend. Tasca activa #111: Talaia a mapa, llista, fitxa i Agenda (història #100).
+- Només frontend. Tasca activa #130 (història #18): recomanacions rebudes a Avisos, fitxa i proves.
+- #111 (Talaia, història #100) i #220 (historial d'XP, història #68) ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | 1313 proves (24 noves), format, anàlisi i APK correctes; captures revisades i revisió tècnica independent aprovada; DP-094; base #220 (PR #104 oberta) |
-| #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | 1289 proves (34 noves), anàlisi, format i APK correctes; captures revisades i revisió tècnica independent aprovada; DP-093; commit `7b5b7c1`, PR #104 oberta |
+| #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | PR #106 aprovada; actualització amb `develop` preparada, pendent de publicar i tornar a passar la CI |
+| #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |
+| #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | Integrada a `develop` amb PR #104; 1289 proves (34 noves), anàlisi, format i APK correctes; DP-093 |
 | #321 | [Mejora] Pujar la foto de portada en crear o editar una activitat: «Puja una foto» obre la galeria i la portada (foto o plantilla) es puja amb `POST /events/{id}/image`; si falla, l’activitat es desa igualment i es diu. DP-019 actualitzada | `feature/fix-foto-portada` | Implementada amb proves; PR cap a `develop` pendent; falta provar-la amb el backend real (S3) |
 | #320 | [Bug] Activitats cancel·lades: l’app llegeix `state` del backend i les mostra «Cancel·lada» a la fitxa i l’Agenda després de tornar a obrir l’app; si el servidor rebutja la inscripció per cancel·lada, també. DP-069 resolta | `feature/fix-activitats-cancellades` | Implementada amb proves; PR cap a `develop` pendent |
 | #318 | [Mejora] Eliminar un amic des del seu perfil (comentari del professor): el botó «Amiga/Amic ⌄» obre «Eliminar amistat» amb la mateixa confirmació, sense el menú ⋮ | `feature/fix-eliminar-amic-perfil` | Implementada amb proves; PR cap a `develop` pendent |
@@ -59,7 +80,7 @@
 | #277 | [FE] Perfil d'un altre usuari amb GET /users/{id} i privacitat dels plans (CA3) + tests | `feature/perfil-altre-usuari` | Implementada (HTTP i Demo); DP-063 oberta; pendent revisió humana |
 | #117 | [FE] Acció i diàleg de confirmació a Configuració + tancament de sessió + tests (història #10) | `feature/eliminar-compte` | Integrada a develop amb PR #73; DP-075 oberta |
 
-## Base i abast actual (#111)
+## Registre de la implementació #111 (abans del merge de les PR #104 i #105)
 
 - Branca `feature/talaia-events-111` des de `7b5b7c1` (#220); `origin/develop@c5337a4`.
   La PR #104 de #220 era oberta: confirmar-ne el merge abans de preparar la PR #111 cap a `develop`.
@@ -75,7 +96,7 @@
   confirmar primer la fusió de #220. Sense commit, push ni PR de #111.
 - Prova amb la importació real del servidor, CI i revisió humana pendents.
 
-## Tasca anterior (#220)
+## Registre de la implementació #220 (abans del merge de la PR #104)
 
 - Branca pròpia des d'`origin/develop@c5337a4`; backend `2b2ccfa` només consultat, sense modificar.
 - Contracte #219: GET `/users/me/xp-history`, pàgines des de 0, `items`, `total`, `page-num`,
