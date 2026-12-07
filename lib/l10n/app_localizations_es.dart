@@ -176,7 +176,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileUsernameInvalid =>
-      'Usa entre 3 y 30 letras, números o guiones bajos.';
+      'Usa entre 3 y 30 caracteres (letras sin tildes, números, punto, guion o guion bajo), empezando y acabando con letra o número y sin puntos seguidos.';
 
   @override
   String get profileUsernameTaken =>
@@ -557,7 +557,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authUsernameHelper =>
-      'Minúsculas, números, punto o guion bajo (3-20).';
+      'Entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo.';
 
   @override
   String get authContinue => 'Continuar';
@@ -715,7 +715,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authUsernameRules =>
-      'Entre 3 y 20 caracteres: minúsculas, números, punto o guion bajo.';
+      'Usa entre 3 y 30 caracteres (letras sin tildes, números, punto, guion o guion bajo), empezando y acabando con letra o número y sin puntos seguidos.';
 
   @override
   String get authPasswordRequired => 'Escribe una contraseña.';

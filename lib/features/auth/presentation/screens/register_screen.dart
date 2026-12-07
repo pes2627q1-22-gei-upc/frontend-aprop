@@ -142,6 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           errorText: _viewModel.fieldError(
                             RegisterField.username,
                           ),
+                          errorMaxLines: 10,
                           prefixIcon: const Icon(Icons.alternate_email),
                           helperText: context.l10n.authUsernameHelper,
                           // Sense límit pràctic: amb la lletra gran no hi
