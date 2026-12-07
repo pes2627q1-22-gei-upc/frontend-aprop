@@ -32,7 +32,10 @@ void main() {
     expect(activity.id, '401');
     expect(activity.category, 'Astronomia');
     expect(activity.categories, ['Astronomia', 'Eclipsi']);
-    expect(activity.municipality, 'Barcelona');
+    // Talaia populates `place` without a `municipality`: keep venue/place in
+    // `directions` and never copy `place` into `municipality` (#356).
+    expect(activity.municipality, isEmpty);
+    expect(activity.directions, 'Barcelona');
     expect(activity.imageUrl, isNull);
     expect(activity.imageAsset, isEmpty);
     expect(activity.isCancelled, isFalse);
