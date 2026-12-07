@@ -20,8 +20,49 @@ class HttpProfileRepository implements ProfileRepository {
   ProfileCapabilities get capabilities => ProfileCapabilities.backend;
 
   @override
-  Future<UserProfile> getProfile(AppUser user) async =>
-      profileFromJson((await _profiles.own(user.id)).profile, user);
+  Future<UserProfile> getProfile(AppUser user) async {
+    final session = await _profiles.own(user.id);
+    final profile = profileFromJson(session.profile, user);
+    final serverId = session.profile['id'];
+    if (serverId is! String || serverId.trim().isEmpty) {
+      throw const FormatException('Expected profile id');
+    }
+    final Object? decoded;
+    try {
+      decoded = await apiClient.getJson(
+        'users/${Uri.encodeComponent(serverId)}/attended',
+        headers: session.headers,
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return profile;
+      rethrow;
+    }
+    if (decoded is! List<Object?>) {
+      throw const FormatException('Expected attended activities');
+    }
+    final activities = <Activity>[];
+    for (final item in decoded) {
+      if (item is! Map<String, Object?>) {
+        throw const FormatException('Expected an activity object');
+      }
+      activities.add(activityFromJson(item));
+    }
+    activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+    return UserProfile(
+      userId: profile.userId,
+      displayName: profile.displayName,
+      progress: profile.progress,
+      username: profile.username,
+      biography: profile.biography,
+      municipality: profile.municipality,
+      avatarAsset: profile.avatarAsset,
+      avatarUrl: profile.avatarUrl,
+      planCount: profile.planCount,
+      friendCount: profile.friendCount,
+      organizerRating: profile.organizerRating,
+      completedPlans: activities.map((a) => CompletedPlan(activity: a)),
+    );
+  }
 
   @override
   Future<List<Activity>> getCreatedActivities(AppUser user) async {

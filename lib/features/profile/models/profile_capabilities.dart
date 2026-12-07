@@ -18,5 +18,6 @@ class ProfileCapabilities {
   static const backend = ProfileCapabilities(
     editIdentity: true,
     uploadAvatar: true,
+    completedPlans: true,
   );
 }

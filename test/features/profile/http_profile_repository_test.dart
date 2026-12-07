@@ -40,16 +40,22 @@ void main() {
           requests.add(request.url.path);
           expect(request.headers['Authorization'], 'Bearer profile-token');
           expect(request.headers.containsKey('X-User-ID'), isFalse);
+          if (request.url.path == '/users/$profileServerId/attended') {
+            return profileJson([
+              {...backendEvent(1), 'start-date': '2026-10-01T18:00:00Z'},
+              {...backendEvent(3), 'start-date': '2026-11-10T18:00:00Z'},
+            ]);
+          }
           return profileJson(backendProfile(withLevelProgress: true));
         }),
       );
       final profile = await repo.getProfile(profileUser);
-      expect(requests, ['/users/me']);
+      expect(requests, ['/users/me', '/users/$profileServerId/attended']);
       expect(profile.displayName, 'Maria Soler');
       expect(profile.username, 'maria');
       expect(profile.avatarUrl, 'https://images.example.test/avatar.png');
       expect(profile.displayedPlanCount, 9);
-      expect(profile.completedPlans, isEmpty);
+      expect(profile.completedPlans.map((p) => p.activity.id), ['3', '1']);
       expect(profile.municipality, isEmpty);
       expect(profile.progress.experience, 340);
       expect(profile.progress.level, ProfileLevel.adventurer);
@@ -60,7 +66,7 @@ void main() {
       expect(profile.progress.isLevelReached(ProfileLevel.explorer), isTrue);
       expect(profile.progress.isLevelReached(ProfileLevel.discoverer), isFalse);
       expect(repo.capabilities.editMunicipality, isFalse);
-      expect(repo.capabilities.completedPlans, isFalse);
+      expect(repo.capabilities.completedPlans, isTrue);
     },
   );
 
@@ -68,9 +74,15 @@ void main() {
     'A profile without level metadata keeps XP and does not invent badges',
     () async {
       final repo = HttpProfileRepository(
-        apiClient: api((_) async => profileJson(backendProfile())),
+        apiClient: api((request) async {
+          if (request.url.path == '/users/$profileServerId/attended') {
+            return profileJson([], 404);
+          }
+          return profileJson(backendProfile());
+        }),
       );
       final profile = await repo.getProfile(profileUser);
+      expect(profile.completedPlans, isEmpty);
       expect(profile.progress.experience, 340);
       expect(profile.progress.level, isNull);
       expect(profile.progress.serverLevel, 2);
