@@ -4,7 +4,7 @@ import '../../../../core/l10n/locale_controller.dart';
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
 import '../view_models/profile_view_model.dart';
-import 'profile_header.dart';
+import 'profile_level_arch.dart';
 import 'profile_palette.dart';
 
 /// «Decora» (#67): choose the badge, frame and title shown on the profile

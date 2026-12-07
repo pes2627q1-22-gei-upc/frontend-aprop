@@ -2614,13 +2614,19 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String profileRewardCurrent(String frame) {
-    return 'Recompensa del teu nivell: $frame';
+  String get profileCulturalPath => 'El teu camí cultural';
+
+  @override
+  String get profileYouAreHere => 'Ets aquí';
+
+  @override
+  String profileLevelNumbered(String number, String name) {
+    return 'Nivell $number · $name';
   }
 
   @override
-  String profileRewardNext(String level, String frame) {
-    return 'En ser $level: $frame';
+  String profileRewardShort(String frame) {
+    return 'Recompensa: $frame';
   }
 
   @override
