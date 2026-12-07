@@ -2782,4 +2782,241 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get actLegendExternal => 'Externo · Talaia';
+
+  @override
+  String get adminBacklogTitle => 'Revisión de actividades no oficiales';
+
+  @override
+  String get adminSearchHint =>
+      'Título, nombre de usuario o correo del creador';
+
+  @override
+  String get adminSearch => 'Buscar';
+
+  @override
+  String get adminReviewFilter => 'Estado de revisión';
+
+  @override
+  String get adminPending => 'Pendientes';
+
+  @override
+  String get adminApproved => 'Revisadas';
+
+  @override
+  String get adminWithdrawn => 'Retiradas';
+
+  @override
+  String get adminAllStates => 'Todos los estados';
+
+  @override
+  String get adminAlertFilter => 'Alertas de contenido';
+
+  @override
+  String get adminAllAlerts => 'Con y sin alertas';
+
+  @override
+  String get adminWithAlerts => 'Con alertas';
+
+  @override
+  String get adminWithoutAlerts => 'Sin alertas';
+
+  @override
+  String get adminRefresh => 'Actualizar';
+
+  @override
+  String get adminBacklogEmpty => 'No hay actividades con estos filtros.';
+
+  @override
+  String get adminScanContinue =>
+      'Todavía no se han encontrado coincidencias en las páginas consultadas. Puedes seguir cargando.';
+
+  @override
+  String get adminLoadMore => 'Cargar más actividades';
+
+  @override
+  String adminBacklogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actividades pendientes de revisión en total',
+      one: '1 actividad pendiente de revisión en total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultados con estos filtros',
+      one: '1 resultado con estos filtros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminViewEvent => 'Ver actividad';
+
+  @override
+  String get adminBackToBacklog => 'Volver al backlog';
+
+  @override
+  String get adminReviewPending => 'Pendiente de revisión';
+
+  @override
+  String get adminReviewApproved => 'Revisada';
+
+  @override
+  String get adminReviewWithdrawn => 'Retirada';
+
+  @override
+  String get adminStateActive => 'Activa';
+
+  @override
+  String get adminStateCancelled => 'Cancelada';
+
+  @override
+  String get adminStateWithdrawn => 'Retirada por moderación';
+
+  @override
+  String get adminTextAlert => 'Alerta de texto';
+
+  @override
+  String get adminImageAlert => 'Alerta de imagen';
+
+  @override
+  String get adminAlertsUnknown => 'Análisis de alertas no disponible';
+
+  @override
+  String get adminNoAlerts => 'Sin alertas registradas';
+
+  @override
+  String adminReportsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count denuncias pendientes',
+      one: '1 denuncia pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCreator => 'Creador/a';
+
+  @override
+  String get adminCreatedAt => 'Publicada';
+
+  @override
+  String get adminSchedule => 'Fechas de la actividad';
+
+  @override
+  String get adminDescription => 'Descripción';
+
+  @override
+  String get adminLocation => 'Ubicación';
+
+  @override
+  String get adminReportsTitle => 'Denuncias de la actividad';
+
+  @override
+  String get adminNoReports =>
+      'No se han recibido denuncias de esta actividad.';
+
+  @override
+  String get adminReportsStale =>
+      'Actualiza la ficha para consultar las denuncias después del cambio.';
+
+  @override
+  String get adminReportPending => 'Pendiente';
+
+  @override
+  String get adminReportAccepted => 'Aceptada';
+
+  @override
+  String get adminReportRejected => 'Rechazada';
+
+  @override
+  String get adminExOfficio => 'Denuncia de oficio';
+
+  @override
+  String get adminDeletedReporter => 'Cuenta eliminada';
+
+  @override
+  String get adminReviewedBy => 'Revisada por';
+
+  @override
+  String get adminOwnEvent =>
+      'No puedes aprobar ni retirar una actividad creada por ti.';
+
+  @override
+  String get adminApprove => 'Aprobar';
+
+  @override
+  String get adminWithdraw => 'Retirar actividad';
+
+  @override
+  String get adminWithdrawalTitle => '¿Retirar esta actividad?';
+
+  @override
+  String get adminWithdrawalBody =>
+      'La actividad dejará de estar disponible. El servidor registrará el motivo y avisará a las personas afectadas.';
+
+  @override
+  String get adminReason => 'Motivo de la retirada';
+
+  @override
+  String get adminReasonInvalid =>
+      'Escribe un motivo de entre 1 y 1000 caracteres.';
+
+  @override
+  String get adminApproveDone => 'Actividad aprobada.';
+
+  @override
+  String get adminWithdrawDone => 'Actividad retirada.';
+
+  @override
+  String get adminModerationNotFound => 'La actividad ya no está disponible.';
+
+  @override
+  String get adminModerationConflict =>
+      'La actividad ha cambiado o ya se ha retirado. Actualiza la ficha antes de continuar.';
+
+  @override
+  String get adminModerationInvalid =>
+      'La petición no es válida para esta actividad. Actualiza la ficha y revisa los datos.';
+
+  @override
+  String get adminModerationNetwork =>
+      'No hemos podido confirmar la respuesta del servidor. Actualiza antes de repetir una acción.';
+
+  @override
+  String get adminAlertsUnavailable =>
+      'El servidor todavía no devuelve los datos de alertas necesarios para este filtro.';
+
+  @override
+  String get adminModerationError =>
+      'No hemos podido completar la operación. Vuelve a intentarlo.';
+
+  @override
+  String get adminImageUnavailable => 'Imagen no disponible';
+
+  @override
+  String get adminNoDescription => 'Sin descripción';
+
+  @override
+  String get adminNoLocation => 'Sin ubicación indicada';
+
+  @override
+  String get adminResolution => 'Resolución';
+
+  @override
+  String get adminAccountState => 'Estado de la cuenta';
+
+  @override
+  String get adminAccountActive => 'Activo';
+
+  @override
+  String get adminAccountDeactivated => 'Desactivado';
 }

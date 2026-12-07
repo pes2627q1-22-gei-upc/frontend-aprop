@@ -2,7 +2,28 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #334 · Base web admin / US #332
+## Tasca actual #337 · Backlog admin / US #335
+
+- Branca `feature/admin-backlog-337` actualitzada des d'`origin/develop@e2b5c7e`;
+  #334 integrada amb PR #107 i #130 amb PR #106. Cap commit ni push de #337.
+- Backlog paginat, cerca per títol/usuari/correu, filtres de revisió i alertes, fitxa amb
+  autor, imatge, text, dates, ubicació i denúncies. Navegador intern que conserva la llista.
+- Aprovar i retirar contra el contracte publicat de backend; confirmació amb motiu per retirar,
+  R14, escriptures sense actualització optimista i recàrrega de denúncies després del canvi.
+- Guard de consulta i sessió abans/després d'obtenir token; pèrdua de rol, logout, canvi de
+  compte i revalidació del mateix compte no envien operacions antigues ni conserven dades privilegiades.
+- DP-098: el filtre sense alertes recorre pàgines del contracte existent, sense totals ni buits falsos.
+  No hi ha serveis simulats al producte. [Contracte, flux i proves](../admin-backlog.md).
+- Verificació final: **1450 proves superades**, format de 499 fitxers sense canvis,
+  anàlisi neta, ARB ca/es/en i generats sincronitzats, APK debug i webs mòbil/admin correctes.
+  51 proves noves de transport, VM, UI i recorreguts. Captures Flutter amb fonts reals
+  de backlog, fitxa i retirada revisades en clar/fosc a `PES/output/frontend/task-337-*.png`.
+- Revisió tècnica independent i de seguretat completades; ajustos de reintent i token aplicats,
+  incloent proves de logout/canvi de compte/revalidació i absència de POST tardà.
+- Backend només consultat en branques publicades; desplegament conjunt de les dependències
+  documentat a la guia. No s'han fet escriptures a Render ni canvis de backend.
+
+## Registre de la tasca #334 · Base web admin / US #332
 
 - Branca `feature/admin-login-334`, independent de #323 i des de develop.
 - Flutter Web al mateix repositori, entrada `lib/main_admin.dart`, MVVM i composició
@@ -23,7 +44,7 @@
 - Captures de login, escriptori, fosc i 403 revisades a
   `PES/output/frontend/task-334-admin-{login,desktop,dark,forbidden}.png` (fixtures).
 - Pendent prova real conjunta amb #333 desplegada, domini/CORS i compte moderador.
-  PR #107 aprovada; combinació amb `origin/develop@e61d764` preparada, pendent de commit, push i nova CI.
+  Integrada a `develop` amb PR #107, revisió humana i CI correctes després de resoldre el merge.
 - Verificació del merge (2026-12-07): **1398 proves superades**, format de 483 fitxers sense canvis,
   anàlisi neta, ARB ca/es/en i generats sincronitzats, APK debug i compilacions web mòbil/admin correctes.
   Es conserven totes les traduccions de les dues branques i les decisions DP-093, DP-094 i DP-097.
@@ -50,14 +71,15 @@
 
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #334 (US #332): base i accés restringit del panell.
+- Frontend mòbil + web admin. Tasca activa #337 (US #335): backlog i revisió d’activitats no oficials.
 - #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | PR #107 aprovada; conflictes amb `develop` resolts, pendent de publicar i nova CI |
+| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | 1450 proves (51 noves), format/anàlisi/APK/webs correctes; revisió tècnica i seguretat aprovades; DP-098; sense commit/push |
+| #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
 | #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |
 | #220 | [FE] XpHistoryScreen + XpHistoryViewModel amb càrrega, buit i error + tests (història #68) | `feature/xp-history-220` | Integrada a `develop` amb PR #104; 1289 proves (34 noves), anàlisi, format i APK correctes; DP-093 |

@@ -1137,3 +1137,15 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Traçabilitat:** DP-093 i DP-094 ja estan integrades a `develop` amb #220 i #111. Es conserva la numeració de les decisions d'altres tasques sense reutilitzar-la.
 - **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
 - **Resolució:**
+
+### DP-098 · Backlog admin (#337): filtre sense alertes i contracte publicat
+- **Estat:** oberta · 2026-12-07 · Taiga #337 / US #335.
+- **Obert per:** 2026-12-07 · frontend.
+- **Context:** contractes reals de #336/#176 i #328/#330 publicats en branques de backend, encara pendents de desplegament conjunt. No hi ha mockup propi de Backlog; es reutilitzen tema, navegació responsive i components Material de #334.
+- **Limitació:** `flagged=true` selecciona alertes, però `flagged=false` retorna totes les activitats. No existeix un filtre negatiu al servidor. Els camps `text-warning` i `image-warning` són necessaris; la seva absència no indica que l'activitat sigui segura.
+- **Decisió provisional:** filtrar sense alertes al repositori frontend per pàgina del servidor; conservar cursor, no mostrar un total fals, consultar com a màxim cinc pàgines per interacció i permetre continuar. No es declara buit el conjunt mentre hi hagi pàgines pendents. `TODO(DP-098)` a `http_admin_events_repository.dart`.
+- **Detall:** el backend retorna com a màxim 100 denúncies per activitat; es mostren els registres rebuts. Les operacions de revisió/retirada es confirmen amb la resposta real, sense accions administratives simulades ni modificacions al backend.
+- **Pendent de l'equip:** validar presentació admin i desplegar el contracte conjunt. Si backend afegeix un filtre triestat d'alertes, substituir el recorregut local per aquesta consulta, conservant els tests de comportament.
+- **Qui decideix:** frontend/PO per a presentació; backend per al filtre i el contracte definitiu.
+- **Guia:** `docs/admin-backlog.md`.
+- **Resolució:**

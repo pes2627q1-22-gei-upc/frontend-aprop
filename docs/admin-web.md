@@ -10,9 +10,10 @@ No s'ha modificat el codi del backend.
 
 #334 implementa l'accés, la comprovació de permisos, els estats de càrrega/error/403,
 el tancament de sessió i el menú **Alertes · Backlog · Usuaris · Denúncies**.
-Les quatre destinacions indiquen que la funcionalitat està pendent: no simulen
-llistes buides, estadístiques, aprovacions ni retirades. El contingut correspon
-a #329/#331, #337/#323, #340 i #324. #323 Flutter es conserva en la seva pròpia branca.
+La secció Backlog s'ha implementat amb #337: [llista, fitxa i accions de revisió](admin-backlog.md).
+Alertes, Usuaris i Denúncies encara indiquen funcionalitat pendent, sense simular
+llistes ni accions. Corresponen a #329/#331, #340 i #324.
+#323 Flutter es conserva en la seva pròpia branca.
 
 ## Flux i responsabilitats
 

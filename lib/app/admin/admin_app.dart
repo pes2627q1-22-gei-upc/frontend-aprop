@@ -5,6 +5,7 @@ import '../../core/theme/theme_mode_controller.dart';
 import '../../features/admin/presentation/screens/admin_session_screen.dart';
 import '../../features/admin/repositories/admin_access_repository.dart';
 import '../../features/admin/repositories/admin_auth_repository.dart';
+import '../../features/admin/repositories/admin_events_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 
@@ -16,12 +17,14 @@ class AdminApp extends StatelessWidget {
     required this.accessRepository,
     required this.localeController,
     required this.themeModeController,
+    this.eventsRepository,
   });
 
   final AdminAuthRepository authRepository;
   final AdminAccessRepository accessRepository;
   final LocaleController localeController;
   final ThemeModeController themeModeController;
+  final AdminEventsRepository? eventsRepository;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -36,9 +39,10 @@ class AdminApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: AdminSessionScreen(
-        key: ValueKey((authRepository, accessRepository)),
+        key: ValueKey((authRepository, accessRepository, eventsRepository)),
         authRepository: authRepository,
         accessRepository: accessRepository,
+        eventsRepository: eventsRepository,
       ),
     ),
   );
