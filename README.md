@@ -4,6 +4,17 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+Talaia (**Taiga #111, història #100**): els esdeveniments importats mostren «Extern» i «Font: Talaia»
+a llista, previsualització del mapa, fitxa i Agenda, amb pin d'estrella i llegenda. Utilitzen el catàleg
+i les inscripcions existents, sense accés directe al servei extern.
+[Contracte, arquitectura i proves](docs/talaia-events.md) · DP-094.
+
+Historial d'experiència (**Taiga #220, història #68**): des de Perfil, sota la barra d'XP,
+s'obre una llista privada amb l'acció, els punts i el dia de concessió. Consulta
+`GET /users/me/xp-history` amb autenticació i paginació; inclou càrrega, buit, errors amb
+reintent i refresc que conserva les dades confirmades. Textos ca/es/en i tema clar/fosc.
+[Contracte, arquitectura i proves](docs/xp-history.md).
+
 Preferències d’avisos (**Taiga #132**): Configuració mostra Recordatoris, Avisos socials,
 Recomanacions i Cancel·lacions segons els tipus reals del servidor. Càrrega independent, confirmació
 per lectura, progrés i reintent al mateix control; els avisos rebuts es conserven. La persistència
@@ -146,3 +157,10 @@ Alertes · Backlog · Usuaris · Denúncies. Les eines de moderació són tasque
 `sh tool/build_admin_web.sh` compila a `build/admin/` sense publicar-lo.
 Requereix desplegar backend #333, CORS/domini Firebase i un compte amb rol assignat.
 [Arquitectura, contracte, comprovacions i pendents](docs/admin-web.md) · DP-097.
+
+### Recomanacions rebudes — Taiga #130
+
+Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les categories es tradueixen
+amb el formatador comú; consultar una recomanació només confirma la lectura i conserva l'estat
+d'inscripció. La generació automàtica d'aquests avisos continua pendent de #129 al backend.
+[Flux, contracte i proves](docs/recommendation-notifications.md).

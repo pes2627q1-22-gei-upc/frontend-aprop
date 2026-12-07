@@ -96,7 +96,9 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Opcions:** —
 - **Provisionalment:** interfície + fake al backend quan es comenci la integració.
 - **Qui decideix:** altre equip + backend
-- **Resolució:**
+- **Resolució parcial (#111, 2026-12-05):** Talaia ja s'importa al backend. El frontend consumeix
+  el catàleg normal i reconeix les categories reservades `talaia:`; `is-official` també és cert per
+  a aquests esdeveniments. Vegeu [contracte i flux](talaia-events.md). Mobilicat no es modifica.
 
 ### DP-007 · Contrast de `AppTheme.muted` sobre `cream`
 - **Estat:** resolta · 2026-11-30 · Taiga #153
@@ -451,6 +453,11 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Fora de l’Sprint 1:** acceptar/rebutjar amistats, subtipus i estat de sol·licituds, graf social. L’adaptador HTTP no emet sol·licituds accionables ni simula una confirmació. Demo conserva els exemples del projecte final.
 - **Qui decideix:** equip frontend/backend. Guia `docs/notifications-backend.md`; missatge revisable per comunicar `docs/notifications-backend-handoff.md`.
 - **Actualització 2026-10-27 · PR #31:** sincronitzada amb `origin/develop@572612a`, que ja resol l’UID al backend. Avisos envia només bearer; desapareix `X-User-ID` i la dependència de `ApiClient.isCanonicalUuid`. La validació del UUID real es conserva al mapper; les proves comproven que no s’envia cap identitat auxiliar. Es conserven DP-040 (Perfil), DP-031 (verificació web) i la resolució de DP-036.
+- **Actualització 2026-12-05 · #130 (història #18):** contracte verificat a `api-aprop@2b2ccfa`.
+  `Recomanacio` identifica el filtre i conserva `event`; consulta i lectura no toquen inscripcions.
+  Hi ha productors de recordatoris, però encara no de recomanacions rebudes: pendent #129.
+  Proves HTTP específiques de lectura, reobertura, inscripció prèvia, acció explícita a la fitxa,
+  404 i fallada temporal. Guia [Recomanacions a Avisos](recommendation-notifications.md).
 - **Resolució:**
 
 ### DP-040 · Perfil HTTP, capacitats i camps sense contracte
@@ -1086,6 +1093,40 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 
 - **Resolució:**
 
+### DP-093 · Historial d'experiència: accés des de Perfil i dia de concessió (#220)
+- **Estat:** oberta · 2026-12-05 · Taiga #220, història #68 · només frontend.
+- **Context:** hi ha mockup del Perfil (fig. 18), però no una pantalla pròpia d'historial. El contracte
+  #219 de `api-aprop@2b2ccfa` retorna accions, punts i `earned-at`, sense ID ni activitat. La data
+  prové de `xp_gains.date` (SQL DATE), serialitzada a mitjanit UTC.
+- **Disseny provisional:** accés «Historial d'experiència» sota la barra d'XP; pantalla dins del
+  navegador de Perfil amb retorn, barra inferior conservada, targetes informatives, reintent,
+  refresc i «Carregar més registres». Mateixos tema i textos ca/es/en de l'app.
+- **Dades:** es mostra el dia UTC desat, sense afegir hores ni canviar-lo segons el fus del mòbil.
+  Les quatre accions conegudes es tradueixen; `other` i valors futurs mostren «Altres accions».
+  No s'inventen noms d'activitats, navegació als esdeveniments, recompenses, totals d'XP o nivells.
+- **Paginació:** es manté l'ordre del servidor i no es deduplica per acció/dia/punts: hi pot haver
+  guanys legítims idèntics. Si canvia `total` entre pàgines, es torna a carregar la primera per no
+  combinar offsets de snapshots diferents. El backend continua sent l'única font de l'historial.
+- **Codi:** `TODO(DP-093)` a `xp_history_screen.dart`. Guia `docs/xp-history.md`.
+- **Qui decideix:** frontend/PO per a la ubicació i presentació. El contracte existent no canvia.
+- **Resolució:**
+
+### DP-094 · Distintiu i identificació de Talaia al catàleg (#111)
+
+- **Estat:** oberta
+- **Obert per:** 2026-12-05 · frontend (#111, història #100)
+- **Context:** [Esdeveniments externs de Talaia](talaia-events.md).
+- **Dubte:** la tasca demana mostrar «Extern» a mapa, llista i Agenda, sense un mockup específic.
+  L'API no té un discriminador de font; Talaia també retorna `is-official: true`.
+- **Evidència:** l'importador de `api-aprop@2b2ccfa` assigna `talaia:ambits/astronomic` i
+  `talaia:categories/<tipus>`. `setCategories` impedeix que les activitats comunitàries usin el prefix.
+- **Provisionalment:** `ActivitySource.external` es deriva del namespace cru, abans de traduir-lo.
+  Distintiu «Extern» amb estrella i «Font: Talaia», pin amb estrella i fila de llegenda; colors del
+  tema i ARB ca/es/en. No es dedueix l'origen del títol, del creador o de l'etiqueta «Astronomia».
+- **Qui decideix:** equip frontend (disseny) i backend (si introdueix un camp explícit de font).
+- **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
+- **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.
+
 ### DP-097 · Base Flutter Web admin (#334): contracte publicat i validació conjunta pendent
 - **Estat:** oberta · 2026-12-06 · Taiga #334 / US #332.
 - **Acord de l’usuari:** Flutter Web dins `frontend-aprop`, amb una entrada independent, mateix MVVM, tema i traduccions. Backend en el seu repositori i sense modificar-lo.
@@ -1093,6 +1134,6 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Presentació provisional:** no hi ha mockup admin aprovat; menú lateral/calaix responsive amb Alertes, Backlog, Usuaris i Denúncies. Les destinacions indiquen funcionalitat pendent, reservada a les tasques corresponents. `TODO(DP-097)` al shell.
 - **Sessió:** app Firebase amb nom `aprop-admin`, mateix projecte que l’app, persistència de sessió al navegador i cap rol local. Adaptador de Firebase separat per no executar sincronització de perfil/onboarding mòbil ni generar escriptures abans de verificar l’accés.
 - **Pendent de l’equip:** fusionar/desplegar #333, compte moderador designat per backend, origen de hosting, domini autoritzat de Firebase i CORS. Provar al navegador amb un moderador, un usuari normal, revocació de rol i sortida. El frontend no concedeix permisos ni modifica Supabase/Firebase Admin.
-- **Traçabilitat:** DP-093…096 pertanyen a altres branques/tasques obertes; es conserva la numeració sense reutilitzar-les.
+- **Traçabilitat:** DP-093 i DP-094 ja estan integrades a `develop` amb #220 i #111. Es conserva la numeració de les decisions d'altres tasques sense reutilitzar-la.
 - **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
 - **Resolució:**

@@ -2731,4 +2731,56 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get adminReportsPending =>
       'Aquí se podrán consultar y resolver las denuncias. Las herramientas de gestión de denuncias todavía no están disponibles.';
+
+  @override
+  String get xpHistoryTitle => 'Historial de experiencia';
+
+  @override
+  String get xpHistoryLoading => 'Cargando el historial de experiencia';
+
+  @override
+  String get xpHistoryEmpty => 'Todavía no tienes historial de experiencia';
+
+  @override
+  String get xpHistoryEmptyDetail =>
+      'Aquí verás los puntos que ganes con tus acciones en AProp!.';
+
+  @override
+  String get xpHistoryLoadError =>
+      'No hemos podido cargar el historial de experiencia.';
+
+  @override
+  String get xpHistoryMoreError => 'No hemos podido cargar más registros.';
+
+  @override
+  String get xpHistoryLoadMore => 'Cargar más registros';
+
+  @override
+  String get xpHistoryInterestTest => 'Test de intereses completado';
+
+  @override
+  String get xpHistoryAttendance => 'Asistencia confirmada';
+
+  @override
+  String get xpHistoryRating => 'Actividad valorada';
+
+  @override
+  String get xpHistoryEventCreation => 'Actividad publicada';
+
+  @override
+  String get xpHistoryOther => 'Otras acciones';
+
+  @override
+  String xpHistoryPoints(int points) {
+    return '+$points XP';
+  }
+
+  @override
+  String get actExternalBadge => 'Externo';
+
+  @override
+  String get actSourceTalaia => 'Fuente: Talaia';
+
+  @override
+  String get actLegendExternal => 'Externo · Talaia';
 }

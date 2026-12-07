@@ -38,7 +38,7 @@ Les tasques #75 i #82 afegeixen el detall i les inscripcions compartides entre l
 | `features/push/` | Notificacions push (#265): registre del mòbil al backend i pushes rebuts o tocats; només Android. Vegeu [Notificacions push](push-notifications.md). |
 | `features/attendance/` | «Com va anar?» (#64): respostes d’assistència compartides per l’Agenda i les valoracions; el «Sí», el «No» i «sense resposta» es llegeixen de `GET /events/{id}/enrollment` (#319, DP-068). |
 | `features/activity_chat/` | Xat de cada activitat entre les persones apuntades (#148): missatges, enviament i refresc periòdic. Vegeu [Xat de l’activitat](activity-chat.md). |
-| `features/notifications/` | Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
+| `features/notifications/` | #130 reutilitza la bústia i la fitxa compartida per a recomanacions, amb categories traduïdes i sense autoinscripció ([flux](recommendation-notifications.md)). Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
 | `assets/images/` | Fotografies i imatges de contingut. |
 | `assets/branding/` | Logotip i recursos d’identitat d’AProp!. |
 | `assets/icons/` | Icones de tercers que no ofereix Material, com el logotip de Google. |
@@ -63,6 +63,28 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 `ActivityDetailsScreen` receives an activity ID and repository contract, creates and disposes `ActivityDetailsViewModel`, and renders its loading, error, not-found or loaded state. It reloads if its ID or repository changes. `ActivityRepository.getActivityById` returns null for a missing event and throws on a data-access failure. Detail loading does not depend on a previously loaded catalogue. The same entry point can be wired to Agenda, map, search or notifications through callbacks. See [the integration guide](activity-details.md).
 
 ## Flux de dades
+
+### Talaia — Taiga #111
+
+L'importador del backend exposa Talaia a través dels repositoris de catàleg, mapa i inscripcions.
+El mapper compartit identifica el namespace reservat `talaia:` abans de normalitzar categories i
+assigna `ActivitySource.external`. La UI només consulta aquest valor del model; no coneix tags
+JSON ni crea peticions externes. `ActivitySourceLabel` i `ActivityMarkerKind.external` mantenen la
+procedència entre pantalles, sense duplicar catàleg ni estat d'inscripció.
+Vegeu [contracte i proves](talaia-events.md) i DP-094.
+
+### Historial d'experiència — Taiga #220
+
+`XpHistoryRepository`, a `features/profile`, separa la lectura paginada de l'historial propi del
+perfil i del càlcul de nivell. `HttpXpHistoryRepository` reutilitza `ProfileApi` per fixar bearer
+i compte; `xp_history_json_mapper.dart` valida el protocol i converteix les accions públiques.
+`XpHistoryViewModel` conserva el snapshot i els estats de consulta/continuació; el refresc invalida
+les continuacions antigues. No es calcula l'XP total ni es modifiquen perfils, inscripcions o avisos.
+
+`main.dart` injecta HTTP a través d'`APropApp` i `AuthGate`; Demo té historial buit per defecte.
+`ProfileScreen` emet un callback, i `MainShell` obre `/profile/xp-history` al navegador de Perfil.
+`XpHistoryScreen` crea/allibera el ViewModel i el substitueix si canvien repositori o compte.
+Vegeu [Historial d'experiència](xp-history.md) i DP-093.
 
 ```text
 Pantalla i widgets

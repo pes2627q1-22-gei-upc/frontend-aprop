@@ -33,6 +33,7 @@ import 'features/profile/data/http_profile_repository.dart';
 import 'features/profile/data/http_profile_settings_repository.dart';
 import 'features/profile/data/http_public_profile_repository.dart';
 import 'features/profile/data/http_user_search_repository.dart';
+import 'features/profile/data/http_xp_history_repository.dart';
 import 'features/push/data/firebase_push_messaging.dart';
 import 'features/push/data/http_push_device_repository.dart';
 import 'features/ratings/data/http_rating_repository.dart';
@@ -93,6 +94,7 @@ Future<APropApp> createConfiguredApp() async {
       activityRepository: activityRepository,
     ),
     profileRepository: HttpProfileRepository(apiClient: apiClient),
+    xpHistoryRepository: HttpXpHistoryRepository(apiClient: apiClient),
     publicProfileRepository: HttpPublicProfileRepository(apiClient: apiClient),
     userSearchRepository: HttpUserSearchRepository(apiClient: apiClient),
     friendsRepository: HttpFriendsRepository(apiClient: apiClient),

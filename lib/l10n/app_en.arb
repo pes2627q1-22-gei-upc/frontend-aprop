@@ -843,5 +843,28 @@
   "adminAlertsPending": "Activities with content alerts that need review will appear here. Moderation tools are not available yet.",
   "adminBacklogPending": "Unofficial activities awaiting approval will be reviewed here. Review tools are not available yet.",
   "adminUsersPending": "Users and their accounts will be searchable here. User moderation tools are not available yet.",
-  "adminReportsPending": "Reports will be listed and resolved here. Report management tools are not available yet."
+  "adminReportsPending": "Reports will be listed and resolved here. Report management tools are not available yet.",
+  "xpHistoryTitle": "Experience history",
+  "xpHistoryLoading": "Loading experience history",
+  "xpHistoryEmpty": "No experience history yet",
+  "xpHistoryEmptyDetail": "The points you earn through your actions on AProp! will appear here.",
+  "xpHistoryLoadError": "We couldn’t load your experience history.",
+  "xpHistoryMoreError": "We couldn’t load more records.",
+  "xpHistoryLoadMore": "Load more records",
+  "xpHistoryInterestTest": "Interest test completed",
+  "xpHistoryAttendance": "Attendance confirmed",
+  "xpHistoryRating": "Activity rated",
+  "xpHistoryEventCreation": "Activity published",
+  "xpHistoryOther": "Other actions",
+  "xpHistoryPoints": "+{points} XP",
+  "@xpHistoryPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "actExternalBadge": "External",
+  "actSourceTalaia": "Source: Talaia",
+  "actLegendExternal": "External · Talaia"
 }

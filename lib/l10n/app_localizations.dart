@@ -4480,6 +4480,102 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.'**
   String get adminReportsPending;
+
+  /// No description provided for @xpHistoryTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Historial d’experiència'**
+  String get xpHistoryTitle;
+
+  /// No description provided for @xpHistoryLoading.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregant l’historial d’experiència'**
+  String get xpHistoryLoading;
+
+  /// No description provided for @xpHistoryEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'Encara no tens historial d’experiència'**
+  String get xpHistoryEmpty;
+
+  /// No description provided for @xpHistoryEmptyDetail.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí veuràs els punts que guanyis amb les teves accions a AProp!.'**
+  String get xpHistoryEmptyDetail;
+
+  /// No description provided for @xpHistoryLoadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut carregar l’historial d’experiència.'**
+  String get xpHistoryLoadError;
+
+  /// No description provided for @xpHistoryMoreError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut carregar més registres.'**
+  String get xpHistoryMoreError;
+
+  /// No description provided for @xpHistoryLoadMore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregar més registres'**
+  String get xpHistoryLoadMore;
+
+  /// No description provided for @xpHistoryInterestTest.
+  ///
+  /// In ca, this message translates to:
+  /// **'Test d’interessos completat'**
+  String get xpHistoryInterestTest;
+
+  /// No description provided for @xpHistoryAttendance.
+  ///
+  /// In ca, this message translates to:
+  /// **'Assistència confirmada'**
+  String get xpHistoryAttendance;
+
+  /// No description provided for @xpHistoryRating.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitat valorada'**
+  String get xpHistoryRating;
+
+  /// No description provided for @xpHistoryEventCreation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitat publicada'**
+  String get xpHistoryEventCreation;
+
+  /// No description provided for @xpHistoryOther.
+  ///
+  /// In ca, this message translates to:
+  /// **'Altres accions'**
+  String get xpHistoryOther;
+
+  /// No description provided for @xpHistoryPoints.
+  ///
+  /// In ca, this message translates to:
+  /// **'+{points} XP'**
+  String xpHistoryPoints(int points);
+
+  /// No description provided for @actExternalBadge.
+  ///
+  /// In ca, this message translates to:
+  /// **'Extern'**
+  String get actExternalBadge;
+
+  /// No description provided for @actSourceTalaia.
+  ///
+  /// In ca, this message translates to:
+  /// **'Font: Talaia'**
+  String get actSourceTalaia;
+
+  /// No description provided for @actLegendExternal.
+  ///
+  /// In ca, this message translates to:
+  /// **'Extern · Talaia'**
+  String get actLegendExternal;
 }
 
 class _AppLocalizationsDelegate

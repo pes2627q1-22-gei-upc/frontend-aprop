@@ -13,6 +13,7 @@ typedef _LocalizedCategory = ({String ca, String es, String en});
 /// uncategorised fallback (`activitat`).
 const Map<String, _LocalizedCategory> _categoryLabels = {
   'activitat': (ca: 'Activitat', es: 'Actividad', en: 'Activity'),
+  'astronomic': (ca: 'Astronomia', es: 'Astronomía', en: 'Astronomy'),
   'activitats-virtuals': (
     ca: 'Activitats virtuals',
     es: 'Actividades virtuales',
