@@ -8,10 +8,7 @@ import 'profile_json_mapper.dart';
 /// `GET /users/{id}` and its lists. The session token goes with every call:
 /// the server only reports friendship and visible plans to a known requester.
 class HttpPublicProfileRepository implements PublicProfileRepository {
-  HttpPublicProfileRepository({
-    required this.apiClient,
-    DateTime Function()? now,
-  });
+  HttpPublicProfileRepository({required this.apiClient});
 
   final ApiClient apiClient;
 

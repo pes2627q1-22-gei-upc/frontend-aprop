@@ -33,9 +33,11 @@ class HttpProfileRepository implements ProfileRepository {
         'users/${Uri.encodeComponent(serverId)}/attended',
         headers: session.headers,
       );
-    } on ApiException catch (error) {
-      if (error.statusCode == 404) return profile;
+    } on FormatException {
       rethrow;
+    } on Exception {
+      // A secondary list must not take down the whole profile screen.
+      return profile;
     }
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected attended activities');

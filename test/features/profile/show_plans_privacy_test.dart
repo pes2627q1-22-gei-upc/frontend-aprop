@@ -76,10 +76,7 @@ void main() {
     final viewer = PublicProfileViewModel(
       userId: profileServerId,
       currentUserId: otherProfileServerId,
-      repository: HttpPublicProfileRepository(
-        apiClient: viewerClient,
-        now: () => DateTime(2030),
-      ),
+      repository: HttpPublicProfileRepository(apiClient: viewerClient),
     );
     addTearDown(settings.dispose);
     addTearDown(viewer.dispose);

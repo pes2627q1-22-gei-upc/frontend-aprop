@@ -36,7 +36,6 @@ void main() {
       idToken: () async => 'profile-token',
       client: MockClient(handle),
     ),
-    now: () => DateTime.utc(2026, 11, 20),
   );
 
   test(
