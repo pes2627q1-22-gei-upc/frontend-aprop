@@ -119,6 +119,7 @@ class _ChooseUsernameScreenState extends State<ChooseUsernameScreen> {
                         decoration: InputDecoration(
                           labelText: context.l10n.authUsernameLabel,
                           errorText: _viewModel.usernameError,
+                          errorMaxLines: 10,
                           prefixIcon: const Icon(Icons.alternate_email),
                           helperText: context.l10n.authUsernameHelper,
                           // Com al registre: amb la lletra gran no s'ha de
