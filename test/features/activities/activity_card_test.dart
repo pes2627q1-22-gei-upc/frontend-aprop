@@ -189,4 +189,36 @@ void main() {
     expect(find.text('Performing arts'), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
   });
+
+  testWidgets(
+    '#356: omits municipality row when empty instead of showing venue place',
+    (tester) async {
+      final venueOnly = Activity(
+        id: '356',
+        title: 'Exposició Gaudí',
+        category: 'Exposicions',
+        municipality: '',
+        directions: 'Casa Botines Gaudí',
+        startsAt: DateTime(2026, 11, 14),
+        imageAsset: '',
+        source: ActivitySource.culturalAgenda,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ActivityCard(activity: venueOnly, onTap: () {}),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Exposició Gaudí'), findsOneWidget);
+      expect(find.byIcon(Icons.location_on_outlined), findsNothing);
+      expect(find.text('Casa Botines Gaudí'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

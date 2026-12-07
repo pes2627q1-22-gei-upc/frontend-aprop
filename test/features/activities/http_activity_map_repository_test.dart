@@ -162,8 +162,21 @@ void main() {
       await municipality('agenda:ubicacions/lleida/alt-urgell/la-seu-d-urgell'),
       'La Seu d’Urgell',
     );
-    // Sense municipi, es mostra el lloc.
-    expect(await municipality(''), 'Sala Salamandra');
+    expect(
+      await municipality('agenda:ubicacions/lleida/urgell/tarrega'),
+      'Tàrrega',
+    );
+    expect(
+      await municipality('agenda:ubicacions/girona/alt-emporda/cadaques'),
+      'Cadaqués',
+    );
+    expect(
+      await municipality('agenda:ubicacions/tarragona/tarragones'),
+      'Tarragonès',
+    );
+    // Sense municipi, el lloc (Sala Salamandra) no es mostra com a municipi (#356).
+    expect(await municipality(''), isEmpty);
+    expect(await municipality(null), isEmpty);
   });
 
   test('Una activitat d’usuari sense coordenades ni preu', () async {
