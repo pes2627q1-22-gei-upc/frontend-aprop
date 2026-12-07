@@ -1,5 +1,8 @@
 # Avisos — Taiga #86
 
+> **Tasca #130 (història #18):** presentació de recomanacions, categories ca/es/en i verificació
+> HTTP de navegació sense autoinscripció. [Contracte i proves](recommendation-notifications.md).
+
 > **Sprint 2 · #164:** l’acceptació des d’Avisos i Perfil ja està integrada amb HTTP.
 > Les notes anteriors sobre amistat només Demo corresponen a l’Sprint 1.
 > Contracte, sincronització i límits actuals: [Acceptar una sol·licitud](friend-requests.md), DP-066.

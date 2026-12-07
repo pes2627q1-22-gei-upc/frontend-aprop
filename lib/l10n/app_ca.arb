@@ -1036,7 +1036,7 @@
   "actLegendCommunity": "Publicada per un usuari",
   "actLegendFriend": "Publicada per una amistat",
   "actLegendCluster": "Diverses activitats a prop: toca per veure-les",
-  "actWithoutLocation": "{count, plural, one{1 activitat no té ubicació i només surt a la llista.} other{{count} activitats no tenen ubicació i només surten a la llista.}}",
+  "actWithoutLocation": "{count, plural, one{1 activitat no té ubicació i no surt al mapa.} other{{count} activitats no tenen ubicació i no surten al mapa.}}",
   "@actWithoutLocation": {
     "placeholders": {
       "count": {
@@ -1552,6 +1552,28 @@
       }
     }
   },
+  "adminTitle": "AProp! · Administració",
+  "adminLoginBody": "Entra amb el teu compte de moderador.",
+  "adminRestrictedNote": "Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.",
+  "adminCheckingTitle": "Comprovant l’accés",
+  "adminCheckingBody": "Estem comprovant els permisos amb el servidor.",
+  "adminForbiddenTitle": "403 · Accés denegat",
+  "adminForbiddenBody": "Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.",
+  "adminAccessErrorTitle": "No hem pogut verificar l’accés",
+  "adminSessionExpired": "La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.",
+  "adminServiceUnavailable": "El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.",
+  "adminInvalidResponse": "El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.",
+  "adminSetupErrorTitle": "No s’ha pogut iniciar el panell",
+  "adminSetupErrorBody": "Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.",
+  "adminAlerts": "Alertes",
+  "adminBacklog": "Backlog",
+  "adminUsers": "Usuaris",
+  "adminReports": "Denúncies",
+  "adminSectionPending": "Funcionalitat pendent",
+  "adminAlertsPending": "Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.",
+  "adminBacklogPending": "Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.",
+  "adminUsersPending": "Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.",
+  "adminReportsPending": "Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.",
   "xpHistoryTitle": "Historial d’experiència",
   "xpHistoryLoading": "Carregant l’historial d’experiència",
   "xpHistoryEmpty": "Encara no tens historial d’experiència",

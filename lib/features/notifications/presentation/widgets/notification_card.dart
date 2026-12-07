@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/locale_controller.dart';
+import '../../../activities/presentation/formatters/activity_categories_formatter.dart';
 import '../../models/app_notification.dart';
 import '../formatters/notification_formatter.dart';
-import 'notification_badge_theme.dart';
 import 'friend_request_notification_actions.dart';
-import '../../../../core/l10n/locale_controller.dart';
+import 'notification_badge_theme.dart';
 
 class NotificationCard extends StatelessWidget {
   const NotificationCard({
@@ -127,7 +128,10 @@ class NotificationCard extends StatelessWidget {
                                 NotificationType.recommendation) ...[
                               Text(
                                 [
-                                  activity.category,
+                                  activityCategoriesLabel(
+                                    activity,
+                                    languageCode: context.l10n.localeName,
+                                  ),
                                   activity.municipality,
                                 ].where((text) => text.isNotEmpty).join(' · '),
                                 style: theme.textTheme.bodyMedium,

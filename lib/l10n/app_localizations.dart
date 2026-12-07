@@ -2851,7 +2851,7 @@ abstract class AppLocalizations {
   /// No description provided for @actWithoutLocation.
   ///
   /// In ca, this message translates to:
-  /// **'{count, plural, one{1 activitat no té ubicació i només surt a la llista.} other{{count} activitats no tenen ubicació i només surten a la llista.}}'**
+  /// **'{count, plural, one{1 activitat no té ubicació i no surt al mapa.} other{{count} activitats no tenen ubicació i no surten al mapa.}}'**
   String actWithoutLocation(int count);
 
   /// No description provided for @mapMyLocation.
@@ -4360,6 +4360,138 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'{weekday} {day} {monthOf}'**
   String dateWeekdayNoYear(String weekday, int day, String monthOf);
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'AProp! · Administració'**
+  String get adminTitle;
+
+  /// No description provided for @adminLoginBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Entra amb el teu compte de moderador.'**
+  String get adminLoginBody;
+
+  /// No description provided for @adminRestrictedNote.
+  ///
+  /// In ca, this message translates to:
+  /// **'Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.'**
+  String get adminRestrictedNote;
+
+  /// No description provided for @adminCheckingTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comprovant l’accés'**
+  String get adminCheckingTitle;
+
+  /// No description provided for @adminCheckingBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Estem comprovant els permisos amb el servidor.'**
+  String get adminCheckingBody;
+
+  /// No description provided for @adminForbiddenTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'403 · Accés denegat'**
+  String get adminForbiddenTitle;
+
+  /// No description provided for @adminForbiddenBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.'**
+  String get adminForbiddenBody;
+
+  /// No description provided for @adminAccessErrorTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut verificar l’accés'**
+  String get adminAccessErrorTitle;
+
+  /// No description provided for @adminSessionExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.'**
+  String get adminSessionExpired;
+
+  /// No description provided for @adminServiceUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.'**
+  String get adminServiceUnavailable;
+
+  /// No description provided for @adminInvalidResponse.
+  ///
+  /// In ca, this message translates to:
+  /// **'El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.'**
+  String get adminInvalidResponse;
+
+  /// No description provided for @adminSetupErrorTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut iniciar el panell'**
+  String get adminSetupErrorTitle;
+
+  /// No description provided for @adminSetupErrorBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.'**
+  String get adminSetupErrorBody;
+
+  /// No description provided for @adminAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alertes'**
+  String get adminAlerts;
+
+  /// No description provided for @adminBacklog.
+  ///
+  /// In ca, this message translates to:
+  /// **'Backlog'**
+  String get adminBacklog;
+
+  /// No description provided for @adminUsers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Usuaris'**
+  String get adminUsers;
+
+  /// No description provided for @adminReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies'**
+  String get adminReports;
+
+  /// No description provided for @adminSectionPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Funcionalitat pendent'**
+  String get adminSectionPending;
+
+  /// No description provided for @adminAlertsPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.'**
+  String get adminAlertsPending;
+
+  /// No description provided for @adminBacklogPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.'**
+  String get adminBacklogPending;
+
+  /// No description provided for @adminUsersPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.'**
+  String get adminUsersPending;
+
+  /// No description provided for @adminReportsPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.'**
+  String get adminReportsPending;
 
   /// No description provided for @xpHistoryTitle.
   ///

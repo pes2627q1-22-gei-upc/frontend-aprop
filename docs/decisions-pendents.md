@@ -453,6 +453,11 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Fora de l’Sprint 1:** acceptar/rebutjar amistats, subtipus i estat de sol·licituds, graf social. L’adaptador HTTP no emet sol·licituds accionables ni simula una confirmació. Demo conserva els exemples del projecte final.
 - **Qui decideix:** equip frontend/backend. Guia `docs/notifications-backend.md`; missatge revisable per comunicar `docs/notifications-backend-handoff.md`.
 - **Actualització 2026-10-27 · PR #31:** sincronitzada amb `origin/develop@572612a`, que ja resol l’UID al backend. Avisos envia només bearer; desapareix `X-User-ID` i la dependència de `ApiClient.isCanonicalUuid`. La validació del UUID real es conserva al mapper; les proves comproven que no s’envia cap identitat auxiliar. Es conserven DP-040 (Perfil), DP-031 (verificació web) i la resolució de DP-036.
+- **Actualització 2026-12-05 · #130 (història #18):** contracte verificat a `api-aprop@2b2ccfa`.
+  `Recomanacio` identifica el filtre i conserva `event`; consulta i lectura no toquen inscripcions.
+  Hi ha productors de recordatoris, però encara no de recomanacions rebudes: pendent #129.
+  Proves HTTP específiques de lectura, reobertura, inscripció prèvia, acció explícita a la fitxa,
+  404 i fallada temporal. Guia [Recomanacions a Avisos](recommendation-notifications.md).
 - **Resolució:**
 
 ### DP-040 · Perfil HTTP, capacitats i camps sense contracte
@@ -1121,6 +1126,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend (disseny) i backend (si introdueix un camp explícit de font).
 - **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
 - **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.
+
+### DP-097 · Base Flutter Web admin (#334): contracte publicat i validació conjunta pendent
+- **Estat:** oberta · 2026-12-06 · Taiga #334 / US #332.
+- **Acord de l’usuari:** Flutter Web dins `frontend-aprop`, amb una entrada independent, mateix MVVM, tema i traduccions. Backend en el seu repositori i sense modificar-lo.
+- **Contracte:** `GET /admin/me` de `origin/feature/admin-access-333@0f7aad0`, amb `{id, username, name, email, profile-picture, account-state, is-admin}`. Només `Active` i `is-admin: true` obren el panell. La branca encara no és a develop; la resposta 404 es presenta com a servei no disponible, sense fallback de permisos.
+- **Presentació provisional:** no hi ha mockup admin aprovat; menú lateral/calaix responsive amb Alertes, Backlog, Usuaris i Denúncies. Les destinacions indiquen funcionalitat pendent, reservada a les tasques corresponents. `TODO(DP-097)` al shell.
+- **Sessió:** app Firebase amb nom `aprop-admin`, mateix projecte que l’app, persistència de sessió al navegador i cap rol local. Adaptador de Firebase separat per no executar sincronització de perfil/onboarding mòbil ni generar escriptures abans de verificar l’accés.
+- **Pendent de l’equip:** fusionar/desplegar #333, compte moderador designat per backend, origen de hosting, domini autoritzat de Firebase i CORS. Provar al navegador amb un moderador, un usuari normal, revocació de rol i sortida. El frontend no concedeix permisos ni modifica Supabase/Firebase Admin.
+- **Traçabilitat:** DP-093 i DP-094 ja estan integrades a `develop` amb #220 i #111. Es conserva la numeració de les decisions d'altres tasques sense reutilitzar-la.
+- **Qui decideix:** equip frontend + backend (#333). Detalls a `docs/admin-web.md`.
+- **Resolució:**
 
 ### DP-098 · «El teu camí cultural» (#67): camí de nivells del disseny B
 - **Estat:** oberta · 2026-12-06 · història #67 · només frontend.
