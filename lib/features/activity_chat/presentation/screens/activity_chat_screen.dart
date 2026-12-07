@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -325,7 +323,7 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
-class _ChatInputBar extends StatefulWidget {
+class _ChatInputBar extends StatelessWidget {
   const _ChatInputBar({
     required this.controller,
     required this.enabled,
@@ -341,72 +339,9 @@ class _ChatInputBar extends StatefulWidget {
   final VoidCallback onSend;
 
   @override
-  State<_ChatInputBar> createState() => _ChatInputBarState();
-}
-
-class _ChatInputBarState extends State<_ChatInputBar> {
-  late bool _wasEmpty;
-
-  @override
-  void initState() {
-    super.initState();
-    _wasEmpty = widget.controller.text.trim().isEmpty;
-    widget.controller.addListener(_onComposerChanged);
-  }
-
-  @override
-  void didUpdateWidget(covariant _ChatInputBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller == widget.controller) return;
-    oldWidget.controller.removeListener(_onComposerChanged);
-    widget.controller.addListener(_onComposerChanged);
-    _wasEmpty = widget.controller.text.trim().isEmpty;
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onComposerChanged);
-    super.dispose();
-  }
-
-  void _onComposerChanged() {
-    final empty = widget.controller.text.trim().isEmpty;
-    if (empty == _wasEmpty) return;
-    _wasEmpty = empty;
-    _scheduleKeyboardActionSync();
-  }
-
-  /// El motor conserva la tecla anterior fins que es recrea la connexió.
-  /// Reenviem la configuració perquè canviï sense perdre el focus ni el cursor.
-  void _scheduleKeyboardActionSync([int attempt = 0]) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final editable = _editableTextIn(context);
-      if (editable == null) return;
-      final expected = _wasEmpty ? TextInputAction.done : TextInputAction.send;
-      if (editable.widget.textInputAction != expected) {
-        if (attempt < 2) _scheduleKeyboardActionSync(attempt + 1);
-        return;
-      }
-      if (!editable.widget.focusNode.hasFocus) return;
-      unawaited(
-        SystemChannels.textInput.invokeMethod<void>(
-          'TextInput.updateConfig',
-          editable.textInputConfiguration.toJson(),
-        ),
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    final controller = widget.controller;
-    final enabled = widget.enabled;
-    final isSending = widget.isSending;
-    final error = widget.error;
-    final onSend = widget.onSend;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -442,6 +377,7 @@ class _ChatInputBarState extends State<_ChatInputBar> {
                         // visibles: un emoji compost en compta més d'una).
                         inputFormatters: const [_RuneLimitFormatter()],
                         textCapitalization: TextCapitalization.sentences,
+                        // TODO(DP-095): the key label only updates when the field regains focus.
                         textInputAction: value.text.trim().isEmpty
                             ? TextInputAction.done
                             : TextInputAction.send,
@@ -495,21 +431,6 @@ class _ChatInputBarState extends State<_ChatInputBar> {
       ),
     );
   }
-}
-
-EditableTextState? _editableTextIn(BuildContext context) {
-  EditableTextState? found;
-  void visit(Element element) {
-    if (found != null) return;
-    if (element is StatefulElement && element.state is EditableTextState) {
-      found = element.state as EditableTextState;
-      return;
-    }
-    element.visitChildElements(visit);
-  }
-
-  context.visitChildElements(visit);
-  return found;
 }
 
 /// Talla el text a [maxActivityMessageLength] runes sense partir cap caràcter.

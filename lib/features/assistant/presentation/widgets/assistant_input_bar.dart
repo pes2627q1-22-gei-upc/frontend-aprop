@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 
@@ -33,32 +30,6 @@ class _AssistantInputBarState extends State<AssistantInputBar> {
     final hasText = _controller.text.trim().isNotEmpty;
     if (hasText == _hasNonEmptyText) return;
     setState(() => _hasNonEmptyText = hasText);
-    _scheduleKeyboardActionSync();
-  }
-
-  /// The engine keeps the previous keyboard action until the input connection
-  /// is recreated. Push the new configuration so the key changes without
-  /// dropping focus or the caret.
-  void _scheduleKeyboardActionSync([int attempt = 0]) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final editable = _editableTextIn(context);
-      if (editable == null) return;
-      final expected = _hasNonEmptyText
-          ? TextInputAction.send
-          : TextInputAction.done;
-      if (editable.widget.textInputAction != expected) {
-        if (attempt < 2) _scheduleKeyboardActionSync(attempt + 1);
-        return;
-      }
-      if (!editable.widget.focusNode.hasFocus) return;
-      unawaited(
-        SystemChannels.textInput.invokeMethod<void>(
-          'TextInput.updateConfig',
-          editable.textInputConfiguration.toJson(),
-        ),
-      );
-    });
   }
 
   void _onSubmitted(String _) {
@@ -112,6 +83,7 @@ class _AssistantInputBarState extends State<AssistantInputBar> {
               child: TextField(
                 key: const ValueKey('assistant-query-field'),
                 controller: _controller,
+                // TODO(DP-095): the key label only updates when the field regains focus.
                 textInputAction: _hasNonEmptyText
                     ? TextInputAction.send
                     : TextInputAction.done,
@@ -144,19 +116,4 @@ class _AssistantInputBarState extends State<AssistantInputBar> {
       ),
     );
   }
-}
-
-EditableTextState? _editableTextIn(BuildContext context) {
-  EditableTextState? found;
-  void visit(Element element) {
-    if (found != null) return;
-    if (element is StatefulElement && element.state is EditableTextState) {
-      found = element.state as EditableTextState;
-      return;
-    }
-    element.visitChildElements(visit);
-  }
-
-  context.visitChildElements(visit);
-  return found;
 }

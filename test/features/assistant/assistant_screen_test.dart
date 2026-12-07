@@ -227,10 +227,6 @@ void main() {
 
       await tester.showKeyboard(field);
       expect(editable().widget.focusNode.hasFocus, isTrue);
-      expect(
-        tester.testTextInput.setClientArgs!['inputAction'],
-        'TextInputAction.done',
-      );
 
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
@@ -253,10 +249,6 @@ void main() {
       );
       await tester.pump();
       expect(textField().textInputAction, TextInputAction.send);
-      expect(
-        tester.testTextInput.setClientArgs!['inputAction'],
-        'TextInputAction.send',
-      );
       expect(editable().widget.focusNode.hasFocus, isTrue);
       expect(
         textField().controller!.selection,
@@ -278,10 +270,6 @@ void main() {
       );
       await tester.pump();
       expect(textField().textInputAction, TextInputAction.done);
-      expect(
-        tester.testTextInput.setClientArgs!['inputAction'],
-        'TextInputAction.done',
-      );
       expect(editable().widget.focusNode.hasFocus, isTrue);
       expect(repository.receivedQueries, ['Hola']);
     },
