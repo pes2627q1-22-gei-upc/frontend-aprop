@@ -23,52 +23,117 @@ String notificationFilterLabel(NotificationCategory? category) =>
         currentL10n.notifFilterRecommendations,
     };
 
-/// The app's own sentence when it knows what happened; otherwise, the text
-/// the backend wrote (#311), which names the person and the activity.
-// TODO(DP-092): the backend writes its text only in Catalan, so in Spanish
-// or English these notices mix languages.
+/// Renders the localized message from structured [AppNotification.action] or
+/// known [NotificationType] + context (`ca`/`es`/`en`, #355). Falls back to
+/// the backend's legacy `text` only when no structured action or context is
+/// available.
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
+  final title = notice.eventTitle ?? notice.activity?.title;
+  final actor =
+      notice.friendName ?? notice.person?.name ?? notice.friendUsername;
   final text = notice.text;
+
+  if (notice.action case final action?) {
+    return switch (action) {
+      NotificationAction.reminder =>
+        title != null
+            ? l10n.notifMessageReminderFor(title)
+            : l10n.notifMessageReminder,
+      NotificationAction.ratingReminder =>
+        title != null
+            ? l10n.notifMessageRateReminder(title)
+            : l10n.notifMessageRateReminderGeneric,
+      NotificationAction.recommendation =>
+        title != null
+            ? l10n.notifMessageRecommendationFor(title)
+            : l10n.notifMessageRecommendation,
+      NotificationAction.eventCancelled =>
+        title != null
+            ? l10n.notifMessageCancelledFor(title)
+            : l10n.notifMessageCancelled,
+      NotificationAction.friendRequest =>
+        actor != null
+            ? l10n.notifMessageFriendRequest(actor)
+            : l10n.notifMessageSocial,
+      NotificationAction.friendAccepted =>
+        actor != null
+            ? l10n.notifMessageFriendAccepted(actor)
+            : l10n.notifMessageSocial,
+      NotificationAction.friendRejected =>
+        actor != null
+            ? l10n.notifMessageFriendRejected(actor)
+            : l10n.notifMessageSocial,
+      NotificationAction.friendRemoved =>
+        actor != null
+            ? l10n.notifMessageFriendRemoved(actor)
+            : l10n.notifMessageSocial,
+      NotificationAction.friendSignup =>
+        actor != null && title != null
+            ? l10n.notifMessageEnrolled(actor, title)
+            : title != null
+            ? l10n.notifMessageSocialAbout(title)
+            : actor != null
+            ? l10n.notifMessageSocialPerson(actor)
+            : l10n.notifMessageSocial,
+      NotificationAction.friendUnenroll =>
+        actor != null && title != null
+            ? l10n.notifMessageFriendUnenrolled(actor, title)
+            : title != null
+            ? l10n.notifMessageSocialAbout(title)
+            : actor != null
+            ? l10n.notifMessageSocialPerson(actor)
+            : l10n.notifMessageSocial,
+      NotificationAction.eventPublished =>
+        actor != null && title != null
+            ? l10n.notifMessagePublished(actor, title)
+            : title != null
+            ? l10n.notifMessageSocialAbout(title)
+            : actor != null
+            ? l10n.notifMessageSocialPerson(actor)
+            : l10n.notifMessageSocial,
+    };
+  }
+
   return switch (notice.type) {
     NotificationType.reminder =>
-      text ?? notice.activity?.title ?? l10n.notifMessageReminder,
+      title != null
+          ? l10n.notifMessageReminderFor(title)
+          : text ?? l10n.notifMessageReminder,
     NotificationType.recommendation =>
-      notice.activity == null
-          ? text ?? l10n.notifMessageRecommendation
-          : l10n.notifMessageRecommendationFor(notice.activity!.title),
+      title != null
+          ? l10n.notifMessageRecommendationFor(title)
+          : text ?? l10n.notifMessageRecommendation,
     NotificationType.socialUpdate =>
       text ??
-          (notice.activity != null
-              ? l10n.notifMessageSocialAbout(notice.activity!.title)
-              : notice.person != null
-              ? l10n.notifMessageSocialPerson(notice.person!.name)
+          (title != null
+              ? l10n.notifMessageSocialAbout(title)
+              : actor != null
+              ? l10n.notifMessageSocialPerson(actor)
               : l10n.notifMessageSocial),
     NotificationType.activityCancelled =>
-      notice.activity == null
-          ? text ?? l10n.notifMessageCancelled
-          : l10n.notifMessageCancelledFor(notice.activity!.title),
+      title != null
+          ? l10n.notifMessageCancelledFor(title)
+          : text ?? l10n.notifMessageCancelled,
     NotificationType.ratingReminder =>
-      notice.activity == null
-          ? text ?? l10n.notifMessageRateReminderGeneric
-          : l10n.notifMessageRateReminder(notice.activity!.title),
+      title != null
+          ? l10n.notifMessageRateReminder(title)
+          : text ?? l10n.notifMessageRateReminderGeneric,
     NotificationType.levelUp => l10n.notifMessageLevelUp(
       notice.level!.fullLabel,
     ),
     NotificationType.other => text ?? l10n.notifMessageOther,
     NotificationType.activityPublished => l10n.notifMessagePublished(
-      notice.person!.name,
-      notice.activity!.title,
+      actor!,
+      title!,
     ),
     NotificationType.friendEnrolled => l10n.notifMessageEnrolled(
-      notice.person!.name,
-      notice.activity!.title,
+      actor!,
+      title!,
     ),
-    NotificationType.friendRequest => l10n.notifMessageFriendRequest(
-      notice.person!.name,
-    ),
+    NotificationType.friendRequest => l10n.notifMessageFriendRequest(actor!),
     NotificationType.friendRequestAccepted => l10n.notifMessageFriendAccepted(
-      notice.person!.name,
+      actor!,
     ),
   };
 }

@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/notifications/data/notification_json_mapper.dart';
 import 'package:aprop/features/notifications/models/app_notification.dart';
 import 'package:aprop/features/notifications/presentation/formatters/notification_formatter.dart';
@@ -140,32 +143,34 @@ void main() {
       text: text,
     );
 
-    test('Substitueix els textos genèrics', () {
-      expect(
-        notificationMessage(
-          received(
-            NotificationType.socialUpdate,
-            person: const NotificationPerson(id: 'marc', name: 'Marc Vidal'),
-            text: "marc_v ha acceptat la teva sol·licitud d'amistat",
+    test(
+      'Substitueix els textos genèrics quan no hi ha camps estructurats',
+      () {
+        expect(
+          notificationMessage(
+            received(
+              NotificationType.socialUpdate,
+              person: const NotificationPerson(id: 'marc', name: 'Marc Vidal'),
+              text: "marc_v ha acceptat la teva sol·licitud d'amistat",
+            ),
           ),
-        ),
-        "marc_v ha acceptat la teva sol·licitud d'amistat",
-      );
-      expect(
-        notificationMessage(
-          received(
-            NotificationType.reminder,
-            activity: notificationActivity,
-            text: 'Jazz al parc comença aviat. No hi faltis!',
+          "marc_v ha acceptat la teva sol·licitud d'amistat",
+        );
+        expect(
+          notificationMessage(
+            received(
+              NotificationType.reminder,
+              text: 'Jazz al parc comença aviat. No hi faltis!',
+            ),
           ),
-        ),
-        'Jazz al parc comença aviat. No hi faltis!',
-      );
-      expect(
-        notificationMessage(received(NotificationType.other, text: 'Hola!')),
-        'Hola!',
-      );
-    });
+          'Jazz al parc comença aviat. No hi faltis!',
+        );
+        expect(
+          notificationMessage(received(NotificationType.other, text: 'Hola!')),
+          'Hola!',
+        );
+      },
+    );
 
     test('Sense text, o amb text buit, es queda el de l’app', () {
       expect(
@@ -176,7 +181,7 @@ void main() {
         notificationMessage(
           received(NotificationType.reminder, activity: notificationActivity),
         ),
-        'Jazz al parc',
+        '“Jazz al parc” comença aviat.',
       );
     });
 
@@ -196,6 +201,235 @@ void main() {
         ),
         'S’ha cancel·lat «Jazz al parc».',
       );
+      expect(
+        notificationMessage(
+          received(
+            NotificationType.reminder,
+            activity: notificationActivity,
+            text: 'Jazz al parc comença aviat. No hi faltis!',
+          ),
+        ),
+        '“Jazz al parc” comença aviat.',
+      );
+    });
+  });
+
+  group('#355: camps estructurats i missatges localitzats (ca/es/en)', () {
+    test(
+      'NotificationRecord.fromJson parseja els camps estructurats opcionals',
+      () {
+        final record = NotificationRecord.fromJson({
+          ...backendNotification(99, type: 41, event: 7),
+          'friend-id': backendOtherUserId,
+          'type-name': 'Social',
+          'action': 'friend-unenroll',
+          'friend-username': 'marc_v',
+          'friend-name': 'Marc Vidal',
+          'event-title': 'Jazz in the Park',
+          'text': "marc_v s'ha desapuntat de Jazz al parc",
+        }, ownerId: backendUserId);
+        expect(record.typeName, 'Social');
+        expect(record.action, NotificationAction.friendUnenroll);
+        expect(record.friendUsername, 'marc_v');
+        expect(record.friendName, 'Marc Vidal');
+        expect(record.eventTitle, 'Jazz in the Park');
+        expect(record.isFriendSignup, isFalse);
+
+        final signupRecord = NotificationRecord.fromJson({
+          ...backendNotification(100, type: 41, event: 7),
+          'friend-id': backendOtherUserId,
+          'action': 'friend-signup',
+          'text': "text qualsevol que no s'ha d'interpretar",
+        }, ownerId: backendUserId);
+        expect(signupRecord.action, NotificationAction.friendSignup);
+        expect(signupRecord.isFriendSignup, isTrue);
+
+        final unknownAction = NotificationRecord.fromJson({
+          ...backendNotification(101, type: 41, event: null),
+          'action': 'future-unknown-action',
+          'friend-name': '   ',
+          'event-title': '',
+        }, ownerId: backendUserId);
+        expect(unknownAction.action, isNull);
+        expect(unknownAction.friendName, isNull);
+        expect(unknownAction.eventTitle, isNull);
+      },
+    );
+
+    test('markRead conserva tots els camps estructurats', () {
+      final notice = AppNotification.received(
+        id: '50',
+        type: NotificationType.socialUpdate,
+        receivedAt: notificationNow,
+        isRead: false,
+        typeName: 'Social',
+        action: NotificationAction.friendRemoved,
+        friendUsername: 'marc_v',
+        friendName: 'Marc Vidal',
+        eventTitle: 'Jazz al parc',
+        text: 'marc_v ha eliminat amistat',
+      );
+      final read = notice.markRead();
+      expect(read.isRead, isTrue);
+      expect(read.typeName, 'Social');
+      expect(read.action, NotificationAction.friendRemoved);
+      expect(read.friendUsername, 'marc_v');
+      expect(read.friendName, 'Marc Vidal');
+      expect(read.eventTitle, 'Jazz al parc');
+      expect(read.text, 'marc_v ha eliminat amistat');
+    });
+
+    for (final entry in <String, Map<NotificationAction, String>>{
+      'ca': {
+        NotificationAction.reminder: '“Jazz al parc” comença aviat.',
+        NotificationAction.ratingReminder:
+            'Com va anar “Jazz al parc”? Valora-la.',
+        NotificationAction.recommendation: '“Jazz al parc” et pot interessar.',
+        NotificationAction.eventCancelled: 'S’ha cancel·lat «Jazz al parc».',
+        NotificationAction.friendRequest:
+            'Marc Vidal t’ha enviat una sol·licitud d’amistat.',
+        NotificationAction.friendAccepted:
+            'Marc Vidal ha acceptat la teva sol·licitud d’amistat.',
+        NotificationAction.friendRejected:
+            'Marc Vidal ha rebutjat la teva sol·licitud d’amistat.',
+        NotificationAction.friendRemoved:
+            'Marc Vidal ha eliminat l’amistat amb tu.',
+        NotificationAction.friendSignup:
+            'Marc Vidal s’ha apuntat a “Jazz al parc”.',
+        NotificationAction.friendUnenroll:
+            'Marc Vidal s’ha desapuntat de “Jazz al parc”.',
+        NotificationAction.eventPublished:
+            'Marc Vidal ha publicat “Jazz al parc”.',
+      },
+      'es': {
+        NotificationAction.reminder: '“Jazz al parc” empieza pronto.',
+        NotificationAction.ratingReminder:
+            '¿Qué tal fue “Jazz al parc”? Valórala.',
+        NotificationAction.recommendation: '“Jazz al parc” te puede interesar.',
+        NotificationAction.eventCancelled: 'Se ha cancelado «Jazz al parc».',
+        NotificationAction.friendRequest:
+            'Marc Vidal te ha enviado una solicitud de amistad.',
+        NotificationAction.friendAccepted:
+            'Marc Vidal ha aceptado tu solicitud de amistad.',
+        NotificationAction.friendRejected:
+            'Marc Vidal ha rechazado tu solicitud de amistad.',
+        NotificationAction.friendRemoved:
+            'Marc Vidal ha eliminado la amistad contigo.',
+        NotificationAction.friendSignup:
+            'Marc Vidal se ha apuntado a “Jazz al parc”.',
+        NotificationAction.friendUnenroll:
+            'Marc Vidal se ha desapuntado de “Jazz al parc”.',
+        NotificationAction.eventPublished:
+            'Marc Vidal ha publicado “Jazz al parc”.',
+      },
+      'en': {
+        NotificationAction.reminder: '“Jazz al parc” starts soon.',
+        NotificationAction.ratingReminder: 'How was “Jazz al parc”? Rate it.',
+        NotificationAction.recommendation: '“Jazz al parc” might interest you.',
+        NotificationAction.eventCancelled: '«Jazz al parc» has been cancelled.',
+        NotificationAction.friendRequest:
+            'Marc Vidal sent you a friend request.',
+        NotificationAction.friendAccepted:
+            'Marc Vidal accepted your friend request.',
+        NotificationAction.friendRejected:
+            'Marc Vidal declined your friend request.',
+        NotificationAction.friendRemoved:
+            'Marc Vidal removed you from their friends.',
+        NotificationAction.friendSignup:
+            'Marc Vidal signed up for “Jazz al parc”.',
+        NotificationAction.friendUnenroll: 'Marc Vidal left “Jazz al parc”.',
+        NotificationAction.eventPublished:
+            'Marc Vidal published “Jazz al parc”.',
+      },
+    }.entries) {
+      test(
+        'Totes les accions es tradueixen a ${entry.key} encara que arribi text en català',
+        () {
+          final previous = LocaleController.active;
+          try {
+            LocaleController.active = Locale(entry.key);
+            for (final actionEntry in entry.value.entries) {
+              final action = actionEntry.key;
+              final isSocialAction = switch (action) {
+                NotificationAction.reminder ||
+                NotificationAction.ratingReminder ||
+                NotificationAction.recommendation ||
+                NotificationAction.eventCancelled => false,
+                _ => true,
+              };
+              final notice = AppNotification.received(
+                id: 'a-${action.name}',
+                type: isSocialAction
+                    ? NotificationType.socialUpdate
+                    : NotificationType.reminder,
+                receivedAt: notificationNow,
+                isRead: false,
+                action: action,
+                friendName: isSocialAction ? 'Marc Vidal' : null,
+                friendUsername: isSocialAction ? 'marc_v' : null,
+                eventTitle: 'Jazz al parc',
+                text: 'Text antic només en català que no s’ha de mostrar',
+              );
+              expect(
+                notificationMessage(notice),
+                actionEntry.value,
+                reason: 'action=${action.name}, lang=${entry.key}',
+              );
+            }
+          } finally {
+            LocaleController.active = previous;
+          }
+        },
+      );
+    }
+
+    test('Utilitza friendUsername si falta friendName i person, i fallbacks genèrics localitzats', () {
+      final previous = LocaleController.active;
+      try {
+        LocaleController.active = const Locale('en');
+        expect(
+          notificationMessage(
+            AppNotification.received(
+              id: 'u1',
+              type: NotificationType.socialUpdate,
+              receivedAt: notificationNow,
+              isRead: false,
+              action: NotificationAction.friendRejected,
+              friendUsername: 'marc_v',
+              text: "marc_v ha rebutjat la teva sol·licitud d'amistat",
+            ),
+          ),
+          'marc_v declined your friend request.',
+        );
+        expect(
+          notificationMessage(
+            AppNotification.received(
+              id: 'u2',
+              type: NotificationType.reminder,
+              receivedAt: notificationNow,
+              isRead: false,
+              action: NotificationAction.reminder,
+              text: 'Text en català sense títol',
+            ),
+          ),
+          'You have a cultural reminder.',
+        );
+        expect(
+          notificationMessage(
+            AppNotification.received(
+              id: 'u3',
+              type: NotificationType.activityCancelled,
+              receivedAt: notificationNow,
+              isRead: false,
+              eventTitle: 'Concert in the Park',
+              text: "Concert al parc s'ha cancel·lat.",
+            ),
+          ),
+          '«Concert in the Park» has been cancelled.',
+        );
+      } finally {
+        LocaleController.active = previous;
+      }
     });
   });
 

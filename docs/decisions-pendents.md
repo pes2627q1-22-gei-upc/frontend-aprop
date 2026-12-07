@@ -1079,14 +1079,13 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** frontend + backend (#215).
 
 ### DP-092 · Text dels avisos (#311): el backend l'escriu només en català
-- **Estat:** oberta · 2026-12-05 · issue #311 · frontend.
+- **Estat:** resolta 2026-12-07 · obert 2026-12-05 · issue #311 / #355 · frontend + backend.
 - **Context:** la #311 demana mostrar el text que envia el backend en lloc dels genèrics («Tens un nou avís social.»). Ara la targeta mostra el `text` de l'avís quan l'app no té una frase pròpia: recordatoris, avisos socials (amistat acceptada, rebutjada o eliminada; un amic que s'apunta), recomanacions i cancel·lacions sense activitat, i «altres». Quan l'app sap què ha passat i té l'activitat (cancel·lació, recomanació), es queda la seva frase traduïda.
 - **Dubte:** el backend escriu el text en català en crear l'avís (`notifications.sql`, `user_service.go`), així que en castellà o anglès aquests avisos barregen idiomes.
 - **Opcions:** A) mostrar el text del backend tal com arriba · B) que el backend desi l'avís amb un subtipus i les dades (persona, activitat) i l'app el tradueixi · C) que el backend escrigui el text en l'idioma de la persona (`language`).
 - **Provisionalment:** A (`TODO(DP-092)` a `notification_formatter.dart`). Sense text o amb text buit, es manté el missatge de l'app.
 - **Qui decideix:** equip (backend: Lluc).
-
-- **Resolució:**
+- **Resolució:** 2026-12-07 · Issue #355 (opció B). El backend retorna camps estructurats opcionals (`type-name`, `action`, `friend-username`, `friend-name`, `event-title`) i accepta `?lang=` als endpoints de `/notifications` per traduir `event-title`. El frontend afegeix `/notifications` a `ApiClient._translatedPaths`, parseja els camps estructurats a `NotificationRecord`/`AppNotification` i `notificationMessage()` sempre construeix el missatge traduït (`ca`/`es`/`en` via ARB: `notifMessageReminderFor`, `notifMessageFriendRejected`, `notifMessageFriendRemoved`, `notifMessageFriendUnenrolled`, etc.) quan hi ha `action` o context estructurat, reservant el `text` llegat en català només com a fallback quan no hi ha dades estructurades. Eliminat `TODO(DP-092)` de `notification_formatter.dart`.
 
 ### DP-093 · Historial d'experiència: accés des de Perfil i dia de concessió (#220)
 - **Estat:** oberta · 2026-12-05 · Taiga #220, història #68 · només frontend.

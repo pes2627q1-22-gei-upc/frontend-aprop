@@ -1027,6 +1027,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifMessageReminder => 'You have a cultural reminder.';
 
   @override
+  String notifMessageReminderFor(String title) {
+    return '“$title” starts soon.';
+  }
+
+  @override
   String get notifMessageRecommendation =>
       'You have a cultural recommendation.';
 
@@ -1097,6 +1102,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifMessageFriendAccepted(String name) {
     return '$name accepted your friend request.';
+  }
+
+  @override
+  String notifMessageFriendRejected(String name) {
+    return '$name declined your friend request.';
+  }
+
+  @override
+  String notifMessageFriendRemoved(String name) {
+    return '$name removed you from their friends.';
+  }
+
+  @override
+  String notifMessageFriendUnenrolled(String name, String title) {
+    return '$name left “$title”.';
   }
 
   @override
