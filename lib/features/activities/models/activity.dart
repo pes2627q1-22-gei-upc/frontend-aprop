@@ -97,8 +97,9 @@ class Activity {
   /// En euros. `0` vol dir gratuïta; nul vol dir que no se sap.
   final double? price;
 
-  /// L'«Horari» tal com es publica: «19 h», «A les 10 h. Durada: 1 h»... El
-  /// backend només desa el dia de l'inici (DP-029): l'hora és aquí.
+  /// L'«Horari» tal com es publica: «19 h», «A les 10 h. Durada: 1 h»...
+  /// Si [startsAt] és mitjanit, l'hora coneguda és aquí (agenda oficial i
+  /// activitats antigues, DP-029). Una hora real ja és a [startsAt].
   final String? schedule;
 
   /// Nul si no se sap.

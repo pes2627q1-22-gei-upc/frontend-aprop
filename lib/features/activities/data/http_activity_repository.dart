@@ -208,7 +208,11 @@ class HttpActivityRepository
       municipality: parsed.municipality.isNotEmpty
           ? parsed.municipality
           : activity.municipality,
-      startsAt: parsed.startsAt,
+      // El temps zero de Go (any 1) vol dir que la resposta no porta data.
+      // Es conserva la que s'acaba d'enviar, amb l'hora triada.
+      startsAt: _isUnsetDate(parsed.startsAt)
+          ? activity.startsAt
+          : parsed.startsAt,
       endsAt: parsed.endsAt,
       imageAsset: parsed.imageAsset.isNotEmpty
           ? parsed.imageAsset
@@ -261,6 +265,11 @@ class HttpActivityRepository
     }
     return null;
   }
+
+  /// Any 1, mes 1, dia 1: el valor zero de `time.Time` quan el servidor no
+  /// té data d'inici.
+  bool _isUnsetDate(DateTime date) =>
+      date.year == 1 && date.month == 1 && date.day == 1;
 
   /// Obté la llista de categories del catàleg (`GET /categories`).
   Future<List<({int id, String name})>> getCategories() =>
