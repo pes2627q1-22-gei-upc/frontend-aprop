@@ -57,8 +57,8 @@ class CreateActivityViewModel extends ChangeNotifier {
     _matchEditedCategories();
     _modality = activity.modality ?? ActivityModality.inPerson;
     _isPermanent = activity.isPermanent;
-    // El backend només desa el dia (DP-029): l'hora es recupera de l'«Horari»
-    // que es va generar en crear-la.
+    // Mitjanit vol dir que l'hora no va amb la data (DP-029): es recupera de
+    // l'«Horari». Una hora real a l'inici es conserva.
     final time = parseActivityScheduleTime(activity.schedule ?? '');
     _startsAt = _atScheduleTime(activity.startsAt, time?.start);
     final end = _atScheduleTime(
@@ -507,8 +507,8 @@ class CreateActivityViewModel extends ChangeNotifier {
   }
 
   /// L'«Horari» que es desa: l'hora de les rodes i, si n'hi ha, la nota.
-  /// El backend no desa l'hora de l'inici (DP-029).
-  // TODO(DP-059): l'hora es guarda dins de l'«Horari» en text.
+  /// El text es conserva per a l'agenda oficial i les activitats antigues.
+  // TODO(DP-059): l'hora també es repeteix dins de l'«Horari» en text.
   static String _scheduleFor(DateTime start, DateTime? end, String note) {
     final time = activityScheduleTime(start, end);
     final extra = note.trim();

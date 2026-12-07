@@ -21,10 +21,11 @@ String formatActivitySchedule(DateTime date, {bool includeDate = false}) {
   return currentL10n.scheduleJoin(day, formatActivityTime(date));
 }
 
-/// L'hora que es mostra d'una activitat. El backend només desa el dia de
-/// l'inici (DP-029), així que mana el seu «Horari» («17.30 h», «A les 10 h»);
-/// si no en té, l'hora de l'inici, llevat que sigui mitjanit (l'hora que
-/// surt quan no se'n sap). Amb [short], només la primera línia i retallada.
+/// L'hora que es mostra d'una activitat. Si hi ha «Horari», mana el text
+/// (l'agenda oficial hi posa l'hora). Si no n'hi ha, es mostra l'hora local
+/// de [Activity.startsAt] quan no és mitjanit — també si el text és buit.
+/// Mitjanit sense horari és un dia sense hora coneguda: no surt «00.00 h».
+/// Amb [short], només la primera línia i retallada.
 String? activityTimeLabel(Activity activity, {bool short = false}) {
   // Talaia describes a maximum in UTC, not an opening hour. Compact cards
   // show the calendar date; the detail keeps its full wording and time zone.
@@ -41,6 +42,13 @@ String? activityTimeLabel(Activity activity, {bool short = false}) {
   final start = activity.startsAt;
   if (start.hour == 0 && start.minute == 0) return null;
   return formatActivityTime(start);
+}
+
+/// Data de fi per a «Fins al …». Si l'hora no és mitjanit, també l'hora local.
+String formatActivityEndLabel(DateTime endsAt) {
+  final date = dateWithYear(endsAt);
+  if (endsAt.hour == 0 && endsAt.minute == 0) return date;
+  return currentL10n.scheduleJoin(date, formatActivityTime(endsAt));
 }
 
 const _shortScheduleLength = 40;

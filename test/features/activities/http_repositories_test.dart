@@ -146,13 +146,13 @@ void main() {
         price: price,
       );
 
-      test('Envia l’hora d’aquí sense canviar de dia i l’etiqueta', () async {
+      test('Envia l’hora triada com a instant UTC i l’etiqueta', () async {
+        final start = DateTime(2026, 11, 7, 0, 30);
         await repository().createActivity(
           newActivity(price: 0, directions: 'Entrada pel pati'),
         );
 
-        // Passada a UTC, les 00.30 h serien el dia 6.
-        expect(sent['start-date'], '2026-11-07T00:30:00.000Z');
+        expect(sent['start-date'], start.toUtc().toIso8601String());
         expect(sent['categories'], ['agenda:categories/exposicions']);
         expect(sent['free'], isTrue);
         // Les indicacions només a l'adreça: lloc i adreça s'ajunten en llegir.
@@ -173,12 +173,11 @@ void main() {
         expect(sent['end-date'], sent['start-date']);
       });
 
-      test('Envia la data de fi amb l’hora d’aquí', () async {
-        await repository().createActivity(
-          newActivity(endsAt: DateTime(2026, 11, 8, 0, 15)),
-        );
+      test('Envia la data de fi com a instant UTC', () async {
+        final end = DateTime(2026, 11, 8, 0, 15);
+        await repository().createActivity(newActivity(endsAt: end));
 
-        expect(sent['end-date'], '2026-11-08T00:15:00.000Z');
+        expect(sent['end-date'], end.toUtc().toIso8601String());
       });
     });
 
