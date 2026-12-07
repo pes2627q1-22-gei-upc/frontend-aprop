@@ -10,8 +10,9 @@ import '../../../../core/l10n/locale_controller.dart';
 
 /// «El teu camí cultural» (#67, design B): the five levels as a path of
 /// arches and a card with the current level and its reward.
-// TODO(DP-098): the design shows no XP bar; the progress is the gold stretch
-// towards the next level.
+// No XP bar, as in the design (decided in DP-098): the progress is the gold
+// stretch towards the next level.
+// TODO(DP-098): the arch colours and the omitted texts await the team.
 class ProfileProgressSection extends StatelessWidget {
   const ProfileProgressSection({super.key, required this.progress});
   final ProfileProgress progress;

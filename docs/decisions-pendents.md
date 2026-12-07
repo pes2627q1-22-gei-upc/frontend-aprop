@@ -1133,4 +1133,4 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   5. El títol del disseny fa servir una lletra amb serifa; l’app no en té cap i no se n’afegeix cap.
 - **Codi:** `TODO(DP-098)` a `profile_progress_section.dart`.
 - **Qui decideix:** usuari i equip (disseny).
-- **Resolució:**
+- **Resolució:** punt 2 decidit per l’usuari (2026-12-07): es queda sense barra d’XP, com al disseny B; el progrés el mostra el tram daurat. Les hores del redisseny s’imputen a la tasca #214. La resta de punts (1, 3, 4 i 5) continuen provisionals fins que l’equip els validi.
