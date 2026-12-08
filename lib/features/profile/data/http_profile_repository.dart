@@ -24,6 +24,28 @@ class HttpProfileRepository implements ProfileRepository {
       profileFromJson((await _profiles.own(user.id)).profile, user);
 
   @override
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async {
+    final session = await _profiles.own(user.id);
+    final serverId = session.profile['id'] as String;
+    final decoded = await apiClient.getJson(
+      'users/${Uri.encodeComponent(serverId)}/attended',
+      requestContext: session.requestContext,
+    );
+    if (decoded is! List<Object?>) {
+      throw const FormatException('Expected attended activities');
+    }
+    final activities = <Activity>[];
+    for (final item in decoded) {
+      if (item is! Map<String, Object?>) {
+        throw const FormatException('Expected an activity object');
+      }
+      activities.add(activityFromJson(item));
+    }
+    activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+    return List.unmodifiable(activities.map((a) => CompletedPlan(activity: a)));
+  }
+
+  @override
   Future<List<Activity>> getCreatedActivities(AppUser user) async {
     final session = await _profiles.own(user.id);
     final decoded = await apiClient.getJson(

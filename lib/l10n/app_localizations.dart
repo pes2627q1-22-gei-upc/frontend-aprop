@@ -160,6 +160,12 @@ abstract class AppLocalizations {
   /// **'Carregant les activitats creades'**
   String get profileCreatedLoading;
 
+  /// No description provided for @profileCompletedLoading.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregant els plans fets'**
+  String get profileCompletedLoading;
+
   /// No description provided for @profileNoCompletedPlans.
   ///
   /// In ca, this message translates to:
@@ -207,6 +213,12 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut carregar les activitats creades.'**
   String get profileCreatedLoadError;
+
+  /// No description provided for @profileCompletedLoadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut carregar els plans fets.'**
+  String get profileCompletedLoadError;
 
   /// No description provided for @publicProfileLoadError.
   ///

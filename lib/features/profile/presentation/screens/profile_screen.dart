@@ -240,16 +240,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                if (_selectedTab == 1 && model.isLoadingCreated)
+                if (_selectedTab == 0
+                    ? model.isLoadingCompletedPlans
+                    : model.isLoadingCreated)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: LinearProgressIndicator(
-                        semanticsLabel: context.l10n.profileCreatedLoading,
+                        semanticsLabel: _selectedTab == 0
+                            ? context.l10n.profileCompletedLoading
+                            : context.l10n.profileCreatedLoading,
                       ),
                     ),
                   ),
-                if (model.createdError case final error? when _selectedTab == 1)
+                if ((_selectedTab == 0
+                        ? model.completedPlansError
+                        : model.createdError)
+                    case final error?)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
@@ -257,7 +264,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           Semantics(liveRegion: true, child: Text(error)),
                           TextButton(
-                            onPressed: model.loadCreatedActivities,
+                            onPressed: _selectedTab == 0
+                                ? model.loadCompletedPlans
+                                : model.loadCreatedActivities,
                             child: Text(context.l10n.retry),
                           ),
                         ],
@@ -265,8 +274,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 if (activities.isEmpty &&
-                    !(_selectedTab == 1 &&
-                        (model.isLoadingCreated || model.createdError != null)))
+                    !(_selectedTab == 0
+                        ? (model.isLoadingCompletedPlans ||
+                              model.completedPlansError != null)
+                        : (model.isLoadingCreated ||
+                              model.createdError != null)))
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(32),

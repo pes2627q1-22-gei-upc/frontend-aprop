@@ -7,9 +7,13 @@ import '../../activities/models/activity.dart';
 abstract interface class ProfileRepository {
   ProfileCapabilities get capabilities;
 
-  /// Returns the signed-in account's metadata; created activities load separately.
+  /// Returns the signed-in account's metadata; completed plans and created
+  /// activities load separately.
   /// Throws on a data-access failure; no other account may be substituted.
   Future<UserProfile> getProfile(AppUser user);
+
+  /// A separate failure must not turn a failed collection into an empty one.
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user);
 
   /// A separate failure must not turn a failed collection into an empty one.
   Future<List<Activity>> getCreatedActivities(AppUser user);

@@ -31,8 +31,38 @@ void main() {
     client: MockClient(handle),
   );
 
+  test('Loads the authoritative profile without invented municipality or inline history', () async {
+    final requests = <String>[];
+    final repo = HttpProfileRepository(
+      apiClient: api((request) async {
+        requests.add(request.url.path);
+        expect(request.headers['Authorization'], 'Bearer profile-token');
+        expect(request.headers.containsKey('X-User-ID'), isFalse);
+        return profileJson(backendProfile(withLevelProgress: true));
+      }),
+    );
+    final profile = await repo.getProfile(profileUser);
+    expect(requests, ['/users/me']);
+    expect(profile.displayName, 'Maria Soler');
+    expect(profile.username, 'maria');
+    expect(profile.avatarUrl, 'https://images.example.test/avatar.png');
+    expect(profile.displayedPlanCount, 9);
+    expect(profile.completedPlans, isEmpty);
+    expect(profile.municipality, isEmpty);
+    expect(profile.progress.experience, 340);
+    expect(profile.progress.level, ProfileLevel.adventurer);
+    expect(profile.progress.serverLevel, 3);
+    expect(profile.progress.currentLevelExperience, 340);
+    expect(profile.progress.nextLevelTarget, 500);
+    expect(profile.progress.fraction, .68);
+    expect(profile.progress.isLevelReached(ProfileLevel.explorer), isTrue);
+    expect(profile.progress.isLevelReached(ProfileLevel.discoverer), isFalse);
+    expect(repo.capabilities.editMunicipality, isFalse);
+    expect(repo.capabilities.completedPlans, isTrue);
+  });
+
   test(
-    'Loads the authoritative profile without invented municipality or history',
+    'Completed plans load separately from /attended, newest first (#357)',
     () async {
       final requests = <String>[];
       final repo = HttpProfileRepository(
@@ -40,29 +70,43 @@ void main() {
           requests.add(request.url.path);
           expect(request.headers['Authorization'], 'Bearer profile-token');
           expect(request.headers.containsKey('X-User-ID'), isFalse);
-          return profileJson(backendProfile(withLevelProgress: true));
+          if (request.url.path == '/users/$profileServerId/attended') {
+            return profileJson([
+              {...backendEvent(1), 'start-date': '2026-10-01T18:00:00Z'},
+              {...backendEvent(3), 'start-date': '2026-11-10T18:00:00Z'},
+            ]);
+          }
+          return profileJson(backendProfile());
         }),
       );
-      final profile = await repo.getProfile(profileUser);
-      expect(requests, ['/users/me']);
-      expect(profile.displayName, 'Maria Soler');
-      expect(profile.username, 'maria');
-      expect(profile.avatarUrl, 'https://images.example.test/avatar.png');
-      expect(profile.displayedPlanCount, 9);
-      expect(profile.completedPlans, isEmpty);
-      expect(profile.municipality, isEmpty);
-      expect(profile.progress.experience, 340);
-      expect(profile.progress.level, ProfileLevel.adventurer);
-      expect(profile.progress.serverLevel, 3);
-      expect(profile.progress.currentLevelExperience, 340);
-      expect(profile.progress.nextLevelTarget, 500);
-      expect(profile.progress.fraction, .68);
-      expect(profile.progress.isLevelReached(ProfileLevel.explorer), isTrue);
-      expect(profile.progress.isLevelReached(ProfileLevel.discoverer), isFalse);
-      expect(repo.capabilities.editMunicipality, isFalse);
-      expect(repo.capabilities.completedPlans, isFalse);
+      final plans = await repo.getCompletedPlans(profileUser);
+      expect(requests, ['/users/me', '/users/$profileServerId/attended']);
+      expect(plans.map((p) => p.activity.id), ['3', '1']);
+      expect(() => plans.clear(), throwsUnsupportedError);
     },
   );
+
+  test('Completed plans failures and malformed payloads do not become empty lists (#357)', () async {
+    for (final response in [
+      profileJson({'error': 'not found'}, 404),
+      profileJson({'error': 'offline'}, 503),
+      profileJson(null),
+      profileJson({'events': []}),
+      profileJson([null]),
+    ]) {
+      final repo = HttpProfileRepository(
+        apiClient: api(
+          (request) async => request.url.path == '/users/me'
+              ? profileJson(backendProfile())
+              : response,
+        ),
+      );
+      await expectLater(
+        repo.getCompletedPlans(profileUser),
+        throwsA(anyOf(isA<ApiException>(), isA<FormatException>())),
+      );
+    }
+  });
 
   test(
     'A profile without level metadata keeps XP and does not invent badges',
@@ -71,6 +115,7 @@ void main() {
         apiClient: api((_) async => profileJson(backendProfile())),
       );
       final profile = await repo.getProfile(profileUser);
+      expect(profile.completedPlans, isEmpty);
       expect(profile.progress.experience, 340);
       expect(profile.progress.level, isNull);
       expect(profile.progress.serverLevel, 2);
@@ -161,23 +206,28 @@ void main() {
     expect(await readLang({}), isNull);
   });
 
-  test('Created activities are requested with the current language', () async {
-    String? lang;
+  test('Completed plans and created activities are requested with the current language', () async {
+    final langs = <String, String?>{};
     final repo = HttpProfileRepository(
       apiClient: ApiClient(
         idToken: () async => 'profile-token',
         language: () => 'en',
         client: MockClient((request) async {
-          if (request.url.path == '/users/me/created-events') {
-            lang = request.url.queryParameters['lang'];
+          if (request.url.path == '/users/me/created-events' ||
+              request.url.path == '/users/$profileServerId/attended') {
+            langs[request.url.path] = request.url.queryParameters['lang'];
             return profileJson([]);
           }
           return profileJson(backendProfile());
         }),
       ),
     );
+    await repo.getCompletedPlans(profileUser);
     await repo.getCreatedActivities(profileUser);
-    expect(lang, 'en');
+    expect(langs, {
+      '/users/$profileServerId/attended': 'en',
+      '/users/me/created-events': 'en',
+    });
   });
 
   test(

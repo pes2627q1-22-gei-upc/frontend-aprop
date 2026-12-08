@@ -89,7 +89,7 @@ class ApiClient {
   final void Function(Object? scope)? onAccountDeactivated;
 
   static final _translatedPaths = RegExp(
-    r'^(events(/|$)|users/[^/]+/(events|created-events)$|preferences/test$|notifications(/|$))',
+    r'^(events(/|$)|users/[^/]+/(events|created-events|attended)$|preferences/test$|notifications(/|$))',
   );
 
   /// Construeix la URI completa a partir d'un camí relatiu i paràmetres opcionals.
