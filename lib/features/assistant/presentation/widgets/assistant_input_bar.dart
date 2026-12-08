@@ -28,11 +28,16 @@ class _AssistantInputBarState extends State<AssistantInputBar> {
 
   void _onTextChanged() {
     final hasText = _controller.text.trim().isNotEmpty;
-    if (hasText != _hasNonEmptyText) {
-      setState(() {
-        _hasNonEmptyText = hasText;
-      });
+    if (hasText == _hasNonEmptyText) return;
+    setState(() => _hasNonEmptyText = hasText);
+  }
+
+  void _onSubmitted(String _) {
+    if (_controller.text.trim().isEmpty) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      return;
     }
+    _submit();
   }
 
   @override
@@ -78,10 +83,13 @@ class _AssistantInputBarState extends State<AssistantInputBar> {
               child: TextField(
                 key: const ValueKey('assistant-query-field'),
                 controller: _controller,
-                textInputAction: TextInputAction.send,
+                // TODO(DP-095): the key label only updates when the field regains focus.
+                textInputAction: _hasNonEmptyText
+                    ? TextInputAction.send
+                    : TextInputAction.done,
                 minLines: 1,
                 maxLines: 3,
-                onSubmitted: (_) => _submit(),
+                onSubmitted: _onSubmitted,
                 decoration: InputDecoration(
                   hintText: context.l10n.assistantInputHint,
                   contentPadding: const EdgeInsets.symmetric(

@@ -377,8 +377,15 @@ class _ChatInputBar extends StatelessWidget {
                         // visibles: un emoji compost en compta més d'una).
                         inputFormatters: const [_RuneLimitFormatter()],
                         textCapitalization: TextCapitalization.sentences,
-                        textInputAction: TextInputAction.send,
+                        // TODO(DP-095): the key label only updates when the field regains focus.
+                        textInputAction: value.text.trim().isEmpty
+                            ? TextInputAction.done
+                            : TextInputAction.send,
                         onSubmitted: (_) {
+                          if (value.text.trim().isEmpty) {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            return;
+                          }
                           if (canSend) onSend();
                         },
                         decoration: InputDecoration(

@@ -1125,6 +1125,16 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
 - **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.
 
+### DP-095 · La tecla del teclat no canvia en viu al xat i a l'assistent (#326)
+- **Estat:** oberta
+- **Obert per:** 2026-12-07 · frontend (issue #326, revisió Opus 5.5)
+- **Dubte:** Flutter no reenvia `textInputAction` mentre el camp té el focus, i
+  `TextInput.updateConfig` no ho resol ni a Android (`MissingPluginException`) ni a iOS (l'ignora).
+- **Provisionalment:** la tecla mostra l'acció que tocava en agafar el focus. En prémer-la, amb el
+  camp buit amaga el teclat i amb text envia.
+- **Opcions:** acceptar-ho; fixar sempre «enviar»; o reobrir la connexió (treure i tornar el focus,
+  amb parpelleig del teclat).
+
 ### DP-097 · Base Flutter Web admin (#334): contracte publicat i validació conjunta pendent
 - **Estat:** oberta · 2026-12-06 · Taiga #334 / US #332.
 - **Acord de l’usuari:** Flutter Web dins `frontend-aprop`, amb una entrada independent, mateix MVVM, tema i traduccions. Backend en el seu repositori i sense modificar-lo.
