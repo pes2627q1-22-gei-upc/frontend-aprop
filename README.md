@@ -4,6 +4,10 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+La tasca #322 gestiona comptes desactivats: el rebuig explícit del backend o Firebase bloqueja
+l’accés, tanca la sessió i mostra un avís ca/es/en. Els errors normals de permisos o xarxa
+no impliquen desactivació. [Flux, arquitectura i comprovacions](docs/deactivated-account.md).
+
 Talaia (**Taiga #111, història #100**): els esdeveniments importats mostren «Extern» i «Font: Talaia»
 a llista, previsualització del mapa, fitxa i Agenda, amb pin d'estrella i llegenda. Utilitzen el catàleg
 i les inscripcions existents, sense accés directe al servei extern.

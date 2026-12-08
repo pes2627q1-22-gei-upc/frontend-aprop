@@ -2,7 +2,35 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #340 · Moderació d’usuaris admin / US #338
+## Tasca actual #322 · Compte desactivat / US #42
+
+- Branca `feature/deactivated-account-322` creada des de `origin/develop@dc56ff9`.
+  La PR #123 incorpora ara `origin/develop@bb8cdd1`, amb #337, #323 i #340 ja integrades.
+  Es conserva la protecció de sessió i es combinen documentació i traduccions dels dos pares.
+- Nou ViewModel de sessió al gate; desactivació explícita per 403 del backend o `user-disabled`
+  de Firebase. Elimina contingut/rutes privades, tanca sessió i mostra avís amb retorn al login.
+- Reintenta el tancament si falla, sense reobrir accés. Scopes d’identitat impedeixen tancar
+  un altre compte/inici de sessió. No es fa fallback a perfil guardat després d’un rebuig.
+- Firebase es tanca abans de netejar Google en segon pla. Verificat el canvi de compte durant
+  aquesta neteja i la consulta de perfil antiga que acaba després de sortir.
+- Contracte backend #339/#175 consultat només en lectura a `2da1f24`; cap canvi de backend,
+  credencial, compte real moderat o dependència nova. DP-102 oberta; [guia](../deactivated-account.md).
+- Context autenticat immutable per a les operacions que retenen bearer; la regressió de
+  múltiples peticions confirma que una resposta d’A no s’atribueix al compte B ni a un login nou.
+- **Verificat:** **1475 proves superades amb cobertura** (55 noves), format de 497 fitxers
+  sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes.
+- Revisió tècnica independent i de seguretat sense bloquejants després de corregir caché antiga,
+  propagació de rebutjos d’operacions de compte, neteja Google i context entre peticions.
+- Captures del propi avís, mode fosc i error de tancament revisades a
+  `PES/output/frontend/task-322-{ca-light,en-dark,ca-error}.png` (fixtures).
+- Backend només consultat i stashes preservats. Pendent validació real desplegada.
+  Commit funcional `3d0c842`, PR #123 oberta. Resolució amb `develop@bb8cdd1` preparada
+  localment i verificada: **1617 proves superades amb cobertura**, format de 537 fitxers
+  sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes. Revisions tècnica i de
+  seguretat independents sense bloquejants; traduccions dels dos pares íntegres. Pendent
+  commit/push de la resolució; sense canvis de backend.
+
+## Registre de la tasca #340 · Moderació d’usuaris admin / US #338
 
 - Branca `feature/admin-users-340` des de `origin/feature/admin-backlog-337@d85974f`;
   #337 i #323 ja estan integrades a `origin/develop@33b8991`. La PR #122 incorpora
@@ -23,10 +51,11 @@
   reconciliació d’un POST ambigu: el GET confirmatori invalida Usuaris/Backlog sense repetir el POST.
 - Captures Flutter del llistat, fitxa, confirmació i estat desactivat revisades en clar/fosc a
   `PES/output/frontend/task-340-*.png` (fixtures). Validació real pendent del desplegament.
-- Commit funcional `e55d24a`, PR #122 oberta. Resolució amb `origin/develop@33b8991`
+- Commit funcional `e55d24a`, resolució `b236e13`; integrada amb PR #122 (`bb8cdd1`).
+  Resolució amb `origin/develop@33b8991`
   preparada localment i verificada: **1562 proves superades**, format de 526 fitxers sense canvis,
   anàlisi neta, APK debug i webs mòbil/admin correctes. Revisió tècnica independent sense
-  bloquejants; traduccions dels dos pares íntegres. Pendent commit/push de la resolució;
+  bloquejants; traduccions dels dos pares íntegres. Resolució publicada i fusionada;
   backend i stashes preservats.
 
 ## Registre de la tasca #323 · Retirada de NoOficial / US #43
@@ -141,14 +170,15 @@
 
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #340 (US #338): moderació d’usuaris al panell admin.
+- Frontend mòbil + web admin. Tasca activa #322 (US #42): avís i tancament de compte desactivat a l’app.
 - #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | PR #122 oberta; conflictes amb `develop@33b8991` resolts; 1562 proves, anàlisi/APK/webs correctes; DP-101; pendent publicar resolució i validació real |
+| #322 | [FE] Avís de compte desactivat i tancament de sessió (US #42) | `feature/deactivated-account-322` | PR #123 oberta; conflictes amb `develop@bb8cdd1` resolts; 1617 proves amb cobertura, anàlisi/APK/webs correctes; DP-102; pendent publicar resolució i validació real |
+| #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | Integrada a develop amb PR #122 (`bb8cdd1`); 1562 proves, anàlisi/APK/webs correctes; DP-101 i validació real pendents |
 | #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | Integrada a develop amb PR #120 (`7ca098e`); backlog DP-100 |
 | #323 | [FE/Web] Retirada de NoOficial i estat Retirat (US #43) | `feature/withdrawn-events-323` | Integrada a develop amb PR #121 (`33b8991`); DP-096 i validació real pendents |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |

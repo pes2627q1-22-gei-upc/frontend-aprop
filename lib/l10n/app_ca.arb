@@ -1754,5 +1754,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authAccountDeactivatedTitle": "Compte desactivat",
+  "authAccountDeactivatedBody": "El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.",
+  "authClosingSession": "Tancant la sessió…",
+  "authDeactivatedSignOutFailed": "No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.",
+  "authRetrySignOut": "Tornar a tancar la sessió",
+  "authReturnToLogin": "Tornar a iniciar sessió",
+  "apiSessionChanged": "La sessió ha canviat. Torna a carregar les dades."
 }

@@ -2,6 +2,21 @@
 
 ## Objectiu i estat
 
+### Compte desactivat (#322)
+
+`AuthSessionViewModel`, a `features/auth`, és propietat d’`AuthGate`: observa el repositori,
+exposa l’estat de sessió/avís i tanca Firebase sense permetre tornar al contingut privat si
+el tancament falla. `AuthSessionAccess` proporciona un scope opac per sessió real i
+`AuthSessionFailure` l’associa al rebuig; una resposta antiga no invalida un altre inici de sessió.
+`ApiClient` conserva bearer i scope en un `ApiRequestContext` immutable per a les peticions
+HTTP que reutilitzen un token; els repositoris delegats capturen el seu propi context vigent.
+Observa el contracte HTTP i crida un callback injectat,
+sense importar features. Els repositoris que retenien headers comparteixen aquest context.
+`main.dart` connecta aquest callback amb l’adaptador Firebase. El repositori també propaga
+els rebutjos de sincronització i impedeix repoblar la memòria cau des d’una sessió antiga.
+La vista mostra l’avís i els controls, i la composició elimina les rutes privades de l’antic
+compte, inclòs el xat del navegador arrel. [Guia i límits](deactivated-account.md), DP-102.
+
 ### Moderació d’usuaris (#340)
 
 `AdminUsersRepository` i els models de compte/moderació són Dart pur dins `features/admin/`.

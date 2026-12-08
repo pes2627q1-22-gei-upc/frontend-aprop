@@ -970,5 +970,12 @@
   "activityWithdrawnBadge": "Retirado",
   "activityWithdrawnInfo": "Esta actividad ha sido retirada y ya no está disponible.",
   "activityWithdrawnChat": "El chat no está disponible porque la actividad ha sido retirada.",
-  "notifMessageWithdrawnFor": "Se ha retirado «{title}»."
+  "notifMessageWithdrawnFor": "Se ha retirado «{title}».",
+  "authAccountDeactivatedTitle": "Cuenta desactivada",
+  "authAccountDeactivatedBody": "Tu cuenta está desactivada y no puedes acceder a AProp!. Si crees que es un error, contacta con el equipo de administración.",
+  "authClosingSession": "Cerrando la sesión…",
+  "authDeactivatedSignOutFailed": "No hemos podido cerrar la sesión. Inténtalo de nuevo. El acceso a la app sigue bloqueado.",
+  "authRetrySignOut": "Volver a cerrar la sesión",
+  "authReturnToLogin": "Volver a iniciar sesión",
+  "apiSessionChanged": "La sesión ha cambiado. Vuelve a cargar los datos."
 }

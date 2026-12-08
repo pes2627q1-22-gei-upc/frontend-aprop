@@ -26,7 +26,7 @@ class HttpXpHistoryRepository implements XpHistoryRepository {
     final session = await _profiles.own(userId);
     final decoded = await apiClient.getJson(
       'users/me/xp-history',
-      headers: session.headers,
+      requestContext: session.requestContext,
       queryParameters: {'pageNum': '$pageNum', 'pageSize': '$pageSize'},
     );
     return xpHistoryPageFromJson(decoded, pageNum: pageNum, pageSize: pageSize);
