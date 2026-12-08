@@ -2506,6 +2506,12 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get actFilterCategories;
 
+  /// No description provided for @actFilterMunicipalities.
+  ///
+  /// In ca, this message translates to:
+  /// **'Municipis'**
+  String get actFilterMunicipalities;
+
   /// No description provided for @actClearAllFilters.
   ///
   /// In ca, this message translates to:
@@ -2967,6 +2973,72 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hi ha categories disponibles. Pots consultar totes les activitats.'**
   String get actCategoriesEmpty;
+
+  /// No description provided for @actCategoriesSearch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cerca una categoria'**
+  String get actCategoriesSearch;
+
+  /// No description provided for @actCategoriesNoMatch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cap categoria coincideix amb la cerca.'**
+  String get actCategoriesNoMatch;
+
+  /// No description provided for @actMunicipalitiesTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Municipis'**
+  String get actMunicipalitiesTitle;
+
+  /// No description provided for @actMunicipalitiesSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.'**
+  String get actMunicipalitiesSubtitle;
+
+  /// No description provided for @actMunicipalitiesSearch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cerca un municipi'**
+  String get actMunicipalitiesSearch;
+
+  /// No description provided for @actMunicipalitiesEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.'**
+  String get actMunicipalitiesEmpty;
+
+  /// No description provided for @actMunicipalitiesNoMatch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cap municipi coincideix amb la cerca.'**
+  String get actMunicipalitiesNoMatch;
+
+  /// No description provided for @actMunicipalitiesShowMore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mostra\'n {count} més'**
+  String actMunicipalitiesShowMore(int count);
+
+  /// No description provided for @actMunicipalityActivityCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =0{cap activitat} one{1 activitat} other{{count} activitats}}'**
+  String actMunicipalityActivityCount(int count);
+
+  /// No description provided for @municipalitiesAll.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tots els municipis'**
+  String get municipalitiesAll;
+
+  /// No description provided for @municipalitiesSelected.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, one{1 municipi seleccionat} other{{count} municipis seleccionats}}'**
+  String municipalitiesSelected(int count);
 
   /// No description provided for @actDatesTitle.
   ///

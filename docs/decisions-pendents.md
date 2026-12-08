@@ -1200,3 +1200,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Pendent de l'equip:** desplegament conjunt del backend, configuració/compte moderador i validació amb comptes reals. El frontend implementa el contracte publicat; el text lliure del motiu conserva l'idioma del servidor (DP-092).
 - **Qui decideix:** equip backend/admin per al contracte definitiu i frontend/PO per a la presentació.
 - **Resolució:** contracte i part administrativa disponibles en branques publicades; pendent validació conjunta, sense tancar aquesta decisió automàticament.
+
+### DP-104 · Filtre «Municipis» i cerca de categories al mapa: sense mockup ni filtre al backend
+- **Estat:** oberta · 2026-12-08 · frontend · issue #325.
+- **Context:** el mapa tenia els filtres «Dates» i «Categories». S’hi afegeix «Municipis», que no és als mockups. `GET /events/map` només filtra per la zona visible i `GET /events` no té paràmetre de municipi.
+- **Provisionalment:**
+  1. El xip «Municipis» va després de «Categories». En un mòbil estret, cal desplaçar la fila per veure’l. El botó per treure tots els filtres queda fix a la dreta, fora de la fila que es desplaça, perquè no quedi amagat.
+  2. Les opcions són els municipis de les activitats ja carregades (la zona del mapa, o el catàleg si no hi ha mapa del backend) que passen els altres filtres. Primer, els que tenen més activitats (amb el nombre al costat); se’n mostren 8 i la resta amb «Mostra’n més» o amb la cerca. Els triats es conserven, i es veuen, encara que es mogui el mapa.
+  3. El filtre s’aplica a l’app, sense majúscules ni accents (`activityMunicipalityKey`). Canviar només els municipis no torna a demanar res al servidor.
+  4. Les activitats sense municipi no surten quan hi ha municipis triats.
+  5. Els panells de «Categories» i «Municipis» tenen un camp de cerca, que tampoc no és al mockup. Les categories triades que no coincideixen amb la cerca continuen triades.
+- **Opcions:** afegir `municipality` a `/events/map` i `/events`; posar el xip als mockups; o treure’l.
+- **Codi:** `TODO(DP-104)` a `activity_filters.dart`, `activities_view_model.dart`, `activity_municipalities_filter_sheet.dart` i `activity_categories_filter_sheet.dart`.
+- **Qui decideix:** usuari i equip (disseny i backend).
+- **Resolució:**
