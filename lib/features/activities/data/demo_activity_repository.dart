@@ -167,6 +167,7 @@ class DemoActivityRepository implements ActivityRepository {
       startsAt: activity.startsAt,
       endsAt: activity.endsAt,
       source: stored.source,
+      state: stored.state,
       imageAsset: activity.imageAsset,
       creator: stored.creator,
       description: activity.description,

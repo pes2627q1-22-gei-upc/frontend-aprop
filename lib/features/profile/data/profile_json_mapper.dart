@@ -116,7 +116,7 @@ ProfileProgress _progressFromJson(
 
   final level =
       numericLevel ??
-      _profileLevelFromName(levelName) ??
+      profileLevelFromName(levelName) ??
       _highestUnlocked(unlocked);
   if (level == null) return xpOnly;
 
@@ -143,7 +143,8 @@ ProfileLevel? _profileLevel(int? level) {
   return ProfileLevel.values[level - 1];
 }
 
-ProfileLevel? _profileLevelFromName(String? name) {
+/// Level whose backend name is [name] («Explorador/a»), or null if unknown.
+ProfileLevel? profileLevelFromName(String? name) {
   if (name == null) return null;
   return _levelNames[name.toLowerCase()];
 }

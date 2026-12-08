@@ -138,6 +138,21 @@ void main() {
       );
     },
   );
+
+  test('The curated selections have no more pages (#342)', () async {
+    final feed = await repository.getFeed(userId: 'user');
+    expect(feed.featuredNextPage, isNull);
+    final more = await repository.getSectionPage(
+      DiscoverySection.featured,
+      page: 1,
+    );
+    expect(more.activities, isEmpty);
+    expect(more.nextPage, isNull);
+    expect(
+      () => repository.getSectionPage(DiscoverySection.featured, page: -1),
+      throwsArgumentError,
+    );
+  });
 }
 
 class _UnavailableCatalogue extends FakeActivityRepository {

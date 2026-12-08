@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/auth/models/auth_failure.dart';
 import 'package:aprop/features/auth/presentation/view_models/auth_failure_message.dart';
 import 'package:aprop/features/auth/presentation/screens/choose_username_screen.dart';
@@ -52,7 +53,7 @@ void main() {
     );
 
     for (final helper in [
-      'Minúscules, números, punt o guió baix (3-20).',
+      currentL10n.authUsernameHelper,
       'Mínim 8 caràcters, amb majúscula, minúscula, número i caràcter '
           'especial.',
     ]) {
@@ -219,10 +220,93 @@ void main() {
     );
 
     final paragraph = tester.renderObject<RenderParagraph>(
-      find.text('Minúscules, números, punt o guió baix (3-20).'),
+      find.text(currentL10n.authUsernameHelper),
     );
     expect(paragraph.didExceedMaxLines, isFalse);
   });
+
+  testWidgets(
+    'El registre accepta pepe.garcia i rebutja noms invàlids amb la regla unificada',
+    (tester) async {
+      await pumpScreen(tester, RegisterScreen(repository: repository));
+
+      await tester.enterText(find.widgetWithText(TextField, 'Nom'), 'Pepe');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Cognoms'),
+        'Garcia',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Correu electrònic'),
+        'pepe@aprop.cat',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Contrasenya'),
+        'Contrasenya1!',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Repeteix la contrasenya'),
+        'Contrasenya1!',
+      );
+
+      final usernameField = find.widgetWithText(TextField, "Nom d'usuari");
+      final submit = find.text('Crea el compte');
+
+      for (final invalid in ['.pepe', 'pepe.', 'pepe..garcia', 'pepe@mail']) {
+        await tester.ensureVisible(usernameField);
+        await tester.enterText(usernameField, invalid);
+        await tester.ensureVisible(submit);
+        await tester.tap(submit);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(currentL10n.authUsernameRules),
+          findsOneWidget,
+          reason: invalid,
+        );
+        expect(repository.lastCall, isNull, reason: invalid);
+      }
+
+      await tester.ensureVisible(usernameField);
+      await tester.enterText(usernameField, 'pepe.garcia');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(repository.lastCall?['username'], 'pepe.garcia');
+    },
+  );
+
+  testWidgets(
+    'Triar nom d\'usuari accepta pepe.garcia i rebutja punts seguits o extrems',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        ChooseUsernameScreen(repository: repository, firstName: 'Pepe'),
+      );
+
+      final usernameField = find.widgetWithText(TextField, "Nom d'usuari");
+      final submit = find.text('Continua');
+
+      for (final invalid in ['.pepe', 'pepe.', 'pepe..garcia', 'pepe garcia']) {
+        await tester.enterText(usernameField, invalid);
+        await tester.tap(submit);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(currentL10n.authUsernameRules),
+          findsOneWidget,
+          reason: invalid,
+        );
+        expect(repository.lastCall, isNull, reason: invalid);
+      }
+
+      await tester.enterText(usernameField, 'pepe.garcia');
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(repository.lastCall, {'username': 'pepe.garcia'});
+    },
+  );
 
   testWidgets('Saluda sense nom si el compte no en té', (tester) async {
     await pumpScreen(
