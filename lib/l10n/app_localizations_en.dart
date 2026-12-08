@@ -3094,4 +3094,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminUserReason => 'Reason for deactivation';
+
+  @override
+  String get adminPriorityAlerts => 'Priority alerts';
+
+  @override
+  String get adminPriorityHelp =>
+      'Pending events with automated alerts, ordered by the server. Alerts assist review; they never withdraw an activity.';
+
+  @override
+  String get adminPendingImages => 'Unscanned images';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Scan pending images to detect new alerts. Analysis runs in this browser.';
+
+  @override
+  String get adminImageScan => 'Scan image';
+
+  @override
+  String get adminImageRescan => 'Rescan image';
+
+  @override
+  String get adminImageAnalyzing => 'Analyzing in the browser…';
+
+  @override
+  String get adminImageSaving => 'Saving result…';
+
+  @override
+  String get adminImageScanSaved => 'Result confirmed by the server.';
+
+  @override
+  String get adminImageNotScanned => 'Image not analyzed';
+
+  @override
+  String get adminImageNoWarning => 'Image analyzed without an alert';
+
+  @override
+  String get adminRevealImage => 'Show image';
+
+  @override
+  String get adminHideImage => 'Hide image';
+
+  @override
+  String get adminImageHidden => 'Image concealed during review';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'The image could not be read. Check that it is accessible and try again. No result was saved.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'The local model could not load or run. Try again.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'Analysis timed out. No result was saved.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'Analysis requires the web admin with the classifier assets installed.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'The model returned an invalid result. No result was saved.';
+
+  @override
+  String get adminImageScanConflict =>
+      'The image or event state changed. Refresh the list before analyzing it again.';
+
+  @override
+  String get adminImageSaveError =>
+      'Saving could not be confirmed. Refresh to check the result before repeating the analysis.';
+
+  @override
+  String get adminAlertsEmpty => 'There are no activities in this queue.';
 }

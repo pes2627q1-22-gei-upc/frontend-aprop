@@ -2,6 +2,16 @@
 
 ## Objectiu i estat
 
+### Alertes d’imatges (#331)
+
+`AdminImageAnalyzer` exposa una tasca cancel·lable local; `AdminImageScanViewModel`
+valida el resultat i només confirma el flag retornat per `AdminImageScansRepository`.
+L’adaptador HTTP comparteix els guards admin. La pantalla reutilitza la cua paginada
+i la fitxa de #337. Un worker NSFWJS amb model incorporat es construeix a
+`tool/admin_image_scan/` i només s’inclou al panell; Dart l’aïlla amb import condicional.
+Sense imports web al client natiu, ni inferència remota, ni canvis al backend.
+[Flux, contracte, reproducció i límits](admin-image-alerts.md), DP-103.
+
 ### Moderació d’usuaris (#340)
 
 `AdminUsersRepository` i els models de compte/moderació són Dart pur dins `features/admin/`.

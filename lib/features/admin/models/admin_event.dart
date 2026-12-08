@@ -9,12 +9,14 @@ class AdminEventFilter {
     this.status = AdminReviewStatus.pending,
     this.alerts = AdminAlertFilter.all,
     this.query = '',
+    this.imageScanned,
   });
 
   /// Null means all review states.
   final AdminReviewStatus? status;
   final AdminAlertFilter alerts;
   final String query;
+  final bool? imageScanned;
 }
 
 class AdminPerson {
@@ -56,6 +58,10 @@ class AdminEvent {
     this.reviewedBy,
     this.textWarning,
     this.imageWarning,
+    this.imageScanned,
+    this.imageWarningLabel,
+    this.imageRiskScore,
+    this.imageScannedAt,
   });
 
   final int id;
@@ -77,6 +83,10 @@ class AdminEvent {
   // Null means the backend has not deployed the alert fields, not "no alert".
   final bool? textWarning;
   final bool? imageWarning;
+  final bool? imageScanned;
+  final String? imageWarningLabel;
+  final double? imageRiskScore;
+  final DateTime? imageScannedAt;
   bool get alertsKnown => textWarning != null && imageWarning != null;
   bool get hasAlerts => textWarning == true || imageWarning == true;
   bool get isWithdrawn =>

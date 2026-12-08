@@ -3135,4 +3135,79 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminUserReason => 'Motivo de la desactivación';
+
+  @override
+  String get adminPriorityAlerts => 'Alertas prioritarias';
+
+  @override
+  String get adminPriorityHelp =>
+      'Eventos pendientes con alerta automática, ordenados por el servidor. La alerta orienta la revisión; no retira ninguna actividad.';
+
+  @override
+  String get adminPendingImages => 'Imágenes pendientes';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Analiza las imágenes pendientes para detectar nuevas alertas. El proceso se realiza en este navegador.';
+
+  @override
+  String get adminImageScan => 'Analizar imagen';
+
+  @override
+  String get adminImageRescan => 'Volver a analizar';
+
+  @override
+  String get adminImageAnalyzing => 'Analizando en el navegador…';
+
+  @override
+  String get adminImageSaving => 'Guardando resultado…';
+
+  @override
+  String get adminImageScanSaved => 'Resultado confirmado por el servidor.';
+
+  @override
+  String get adminImageNotScanned => 'Imagen sin analizar';
+
+  @override
+  String get adminImageNoWarning => 'Imagen analizada sin alerta';
+
+  @override
+  String get adminRevealImage => 'Mostrar imagen';
+
+  @override
+  String get adminHideImage => 'Ocultar imagen';
+
+  @override
+  String get adminImageHidden => 'Imagen oculta durante la revisión';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'No se ha podido leer la imagen. Comprueba que sea accesible e inténtalo de nuevo. No se ha guardado ningún resultado.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'No se ha podido cargar o ejecutar el modelo local. Vuelve a intentarlo.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'El análisis ha tardado demasiado. No se ha guardado ningún resultado.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'El análisis requiere el panel web con los recursos del clasificador instalados.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'El modelo no ha devuelto un resultado válido. No se ha guardado ningún resultado.';
+
+  @override
+  String get adminImageScanConflict =>
+      'La imagen o el estado han cambiado. Actualiza la lista antes de volver a analizarla.';
+
+  @override
+  String get adminImageSaveError =>
+      'No se ha podido confirmar el guardado. Actualiza para comprobar el resultado antes de repetir el análisis.';
+
+  @override
+  String get adminAlertsEmpty => 'No hay actividades en esta cola.';
 }

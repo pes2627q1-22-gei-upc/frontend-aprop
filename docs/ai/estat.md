@@ -2,7 +2,30 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #340 · Moderació d’usuaris admin / US #338
+## Tasca actual #331 · Alertes d’imatges admin / US #307
+
+- Branca `feature/admin-image-alerts-331`, des de `origin/feature/admin-users-340@e55d24a`.
+  Reutilitza #337/#340; cal integrar la base #340 abans del merge final cap a develop.
+  No inclou la branca independent #322 ni modifica backend/stashes.
+- Cua prioritària paginada d’alertes i cua d’imatges pendents; anàlisi local explícita
+  amb NSFWJS/MobileNetV2 en worker. Backend confirma el flag per a la mateixa URL.
+- Model i runtime locals només al paquet admin; sense servei de classificació extern,
+  tokens a imatges ni persistència local. Blur reversible al llistat i fitxa, amb
+  restabliment davant portada/resultat nou; cancel·lació, R14 i guards de sessió.
+- Contracte consultat de `content-moderation-328-330@d02d504`: `/image-scan` i
+  `image-scanned=false`. No es canvien llindars ni es retira automàticament cap activitat.
+- **Verificat:** **1564 proves Flutter** (40 noves), 7 proves JS, model real i adaptador
+  Dart compilat provats a Chrome amb imatge geomètrica i sense peticions externes.
+  Format/anàlisi nets, APK debug, web mòbil i admin amb `--base-href=/admin/` correctes.
+- Revisió tècnica i de seguretat independents sense bloquejants després de corregir
+  i provar el cas d’error de paginació que podia ocultar un rebuig de sessió del POST.
+- DP-103: model/límits 8 MiB/30 s/presentació provisionals; validació conjunta amb
+  backend desplegat i imatges amb CORS pendent. [Guia completa](../admin-image-alerts.md).
+- CI ampliada: JS, bundles reproduïbles i smoke real amb el pont Dart–JS.
+  Captures Flutter de fixtures a `PES/output/frontend/task-331-alerts-{light,dark}.png`.
+- Canvis locals sense commit/push/PR de #331. Revisió humana i validació real pendents.
+
+## Registre de la tasca #340 · Moderació d’usuaris admin / US #338
 
 - Branca `feature/admin-users-340` des de `origin/feature/admin-backlog-337@d85974f`;
   depèn de #337 (PR #120 encara oberta), sense barrejar els canvis de #323 (PR #121).
@@ -22,7 +45,7 @@
   reconciliació d’un POST ambigu: el GET confirmatori invalida Usuaris/Backlog sense repetir el POST.
 - Captures Flutter del llistat, fitxa, confirmació i estat desactivat revisades en clar/fosc a
   `PES/output/frontend/task-340-*.png` (fixtures). Validació real pendent del desplegament.
-- Sense commit/push/PR de #340; backend i stashes preservats.
+- Commit `e55d24a`, PR #122 oberta en la darrera consulta; backend i stashes preservats.
 
 ## Registre de la tasca #337 · Backlog admin / US #335
 
@@ -98,14 +121,15 @@
 
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #340 (US #338): moderació d’usuaris al panell admin.
+- Frontend mòbil + web admin. Tasca activa #331 (US #307): alertes d’imatges al panell admin.
 - #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | Implementada; 1524 proves, anàlisi, APK i webs correctes; DP-101; pendent commit/PR i validació real |
+| #331 | [Web] Alertes d’imatges locals, persistència i blur (US #307) | `feature/admin-image-alerts-331` | Implementada; 1564 proves Flutter + 7 JS, Chrome/model/pont Dart, anàlisi/APK/webs correctes; DP-103; pendent commit/PR i validació real |
+| #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | PR #122 oberta, commit `e55d24a`; 1524 proves, anàlisi, APK i webs correctes; DP-101; pendent revisió humana/merge i validació real |
 | #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), resolució publicada amb `d85974f` |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |

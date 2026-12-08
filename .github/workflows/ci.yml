@@ -268,6 +268,40 @@ jobs:
       - name: Build Admin Web (#334)
         run: sh tool/build_admin_web.sh --no-pub
 
+  admin-image-classifier:
+    name: Admin local image classifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.13.0'
+          cache: npm
+          cache-dependency-path: tool/admin_image_scan/package-lock.json
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: 3.47.x
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Compile real Dart browser adapter fixture
+        run: |
+          mkdir -p build
+          dart compile js -O2 tool/admin_image_scan/test/dart_bridge_smoke.dart -o build/admin-image-adapter.js
+      - run: npm ci --ignore-scripts
+        working-directory: tool/admin_image_scan
+      - run: npm test && npm run build
+        working-directory: tool/admin_image_scan
+      - name: Check reproducible browser assets
+        run: git diff --exit-code -- tool/admin_image_scan/dist
+      - run: npx playwright install --with-deps chromium
+        working-directory: tool/admin_image_scan
+      - run: npm run smoke
+        working-directory: tool/admin_image_scan
+        env:
+          DART_ADAPTER_JS: ../../build/admin-image-adapter.js
+
   integration-android:
     name: Android Integration Smoke Test
     # En PR només si porta l'etiqueta `run-e2e`; sempre en push a develop/master o execució manual.
