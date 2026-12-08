@@ -22,9 +22,14 @@ class PublicProfileScreen extends StatefulWidget {
     this.friendshipRepository,
     this.currentUserId,
     this.onFriendsPressed,
+    this.canReport,
+    this.onReport,
   });
 
   final String userId;
+
+  final bool Function(String userId)? canReport;
+  final void Function(String userId, String name)? onReport;
   final PublicProfileRepository repository;
   final FriendshipRepository? friendshipRepository;
   final String? currentUserId;
@@ -175,6 +180,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       final model = _viewModel;
       final person = model.profile;
       final username = person?.profile.username;
+      final canReport =
+          person != null &&
+          !model.isLoading &&
+          model.errorMessage == null &&
+          widget.onReport != null &&
+          (widget.canReport?.call(person.profile.userId) ?? false);
       return Scaffold(
         appBar: AppBar(
           leading: IconButton(
@@ -208,18 +219,41 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                   ),
                 ),
               )
-            else if (model.canRemoveFriend || model.canManageBlocks)
+            else if (model.canRemoveFriend ||
+                model.canManageBlocks ||
+                canReport)
               PopupMenuButton<String>(
                 key: const ValueKey('public-profile-friend-options'),
-                tooltip: context.l10n.friendOptions,
+                tooltip: canReport
+                    ? context.l10n.reportOptions
+                    : context.l10n.friendOptions,
                 onSelected: (action) {
-                  if (action == 'remove') {
+                  if (action == 'report') {
+                    if (mounted &&
+                        identical(model, _viewModel) &&
+                        canReport &&
+                        !model.isLoading &&
+                        model.errorMessage == null &&
+                        (widget.canReport?.call(person.profile.userId) ??
+                            false) &&
+                        (ModalRoute.of(context)?.isCurrent ?? false)) {
+                      widget.onReport?.call(
+                        person.profile.userId,
+                        person.profile.displayName,
+                      );
+                    }
+                  } else if (action == 'remove') {
                     _removeFriend();
                   } else {
                     _setBlocked(action == 'block');
                   }
                 },
                 itemBuilder: (context) => [
+                  if (canReport)
+                    PopupMenuItem(
+                      value: 'report',
+                      child: Text(context.l10n.reportUser),
+                    ),
                   if (model.canRemoveFriend)
                     PopupMenuItem(
                       value: 'remove',

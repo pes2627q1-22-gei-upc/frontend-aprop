@@ -5542,6 +5542,108 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Analitzat: {date}'**
   String adminTextCheckedAt(String date);
+
+  /// No description provided for @reportUser.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denunciar usuari'**
+  String get reportUser;
+
+  /// No description provided for @reportActivity.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denunciar activitat'**
+  String get reportActivity;
+
+  /// No description provided for @reportOptions.
+  ///
+  /// In ca, this message translates to:
+  /// **'Més opcions'**
+  String get reportOptions;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In ca, this message translates to:
+  /// **'Motiu de la denúncia'**
+  String get reportReason;
+
+  /// No description provided for @reportReasonHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Explica què ha passat i per què ho vols denunciar.'**
+  String get reportReasonHint;
+
+  /// No description provided for @reportExplanation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Descriu el motiu perquè l’equip pugui revisar la denúncia. Enviar-la no bloqueja la persona ni retira l’activitat automàticament.'**
+  String get reportExplanation;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In ca, this message translates to:
+  /// **'Enviar denúncia'**
+  String get reportSubmit;
+
+  /// No description provided for @reportSending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Enviant denúncia…'**
+  String get reportSending;
+
+  /// No description provided for @reportSubmitted.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia enviada per revisar.'**
+  String get reportSubmitted;
+
+  /// No description provided for @reportReasonTooLong.
+  ///
+  /// In ca, this message translates to:
+  /// **'El motiu no pot superar els 1000 caràcters.'**
+  String get reportReasonTooLong;
+
+  /// No description provided for @reportReasonLimit.
+  ///
+  /// In ca, this message translates to:
+  /// **'Motiu obligatori · màxim 1000 caràcters'**
+  String get reportReasonLimit;
+
+  /// No description provided for @reportAlreadyPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ja tens una denúncia pendent de revisió sobre aquest contingut.'**
+  String get reportAlreadyPending;
+
+  /// No description provided for @reportTargetMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest perfil o activitat ja no està disponible.'**
+  String get reportTargetMissing;
+
+  /// No description provided for @reportNotAllowed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No pots denunciar aquest perfil o activitat.'**
+  String get reportNotAllowed;
+
+  /// No description provided for @reportReasonInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escriu un motiu d’entre 1 i 1000 caràcters.'**
+  String get reportReasonInvalid;
+
+  /// No description provided for @reportSessionExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió ha canviat. Torna a iniciar sessió abans d’enviar la denúncia.'**
+  String get reportSessionExpired;
+
+  /// No description provided for @reportUncertain.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent.'**
+  String get reportUncertain;
 }
 
 class _AppLocalizationsDelegate

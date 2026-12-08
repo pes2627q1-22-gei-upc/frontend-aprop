@@ -3374,4 +3374,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String adminTextCheckedAt(String date) {
     return 'Analizado: $date';
   }
+
+  @override
+  String get reportUser => 'Denunciar usuario';
+
+  @override
+  String get reportActivity => 'Denunciar actividad';
+
+  @override
+  String get reportOptions => 'Más opciones';
+
+  @override
+  String get reportReason => 'Motivo de la denuncia';
+
+  @override
+  String get reportReasonHint =>
+      'Explica qué ha pasado y por qué quieres denunciarlo.';
+
+  @override
+  String get reportExplanation =>
+      'Describe el motivo para que el equipo pueda revisar la denuncia. Enviarla no bloquea a la persona ni retira la actividad automáticamente.';
+
+  @override
+  String get reportSubmit => 'Enviar denuncia';
+
+  @override
+  String get reportSending => 'Enviando denuncia…';
+
+  @override
+  String get reportSubmitted => 'Denuncia enviada para su revisión.';
+
+  @override
+  String get reportReasonTooLong =>
+      'El motivo no puede superar los 1000 caracteres.';
+
+  @override
+  String get reportReasonLimit => 'Motivo obligatorio · máximo 1000 caracteres';
+
+  @override
+  String get reportAlreadyPending =>
+      'Ya tienes una denuncia pendiente de revisión sobre este contenido.';
+
+  @override
+  String get reportTargetMissing =>
+      'Este perfil o actividad ya no está disponible.';
+
+  @override
+  String get reportNotAllowed => 'No puedes denunciar este perfil o actividad.';
+
+  @override
+  String get reportReasonInvalid =>
+      'Escribe un motivo de entre 1 y 1000 caracteres.';
+
+  @override
+  String get reportSessionExpired =>
+      'La sesión ha cambiado. Vuelve a iniciar sesión antes de enviar la denuncia.';
+
+  @override
+  String get reportUncertain =>
+      'No hemos podido confirmar el envío. Conservamos el motivo; si vuelves a enviarlo, el servidor comprobará si ya hay una denuncia pendiente.';
 }

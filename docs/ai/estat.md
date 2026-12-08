@@ -2,7 +2,30 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #329 · Alertes de text admin / US #306
+## Tasca actual #174 · Denunciar / US #41
+
+- Branca `feature/report-content-174`, commit funcional `2e60ec4`, publicada per l’usuari.
+  Resolució local amb `origin/develop@1ea8dc3` sense commit/push automàtics;
+  incorpora les correccions de perfil, notificacions, dates, teclat i municipis.
+  Backend només consultat a `8e9ab36`; cap canvi.
+- Formulari al perfil aliè i fitxa no oficial aliena, amb servei real injectat,
+  motiu d’1–1000 punts Unicode, context de sessió fixat, 201 confirmat, duplicats i errors.
+- Sense denúncies de demostració, moderació automàtica, paquets nous ni canvis de backend.
+  Es preserven els dos stashes previs. #324 (bústia admin) és una tasca separada.
+- DP-107: presentació sense mockup específic. [Guia i contracte](../report-content.md).
+- **Verificat:** 58 proves focals i suite completa de **1738 proves superades amb cobertura**;
+  format de 562 fitxers sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes.
+- Revisions tècnica i de seguretat independents sense bloquejants. Captures Flutter amb fonts
+  reals en clar/fosc revisades a `PES/output/frontend/task-174-form-{light,dark}.png`.
+- ARB ca/es/en originals conservats amb 17 textos nous per idioma. No s’han creat denúncies reals;
+  validació desplegada i revisió humana pendents.
+- Resolució: es conserven DP-105 (alertes de text) i DP-106 (municipis); el formulari
+  passa a DP-107. ARB dels dos pares íntegres; generats des del conjunt combinat.
+  Verificació posterior al merge: **1815 proves amb cobertura**, format de 572 fitxers
+  sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes. Revisió independent
+  sense bloquejants. Resolució preparada a l’índex, pendent de commit/push de l’usuari.
+
+## Registre de la tasca #329 · Alertes de text admin / US #306
 
 - Branca `feature/admin-text-alerts-329` des de `origin/develop@ce800b8`, amb #331 i
   les tasques admin anteriors integrades. Commit funcional `9489191`, PR #128 oberta.

@@ -4,6 +4,11 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+Denúncies (**Taiga #174, història #41**): menú al perfil aliè i a activitats no oficials
+alienes, motiu obligatori i enviament autenticat als endpoints reals. Inclou validació
+Unicode, confirmació, duplicats i errors sense retirar ni bloquejar contingut.
+[Contracte, arquitectura i comprovacions](docs/report-content.md) · DP-107.
+
 La tasca #322 gestiona comptes desactivats: el rebuig explícit del backend o Firebase bloqueja
 l’accés, tanca la sessió i mostra un avís ca/es/en. Els errors normals de permisos o xarxa
 no impliquen desactivació. [Flux, arquitectura i comprovacions](docs/deactivated-account.md).

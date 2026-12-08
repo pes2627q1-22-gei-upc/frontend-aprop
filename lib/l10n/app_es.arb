@@ -1027,5 +1027,22 @@
   "adminTextWarningStale": "Hay una alerta de texto, pero falta un análisis vigente. Actualiza la información antes de valorar su motivo.",
   "adminTextNoAlert": "Texto analizado sin alerta.",
   "adminTextRiskScore": "Puntuación de riesgo: {score} / 1",
-  "adminTextCheckedAt": "Analizado: {date}"
+  "adminTextCheckedAt": "Analizado: {date}",
+  "reportUser": "Denunciar usuario",
+  "reportActivity": "Denunciar actividad",
+  "reportOptions": "Más opciones",
+  "reportReason": "Motivo de la denuncia",
+  "reportReasonHint": "Explica qué ha pasado y por qué quieres denunciarlo.",
+  "reportExplanation": "Describe el motivo para que el equipo pueda revisar la denuncia. Enviarla no bloquea a la persona ni retira la actividad automáticamente.",
+  "reportSubmit": "Enviar denuncia",
+  "reportSending": "Enviando denuncia…",
+  "reportSubmitted": "Denuncia enviada para su revisión.",
+  "reportReasonTooLong": "El motivo no puede superar los 1000 caracteres.",
+  "reportReasonLimit": "Motivo obligatorio · máximo 1000 caracteres",
+  "reportAlreadyPending": "Ya tienes una denuncia pendiente de revisión sobre este contenido.",
+  "reportTargetMissing": "Este perfil o actividad ya no está disponible.",
+  "reportNotAllowed": "No puedes denunciar este perfil o actividad.",
+  "reportReasonInvalid": "Escribe un motivo de entre 1 y 1000 caracteres.",
+  "reportSessionExpired": "La sesión ha cambiado. Vuelve a iniciar sesión antes de enviar la denuncia.",
+  "reportUncertain": "No hemos podido confirmar el envío. Conservamos el motivo; si vuelves a enviarlo, el servidor comprobará si ya hay una denuncia pendiente."
 }

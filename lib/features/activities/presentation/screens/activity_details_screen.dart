@@ -29,6 +29,8 @@ class ActivityDetailsScreen extends StatefulWidget {
     required this.enrollmentViewModel,
     this.ratingBuilder,
     this.canEdit,
+    this.canReport,
+    this.onReport,
     this.onEdit,
     this.onCancel,
     this.onOpenChat,
@@ -50,6 +52,8 @@ class ActivityDetailsScreen extends StatefulWidget {
 
   /// Si qui mira la fitxa pot editar l'activitat (n'és qui l'ha creada).
   final bool Function(Activity activity)? canEdit;
+  final bool Function(Activity activity)? canReport;
+  final ValueChanged<Activity>? onReport;
 
   /// Obre el formulari d'edició; acaba amb `true` si s'han desat canvis, i
   /// llavors la fitxa es torna a carregar.
@@ -169,6 +173,48 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         actions: [
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              _viewModel,
+              widget.enrollmentViewModel,
+            ]),
+            builder: (context, child) {
+              final activity = _viewModel.activity;
+              final reportable =
+                  activity != null &&
+                  !_viewModel.isLoading &&
+                  _viewModel.errorMessage == null &&
+                  !activity.isWithdrawn &&
+                  !widget.enrollmentViewModel.isWithdrawn(activity.id) &&
+                  activity.source == ActivitySource.community &&
+                  widget.onReport != null &&
+                  (widget.canReport?.call(activity) ?? false);
+              if (!reportable) return const SizedBox.shrink();
+              return PopupMenuButton<String>(
+                key: const ValueKey('activity-report-options'),
+                tooltip: context.l10n.reportOptions,
+                onSelected: (_) {
+                  final current = _viewModel.activity;
+                  if (mounted &&
+                      !_viewModel.isLoading &&
+                      _viewModel.errorMessage == null &&
+                      current != null &&
+                      !current.isWithdrawn &&
+                      !widget.enrollmentViewModel.isWithdrawn(current.id) &&
+                      (widget.canReport?.call(current) ?? false) &&
+                      (ModalRoute.of(context)?.isCurrent ?? false)) {
+                    widget.onReport?.call(current);
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'report',
+                    child: Text(context.l10n.reportActivity),
+                  ),
+                ],
+              );
+            },
+          ),
           // Només per a qui l'ha creada, quan ja s'ha carregat.
           ListenableBuilder(
             listenable: Listenable.merge([

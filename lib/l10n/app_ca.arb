@@ -1877,5 +1877,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportUser": "Denunciar usuari",
+  "reportActivity": "Denunciar activitat",
+  "reportOptions": "Més opcions",
+  "reportReason": "Motiu de la denúncia",
+  "reportReasonHint": "Explica què ha passat i per què ho vols denunciar.",
+  "reportExplanation": "Descriu el motiu perquè l’equip pugui revisar la denúncia. Enviar-la no bloqueja la persona ni retira l’activitat automàticament.",
+  "reportSubmit": "Enviar denúncia",
+  "reportSending": "Enviant denúncia…",
+  "reportSubmitted": "Denúncia enviada per revisar.",
+  "reportReasonTooLong": "El motiu no pot superar els 1000 caràcters.",
+  "reportReasonLimit": "Motiu obligatori · màxim 1000 caràcters",
+  "reportAlreadyPending": "Ja tens una denúncia pendent de revisió sobre aquest contingut.",
+  "reportTargetMissing": "Aquest perfil o activitat ja no està disponible.",
+  "reportNotAllowed": "No pots denunciar aquest perfil o activitat.",
+  "reportReasonInvalid": "Escriu un motiu d’entre 1 i 1000 caràcters.",
+  "reportSessionExpired": "La sessió ha canviat. Torna a iniciar sessió abans d’enviar la denúncia.",
+  "reportUncertain": "No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent."
 }

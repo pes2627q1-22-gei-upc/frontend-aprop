@@ -64,6 +64,9 @@ import '../../features/ratings/presentation/view_models/rating_view_model.dart';
 import '../../features/ratings/presentation/widgets/activity_rating.dart';
 import '../../features/ratings/repositories/rating_repository.dart';
 import 'activity_details_route.dart';
+import '../../features/reports/models/report_target.dart';
+import '../../features/reports/presentation/screens/report_screen.dart';
+import '../../features/reports/repositories/report_repository.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -94,10 +97,12 @@ class MainShell extends StatefulWidget {
     this.userLocationRepository,
     this.activityChatRepository,
     this.googleCalendarExportRepository,
+    this.reportRepository,
     this.now,
   });
 
   final AppUser user;
+  final ReportRepository? reportRepository;
 
   /// Xat de les activitats. Si no hi és, se'n fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
@@ -362,6 +367,8 @@ class _MainShellState extends State<MainShell> {
         enrollmentViewModel: _enrollmentViewModel,
         ratingBuilder: _buildRating,
         canEdit: _canEdit,
+        canReport: _canReportActivity,
+        onReport: _reportActivity,
         onEdit: _editActivity,
         onCancel: _cancelActivity,
         onOpenChat: _openActivityChat,
@@ -603,6 +610,8 @@ class _MainShellState extends State<MainShell> {
                   enrollmentViewModel: _enrollmentViewModel,
                   ratingBuilder: _buildRating,
                   canEdit: _canEdit,
+                  canReport: _canReportActivity,
+                  onReport: _reportActivity,
                   onEdit: _editActivity,
                   onCancel: _cancelActivity,
                   onOpenChat: _openActivityChat,
@@ -664,6 +673,8 @@ class _MainShellState extends State<MainShell> {
                 enrollmentViewModel: _enrollmentViewModel,
                 ratingBuilder: _buildRating,
                 canEdit: _canEdit,
+                canReport: _canReportActivity,
+                onReport: _reportActivity,
                 onEdit: _editActivity,
                 onCancel: _cancelActivity,
                 onOpenChat: _openActivityChat,
@@ -839,6 +850,71 @@ class _MainShellState extends State<MainShell> {
     _shareProfile(username);
   }
 
+  Set<String> get _reporterIds => {widget.user.id, ?widget.user.serverId};
+  bool _reportOpen = false;
+
+  bool _canReportUser(String id) =>
+      widget.reportRepository != null &&
+      ReportTarget.user(id: id, name: id, currentUserIds: _reporterIds) != null;
+
+  bool _canReportActivity(Activity activity) =>
+      widget.reportRepository != null &&
+      !_enrollmentViewModel.isWithdrawn(activity.id) &&
+      ReportTarget.activity(activity, currentUserIds: _reporterIds) != null;
+
+  void _reportUser(String id, String name) {
+    if (!_canReportUser(id)) return;
+    final target = ReportTarget.user(
+      id: id,
+      name: name,
+      currentUserIds: _reporterIds,
+    );
+    if (target != null) _openReport(target);
+  }
+
+  void _reportActivity(Activity activity) {
+    if (!_canReportActivity(activity)) return;
+    final target = ReportTarget.activity(
+      activity,
+      currentUserIds: _reporterIds,
+    );
+    if (target != null) _openReport(target);
+  }
+
+  Future<void> _openReport(ReportTarget target) async {
+    final repository = widget.reportRepository;
+    if (_reportOpen || !mounted || repository == null) return;
+    final accountId = widget.user.id;
+    final section = _selectedIndex;
+    final navigator = _sectionNavigatorKeys[section].currentState!;
+    _reportOpen = true;
+    try {
+      final submitted = await navigator.push<bool>(
+        MaterialPageRoute<bool>(
+          settings: RouteSettings(
+            name:
+                '/reports/${target.kind.name}/${Uri.encodeComponent(target.id)}',
+          ),
+          builder: (context) => ReportScreen(
+            target: target,
+            repository: repository,
+            accountId: accountId,
+          ),
+        ),
+      );
+      if (!mounted ||
+          submitted != true ||
+          widget.user.id != accountId ||
+          _selectedIndex != section) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.reportSubmitted)));
+    } finally {
+      _reportOpen = false;
+    }
+  }
+
   /// «Veure perfil» de la fitxa; nul si no es poden obrir perfils.
   ValueChanged<String>? get _creatorProfileOpener =>
       widget.publicProfileRepository == null ? null : _openUserProfile;
@@ -861,6 +937,8 @@ class _MainShellState extends State<MainShell> {
           repository: repository,
           friendshipRepository: widget.friendshipRepository,
           currentUserId: widget.user.id,
+          canReport: _canReportUser,
+          onReport: _reportUser,
           onSharePressed: _shareProfile,
           onFriendsPressed: widget.friendsRepository == null
               ? null
@@ -875,6 +953,8 @@ class _MainShellState extends State<MainShell> {
                 enrollmentViewModel: _enrollmentViewModel,
                 ratingBuilder: _buildRating,
                 canEdit: _canEdit,
+                canReport: _canReportActivity,
+                onReport: _reportActivity,
                 onEdit: _editActivity,
                 onCancel: _cancelActivity,
                 onOpenChat: _openActivityChat,
@@ -1019,6 +1099,8 @@ class _MainShellState extends State<MainShell> {
         enrollmentViewModel: _enrollmentViewModel,
         ratingBuilder: _buildRating,
         canEdit: _canEdit,
+        canReport: _canReportActivity,
+        onReport: _reportActivity,
         onEdit: _editActivity,
         onCancel: _cancelActivity,
         onOpenChat: _openActivityChat,

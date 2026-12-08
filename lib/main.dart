@@ -39,6 +39,7 @@ import 'features/push/data/firebase_push_messaging.dart';
 import 'features/push/data/http_push_device_repository.dart';
 import 'features/ratings/data/http_rating_repository.dart';
 import 'firebase_options.dart';
+import 'features/reports/data/http_report_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -102,6 +103,7 @@ Future<APropApp> createConfiguredApp() async {
       activityRepository: activityRepository,
     ),
     profileRepository: HttpProfileRepository(apiClient: apiClient),
+    reportRepository: HttpReportRepository(apiClient: apiClient),
     xpHistoryRepository: HttpXpHistoryRepository(apiClient: apiClient),
     publicProfileRepository: HttpPublicProfileRepository(apiClient: apiClient),
     userSearchRepository: HttpUserSearchRepository(apiClient: apiClient),

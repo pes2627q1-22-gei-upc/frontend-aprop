@@ -1271,3 +1271,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Provisionalment:** s’indica la font (Idescat / llista oficial de municipis de la Generalitat) a la capçalera de `catalan_municipality_labels.dart`, s’actualitza el cas conegut (`sant-carles-de-la-rapita` → `La Ràpita`) conservant l’slug antic i queda pendent la verificació completa contra la llista oficial. `TODO(DP-106)` a `catalan_municipality_labels.dart`.
 - **Qui decideix:** equip (frontend / backend).
 - **Resolució:**
+
+### DP-107 · Formulari de denúncia (#174) sense mockup específic aprovat
+
+- **Estat:** oberta.
+- **Obert per:** 2026-12-08, implementació frontend de la tasca #174.
+- **Dubte:** no hi ha un mockup aprovat del formulari de denúncia i dels seus punts d’entrada.
+- **Presentació provisional:** accés al menú ⋮ del perfil aliè i de la fitxa no oficial aliena;
+  pantalla dins la secció amb destinació, motiu, explicació i enviament. L’esborrany només viu
+  en memòria; en confirmar es torna a l’origen amb avís. Els errors conserven el motiu.
+- **Contracte confirmat:** els endpoints, les exclusions R7/R14, el límit d’1–1000 punts
+  Unicode, el 201 i el 409 estan verificats al backend; no són supòsits de presentació.
+- **Qui decideix:** equip frontend/PO, en revisar la interfície. Validació conjunta desplegada pendent.
+- **Codi:** `TODO(DP-107)` a `reports/presentation/screens/report_screen.dart`.
+- **Resolució:** pendent.

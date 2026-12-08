@@ -3330,4 +3330,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminTextCheckedAt(String date) {
     return 'Analyzed: $date';
   }
+
+  @override
+  String get reportUser => 'Report user';
+
+  @override
+  String get reportActivity => 'Report activity';
+
+  @override
+  String get reportOptions => 'More options';
+
+  @override
+  String get reportReason => 'Reason for reporting';
+
+  @override
+  String get reportReasonHint =>
+      'Explain what happened and why you want to report it.';
+
+  @override
+  String get reportExplanation =>
+      'Describe the reason so the team can review the report. Sending it does not automatically block the person or remove the activity.';
+
+  @override
+  String get reportSubmit => 'Send report';
+
+  @override
+  String get reportSending => 'Sending report…';
+
+  @override
+  String get reportSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportReasonTooLong =>
+      'The reason must not exceed 1000 characters.';
+
+  @override
+  String get reportReasonLimit => 'Reason required · maximum 1000 characters';
+
+  @override
+  String get reportAlreadyPending =>
+      'You already have a report pending review for this content.';
+
+  @override
+  String get reportTargetMissing =>
+      'This profile or activity is no longer available.';
+
+  @override
+  String get reportNotAllowed => 'You cannot report this profile or activity.';
+
+  @override
+  String get reportReasonInvalid =>
+      'Enter a reason between 1 and 1000 characters.';
+
+  @override
+  String get reportSessionExpired =>
+      'Your session has changed. Sign in again before sending the report.';
+
+  @override
+  String get reportUncertain =>
+      'We could not confirm submission. Your reason is preserved; if you send it again, the server will check for an existing pending report.';
 }
