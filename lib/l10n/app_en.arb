@@ -868,5 +868,12 @@
   },
   "actExternalBadge": "External",
   "actSourceTalaia": "Source: Talaia",
-  "actLegendExternal": "External · Talaia"
+  "actLegendExternal": "External · Talaia",
+  "authAccountDeactivatedTitle": "Account deactivated",
+  "authAccountDeactivatedBody": "Your account is deactivated and you cannot access AProp!. If you think this is a mistake, contact the administration team.",
+  "authClosingSession": "Signing out…",
+  "authDeactivatedSignOutFailed": "We could not sign you out. Try again. Access to the app remains blocked.",
+  "authRetrySignOut": "Try signing out again",
+  "authReturnToLogin": "Back to sign in",
+  "apiSessionChanged": "The session has changed. Reload the information."
 }

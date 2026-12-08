@@ -2748,4 +2748,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actLegendExternal => 'External · Talaia';
+
+  @override
+  String get authAccountDeactivatedTitle => 'Account deactivated';
+
+  @override
+  String get authAccountDeactivatedBody =>
+      'Your account is deactivated and you cannot access AProp!. If you think this is a mistake, contact the administration team.';
+
+  @override
+  String get authClosingSession => 'Signing out…';
+
+  @override
+  String get authDeactivatedSignOutFailed =>
+      'We could not sign you out. Try again. Access to the app remains blocked.';
+
+  @override
+  String get authRetrySignOut => 'Try signing out again';
+
+  @override
+  String get authReturnToLogin => 'Back to sign in';
+
+  @override
+  String get apiSessionChanged =>
+      'The session has changed. Reload the information.';
 }

@@ -2,7 +2,30 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #334 · Base web admin / US #332
+## Tasca actual #322 · Compte desactivat / US #42
+
+- Branca `feature/deactivated-account-322` des de `origin/develop@dc56ff9`, independent
+  del panell admin #337/#340 i de #323. Les seves PR es conserven sense modificar.
+- Nou ViewModel de sessió al gate; desactivació explícita per 403 del backend o `user-disabled`
+  de Firebase. Elimina contingut/rutes privades, tanca sessió i mostra avís amb retorn al login.
+- Reintenta el tancament si falla, sense reobrir accés. Scopes d’identitat impedeixen tancar
+  un altre compte/inici de sessió. No es fa fallback a perfil guardat després d’un rebuig.
+- Firebase es tanca abans de netejar Google en segon pla. Verificat el canvi de compte durant
+  aquesta neteja i la consulta de perfil antiga que acaba després de sortir.
+- Contracte backend #339/#175 consultat només en lectura a `2da1f24`; cap canvi de backend,
+  credencial, compte real moderat o dependència nova. DP-102 oberta; [guia](../deactivated-account.md).
+- Context autenticat immutable per a les operacions que retenen bearer; la regressió de
+  múltiples peticions confirma que una resposta d’A no s’atribueix al compte B ni a un login nou.
+- **Verificat:** **1475 proves superades amb cobertura** (55 noves), format de 497 fitxers
+  sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes.
+- Revisió tècnica independent i de seguretat sense bloquejants després de corregir caché antiga,
+  propagació de rebutjos d’operacions de compte, neteja Google i context entre peticions.
+- Captures del propi avís, mode fosc i error de tancament revisades a
+  `PES/output/frontend/task-322-{ca-light,en-dark,ca-error}.png` (fixtures).
+- Backend només consultat i stashes preservats. Pendent validació real desplegada.
+  Sense commit/push/PR de #322.
+
+## Registre de la tasca #334 · Base web admin / US #332
 
 - Branca `feature/admin-login-334`, independent de #323 i des de develop.
 - Flutter Web al mateix repositori, entrada `lib/main_admin.dart`, MVVM i composició
@@ -50,13 +73,14 @@
 
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #334 (US #332): base i accés restringit del panell.
+- Frontend mòbil + web admin. Tasca activa #322 (US #42): avís i tancament de compte desactivat a l’app.
 - #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #322 | [FE] Avís de compte desactivat i tancament de sessió (US #42) | `feature/deactivated-account-322` | Implementada; 1475 proves amb cobertura, anàlisi i compilacions correctes; pendent commit/PR i validació real |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | PR #107 aprovada; conflictes amb `develop` resolts, pendent de publicar i nova CI |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
 | #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |

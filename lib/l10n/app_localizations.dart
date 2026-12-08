@@ -4588,6 +4588,48 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Extern · Talaia'**
   String get actLegendExternal;
+
+  /// No description provided for @authAccountDeactivatedTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte desactivat'**
+  String get authAccountDeactivatedTitle;
+
+  /// No description provided for @authAccountDeactivatedBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.'**
+  String get authAccountDeactivatedBody;
+
+  /// No description provided for @authClosingSession.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tancant la sessió…'**
+  String get authClosingSession;
+
+  /// No description provided for @authDeactivatedSignOutFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.'**
+  String get authDeactivatedSignOutFailed;
+
+  /// No description provided for @authRetrySignOut.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a tancar la sessió'**
+  String get authRetrySignOut;
+
+  /// No description provided for @authReturnToLogin.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a iniciar sessió'**
+  String get authReturnToLogin;
+
+  /// No description provided for @apiSessionChanged.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió ha canviat. Torna a carregar les dades.'**
+  String get apiSessionChanged;
 }
 
 class _AppLocalizationsDelegate

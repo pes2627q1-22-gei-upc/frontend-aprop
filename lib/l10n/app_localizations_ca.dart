@@ -2777,4 +2777,28 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get actLegendExternal => 'Extern · Talaia';
+
+  @override
+  String get authAccountDeactivatedTitle => 'Compte desactivat';
+
+  @override
+  String get authAccountDeactivatedBody =>
+      'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.';
+
+  @override
+  String get authClosingSession => 'Tancant la sessió…';
+
+  @override
+  String get authDeactivatedSignOutFailed =>
+      'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.';
+
+  @override
+  String get authRetrySignOut => 'Tornar a tancar la sessió';
+
+  @override
+  String get authReturnToLogin => 'Tornar a iniciar sessió';
+
+  @override
+  String get apiSessionChanged =>
+      'La sessió ha canviat. Torna a carregar les dades.';
 }

@@ -22,15 +22,14 @@ class HttpUserSearchRepository implements UserSearchRepository {
       throw ArgumentError.value(query, 'query', 'Search query is too long');
     }
     if (trimmed.isEmpty) return UserSearchPage(users: [], totalCount: 0);
-    final headers = Map<String, String>.unmodifiable(
-      await apiClient.buildHeaders(),
-    );
+    final context = await apiClient.captureContext();
+    final headers = context.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
       throw ApiException('Authentication required', statusCode: 401);
     }
     final decoded = await apiClient.getJson(
       'users',
-      headers: headers,
+      requestContext: context,
       queryParameters: {
         'q': trimmed,
         'pageNum': '$page',
