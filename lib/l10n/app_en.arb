@@ -935,5 +935,9 @@
   "adminResolution": "Resolution",
   "adminAccountState": "Account status",
   "adminAccountActive": "Active",
-  "adminAccountDeactivated": "Deactivated"
+  "adminAccountDeactivated": "Deactivated",
+  "activityWithdrawnBadge": "Withdrawn",
+  "activityWithdrawnInfo": "This activity has been withdrawn and is no longer available.",
+  "activityWithdrawnChat": "Chat is unavailable because the activity has been withdrawn.",
+  "notifMessageWithdrawnFor": "“{title}” has been withdrawn."
 }

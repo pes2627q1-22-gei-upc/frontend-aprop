@@ -1,3 +1,5 @@
+import 'package:aprop/features/activities/models/activity.dart';
+
 import 'dart:convert';
 
 import 'package:aprop/app/theme/app_theme.dart';
@@ -103,21 +105,19 @@ void main() {
   });
 
   group('#320: el servidor diu quines activitats estan cancel·lades', () {
-    test(
-      'Llegeix `state`: Cancelled i Withdrawn, sí; Active o sense estat, no',
-      () {
-        Map<String, Object?> event(String? state) => {
-          ...backendEvent(7),
-          'is-official': false,
-          'state': state,
-        };
-        expect(activityFromJson(event('Cancelled')).isCancelled, isTrue);
-        expect(activityFromJson(event('Withdrawn')).isCancelled, isTrue);
-        expect(activityFromJson(event('Active')).isCancelled, isFalse);
-        expect(activityFromJson(event(null)).isCancelled, isFalse);
-        expect(activityFromJson(backendEvent(7)).isCancelled, isFalse);
-      },
-    );
+    test('Distingeix Cancelled de Withdrawn; Active o sense estat no estan cancel·lats', () {
+      Map<String, Object?> event(String? state) => {
+        ...backendEvent(7),
+        'is-official': false,
+        'state': state,
+      };
+      expect(activityFromJson(event('Cancelled')).isCancelled, isTrue);
+      expect(activityFromJson(event('Withdrawn')).isCancelled, isFalse);
+      expect(activityFromJson(event('Withdrawn')).isWithdrawn, isTrue);
+      expect(activityFromJson(event('Active')).isCancelled, isFalse);
+      expect(activityFromJson(event(null)).isCancelled, isFalse);
+      expect(activityFromJson(backendEvent(7)).isCancelled, isFalse);
+    });
 
     test('Apuntar-se a una cancel·lada (400) ho diu; altres 400 no', () async {
       HttpEnrollmentRepository repository(String error) =>
@@ -125,7 +125,13 @@ void main() {
             apiClient: ApiClient(
               idToken: () async => 'token',
               client: MockClient(
-                (request) async => _json({'error': error}, 400),
+                (request) async => request.method == 'GET'
+                    ? _json({
+                        ...backendEvent(7),
+                        'is-official': false,
+                        'state': 'Cancelled',
+                      })
+                    : _json({'error': error}, 400),
               ),
             ),
           );
@@ -177,7 +183,7 @@ void main() {
               viewModel: model,
               activityId: '7',
               activityTitle: 'Concert',
-              cancelled: true,
+              state: ActivityState.cancelled,
             ),
           ),
         ),

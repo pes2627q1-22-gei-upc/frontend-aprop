@@ -1684,5 +1684,16 @@
         "type": "int"
       }
     }
+  },
+  "activityWithdrawnBadge": "Retirat",
+  "activityWithdrawnInfo": "Aquesta activitat ha estat retirada i ja no està disponible.",
+  "activityWithdrawnChat": "El xat no està disponible perquè l’activitat ha estat retirada.",
+  "notifMessageWithdrawnFor": "S’ha retirat «{title}».",
+  "@notifMessageWithdrawnFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -5,7 +5,8 @@ abstract interface class EnrollmentRepository {
   Stream<Set<String>> watchEnrolledActivityIds(String userId);
 
   /// Completes only after enrollment is confirmed; throws on failure, with
-  /// [ActivityCancelledFailure] if the activity has been cancelled.
+  /// [ActivityCancelledFailure] or [ActivityWithdrawnFailure] when confirmed
+  /// by the server's event detail.
   /// Repeating an enrollment must not create a duplicate.
   Future<void> enroll({required String userId, required String activityId});
 
@@ -18,4 +19,9 @@ abstract interface class EnrollmentRepository {
 /// (#320).
 class ActivityCancelledFailure implements Exception {
   const ActivityCancelledFailure();
+}
+
+/// The backend confirms that this community event was withdrawn (#323).
+class ActivityWithdrawnFailure implements Exception {
+  const ActivityWithdrawnFailure();
 }

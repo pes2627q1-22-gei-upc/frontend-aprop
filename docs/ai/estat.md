@@ -2,15 +2,36 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #337 · Backlog admin / US #335
+## Tasca actual #323 · Retirada de NoOficial / US #43
+
+- Branca `feature/withdrawn-events-323`, commit inicial `e975393` conservat.
+  Actualització preparada amb `origin/feature/admin-backlog-337@d85974f` (PR #120 encara oberta);
+  fusionar #337 abans de comparar/obrir la PR de #323 cap a `develop`.
+- La retirada admin reutilitza la implementació de #337; cap diàleg, repositori ni endpoint duplicat.
+  El model Flutter diferencia `Active`, `Cancelled` i `Withdrawn` i propaga l'estat a fitxa,
+  Agenda i avisos; conserva les inscripcions i bloqueja accions incompatibles.
+- Contracte backend #176 publicat: inscrits amb `Cancelacio`, creador amb `Administracio`
+  no configurable. La bústia preserva el text original i el motiu del creador sense inventar IDs/tipus.
+- Proves noves del recorregut admin → API → app reiniciada → Agenda/avisos/fitxa, per a inscrit
+  i creador; escriptures limitades a la retirada administrativa i la lectura de l'avís.
+- DP-096 actualitzada amb el contracte disponible. [Guia completa](../withdrawn-activities.md).
+  Backend només consultat (`origin/develop@840a400` i branca de moderació); cap canvi ni escriptura real.
+- El xat ja obert es desmunta quan es confirma la retirada: s'atura el sondeig i no es poden
+  enviar missatges nous. DP-096 identifica la comprovació equivalent pendent al servidor.
+- **Verificat:** suite completa de **1509 proves superades**, format i anàlisi nets, APK debug
+  i compilacions web mòbil/admin correctes. Revisió tècnica independent sense bloquejants.
+  Captures del detall, Agenda i avisos amb motiu revisades amb fixtures de transport.
+  Sense commit/push de l'actualització de #323; prova real conjunta pendent del desplegament.
+
+## Registre de la tasca #337 · Backlog admin / US #335
 
 - Branca `feature/admin-backlog-337` creada des d'`origin/develop@e2b5c7e`;
   #334 integrada amb PR #107 i #130 amb PR #106. Commit `f0ceff0`, PR #120 oberta.
-  Combinació amb `origin/develop@dc56ff9` preparada, pendent de commit i push de la resolució.
+  Combinació amb `origin/develop@dc56ff9` publicada amb `d85974f`; PR #120 oberta i sense conflictes.
 - Resolució del merge amb `dc56ff9`: es conserva DP-098 per al perfil i DP-099 per al tema;
   el backlog passa a DP-100 amb totes les referències actualitzades. Verificació: **1471 proves**,
   format de 502 fitxers sense canvis, anàlisi neta, ARB/generats coherents, APK debug i webs
-  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; sense commit/push del merge.
+  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; CI de PR #120 en verd.
 - Backlog paginat, cerca per títol/usuari/correu, filtres de revisió i alertes, fitxa amb
   autor, imatge, text, dates, ubicació i denúncies. Navegador intern que conserva la llista.
 - Aprovar i retirar contra el contracte publicat de backend; confirmació amb motiu per retirar,
@@ -74,15 +95,33 @@
   de 462 fitxers sense canvis, anàlisi sense incidències, traduccions regenerades sense diferències,
   `git diff --cached --check` i APK debug correctes. Revisió tècnica independent sense bloquejants.
 
+
+## Registre inicial #323 · Retirada de NoOficial (part Flutter)
+
+- Branca `feature/withdrawn-events-323` des d'`origin/develop@c5337a4`; backend net a `2b2ccfa`.
+- El DTO `state` diferencia ara `Withdrawn` de `Cancelled`; mateix estat a fitxa, Agenda i avisos.
+  Es conserva la inscripció i es bloquegen les accions. [Contracte i proves](../withdrawn-activities.md).
+- 28 proves noves focalitzades superades; regressió de cancel·lació (11 proves) correcta.
+  Suite completa: **1283 proves superades**, anàlisi i APK debug correctes. Format de 448 fitxers
+  sense canvis i `git diff --check` correcte. DP-096 oberta.
+- Revisió tècnica independent: corregides la cancel·lació tardana i l'assistència amb DTO antic;
+  segona revisió sense bloquejants. Captures Flutter revisades a
+  `PES/output/frontend/task-323-withdrawn-{detail,agenda,notices}.png` (fixtures, no servidor real).
+- Abast pendent de #323: web d'administració i endpoint de retirada amb motiu/confirmació.
+  No localitzats al workspace ni a l'organització; no s'han inventat ni modificat backend.
+- Sense commit, push ni PR de #323. El borrador de #174 continua separat al stash.
+
+
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #337 (US #335): backlog i revisió d’activitats no oficials.
-- #130, #111 i #220 ja estan integrades a `develop`.
+- Frontend mòbil i web admin. Tasca activa #323 (US #43): retirada administrativa i estat Retirat compartit.
+- Base #337 (PR #120 encara oberta); fusionar-la abans de comparar la PR de #323 amb develop.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
+| #323 | [FE/Web] Retirada de NoOficial i estat Retirat (US #43) | `feature/withdrawn-events-323` | Implementació completada sobre #337; verificació final en curs, DP-096; sense commit/push |
 | #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), pendent de publicar la resolució |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |

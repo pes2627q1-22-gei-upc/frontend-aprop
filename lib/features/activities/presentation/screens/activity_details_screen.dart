@@ -85,8 +85,18 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
     _viewModel = ActivityDetailsViewModel(
       activityId: widget.activityId,
       repository: widget.repository,
-    );
+    )..addListener(_observeActivityState);
     _viewModel.load();
+  }
+
+  void _observeActivityState() {
+    final activity = _viewModel.activity;
+    if (activity == null) return;
+    if (activity.isWithdrawn) {
+      widget.enrollmentViewModel.markWithdrawn(activity.id);
+    } else if (activity.isCancelled) {
+      widget.enrollmentViewModel.markCancelled(activity.id);
+    }
   }
 
   @override
@@ -162,10 +172,15 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
         actions: [
           // Només per a qui l'ha creada, quan ja s'ha carregat.
           ListenableBuilder(
-            listenable: _viewModel,
+            listenable: Listenable.merge([
+              _viewModel,
+              widget.enrollmentViewModel,
+            ]),
             builder: (context, child) {
               final activity = _viewModel.activity;
               if (activity == null ||
+                  activity.isUnavailable ||
+                  widget.enrollmentViewModel.isUnavailable(activity.id) ||
                   widget.onEdit == null ||
                   !(widget.canEdit?.call(activity) ?? false)) {
                 return const SizedBox.shrink();
@@ -297,6 +312,7 @@ class _ActivityDetailsContent extends StatelessWidget {
             EnrollmentStatusBadge(
               viewModel: enrollmentViewModel,
               activityId: activity.id,
+              state: activity.state,
             ),
           ],
         ),
@@ -306,6 +322,20 @@ class _ActivityDetailsContent extends StatelessWidget {
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
+        ),
+        ListenableBuilder(
+          listenable: enrollmentViewModel,
+          builder: (context, child) =>
+              activity.isWithdrawn ||
+                  enrollmentViewModel.isWithdrawn(activity.id)
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    context.l10n.activityWithdrawnInfo,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
         if (ratingBuilder != null) ratingBuilder!(activity),
         const SizedBox(height: 16),
@@ -423,7 +453,10 @@ class _ActivityDetailsContent extends StatelessWidget {
           builder: (context, child) {
             final openChat = onOpenChat;
             final canChat =
-                openChat != null && enrollmentViewModel.isEnrolled(activity.id);
+                openChat != null &&
+                enrollmentViewModel.isEnrolled(activity.id) &&
+                !activity.isWithdrawn &&
+                !enrollmentViewModel.isWithdrawn(activity.id);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -434,7 +467,10 @@ class _ActivityDetailsContent extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  canChat
+                  activity.isWithdrawn ||
+                          enrollmentViewModel.isWithdrawn(activity.id)
+                      ? context.l10n.activityWithdrawnChat
+                      : canChat
                       ? context.l10n.actChatHint
                       : context.l10n.actChatNeedsEnrollment,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -450,8 +486,8 @@ class _ActivityDetailsContent extends StatelessWidget {
           ListenableBuilder(
             listenable: enrollmentViewModel,
             builder: (context, child) {
-              if (activity.isCancelled ||
-                  enrollmentViewModel.isCancelled(activity.id)) {
+              if (activity.isUnavailable ||
+                  enrollmentViewModel.isUnavailable(activity.id)) {
                 return const SizedBox.shrink();
               }
               return Padding(
@@ -727,8 +763,8 @@ class _ParticipationAction extends StatelessWidget {
           listenable: viewModel,
           builder: (context, _) =>
               activityHasEnded(activity, clock()) &&
-                  !activity.isCancelled &&
-                  !viewModel.isCancelled(activity.id)
+                  !activity.isUnavailable &&
+                  !viewModel.isUnavailable(activity.id)
               ? Text(
                   context.l10n.actPastEvent,
                   textAlign: TextAlign.center,
@@ -741,7 +777,7 @@ class _ParticipationAction extends StatelessWidget {
                   activityTitle: activity.title,
                   primary: true,
                   showHelper: true,
-                  cancelled: activity.isCancelled,
+                  state: activity.state,
                 ),
         ),
       ),

@@ -73,6 +73,17 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 
 ## Flux de dades
 
+### Activitats retirades — #323
+
+`ActivityState` representa l'estat rebut del servidor; retirada, cancel·lació i inscripció són
+conceptes separats. El mapper compartit descodifica `state`. `EnrollmentViewModel` propaga els
+estats terminals confirmats sense eliminar la inscripció, i `EnrollmentAction` en presenta l'efecte.
+La composició refresca l'Agenda/mapa quan coneix una retirada nova. Els avisos reutilitzen l'estat
+del context sense inventar un tipus de notificació; conserven el text original amb el motiu
+quan el tipus intern de moderació no és al catàleg configurable. La part administrativa reutilitza
+`AdminEventDetailsViewModel` i `HttpAdminEventsRepository.withdraw` de #337, sense duplicar el diàleg.
+Vegeu [contracte i proves](withdrawn-activities.md), DP-096.
+
 ### Talaia — Taiga #111
 
 L'importador del backend exposa Talaia a través dels repositoris de catàleg, mapa i inscripcions.
