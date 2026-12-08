@@ -63,16 +63,11 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
 
   @override
   Future<List<Activity>> getPastPlans(String userId) async {
-    try {
-      final activities = List<Activity>.of(
-        await _activities('users/${Uri.encodeComponent(userId)}/attended'),
-      );
-      activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
-      return List.unmodifiable(activities);
-    } on ApiException catch (error) {
-      if (error.statusCode == 404) return const [];
-      rethrow;
-    }
+    final activities = List<Activity>.of(
+      await _activities('users/${Uri.encodeComponent(userId)}/attended'),
+    );
+    activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+    return List.unmodifiable(activities);
   }
 
   @override

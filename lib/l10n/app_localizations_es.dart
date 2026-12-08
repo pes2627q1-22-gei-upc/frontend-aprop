@@ -41,6 +41,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileCreatedLoading => 'Cargando las actividades creadas';
 
   @override
+  String get profileCompletedLoading => 'Cargando los planes realizados';
+
+  @override
   String get profileNoCompletedPlans => 'Aún no tienes planes realizados';
 
   @override
@@ -68,6 +71,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get profileCreatedLoadError =>
       'No hemos podido cargar las actividades creadas.';
+
+  @override
+  String get profileCompletedLoadError =>
+      'No hemos podido cargar los planes realizados.';
 
   @override
   String get publicProfileLoadError => 'No hemos podido cargar el perfil.';

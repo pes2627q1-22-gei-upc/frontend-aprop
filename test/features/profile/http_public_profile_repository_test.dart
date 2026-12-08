@@ -137,19 +137,21 @@ void main() {
     },
   );
 
-  test(
-    'Past plans fall back to empty list when /attended returns 404 (#357)',
-    () async {
+  test('Past plans failures on /attended throw instead of becoming an empty list (#357)', () async {
+    for (final status in [403, 404, 503]) {
       final repo = repository((request) async {
         expect(request.url.path, '/users/$otherProfileServerId/attended');
-        return _json({'error': 'not found'}, 404);
+        return _json({'error': 'failure'}, status);
       });
 
-      final plans = await repo.getPastPlans(otherProfileServerId);
-
-      expect(plans, isEmpty);
-    },
-  );
+      await expectLater(
+        repo.getPastPlans(otherProfileServerId),
+        throwsA(
+          isA<ApiException>().having((e) => e.statusCode, 'status', status),
+        ),
+      );
+    }
+  });
 
   test('A malformed list is an error, not an empty list', () async {
     final repo = repository((request) async => _json({'events': []}));

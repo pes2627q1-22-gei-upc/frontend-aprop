@@ -52,10 +52,20 @@ class FakeProfileRepository implements ProfileRepository {
           String? username,
         })
       >[];
+  Future<List<CompletedPlan>> Function(AppUser)? onCompletedPlans;
+  final completedPlanUsers = <String>[];
   Future<List<Activity>> Function(AppUser)? onCreated;
   final createdUsers = <String>[];
   Future<UserProfile> Function(ProfileAvatar)? onUpload;
   final uploads = <ProfileAvatar>[];
+
+  @override
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async {
+    completedPlanUsers.add(user.id);
+    return onCompletedPlans == null
+        ? profile.completedPlans
+        : await onCompletedPlans!(user);
+  }
 
   @override
   Future<List<Activity>> getCreatedActivities(AppUser user) async {

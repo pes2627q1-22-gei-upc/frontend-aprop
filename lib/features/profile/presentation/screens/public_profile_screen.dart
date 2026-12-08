@@ -454,10 +454,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           );
     return [
       if (isLoading)
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.all(16),
-            child: LinearProgressIndicator(),
+            padding: const EdgeInsets.all(16),
+            child: LinearProgressIndicator(
+              semanticsLabel: _selectedTab == 0
+                  ? context.l10n.profileCompletedLoading
+                  : context.l10n.profileCreatedLoading,
+            ),
           ),
         ),
       if (error != null)

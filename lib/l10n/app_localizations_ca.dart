@@ -41,6 +41,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get profileCreatedLoading => 'Carregant les activitats creades';
 
   @override
+  String get profileCompletedLoading => 'Carregant els plans fets';
+
+  @override
   String get profileNoCompletedPlans => 'Encara no tens plans fets';
 
   @override
@@ -68,6 +71,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get profileCreatedLoadError =>
       'No hem pogut carregar les activitats creades.';
+
+  @override
+  String get profileCompletedLoadError =>
+      'No hem pogut carregar els plans fets.';
 
   @override
   String get publicProfileLoadError => 'No hem pogut carregar el perfil.';

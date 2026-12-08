@@ -20,25 +20,17 @@ class HttpProfileRepository implements ProfileRepository {
   ProfileCapabilities get capabilities => ProfileCapabilities.backend;
 
   @override
-  Future<UserProfile> getProfile(AppUser user) async {
+  Future<UserProfile> getProfile(AppUser user) async =>
+      profileFromJson((await _profiles.own(user.id)).profile, user);
+
+  @override
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async {
     final session = await _profiles.own(user.id);
-    final profile = profileFromJson(session.profile, user);
-    final serverId = session.profile['id'];
-    if (serverId is! String || serverId.trim().isEmpty) {
-      throw const FormatException('Expected profile id');
-    }
-    final Object? decoded;
-    try {
-      decoded = await apiClient.getJson(
-        'users/${Uri.encodeComponent(serverId)}/attended',
-        headers: session.headers,
-      );
-    } on FormatException {
-      rethrow;
-    } on Exception {
-      // A secondary list must not take down the whole profile screen.
-      return profile;
-    }
+    final serverId = session.profile['id'] as String;
+    final decoded = await apiClient.getJson(
+      'users/${Uri.encodeComponent(serverId)}/attended',
+      requestContext: session.requestContext,
+    );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected attended activities');
     }
@@ -50,20 +42,7 @@ class HttpProfileRepository implements ProfileRepository {
       activities.add(activityFromJson(item));
     }
     activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
-    return UserProfile(
-      userId: profile.userId,
-      displayName: profile.displayName,
-      progress: profile.progress,
-      username: profile.username,
-      biography: profile.biography,
-      municipality: profile.municipality,
-      avatarAsset: profile.avatarAsset,
-      avatarUrl: profile.avatarUrl,
-      planCount: profile.planCount,
-      friendCount: profile.friendCount,
-      organizerRating: profile.organizerRating,
-      completedPlans: activities.map((a) => CompletedPlan(activity: a)),
-    );
+    return List.unmodifiable(activities.map((a) => CompletedPlan(activity: a)));
   }
 
   @override
