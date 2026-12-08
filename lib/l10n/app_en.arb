@@ -1011,5 +1011,22 @@
   "adminImageScanInvalid": "The model returned an invalid result. No result was saved.",
   "adminImageScanConflict": "The image or event state changed. Refresh the list before analyzing it again.",
   "adminImageSaveError": "Saving could not be confirmed. Refresh to check the result before repeating the analysis.",
-  "adminAlertsEmpty": "There are no activities in this queue."
+  "adminAlertsEmpty": "There are no activities in this queue.",
+  "reportUser": "Report user",
+  "reportActivity": "Report activity",
+  "reportOptions": "More options",
+  "reportReason": "Reason for reporting",
+  "reportReasonHint": "Explain what happened and why you want to report it.",
+  "reportExplanation": "Describe the reason so the team can review the report. Sending it does not automatically block the person or remove the activity.",
+  "reportSubmit": "Send report",
+  "reportSending": "Sending report…",
+  "reportSubmitted": "Report submitted for review.",
+  "reportReasonTooLong": "The reason must not exceed 1000 characters.",
+  "reportReasonLimit": "Reason required · maximum 1000 characters",
+  "reportAlreadyPending": "You already have a report pending review for this content.",
+  "reportTargetMissing": "This profile or activity is no longer available.",
+  "reportNotAllowed": "You cannot report this profile or activity.",
+  "reportReasonInvalid": "Enter a reason between 1 and 1000 characters.",
+  "reportSessionExpired": "Your session has changed. Sign in again before sending the report.",
+  "reportUncertain": "We could not confirm submission. Your reason is preserved; if you send it again, the server will check for an existing pending report."
 }

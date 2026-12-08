@@ -2,6 +2,17 @@
 
 ## Objectiu i estat
 
+### Denúncies (#174)
+
+`ReportTarget` i `ReportRepository` són Dart pur dins `features/reports/`.
+`HttpReportRepository` resol la identitat amb el validador de protocol sense estat
+`ProfileApi`, fixa el context autenticat i només confirma el 201 esperat. No reutilitza
+estat ni repositoris de Perfil. `ReportViewModel` gestiona motiu, enviament únic i errors
+sense `BuildContext`; `ReportScreen` crea/allibera el ViewModel i l’esborrany.
+La composició injecta el repositori real i connecta callbacks del perfil i la fitxa
+al navegador de la secció. No es duplica l’estat d’inscripcions ni es modera contingut
+al client. [Contracte i proves](report-content.md), DP-106.
+
 ### Alertes d’imatges (#331)
 
 `AdminImageAnalyzer` exposa una tasca cancel·lable local; `AdminImageScanViewModel`

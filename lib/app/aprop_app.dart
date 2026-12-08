@@ -30,6 +30,7 @@ import '../features/ratings/repositories/rating_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'navigation/auth_gate.dart';
 import 'theme/app_theme.dart';
+import '../features/reports/repositories/report_repository.dart';
 
 class APropApp extends StatelessWidget {
   const APropApp({
@@ -59,6 +60,7 @@ class APropApp extends StatelessWidget {
     this.userLocationRepository,
     this.activityChatRepository,
     this.googleCalendarExportRepository,
+    this.reportRepository,
     this.localeController,
     this.themeModeController,
   });
@@ -70,6 +72,8 @@ class APropApp extends StatelessWidget {
   final ThemeModeController? themeModeController;
 
   final AuthRepository authRepository;
+
+  final ReportRepository? reportRepository;
 
   /// On és la persona, per al mapa d'Inici. Sense, el mapa no la mostra.
   final UserLocationRepository? userLocationRepository;
@@ -135,6 +139,7 @@ class APropApp extends StatelessWidget {
         userLocationRepository,
         activityChatRepository,
         googleCalendarExportRepository,
+        reportRepository,
         localeController,
       )),
       authRepository: authRepository,
@@ -163,6 +168,7 @@ class APropApp extends StatelessWidget {
       userLocationRepository: userLocationRepository,
       activityChatRepository: activityChatRepository,
       googleCalendarExportRepository: googleCalendarExportRepository,
+      reportRepository: reportRepository,
     );
 
     final controller = localeController;

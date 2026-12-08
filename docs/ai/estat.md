@@ -2,7 +2,23 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #331 · Alertes d’imatges admin / US #307
+## Tasca actual #174 · Denunciar / US #41
+
+- Branca `feature/report-content-174` actualitzada des de `origin/develop@9723730`;
+  canvis locals, sense commit/push ni PR automàtics. Backend només consultat a `8e9ab36`.
+- Formulari al perfil aliè i fitxa no oficial aliena, amb servei real injectat,
+  motiu d’1–1000 punts Unicode, context de sessió fixat, 201 confirmat, duplicats i errors.
+- Sense denúncies de demostració, moderació automàtica, paquets nous ni canvis de backend.
+  Es preserven els dos stashes previs. #324 (bústia admin) és una tasca separada.
+- DP-106: presentació sense mockup específic. [Guia i contracte](../report-content.md).
+- **Verificat:** 58 proves focals i suite completa de **1738 proves superades amb cobertura**;
+  format de 562 fitxers sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes.
+- Revisions tècnica i de seguretat independents sense bloquejants. Captures Flutter amb fonts
+  reals en clar/fosc revisades a `PES/output/frontend/task-174-form-{light,dark}.png`.
+- ARB ca/es/en originals conservats amb 17 textos nous per idioma. No s’han creat denúncies reals;
+  validació desplegada, revisió humana, commit/push i PR pendents.
+
+## Registre de la tasca #331 · Alertes d’imatges admin / US #307
 
 - Branca `feature/admin-image-alerts-331`, des de `origin/feature/admin-users-340@e55d24a`.
   Reutilitza #337/#340; la resolució de PR #124 incorpora `origin/develop@6df81f4`,

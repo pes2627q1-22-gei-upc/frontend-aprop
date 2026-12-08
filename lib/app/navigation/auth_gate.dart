@@ -50,6 +50,7 @@ import '../../features/profile/repositories/public_profile_repository.dart';
 import '../../features/ratings/data/demo_rating_repository.dart';
 import '../../features/ratings/repositories/rating_repository.dart';
 import 'main_shell.dart';
+import '../../features/reports/repositories/report_repository.dart';
 
 /// Mostra el login si no hi ha sessió, la verificació del correu si encara no
 /// està verificat, la tria del nom d'usuari si encara no en té (primer accés
@@ -82,10 +83,13 @@ class AuthGate extends StatefulWidget {
     this.userLocationRepository,
     this.activityChatRepository,
     this.googleCalendarExportRepository,
+    this.reportRepository,
     this.localeController,
   });
 
   final AuthRepository authRepository;
+
+  final ReportRepository? reportRepository;
   final LocaleController? localeController;
 
   /// On és la persona, per al mapa d'Inici. Sense, el mapa no la mostra.
@@ -368,6 +372,7 @@ class _AuthGateState extends State<AuthGate> {
           userLocationRepository: widget.userLocationRepository,
           activityChatRepository: widget.activityChatRepository,
           googleCalendarExportRepository: widget.googleCalendarExportRepository,
+          reportRepository: widget.reportRepository,
         );
       },
     );

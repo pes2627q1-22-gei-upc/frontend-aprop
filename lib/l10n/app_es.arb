@@ -1011,5 +1011,22 @@
   "adminImageScanInvalid": "El modelo no ha devuelto un resultado válido. No se ha guardado ningún resultado.",
   "adminImageScanConflict": "La imagen o el estado han cambiado. Actualiza la lista antes de volver a analizarla.",
   "adminImageSaveError": "No se ha podido confirmar el guardado. Actualiza para comprobar el resultado antes de repetir el análisis.",
-  "adminAlertsEmpty": "No hay actividades en esta cola."
+  "adminAlertsEmpty": "No hay actividades en esta cola.",
+  "reportUser": "Denunciar usuario",
+  "reportActivity": "Denunciar actividad",
+  "reportOptions": "Más opciones",
+  "reportReason": "Motivo de la denuncia",
+  "reportReasonHint": "Explica qué ha pasado y por qué quieres denunciarlo.",
+  "reportExplanation": "Describe el motivo para que el equipo pueda revisar la denuncia. Enviarla no bloquea a la persona ni retira la actividad automáticamente.",
+  "reportSubmit": "Enviar denuncia",
+  "reportSending": "Enviando denuncia…",
+  "reportSubmitted": "Denuncia enviada para su revisión.",
+  "reportReasonTooLong": "El motivo no puede superar los 1000 caracteres.",
+  "reportReasonLimit": "Motivo obligatorio · máximo 1000 caracteres",
+  "reportAlreadyPending": "Ya tienes una denuncia pendiente de revisión sobre este contenido.",
+  "reportTargetMissing": "Este perfil o actividad ya no está disponible.",
+  "reportNotAllowed": "No puedes denunciar este perfil o actividad.",
+  "reportReasonInvalid": "Escribe un motivo de entre 1 y 1000 caracteres.",
+  "reportSessionExpired": "La sesión ha cambiado. Vuelve a iniciar sesión antes de enviar la denuncia.",
+  "reportUncertain": "No hemos podido confirmar el envío. Conservamos el motivo; si vuelves a enviarlo, el servidor comprobará si ya hay una denuncia pendiente."
 }

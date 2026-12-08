@@ -1240,3 +1240,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-104)` a `activity_filters.dart`, `activities_view_model.dart`, `activity_municipalities_filter_sheet.dart` i `activity_categories_filter_sheet.dart`.
 - **Qui decideix:** usuari i equip (disseny i backend).
 - **Resolució:**
+
+### DP-106 · Formulari de denúncia (#174) sense mockup específic aprovat
+
+- **Estat:** oberta.
+- **Obert per:** 2026-12-08, implementació frontend de la tasca #174.
+- **Dubte:** no hi ha un mockup aprovat del formulari de denúncia i dels seus punts d’entrada.
+- **Presentació provisional:** accés al menú ⋮ del perfil aliè i de la fitxa no oficial aliena;
+  pantalla dins la secció amb destinació, motiu, explicació i enviament. L’esborrany només viu
+  en memòria; en confirmar es torna a l’origen amb avís. Els errors conserven el motiu.
+- **Contracte confirmat:** els endpoints, les exclusions R7/R14, el límit d’1–1000 punts
+  Unicode, el 201 i el 409 estan verificats al backend; no són supòsits de presentació.
+- **Qui decideix:** equip frontend/PO, en revisar la interfície. Validació conjunta desplegada pendent.
+- **Codi:** `TODO(DP-106)` a `reports/presentation/screens/report_screen.dart`.
+- **Resolució:** pendent.

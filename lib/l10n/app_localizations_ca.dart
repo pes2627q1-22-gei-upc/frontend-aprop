@@ -3297,4 +3297,63 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminAlertsEmpty => 'No hi ha activitats en aquesta cua.';
+
+  @override
+  String get reportUser => 'Denunciar usuari';
+
+  @override
+  String get reportActivity => 'Denunciar activitat';
+
+  @override
+  String get reportOptions => 'Més opcions';
+
+  @override
+  String get reportReason => 'Motiu de la denúncia';
+
+  @override
+  String get reportReasonHint =>
+      'Explica què ha passat i per què ho vols denunciar.';
+
+  @override
+  String get reportExplanation =>
+      'Descriu el motiu perquè l’equip pugui revisar la denúncia. Enviar-la no bloqueja la persona ni retira l’activitat automàticament.';
+
+  @override
+  String get reportSubmit => 'Enviar denúncia';
+
+  @override
+  String get reportSending => 'Enviant denúncia…';
+
+  @override
+  String get reportSubmitted => 'Denúncia enviada per revisar.';
+
+  @override
+  String get reportReasonTooLong =>
+      'El motiu no pot superar els 1000 caràcters.';
+
+  @override
+  String get reportReasonLimit => 'Motiu obligatori · màxim 1000 caràcters';
+
+  @override
+  String get reportAlreadyPending =>
+      'Ja tens una denúncia pendent de revisió sobre aquest contingut.';
+
+  @override
+  String get reportTargetMissing =>
+      'Aquest perfil o activitat ja no està disponible.';
+
+  @override
+  String get reportNotAllowed => 'No pots denunciar aquest perfil o activitat.';
+
+  @override
+  String get reportReasonInvalid =>
+      'Escriu un motiu d’entre 1 i 1000 caràcters.';
+
+  @override
+  String get reportSessionExpired =>
+      'La sessió ha canviat. Torna a iniciar sessió abans d’enviar la denúncia.';
+
+  @override
+  String get reportUncertain =>
+      'No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent.';
 }
