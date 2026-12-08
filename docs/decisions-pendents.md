@@ -1073,15 +1073,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** backend (Lluc, #207).
 - **Resolució:**
 
-### DP-091 · Avís de pujada de nivell (#66): sense avís al backend i sense filtre
-- **Estat:** oberta · 2026-12-05 · Taiga #216, història #66 · només frontend.
-- **Context:** `api-aprop@origin/develop` ja suma experiència (#209) i retorna el nivell al perfil (#213), però la tasca #215 (`NotificacióNivell`) no existeix en cap branca: el backend no crea cap avís en pujar de nivell i el catàleg de `/notificationtypes` no té cap tipus de nivell.
-- **Provisionalment:** el frontend té l'avís `levelUp` amb el nou nivell («Has pujat de nivell! Ara ets Explorador/a.»), una icona de trofeu i el botó «Veure perfil», que el marca com a llegit i obre la pestanya Perfil. Es veu amb les dades de demostració. Amb l'API real no arriba cap avís d'aquest tipus.
+### DP-091 · Avís de pujada de nivell (#66): el nivell només arriba dins del text
+- **Estat:** oberta · 2026-12-05, actualitzada 2026-12-08 · Taiga #216, història #66 · frontend + backend.
+- **Context:** des de la PR #98 del backend (tasca #215, migració `000039_level_notifications`), en pujar de nivell es crea un avís del tipus `Nivell` amb el text `Has assolit el nivell "<nom>". Enhorabona!`. No hi ha cap camp estructurat amb el nivell.
+- **Provisionalment:** l'app mapeja `Nivell` a `levelUp` i treu el nivell del nom entre cometes, amb els mateixos noms que el perfil (`profileLevelFromName`). Llavors mostra la frase traduïda («Has pujat de nivell! Ara ets Explorador/a.»), la icona de trofeu i «Veure perfil». Si no reconeix el nom, mostra el text del backend i manté «Veure perfil».
 - **Filtre:** el mockup només té Tots, Social, Recordatoris i Recomanacions; cap encaixa amb els nivells, i l'avís surt només a «Tots».
-- **Petició al backend:** un tipus propi al catàleg (p. ex. `Nivell`) creat en pujar de nivell, amb el nivell assolit com a camp estructurat (no al text). Després, afegir-lo a `notificationTypesFromJson` amb una prova del JSON real.
-- **Alternativa sense backend:** que l'app detecti la pujada comparant el nivell de `GET /users/me` amb l'últim vist al dispositiu. No s'ha fet perquè l'avís no quedaria a la bústia del compte ni arribaria per push.
-- **Codi:** `TODO(DP-091)` a `app_notification.dart` i `notification_json_mapper.dart`.
-- **Qui decideix:** frontend + backend (#215).
+- **Petició al backend:** afegir el nivell assolit com a camp estructurat (p. ex. `level`: 1–5) perquè l'app no depengui del text.
+- **Codi:** `TODO(DP-091)` a `http_notification_repository.dart`; comentaris DP-091 a `app_notification.dart`.
+- **Qui decideix:** frontend + backend.
 
 ### DP-092 · Text dels avisos (#311): el backend l'escriu només en català
 - **Estat:** oberta · 2026-12-05 · issue #311 · frontend.

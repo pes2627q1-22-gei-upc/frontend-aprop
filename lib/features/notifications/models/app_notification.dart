@@ -33,7 +33,7 @@ enum NotificationType {
     activityCancelled ||
     ratingReminder => NotificationCategory.reminders,
     recommendation => NotificationCategory.recommendations,
-    // TODO(DP-091): no filter of the mockup is about levels; only in «Tots».
+    // DP-091: no filter of the mockup is about levels; only in «Tots».
     other || levelUp => null,
     _ => NotificationCategory.social,
   };
@@ -161,6 +161,8 @@ class AppNotification {
       NotificationType.socialUpdate,
       NotificationType.activityCancelled,
       NotificationType.ratingReminder,
+      // DP-091: a level notice whose level the app cannot read.
+      NotificationType.levelUp,
       NotificationType.other,
     }.contains(type)) {
       throw ArgumentError(

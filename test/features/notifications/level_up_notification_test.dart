@@ -88,4 +88,32 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('without a known level it shows the backend text', (
+    tester,
+  ) async {
+    repository = FakeNotificationRepository(
+      inboxes: {
+        'user-a': [
+          AppNotification.received(
+            id: 'level-up',
+            type: NotificationType.levelUp,
+            receivedAt: DateTime(2026, 9, 27, 18),
+            isRead: false,
+            text: 'Has assolit el nivell "Mestre/a". Enhorabona!',
+          ),
+        ],
+      },
+    );
+    await pumpScreen(tester);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Has assolit el nivell "Mestre/a". Enhorabona!'),
+      findsOne,
+    );
+    expect(
+      find.byKey(const ValueKey('notification-own-profile-level-up')),
+      findsOne,
+    );
+  });
 }
