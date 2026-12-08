@@ -1201,6 +1201,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Guia:** `docs/admin-users.md`.
 - **Resolució:**
 
+### DP-103 · Alertes d’imatges admin (#331): model local, límits i desplegament
+
+- **Estat:** oberta · 2026-12-08 · Taiga #331 / US #307.
+- **Obert per:** 2026-12-08 · frontend.
+- **Contracte:** `origin/feature/content-moderation-328-330@d02d504`, `POST /admin/events/{id}/image-scan` i filtre `image-scanned=false`. Difereix del nom inicial `/moderation-flag`; s’usa el contracte publicat, sense modificar backend.
+- **Decisió provisional:** NSFWJS 4.4.0 amb MobileNetV2 incorporat i TensorFlow.js 4.22.0; CPU en worker local, sense servei de classificació extern. Versions i llicències fixes; esbuild 0.28.2 i Playwright 1.65.2 per construir/provar; recursos només a l’host admin. `TODO(DP-103)` a `tool/admin_image_scan/src/scanner.js`.
+- **Límits deduïts:** imatges ≤8 MiB i ≤30 s per operació. Un únic escaneig explícit alhora, cancel·lable; errors no es desen com a resultat segur. La probabilitat i el llindar de decisió els interpreta backend.
+- **Presentació:** cua prioritària d’alertes i cua d’imatges pendents (necessària per descobrir imatges encara sense flag). Blur reversible per a imatges pendents/amb alerta, també al detall. Sense mockup admin aprovat; tema, ARB ca/es/en i Material existents.
+- **Pendent de l’equip:** validar presentació/model/límits i desplegar el contracte amb permisos CORS anònims de les imatges i worker del mateix origen. Fer prova amb un moderador real; les proves locals no envien flags al servidor.
+- **Qui decideix:** equip frontend/PO per a presentació i model; backend/infra per al contracte, CORS i desplegament.
+- **Guia:** `docs/admin-image-alerts.md`.
+- **Resolució:**
+
 ### DP-096 · Retirada de NoOficial (#323): contracte admin i avisos
 
 - **Estat:** oberta · creada 2026-12-05, actualitzada 2026-12-07 · només frontend.

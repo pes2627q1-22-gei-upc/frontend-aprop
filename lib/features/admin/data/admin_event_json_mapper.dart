@@ -5,10 +5,24 @@ export 'admin_json.dart' show adminNonNegativeInt;
 
 AdminEvent adminEventFromJson(Object? value) {
   final json = adminObject(value);
-  for (final key in ['text-warning', 'image-warning']) {
+  for (final key in ['text-warning', 'image-warning', 'image-scanned']) {
     if (json.containsKey(key) && json[key] is! bool) {
       throw FormatException('Expected $key flag');
     }
+  }
+  final scanned = json['image-scanned'] as bool?;
+  final score = json['image-risk-score'];
+  final label = json['image-warning-label'];
+  if ((score != null &&
+          (score is! num || !score.isFinite || score < 0 || score > 1)) ||
+      (label != null && label is! String) ||
+      (scanned == true &&
+          (score == null ||
+              label is! String ||
+              label.isEmpty ||
+              json['image-scanned-at'] == null ||
+              json['image-warning'] is! bool))) {
+    throw const FormatException('Invalid image scan metadata');
   }
   return AdminEvent(
     id: adminPositiveInt(json['id']),
@@ -43,6 +57,12 @@ AdminEvent adminEventFromJson(Object? value) {
         : adminTimestamp(json['reviewed-at']),
     textWarning: json['text-warning'] as bool?,
     imageWarning: json['image-warning'] as bool?,
+    imageScanned: scanned,
+    imageWarningLabel: label as String?,
+    imageRiskScore: (score as num?)?.toDouble(),
+    imageScannedAt: json['image-scanned-at'] == null
+        ? null
+        : adminTimestamp(json['image-scanned-at']),
   );
 }
 
