@@ -1477,6 +1477,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actFilterCategories => 'Categories';
 
   @override
+  String get actFilterMunicipalities => 'Towns';
+
+  @override
   String get actClearAllFilters => 'Clear all filters';
 
   @override
@@ -1752,6 +1755,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actCategoriesEmpty =>
       'No categories available. You can browse all activities.';
+
+  @override
+  String get actCategoriesSearch => 'Search for a category';
+
+  @override
+  String get actCategoriesNoMatch => 'No category matches your search.';
+
+  @override
+  String get actMunicipalitiesTitle => 'Towns';
+
+  @override
+  String get actMunicipalitiesSubtitle =>
+      'Those with the most activities in the map area come first. You can choose more than one.';
+
+  @override
+  String get actMunicipalitiesSearch => 'Search for a town';
+
+  @override
+  String get actMunicipalitiesEmpty =>
+      'There are no towns in the map area. Move or zoom out the map to see more.';
+
+  @override
+  String get actMunicipalitiesNoMatch => 'No town matches your search.';
+
+  @override
+  String actMunicipalitiesShowMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String actMunicipalityActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+      zero: 'no activities',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get municipalitiesAll => 'All towns';
+
+  @override
+  String municipalitiesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count towns selected',
+      one: '1 town selected',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get actDatesTitle => 'Dates';

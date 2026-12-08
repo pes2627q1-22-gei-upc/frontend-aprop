@@ -1073,15 +1073,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** backend (Lluc, #207).
 - **Resolució:**
 
-### DP-091 · Avís de pujada de nivell (#66): sense avís al backend i sense filtre
-- **Estat:** oberta · 2026-12-05 · Taiga #216, història #66 · només frontend.
-- **Context:** `api-aprop@origin/develop` ja suma experiència (#209) i retorna el nivell al perfil (#213), però la tasca #215 (`NotificacióNivell`) no existeix en cap branca: el backend no crea cap avís en pujar de nivell i el catàleg de `/notificationtypes` no té cap tipus de nivell.
-- **Provisionalment:** el frontend té l'avís `levelUp` amb el nou nivell («Has pujat de nivell! Ara ets Explorador/a.»), una icona de trofeu i el botó «Veure perfil», que el marca com a llegit i obre la pestanya Perfil. Es veu amb les dades de demostració. Amb l'API real no arriba cap avís d'aquest tipus.
+### DP-091 · Avís de pujada de nivell (#66): el nivell només arriba dins del text
+- **Estat:** oberta · 2026-12-05, actualitzada 2026-12-08 · Taiga #216, història #66 · frontend + backend.
+- **Context:** des de la PR #98 del backend (tasca #215, migració `000039_level_notifications`), en pujar de nivell es crea un avís del tipus `Nivell` amb el text `Has assolit el nivell "<nom>". Enhorabona!`. No hi ha cap camp estructurat amb el nivell.
+- **Provisionalment:** l'app mapeja `Nivell` a `levelUp` i treu el nivell del nom entre cometes, amb els mateixos noms que el perfil (`profileLevelFromName`). Llavors mostra la frase traduïda («Has pujat de nivell! Ara ets Explorador/a.»), la icona de trofeu i «Veure perfil». Si no reconeix el nom, mostra el text del backend i manté «Veure perfil».
 - **Filtre:** el mockup només té Tots, Social, Recordatoris i Recomanacions; cap encaixa amb els nivells, i l'avís surt només a «Tots».
-- **Petició al backend:** un tipus propi al catàleg (p. ex. `Nivell`) creat en pujar de nivell, amb el nivell assolit com a camp estructurat (no al text). Després, afegir-lo a `notificationTypesFromJson` amb una prova del JSON real.
-- **Alternativa sense backend:** que l'app detecti la pujada comparant el nivell de `GET /users/me` amb l'últim vist al dispositiu. No s'ha fet perquè l'avís no quedaria a la bústia del compte ni arribaria per push.
-- **Codi:** `TODO(DP-091)` a `app_notification.dart` i `notification_json_mapper.dart`.
-- **Qui decideix:** frontend + backend (#215).
+- **Petició al backend:** afegir el nivell assolit com a camp estructurat (p. ex. `level`: 1–5) perquè l'app no depengui del text.
+- **Codi:** `TODO(DP-091)` a `http_notification_repository.dart`; comentaris DP-091 a `app_notification.dart`.
+- **Qui decideix:** frontend + backend.
 
 ### DP-092 · Text dels avisos (#311): el backend l'escriu només en català
 - **Estat:** oberta · 2026-12-05 · issue #311 · frontend.
@@ -1228,12 +1227,26 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip backend/admin per al contracte definitiu i frontend/PO per a la presentació.
 - **Resolució:** contracte i part administrativa disponibles en branques publicades; pendent validació conjunta, sense tancar aquesta decisió automàticament.
 
-### DP-104 · Alertes de text admin (#329): context i vigència de l’evidència
+### DP-104 · Filtre «Municipis» i cerca de categories al mapa: sense mockup ni filtre al backend
+- **Estat:** oberta · 2026-12-08 · frontend · issue #325.
+- **Context:** el mapa tenia els filtres «Dates» i «Categories». S’hi afegeix «Municipis», que no és als mockups. `GET /events/map` només filtra per la zona visible i `GET /events` no té paràmetre de municipi.
+- **Provisionalment:**
+  1. El xip «Municipis» va després de «Categories». En un mòbil estret, cal desplaçar la fila per veure’l. El botó per treure tots els filtres queda fix a la dreta, fora de la fila que es desplaça, perquè no quedi amagat.
+  2. Les opcions són els municipis de les activitats ja carregades (la zona del mapa, o el catàleg si no hi ha mapa del backend) que passen els altres filtres. Primer, els que tenen més activitats (amb el nombre al costat); se’n mostren 8 i la resta amb «Mostra’n més» o amb la cerca. Els triats es conserven, i es veuen, encara que es mogui el mapa.
+  3. El filtre s’aplica a l’app, sense majúscules ni accents (`activityMunicipalityKey`). Canviar només els municipis no torna a demanar res al servidor.
+  4. Les activitats sense municipi no surten quan hi ha municipis triats.
+  5. Els panells de «Categories» i «Municipis» tenen un camp de cerca, que tampoc no és al mockup. Les categories triades que no coincideixen amb la cerca continuen triades.
+- **Opcions:** afegir `municipality` a `/events/map` i `/events`; posar el xip als mockups; o treure’l.
+- **Codi:** `TODO(DP-104)` a `activity_filters.dart`, `activities_view_model.dart`, `activity_municipalities_filter_sheet.dart` i `activity_categories_filter_sheet.dart`.
+- **Qui decideix:** usuari i equip (disseny i backend).
+- **Resolució:**
+
+### DP-105 · Alertes de text admin (#329): context i vigència de l’evidència
 
 - **Estat:** oberta · 2026-12-08 · Taiga #329 / US #306.
 - **Obert per:** frontend.
 - **Contracte:** `api-aprop origin/develop@8e9ab36`, `text-warning`, `text-warning-reason`, `text-risk-score`, `text-checked-at`. El flag és autoritatiu; `ResetTextModeration` conserva l’alerta/motiu/risc anteriors i invalida la data en editar el text.
-- **Presentació provisional:** component compartit a Alertes/Backlog/detall, sense mockup admin aprovat. A la llista només es desplega per a alertes de text; al detall diferencia alerta vigent, pendent, sense alerta i desconegut. Una alerta sense data no exposa motiu/risc antics com a vigents. `TODO(DP-104)` a `admin_text_moderation_notice.dart`.
+- **Presentació provisional:** component compartit a Alertes/Backlog/detall, sense mockup admin aprovat. A la llista només es desplega per a alertes de text; al detall diferencia alerta vigent, pendent, sense alerta i desconegut. Una alerta sense data no exposa motiu/risc antics com a vigents. `TODO(DP-105)` a `admin_text_moderation_notice.dart`.
 - **Dades:** motiu com a text pla seleccionable, en l’idioma original (actualment català al filtre de backend); etiquetes ca/es/en. Puntuació 0–1 amb com a màxim dos decimals localitzats i data local del panell. No és una probabilitat de legalitat ni un llindar del frontend.
 - **Cua comuna:** preserva el filtre de pendents amb text o imatge i l’ordre/paginació de backend, sense inventar un filtre només de text ni duplicar la llista prioritària de #331.
 - **Pendent de l’equip:** validar presentació/precisió i prova amb el desplegament. Si cal traduir el motiu, acordar categories/fragments estructurats o localització amb backend; no s’envien textos a traducció externa. No hi ha endpoint per forçar reanàlisi de text.

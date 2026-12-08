@@ -25,7 +25,7 @@ class AdminTextModerationNotice extends StatelessWidget {
     final warning = event.textWarning == true;
     final current = event.hasCurrentTextAnalysis;
     final reason = event.textWarningReason?.trim();
-    // TODO(DP-104): no approved admin mockup. Shared notice on list/detail;
+    // TODO(DP-105): no approved admin mockup. Shared notice on list/detail;
     // never expose retained evidence as current when text-checked-at is null.
     return Container(
       key: ValueKey('admin-text-review-${event.id}'),

@@ -9,7 +9,7 @@ protocol i preserva la diferència entre anàlisi vigent i alerta retinguda sens
 `AdminTextModerationNotice` només presenta aquestes dades i es reutilitza a la cua
 prioritària, Backlog i detall. Els repositoris/ViewModels existents conserven paginació,
 ordre i sessió; no es duplica l’estat ni s’analitzen textos al frontend.
-[Estats, proves i límits](admin-text-alerts.md), DP-104.
+[Estats, proves i límits](admin-text-alerts.md), DP-105.
 
 ### Alertes d’imatges (#331)
 

@@ -14,8 +14,12 @@ paquets nous, accessos a BD, migracions, commits ni push automàtics. DP-041 act
 | `GET /events/popular?pageNum=0&pageSize=5` | Selecció de «Destacats», ordenada pel backend per inscripcions. Llista d’activitats. |
 | `GET /events/search?q=…&pageNum=0&pageSize=20` | Cerca paginada amb `query`, `total`, `page-num`, `page-size` i `events`. |
 
-Les dues seleccions són mostres de la primera pàgina, no llistes exhaustives. La cerca permet
-consultar la resta de resultats. Detall i inscripcions reutilitzen els endpoints, contractes i
+«Per a tu» mostra la primera pàgina (cinc activitats). «Destacats» és l’última llista d’Inici i, en
+arribar al final, demana sola la pàgina següent (#342), amb un indicador mentre carrega. Si falla,
+es manté el que ja es veu i surt «Tornar-ho a provar». L’app descarta les activitats acabades. Si una
+pàgina queda curta, demana les següents, fins a tres peticions, perquè la secció no sembli acabada. No
+es repeteixen activitats entre pàgines, i refrescar torna a la primera. La cerca permet consultar la
+resta de resultats. Detall i inscripcions reutilitzen els endpoints, contractes i
 ViewModel compartits; no s’hi guarda cap segon booleà d’inscripció.
 
 ## Flux del codi, en ordre
@@ -56,8 +60,8 @@ canviar-lo. Demo implementa el mateix contracte paginat i conserva la cerca loca
 - Sense pesos per a alguna categoria, recomanacions retorna 500 genèric. El frontend evita el cas de
   preferències buides amb `/preferences`, però una preferència incompleta continua sent un error real.
   Cal acordar un valor neutre al servidor i un error específic/estat d’onboarding.
-- Populars i recomanacions no filtren activitats acabades. No s’inventen dates ni filtres de client que
-  amaguen tota una primera pàgina. Acordar si les seleccions han de ser futures i aplicar-ho abans de paginar.
+- Populars i recomanacions no filtren activitats acabades. L’app les descarta i, si una pàgina queda
+  curta, demana les següents (#342), però continua sent millor filtrar-les al servidor. Acordar si les seleccions han de ser futures i aplicar-ho abans de paginar.
 - Cerca HTTP compara la consulta completa amb títol, lloc, municipi i descripció (`ILIKE`); no inclou
   categories ni la normalització d’accents/totes les paraules de Demo. El text inicial no promet aquesta
   cerca per categories. Confirmar la semàntica desitjada amb l’equip.

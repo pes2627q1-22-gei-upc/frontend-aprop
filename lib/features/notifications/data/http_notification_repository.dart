@@ -2,7 +2,9 @@ import '../../../core/network/api_client.dart';
 import '../../activities/models/activity.dart';
 import '../../activities/repositories/activity_details_repository.dart';
 import '../models/app_notification.dart';
+import '../../profile/data/profile_json_mapper.dart' show profileLevelFromName;
 import '../../profile/models/received_friend_request.dart';
+import '../../profile/models/user_profile.dart' show ProfileLevel;
 import '../../profile/repositories/friendship_repository.dart';
 import '../repositories/notification_repository.dart';
 import 'notification_json_mapper.dart';
@@ -177,6 +179,16 @@ class HttpNotificationRepository implements NotificationRepository {
             person: people[record.personId],
           ),
         );
+      } else if (types[record.typeId] == NotificationType.levelUp &&
+          _levelFromText(record.text) != null) {
+        result.add(
+          AppNotification.levelUp(
+            id: record.id,
+            receivedAt: record.receivedAt,
+            isRead: record.isRead,
+            level: _levelFromText(record.text)!,
+          ),
+        );
       } else {
         // TODO(DP-070): Social has no structured acceptance subtype. Keep it
         // generic; neither free text nor current friendship proves this event.
@@ -289,4 +301,12 @@ class HttpNotificationRepository implements NotificationRepository {
       accept: accept,
     )).status;
   }
+}
+
+// TODO(DP-091): the level is only in the text
+// («Has assolit el nivell "Explorador/a". Enhorabona!»). If it cannot be read,
+// the notice keeps the backend text and still opens the profile.
+ProfileLevel? _levelFromText(String? text) {
+  final name = RegExp(r'"([^"]+)"').firstMatch(text ?? '')?.group(1);
+  return profileLevelFromName(name?.trim());
 }

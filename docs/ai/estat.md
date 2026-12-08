@@ -5,7 +5,9 @@
 ## Tasca actual #329 · Alertes de text admin / US #306
 
 - Branca `feature/admin-text-alerts-329` des de `origin/develop@ce800b8`, amb #331 i
-  les tasques admin anteriors integrades. Una tasca/PR pròpia, sense commit/push.
+  les tasques admin anteriors integrades. Commit funcional `9489191`, PR #128 oberta.
+  Resolució preparada amb `origin/develop@9723730`, que incorpora les PR #125/#126/#127;
+  es conserva DP-104 per als filtres i el context de text passa a DP-105.
 - Model i mapper incorporen motiu, puntuació i data reals del backend. Component de
   presentació compartit a Alertes/Backlog/detall; sense repositori, ViewModel,
   endpoint, classificador o llindar duplicat. No s’hi incorporen dependències.
@@ -17,14 +19,17 @@
   compartida. Motiu absent, anàlisi pendent/desconeguda i sense alerta diferenciats.
 - Contracte consultat de `api-aprop origin/develop@8e9ab36`; backend només fetch/lectura.
   Cap dada demo al producte, credencial ni moderació real. Stashes preservats.
-- DP-104: presentació sense mockup admin aprovat, precisió i idioma original del
+- DP-105: presentació sense mockup admin aprovat, precisió i idioma original del
   motiu; validació conjunta pendent. [Guia completa](../admin-text-alerts.md).
 - **Verificat:** **1686 proves amb cobertura** (29 noves; 215 admin), format de 554
   fitxers sense canvis, anàlisi neta, ARB/generats coherents, APK debug i webs mòbil/admin
   correctes. Revisió tècnica independent sense bloquejants i revisió de decisions sense
-  noves entrades més enllà de DP-104. Captures Flutter amb fonts reals revisades en clar/fosc
+  noves entrades més enllà de DP-105. Captures Flutter amb fonts reals revisades en clar/fosc
   a `PES/output/frontend/task-329-alerts-{light,dark}.png` (fixtures, no servidor real).
-- Pendent commit/PR, CI, revisió humana i validació amb el desplegament.
+- Resolució amb `develop@9723730` verificada: **1709 proves amb cobertura**, format de
+  555 fitxers sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes. Revisió
+  independent sense bloquejants; correcció menor de l’estat documental aplicada.
+  Pendent commit/push de la resolució, nova CI, revisió humana i validació desplegada.
 
 ## Registre de la tasca #331 · Alertes d’imatges admin / US #307
 
@@ -232,7 +237,7 @@
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #329 | [Web] Context d’alertes de text a la cua prioritària i fitxa (US #306) | `feature/admin-text-alerts-329` | Implementada; 1686 proves amb cobertura (29 noves), format/anàlisi/APK/webs correctes; DP-104; pendent commit/PR, revisió humana i validació real |
+| #329 | [Web] Context d’alertes de text a la cua prioritària i fitxa (US #306) | `feature/admin-text-alerts-329` | PR #128 oberta; conflicte documental resolt; DP-105 (abans DP-104); 1709 proves, format/anàlisi/APK/webs correctes; pendent publicar resolució i validació real |
 | #331 | [Web] Alertes d’imatges locals, persistència i blur (US #307) | `feature/admin-image-alerts-331` | Integrada a develop amb PR #124 (`ce800b8`), resolució `8581e15`; 1657 proves Flutter + 7 JS; pendent confirmar CI final i validació real (DP-103) |
 | #322 | [FE] Avís de compte desactivat i tancament de sessió (US #42) | `feature/deactivated-account-322` | Integrada a develop amb PR #123 (`6df81f4`); 1617 proves amb cobertura, anàlisi/APK/webs correctes; DP-102 i validació real pendents |
 | #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | Integrada a develop amb PR #122 (`bb8cdd1`); 1562 proves, anàlisi/APK/webs correctes; DP-101 i validació real pendents |

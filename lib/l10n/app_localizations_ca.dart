@@ -1485,6 +1485,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get actFilterCategories => 'Categories';
 
   @override
+  String get actFilterMunicipalities => 'Municipis';
+
+  @override
   String get actClearAllFilters => 'Netejar tots els filtres';
 
   @override
@@ -1767,6 +1770,61 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get actCategoriesEmpty =>
       'No hi ha categories disponibles. Pots consultar totes les activitats.';
+
+  @override
+  String get actCategoriesSearch => 'Cerca una categoria';
+
+  @override
+  String get actCategoriesNoMatch => 'Cap categoria coincideix amb la cerca.';
+
+  @override
+  String get actMunicipalitiesTitle => 'Municipis';
+
+  @override
+  String get actMunicipalitiesSubtitle =>
+      'Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.';
+
+  @override
+  String get actMunicipalitiesSearch => 'Cerca un municipi';
+
+  @override
+  String get actMunicipalitiesEmpty =>
+      'No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.';
+
+  @override
+  String get actMunicipalitiesNoMatch =>
+      'Cap municipi coincideix amb la cerca.';
+
+  @override
+  String actMunicipalitiesShowMore(int count) {
+    return 'Mostra\'n $count més';
+  }
+
+  @override
+  String actMunicipalityActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activitats',
+      one: '1 activitat',
+      zero: 'cap activitat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get municipalitiesAll => 'Tots els municipis';
+
+  @override
+  String municipalitiesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count municipis seleccionats',
+      one: '1 municipi seleccionat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get actDatesTitle => 'Dates';

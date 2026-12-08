@@ -98,4 +98,4 @@ A `origin/develop@8e9ab36` de backend, llista/detall/retorns de moderació inclo
 El flag `text-warning` és autoritatiu. En editar, `ResetTextModeration` invalida la
 data però pot conservar flag/motiu/risc antics: el frontend els marca com a pendents,
 sense exposar-los com a vigents. La cua `status=Pending&flagged=true` combina text i
-imatge, ordenada/paginada al servidor. [Guia](../admin-text-alerts.md), DP-104.
+imatge, ordenada/paginada al servidor. [Guia](../admin-text-alerts.md), DP-105.

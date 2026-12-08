@@ -8,6 +8,7 @@ import 'package:aprop/features/activities/models/discovery_feed.dart';
 import 'package:aprop/features/activities/presentation/screens/activity_search_screen.dart';
 import 'package:aprop/features/activities/presentation/screens/discover_screen.dart';
 import 'package:aprop/features/activities/presentation/view_models/enrollment_view_model.dart';
+import 'package:aprop/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -322,4 +323,108 @@ void main() {
       expect(find.text('Mirades de Catalunya'), findsOneWidget);
     },
   );
+
+  group('«Destacats» loads more at the end (#342)', () {
+    final l10n = lookupAppLocalizations(const Locale('ca'));
+    Activity item(String id) => Activity(
+      id: id,
+      title: 'Activitat $id',
+      category: 'Música',
+      municipality: 'Girona',
+      startsAt: DateTime(2026, 12, 20),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+
+    setUp(() {
+      repository.feed = DiscoveryFeed(
+        recommended: [for (var i = 0; i < 5; i++) item('r$i')],
+        featured: [for (var i = 0; i < 5; i++) item('f$i')],
+        recommendedNextPage: 1,
+        featuredNextPage: 1,
+      );
+    });
+
+    Future<void> scrollToEnd(WidgetTester tester) async {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -20000));
+      await tester.pump();
+      // The lazy lists re-estimate their height at the end; let the position
+      // settle without waiting for the spinner, which never stops.
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    testWidgets('Reaching the end shows a loader and then the next ones', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final pending = Completer<DiscoverySectionPage>();
+      repository.onSectionPage = (_, _) => pending.future;
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      expect(repository.sectionPages, isEmpty);
+
+      await scrollToEnd(tester);
+      expect(repository.sectionPages, [
+        (section: DiscoverySection.featured, page: 1),
+      ]);
+      await tester.pump();
+      // ignore: avoid_print
+      expect(find.bySemanticsLabel(l10n.actLoadingMore), findsOneWidget);
+
+      pending.complete(
+        DiscoverySectionPage(activities: [item('f5'), item('f6')]),
+      );
+      await tester.pumpAndSettle();
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('discover-featured-f6')),
+        findsOneWidget,
+      );
+      // No next page: the list ends without a button.
+      expect(
+        find.byKey(const ValueKey('discover-featured-more')),
+        findsNothing,
+      );
+      // «Per a tu» keeps its five.
+      expect(
+        find.byKey(const ValueKey('discover-recommended-more')),
+        findsNothing,
+      );
+      expect(
+        repository.sectionPages.map((page) => page.section),
+        everyElement(DiscoverySection.featured),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('A failure keeps the list and offers a retry', (tester) async {
+      repository.onSectionPage = (_, _) async => throw StateError('Offline');
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.actLoadMoreError), findsOneWidget);
+      expect(find.text(l10n.actLoadedCount(5)), findsOneWidget);
+      // The error does not keep asking by itself.
+      await scrollToEnd(tester);
+      await tester.pumpAndSettle();
+      expect(repository.sectionPages, hasLength(1));
+
+      repository.onSectionPage = (_, _) async =>
+          DiscoverySectionPage(activities: [item('f5')]);
+      await tester.tap(find.text(l10n.retry));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.actLoadMoreError), findsNothing);
+      expect(
+        find.byKey(const ValueKey('discover-featured-f5')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('discover-featured-f4')),
+        findsOneWidget,
+      );
+    });
+  });
 }

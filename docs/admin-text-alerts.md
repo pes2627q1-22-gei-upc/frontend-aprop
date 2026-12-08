@@ -66,7 +66,7 @@ escriu els motius en català. La puntuació es localitza i s’arrodoneix visual
 xifres decimals, sempre sobre 1, sense utilitzar-la per decidir el flag o reordenar.
 La data segueix el format local compartit del panell.
 
-DP-104 registra la presentació provisional sense mockup admin aprovat, la precisió
+DP-105 registra la presentació provisional sense mockup admin aprovat, la precisió
 visual i l’idioma del motiu. No s’han modificat backend, permisos ni dependències.
 
 ## Proves i validació
@@ -84,6 +84,16 @@ al desplegament amb un moderador real; les proves no moderen comptes ni activita
 Verificació local final: **1686 proves amb cobertura** (29 noves; 215 admin), format de
 554 fitxers sense canvis, anàlisi neta i compilacions APK debug/web mòbil/web admin
 correctes. Revisió tècnica independent sense bloquejants i vigilància de decisions
-completada (DP-104). Captures Flutter amb fonts reals de la cua en clar/fosc revisades
-a `PES/output/frontend/task-329-alerts-{light,dark}.png`. Sense commit/push/PR de #329;
-la revisió humana, CI i validació real continuen pendents.
+completada (DP-105). Captures Flutter amb fonts reals de la cua en clar/fosc revisades
+a `PES/output/frontend/task-329-alerts-{light,dark}.png`. Commit funcional `9489191`,
+PR #128 oberta; revisió humana i validació real pendents.
+
+La resolució amb `develop@9723730` conserva les millores de paginació, filtres i
+avisos de les PR #125/#126/#127. DP-104 es manté per al filtre de municipis;
+la decisió d’alertes de text passa a DP-105 amb les seves referències actualitzades.
+La publicació de la resolució i la seva nova CI continuen pendents.
+
+
+Verificació de la resolució amb `develop@9723730`: **1709 proves amb cobertura**,
+format de 555 fitxers sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes.
+Revisió independent sense bloquejants; sense commit/push de la resolució ni canvis de backend.
