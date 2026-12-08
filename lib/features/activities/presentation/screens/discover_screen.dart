@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../models/activity.dart';
+import '../../models/discovery_feed.dart';
 import '../../repositories/discovery_repository.dart';
 import '../view_models/discover_view_model.dart';
 import '../view_models/enrollment_view_model.dart';
 import '../widgets/activity_card.dart';
+import '../widgets/activity_list_pagination.dart';
 import '../widgets/discovery_message.dart';
 import '../widgets/enrollment_action.dart';
 import '../../../../core/l10n/locale_controller.dart';
@@ -31,11 +33,44 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   late DiscoverViewModel _viewModel;
+  final _scroll = ScrollController();
+  bool _autoLoadScheduled = false;
+
+  /// How close to the end «Destacats» asks for more (#342).
+  static const _autoLoadExtent = 400.0;
 
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_loadMoreNearEnd);
     _createViewModel();
+  }
+
+  /// «Destacats» is the last list of Inici: near the end it loads the next
+  /// page by itself. «Per a tu» keeps its first selection.
+  void _loadMoreNearEnd() {
+    if (!mounted || !_scroll.hasClients) return;
+    const section = DiscoverySection.featured;
+    if (_viewModel.isLoading ||
+        !_viewModel.hasMore(section) ||
+        _viewModel.isLoadingMore(section) ||
+        _viewModel.loadMoreError(section) != null) {
+      return;
+    }
+    if (_scroll.position.extentAfter < _autoLoadExtent) {
+      _viewModel.loadMore(section);
+    }
+  }
+
+  /// Also after a rebuild: a short list does not scroll, so it never
+  /// notifies the controller.
+  void _scheduleLoadMoreNearEnd() {
+    if (_autoLoadScheduled) return;
+    _autoLoadScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _autoLoadScheduled = false;
+      _loadMoreNearEnd();
+    });
   }
 
   void _createViewModel() {
@@ -57,6 +92,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _viewModel.dispose();
     super.dispose();
   }
@@ -67,10 +103,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       listenable: _viewModel,
       builder: (context, child) {
         final feed = _viewModel.feed;
+        _scheduleLoadMoreNearEnd();
         return RefreshIndicator(
           onRefresh: _viewModel.load,
           child: CustomScrollView(
             key: const PageStorageKey('discover-feed'),
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_viewModel.isLoading && feed == null)
@@ -127,6 +165,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     title: context.l10n.discoverFeatured,
                     activities: feed.featured,
                     keyPrefix: 'discover-featured',
+                    section: DiscoverySection.featured,
                     emptyText: context.l10n.discoverNoFeatured,
                     error: feed.featuredUnavailable
                         ? context.l10n.discoverFeaturedError
@@ -148,6 +187,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     required List<Activity> activities,
     required String keyPrefix,
     required String emptyText,
+    DiscoverySection? section,
     String? subtitle,
     String? message,
     String? error,
@@ -214,6 +254,24 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     );
                   },
                 ),
+        ),
+      if (section != null &&
+          activities.isNotEmpty &&
+          (_viewModel.hasMore(section) ||
+              _viewModel.loadMoreError(section) != null))
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverToBoxAdapter(
+            child: KeyedSubtree(
+              key: ValueKey('$keyPrefix-more'),
+              child: ActivityListPagination(
+                loadedCount: activities.length,
+                isLoading: _viewModel.isLoadingMore(section),
+                errorMessage: _viewModel.loadMoreError(section),
+                onLoadMore: () => _viewModel.loadMore(section),
+              ),
+            ),
+          ),
         ),
     ];
   }
