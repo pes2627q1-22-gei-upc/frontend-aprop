@@ -2,6 +2,15 @@
 
 ## Objectiu i estat
 
+### Backlog de moderació (#337)
+
+`AdminEventsRepository` i els models de moderació són Dart pur dins `features/admin/`.
+L'adaptador HTTP usa el bearer admin i valida el protocol publicat; no depèn del catàleg mòbil.
+`AdminBacklogViewModel` gestiona filtres/pàgines i `AdminEventDetailsViewModel` confirma
+les accions amb el servidor. Un navegador intern conserva la llista sota la fitxa i el
+shell conserva la secció amb un `IndexedStack`; perdre sessió/rol elimina aquests estats.
+Vegeu [Backlog admin](admin-backlog.md), incloent el filtre sense alertes de DP-100.
+
 ### Web d'administració (#334)
 
 `lib/main_admin.dart` és una segona entrada Flutter Web en aquest repositori. Compon

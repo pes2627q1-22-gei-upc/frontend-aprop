@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../repositories/admin_access_repository.dart';
+import '../../models/admin_moderation_failure.dart';
 import '../../repositories/admin_auth_repository.dart';
+import '../../repositories/admin_events_repository.dart';
 import '../view_models/admin_session_view_model.dart';
 import '../widgets/admin_failure_message.dart';
 import 'admin_login_screen.dart';
@@ -14,10 +16,12 @@ class AdminSessionScreen extends StatefulWidget {
     super.key,
     required this.authRepository,
     required this.accessRepository,
+    this.eventsRepository,
   });
 
   final AdminAuthRepository authRepository;
   final AdminAccessRepository accessRepository;
+  final AdminEventsRepository? eventsRepository;
 
   @override
   State<AdminSessionScreen> createState() => _AdminSessionScreenState();
@@ -61,11 +65,20 @@ class _AdminSessionScreenState extends State<AdminSessionScreen>
     builder: (context, _) {
       final l10n = context.l10n;
       final moderator = _vm.moderator;
+      final sessionVersion = _vm.sessionVersion;
       return switch (_vm.state) {
         AdminSessionState.signedOut => AdminLoginScreen(viewModel: _vm),
         AdminSessionState.authorized => AdminShellScreen(
-          key: ValueKey(moderator!.id),
+          key: ValueKey((moderator!.id, sessionVersion)),
           moderator: moderator,
+          eventsRepository: widget.eventsRepository,
+          isSessionCurrent: () =>
+              _vm.state == AdminSessionState.authorized &&
+              _vm.sessionVersion == sessionVersion &&
+              _vm.moderator?.id == moderator.id,
+          onAccessRejected: (failure) => _vm.rejectAccess(
+            expired: failure == AdminModerationFailure.sessionExpired,
+          ),
           initialSection: _sectionOwner == moderator.id
               ? _section
               : AdminSection.alerts,

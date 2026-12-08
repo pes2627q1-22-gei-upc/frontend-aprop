@@ -158,6 +158,15 @@ Alertes · Backlog · Usuaris · Denúncies. Les eines de moderació són tasque
 Requereix desplegar backend #333, CORS/domini Firebase i un compte amb rol assignat.
 [Arquitectura, contracte, comprovacions i pendents](docs/admin-web.md) · DP-097.
 
+### Backlog de moderació — Taiga #337
+
+Llista paginada amb cerca, filtres de revisió i alertes, fitxa amb creador i denúncies,
+aprovació i retirada amb confirmació/motiu. Les accions estan protegides per rol al
+servidor i per R14; la UI no simula cap operació. El filtre sense alertes usa el
+contracte existent amb paginació local (DP-100). Requereix desplegar les dependències
+de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
+[Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
+
 ### Recomanacions rebudes — Taiga #130
 
 Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les categories es tradueixen
