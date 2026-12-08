@@ -23,3 +23,7 @@ if parser.href is None:
 template = Path('web/admin_index.html').read_text(encoding='utf-8')
 index.write_text(template.replace('__APROP_ADMIN_BASE__', escape(parser.href, quote=True)), encoding='utf-8')
 PY
+
+# Local model and runtime belong only to the admin build (never the mobile app).
+mkdir -p build/admin/admin_image_scan
+cp tool/admin_image_scan/dist/* build/admin/admin_image_scan/

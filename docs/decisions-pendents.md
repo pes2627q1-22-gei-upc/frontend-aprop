@@ -1162,6 +1162,20 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** usuari i equip (disseny).
 - **Resolució:** punt 2 decidit per l’usuari (2026-12-07): es queda sense barra d’XP, com al disseny B; el progrés el mostra el tram daurat. Les hores del redisseny s’imputen a la tasca #214. La resta de punts (1, 3, 4 i 5) continuen provisionals fins que l’equip els validi.
 
+### DP-102 · Compte desactivat (#322): senyal explícit i validació conjunta
+
+- **Estat:** oberta · 2026-12-08 · frontend / US #42.
+- **Obert per:** frontend.
+- **Contracte:** backend `feature/user-moderation-339-175@2da1f24`, HTTP 403 amb `error: account deactivated`; Firebase `user-disabled`. Es tipen com a desactivació; la resta d’errors no la impliquen.
+- **Presentació:** avís genèric ca/es/en en una pantalla sense contingut privat; no hi ha motiu ni contacte estructurat a la resposta, així que no es fabriquen. El text orienta a contactar l’administració sense inventar un correu/enllaç.
+- **Sessió:** scopes opacs per invalidar només la sessió origen. `ApiRequestContext` conserva bearer i scope durant operacions de múltiples peticions; s’aturen si la sessió canvia, sense atribuir un token antic al compte nou. Firebase es tanca primer; Google es neteja en segon pla amb errors capturats i comprovant que no hi hagi un compte nou. Si falla el tancament principal, l’app continua bloquejada amb reintent.
+- **Límit:** no s’afegeix sondeig ni es dedueix desactivació d’un logout. L’avís depèn del senyal explícit del SDK o d’una petició protegida. `TODO(DP-102)` al reconeixement HTTP.
+- **Pendent de l’equip:** desplegament i prova amb compte real; si s’afegeix un codi d’error estructurat o un canal d’apel·lació, substituir el missatge de contracte i adaptar l’avís. DP-026 (iOS) es manté.
+- **Numeració:** DP-100 i DP-101 corresponen a les PR #120/#122, ja integrades a develop; la resolució de #322 conserva aquestes decisions juntament amb DP-102.
+- **Qui decideix:** backend per als camps d’error/contacte; equip per a la validació conjunta.
+- **Guia:** `docs/deactivated-account.md`.
+- **Resolució:**
+
 ### DP-100 · Backlog admin (#337): filtre sense alertes i contracte publicat
 - **Estat:** oberta · 2026-12-07 · Taiga #337 / US #335.
 - **Obert per:** 2026-12-07 · frontend.
@@ -1185,6 +1199,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Pendent de l’equip:** desplegament conjunt i prova amb moderador real; paginació relacionada si cal consultar tota la història. Presentació responsive coherent amb el shell provisional de DP-097, sense mockup admin nou aprovat.
 - **Qui decideix:** backend per als cursors/contracte; equip frontend/PO per a presentació i validació.
 - **Guia:** `docs/admin-users.md`.
+- **Resolució:**
+
+### DP-103 · Alertes d’imatges admin (#331): model local, límits i desplegament
+
+- **Estat:** oberta · 2026-12-08 · Taiga #331 / US #307.
+- **Obert per:** 2026-12-08 · frontend.
+- **Contracte:** `origin/feature/content-moderation-328-330@d02d504`, `POST /admin/events/{id}/image-scan` i filtre `image-scanned=false`. Difereix del nom inicial `/moderation-flag`; s’usa el contracte publicat, sense modificar backend.
+- **Decisió provisional:** NSFWJS 4.4.0 amb MobileNetV2 incorporat i TensorFlow.js 4.22.0; CPU en worker local, sense servei de classificació extern. Versions i llicències fixes; esbuild 0.28.2 i Playwright 1.65.2 per construir/provar; recursos només a l’host admin. `TODO(DP-103)` a `tool/admin_image_scan/src/scanner.js`.
+- **Límits deduïts:** imatges ≤8 MiB i ≤30 s per operació. Un únic escaneig explícit alhora, cancel·lable; errors no es desen com a resultat segur. La probabilitat i el llindar de decisió els interpreta backend.
+- **Presentació:** cua prioritària d’alertes i cua d’imatges pendents (necessària per descobrir imatges encara sense flag). Blur reversible per a imatges pendents/amb alerta, també al detall. Sense mockup admin aprovat; tema, ARB ca/es/en i Material existents.
+- **Pendent de l’equip:** validar presentació/model/límits i desplegar el contracte amb permisos CORS anònims de les imatges i worker del mateix origen. Fer prova amb un moderador real; les proves locals no envien flags al servidor.
+- **Qui decideix:** equip frontend/PO per a presentació i model; backend/infra per al contracte, CORS i desplegament.
+- **Guia:** `docs/admin-image-alerts.md`.
 - **Resolució:**
 
 ### DP-096 · Retirada de NoOficial (#323): contracte admin i avisos

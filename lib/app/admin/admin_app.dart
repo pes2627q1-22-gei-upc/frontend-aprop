@@ -1,3 +1,6 @@
+import '../../features/admin/repositories/admin_image_analyzer.dart';
+import '../../features/admin/repositories/admin_image_scans_repository.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/locale_controller.dart';
@@ -20,6 +23,8 @@ class AdminApp extends StatelessWidget {
     required this.themeModeController,
     this.eventsRepository,
     this.usersRepository,
+    this.imageAnalyzer,
+    this.imageScansRepository,
   });
 
   final AdminAuthRepository authRepository;
@@ -28,6 +33,8 @@ class AdminApp extends StatelessWidget {
   final ThemeModeController themeModeController;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminImageAnalyzer? imageAnalyzer;
+  final AdminImageScansRepository? imageScansRepository;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -47,11 +54,15 @@ class AdminApp extends StatelessWidget {
           accessRepository,
           eventsRepository,
           usersRepository,
+          imageAnalyzer,
+          imageScansRepository,
         )),
         authRepository: authRepository,
         accessRepository: accessRepository,
         eventsRepository: eventsRepository,
         usersRepository: usersRepository,
+        imageAnalyzer: imageAnalyzer,
+        imageScansRepository: imageScansRepository,
       ),
     ),
   );

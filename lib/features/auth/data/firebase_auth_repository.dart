@@ -10,6 +10,8 @@ import '../../../core/l10n/locale_controller.dart';
 import '../../../core/l10n/pending_language.dart';
 import '../models/app_user.dart';
 import '../models/auth_failure.dart';
+import '../models/auth_session_failure.dart';
+import '../repositories/auth_session_access.dart';
 import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/user_sync_repository.dart';
@@ -21,7 +23,7 @@ import 'firebase_auth_failure.dart';
 /// El nom d'usuari és al backend ([UserSyncRepository]). El nom i els cognoms
 /// van provisionalment al `displayName` de Firebase, fins que el backend els
 /// desi (DP-026).
-class FirebaseAuthRepository implements AuthRepository {
+class FirebaseAuthRepository implements AuthRepository, AuthSessionAccess {
   FirebaseAuthRepository({
     required this._userSync,
     FirebaseAuth? auth,
@@ -50,6 +52,32 @@ class FirebaseAuthRepository implements AuthRepository {
   /// d'usuari desat al dispositiu o la verificació del correu en recarregar.
   final StreamController<void> _localChanges = StreamController.broadcast();
 
+  String? _scopeUid;
+  Object? _sessionScope;
+  Object? _closingScope;
+
+  @override
+  Object? get sessionScope {
+    _observeIdentity(_auth.currentUser);
+    return identical(_closingScope, _sessionScope) ? null : _sessionScope;
+  }
+
+  void _observeIdentity(User? user) {
+    if (_scopeUid == user?.uid) return;
+    if (_scopeUid case final previous?) _profiles.remove(previous);
+    _scopeUid = user?.uid;
+    _sessionScope = user == null ? null : Object();
+  }
+
+  @override
+  void reportAccountDeactivated(Object? scope) {
+    if (scope == null || !identical(scope, sessionScope)) return;
+    if (_scopeUid case final uid?) _profiles.remove(uid);
+    _localChanges.addError(
+      AuthSessionFailure(AuthFailure.accountDeactivated, scope),
+    );
+  }
+
   @override
   Stream<AppUser?> authStateChanges() {
     late final StreamController<User?> changes;
@@ -59,11 +87,30 @@ class FirebaseAuthRepository implements AuthRepository {
     changes = StreamController<User?>(
       onListen: () {
         firebaseChanges = _auth.userChanges().listen(
-          changes.add,
-          onError: changes.addError,
+          (user) {
+            _observeIdentity(user);
+            changes.add(user);
+          },
+          onError: (Object error, StackTrace stack) {
+            if (error is FirebaseAuthException &&
+                error.code == 'user-disabled') {
+              final scope = sessionScope;
+              if (scope != null) {
+                changes.addError(
+                  AuthSessionFailure(AuthFailure.accountDeactivated, scope),
+                  stack,
+                );
+                return;
+              }
+              changes.addError(AuthFailure.accountDeactivated, stack);
+              return;
+            }
+            changes.addError(error, stack);
+          },
         );
         localChanges = _localChanges.stream.listen(
           (_) => changes.add(_auth.currentUser),
+          onError: changes.addError,
         );
       },
       onCancel: () async {
@@ -169,6 +216,7 @@ class FirebaseAuthRepository implements AuthRepository {
   /// sense cap `await` abans: si no, el navegador no la considera una acció
   /// de l'usuari i la bloqueja.
   Future<bool> _signInWithGooglePopup() async {
+    final scope = sessionScope;
     try {
       await _auth.signInWithPopup(GoogleAuthProvider());
       return true;
@@ -177,6 +225,7 @@ class FirebaseAuthRepository implements AuthRepository {
           e.code == 'cancelled-popup-request') {
         return false;
       }
+      if (e.code == 'user-disabled') reportAccountDeactivated(scope);
       throw authFailureFromFirebaseCode(e.code) ?? e;
     }
   }
@@ -229,30 +278,43 @@ class FirebaseAuthRepository implements AuthRepository {
 
   /// Firebase el renova sol quan està a punt de caducar (dura una hora).
   @override
-  Future<String?> currentIdToken() async => _auth.currentUser?.getIdToken();
+  Future<String?> currentIdToken() => _run(
+    () async => sessionScope == null ? null : _auth.currentUser?.getIdToken(),
+  );
 
   @override
   Future<void> deleteAccount() async {
-    final deletedByServer = await _userSync.deleteAccount();
+    final deletedByServer = await _syncOperation(_userSync.deleteAccount);
     // Sense backend, el compte de Firebase s'esborra des d'aquí.
-    if (!deletedByServer) await _auth.currentUser?.delete();
+    if (!deletedByServer) await _run(() => _requireCurrentUser().delete());
     await signOut();
   }
 
   @override
   Future<void> signOut() async {
+    final owner = sessionScope;
+    final uid = _scopeUid;
+    _closingScope = owner;
     try {
-      // També es tanca la sessió de Google perquè la propera vegada es pugui
-      // triar un altre compte. A la web la porta Firebase.
-      if (!kIsWeb) {
-        await _initializeGoogle();
-        await _googleSignIn.signOut();
-      }
-    } catch (_) {
-      // Si Google falla, la sessió de l'app s'ha de tancar igualment.
+      if (uid != null) _profiles.remove(uid);
+      _observeIdentity(_auth.currentUser);
+      if (identical(owner, _sessionScope)) await _auth.signOut();
     } finally {
-      _profiles.clear();
-      await _auth.signOut();
+      if (identical(_closingScope, owner)) _closingScope = null;
+      _observeIdentity(_auth.currentUser);
+    }
+    // Firebase access is already closed. Provider cleanup must not sign out a
+    // later account or prevent returning to the login screen.
+    if (!kIsWeb) unawaited(_cleanupGoogle());
+  }
+
+  Future<void> _cleanupGoogle() async {
+    if (_auth.currentUser != null) return;
+    try {
+      await _initializeGoogle();
+      if (_auth.currentUser == null) await _googleSignIn.signOut();
+    } catch (_) {
+      // Firebase already signed out. Provider cleanup never gates app access.
     }
   }
 
@@ -270,7 +332,20 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<AppUser?> _toAppUser(User? user) async {
     if (user == null) return null;
 
-    final profile = await _profileFor(user);
+    final scope = sessionScope;
+    if (scope == null || _auth.currentUser?.uid != user.uid) {
+      throw const AuthSessionChanged();
+    }
+    final UserProfile? profile;
+    try {
+      profile = await _profileFor(user);
+    } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.accountDeactivated) {
+        throw AuthSessionFailure(failure, scope);
+      }
+      rethrow;
+    }
+    if (!identical(scope, sessionScope)) throw const AuthSessionChanged();
     final username = profile?.username;
     // El nom del backend mana; mentre no en té, el de Firebase.
     final name = profile?.name ?? '';
@@ -278,6 +353,10 @@ class FirebaseAuthRepository implements AuthRepository {
       name.isNotEmpty ? name : user.displayName,
     );
     final serverId = profile?.id ?? '';
+    final rejected = username == null
+        ? await _preferences.getString(_rejectedUsernameKey(user.uid))
+        : null;
+    _checkScope(user.uid, scope);
     return AppUser(
       id: user.uid,
       serverId: serverId.isEmpty ? null : serverId,
@@ -286,31 +365,36 @@ class FirebaseAuthRepository implements AuthRepository {
       lastName: lastName,
       emailVerified: user.emailVerified,
       username: username,
-      rejectedUsername: username == null
-          ? await _preferences.getString(_rejectedUsernameKey(user.uid))
-          : null,
+      rejectedUsername: rejected,
     );
   }
 
   /// Perfil del backend, o `null` si encara no té nom d'usuari.
   Future<UserProfile?> _profileFor(User user) async {
     final uid = user.uid;
+    final owner = _requireScope(uid);
     final known = _profiles[uid];
     if (known != null) return known;
 
     try {
-      final profile = await _userSync.sync();
+      final profile = await _syncOperation(() => _userSync.sync());
       if (profile == null) return null;
-      await _remember(uid, profile);
+      await _remember(uid, profile, owner);
       // Si en registrar-se no es va poder desar el nom, es torna a provar.
       if (profile.name.isEmpty) {
         await _ignoreFailure(() => _saveName(uid, user.displayName ?? ''));
       }
       return _profiles[uid];
     } catch (error) {
+      if (error == AuthFailure.accountDeactivated ||
+          error is AuthSessionFailure ||
+          error is AuthSessionChanged) {
+        rethrow;
+      }
       // Sense connexió no es demana un nom nou: es fa servir l'últim conegut.
-      debugPrint("Auth: no s'ha pogut consultar l'usuari: $error");
+      debugPrint("Auth: no s’ha pogut consultar el perfil.");
       final username = await _preferences.getString(_cachedUsernameKey(uid));
+      _checkScope(uid, owner);
       if (username == null) return null;
       return UserProfile(
         id: await _preferences.getString(_cachedServerIdKey(uid)) ?? '',
@@ -324,19 +408,24 @@ class FirebaseAuthRepository implements AuthRepository {
   /// Crea l'usuari al backend amb [username]. Si ja existia, el backend en
   /// conserva el nom original.
   Future<UserProfile> _syncUsername(String uid, String username) async {
-    final profile = await _userSync.sync(username: username);
+    final owner = _requireScope(uid);
+    final profile = await _syncOperation(
+      () => _userSync.sync(username: username),
+    );
     if (profile == null) {
       throw StateError('El backend no ha retornat cap usuari.');
     }
-    return _remember(uid, profile);
+    return _remember(uid, profile, owner);
   }
 
   /// Conserva la tria per compte fins que el servidor accepti el canvi.
   Future<void> _pushInitialLanguage(String uid) async {
+    final owner = _requireScope(uid);
     final language = _emailLanguage;
     final pending = PendingLanguage();
     await pending.save(uid, language);
-    await _userSync.updateLanguage(language);
+    _checkScope(uid, owner);
+    await _syncOperation(() => _userSync.updateLanguage(language));
     await pending.clearIfMatches(uid, language);
   }
 
@@ -345,10 +434,19 @@ class FirebaseAuthRepository implements AuthRepository {
   // dels cognoms.
   Future<void> _saveName(String uid, String name) async {
     if (name.trim().isEmpty) return;
-    await _remember(uid, await _userSync.updateName(name.trim()));
+    final owner = _requireScope(uid);
+    final profile = await _syncOperation(
+      () => _userSync.updateName(name.trim()),
+    );
+    await _remember(uid, profile, owner);
   }
 
-  Future<UserProfile> _remember(String uid, UserProfile received) async {
+  Future<UserProfile> _remember(
+    String uid,
+    UserProfile received,
+    Object owner,
+  ) async {
+    _checkScope(uid, owner);
     // Si una resposta no porta l'identificador, es conserva el que ja se sabia.
     final knownId = _profiles[uid]?.id ?? '';
     final profile = received.id.isNotEmpty || knownId.isEmpty
@@ -359,15 +457,54 @@ class FirebaseAuthRepository implements AuthRepository {
             email: received.email,
             name: received.name,
           );
-    _profiles[uid] = profile;
     await _preferences.setString(_cachedUsernameKey(uid), profile.username);
+    _checkScope(uid, owner);
     await _preferences.setString(_cachedNameKey(uid), profile.name);
+    _checkScope(uid, owner);
     if (profile.id.isNotEmpty) {
       await _preferences.setString(_cachedServerIdKey(uid), profile.id);
     }
     // Ja té nom: l'avís del nom rebutjat deixa de tenir sentit.
+    _checkScope(uid, owner);
     await _preferences.remove(_rejectedUsernameKey(uid));
+    _checkScope(uid, owner);
+    _profiles[uid] = profile;
     return profile;
+  }
+
+  Object _requireScope(String uid) {
+    final scope = sessionScope;
+    if (scope == null || _auth.currentUser?.uid != uid) {
+      throw const AuthSessionChanged();
+    }
+    return scope;
+  }
+
+  void _checkScope(String uid, Object owner) {
+    if (_auth.currentUser?.uid != uid || !identical(owner, sessionScope)) {
+      throw const AuthSessionChanged();
+    }
+  }
+
+  Future<T> _syncOperation<T>(Future<T> Function() operation) async {
+    final owner = sessionScope;
+    if (owner == null) throw const AuthSessionChanged();
+    try {
+      final result = await operation();
+      if (!identical(owner, sessionScope)) throw const AuthSessionChanged();
+      return result;
+    } on AuthFailure catch (failure) {
+      if (failure == AuthFailure.accountDeactivated) {
+        reportAccountDeactivated(owner);
+      }
+      rethrow;
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'user-disabled') {
+        reportAccountDeactivated(owner);
+        throw AuthFailure.accountDeactivated;
+      }
+      rethrow;
+    }
   }
 
   String _cachedUsernameKey(String uid) => 'auth.cachedUsername.$uid';
@@ -391,9 +528,11 @@ class FirebaseAuthRepository implements AuthRepository {
     AuthFailure? Function(String code) failureFromCode =
         authFailureFromFirebaseCode,
   }) async {
+    final scope = sessionScope;
     try {
       return await operation();
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-disabled') reportAccountDeactivated(scope);
       throw failureFromCode(e.code) ?? e;
     }
   }
@@ -402,7 +541,8 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       await operation();
     } catch (error) {
-      debugPrint('Auth: pas opcional del registre fallit: $error');
+      if (error == AuthFailure.accountDeactivated) rethrow;
+      debugPrint('Auth: pas opcional del registre no completat.');
     }
   }
 }

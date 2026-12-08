@@ -3198,4 +3198,103 @@ class AppLocalizationsCa extends AppLocalizations {
   String notifMessageWithdrawnFor(String title) {
     return 'S’ha retirat «$title».';
   }
+
+  @override
+  String get authAccountDeactivatedTitle => 'Compte desactivat';
+
+  @override
+  String get authAccountDeactivatedBody =>
+      'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.';
+
+  @override
+  String get authClosingSession => 'Tancant la sessió…';
+
+  @override
+  String get authDeactivatedSignOutFailed =>
+      'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.';
+
+  @override
+  String get authRetrySignOut => 'Tornar a tancar la sessió';
+
+  @override
+  String get authReturnToLogin => 'Tornar a iniciar sessió';
+
+  @override
+  String get apiSessionChanged =>
+      'La sessió ha canviat. Torna a carregar les dades.';
+
+  @override
+  String get adminPriorityAlerts => 'Alertes prioritàries';
+
+  @override
+  String get adminPriorityHelp =>
+      'Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.';
+
+  @override
+  String get adminPendingImages => 'Imatges pendents';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.';
+
+  @override
+  String get adminImageScan => 'Analitzar imatge';
+
+  @override
+  String get adminImageRescan => 'Tornar a analitzar';
+
+  @override
+  String get adminImageAnalyzing => 'Analitzant al navegador…';
+
+  @override
+  String get adminImageSaving => 'Desant resultat…';
+
+  @override
+  String get adminImageScanSaved => 'Resultat confirmat pel servidor.';
+
+  @override
+  String get adminImageNotScanned => 'Imatge sense analitzar';
+
+  @override
+  String get adminImageNoWarning => 'Imatge analitzada sense alerta';
+
+  @override
+  String get adminRevealImage => 'Mostrar imatge';
+
+  @override
+  String get adminHideImage => 'Ocultar imatge';
+
+  @override
+  String get adminImageHidden => 'Imatge oculta durant la revisió';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'No s’ha pogut carregar o executar el model local. Torna-ho a provar.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'L’anàlisi ha trigat massa. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageScanConflict =>
+      'La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.';
+
+  @override
+  String get adminImageSaveError =>
+      'No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.';
+
+  @override
+  String get adminAlertsEmpty => 'No hi ha activitats en aquesta cua.';
 }

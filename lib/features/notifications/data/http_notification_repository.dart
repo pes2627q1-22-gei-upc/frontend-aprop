@@ -19,22 +19,24 @@ class HttpNotificationRepository implements NotificationRepository {
   final ApiClient apiClient;
   final ActivityDetailsRepository activityRepository;
 
-  Future<({String id, Map<String, String> headers})> _sessionFor(
+  Future<({String id, ApiRequestContext requestContext})> _sessionFor(
     String accountId,
   ) async {
     if (accountId.isEmpty) throw ArgumentError.value(accountId, 'userId');
     // Freeze one authenticated context for this operation. A response from a
     // different signed-in account cannot resolve this caller's inbox.
-    final headers = Map<String, String>.unmodifiable(
-      await apiClient.buildHeaders(),
-    );
+    final requestContext = await apiClient.captureContext();
+    final headers = requestContext.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
       throw ApiException(
         'Cal iniciar sessió per consultar els avisos.',
         statusCode: 401,
       );
     }
-    final profile = await apiClient.getJson('users/me', headers: headers);
+    final profile = await apiClient.getJson(
+      'users/me',
+      requestContext: requestContext,
+    );
     if (profile is! Map<String, Object?>) {
       throw const FormatException('Expected the authenticated user profile');
     }
@@ -46,7 +48,7 @@ class HttpNotificationRepository implements NotificationRepository {
         statusCode: 401,
       );
     }
-    return (id: id, headers: headers);
+    return (id: id, requestContext: requestContext);
   }
 
   @override
@@ -54,7 +56,7 @@ class HttpNotificationRepository implements NotificationRepository {
     final session = await _sessionFor(userId);
     final decoded = await apiClient.getJson(
       'notifications/user/${session.id}',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected a notification list');
@@ -85,7 +87,7 @@ class HttpNotificationRepository implements NotificationRepository {
         : notificationTypesFromJson(
             await apiClient.getJson(
               'notificationtypes',
-              headers: session.headers,
+              requestContext: session.requestContext,
             ),
           );
     final activities = <String, ({Activity? activity, bool missing})>{};
@@ -113,7 +115,7 @@ class HttpNotificationRepository implements NotificationRepository {
           try {
             final profile = await apiClient.getJson(
               'users/$id',
-              headers: session.headers,
+              requestContext: session.requestContext,
             );
             if (profile is Map<String, Object?> &&
                 notificationUserId(profile['id']) == id) {
@@ -247,7 +249,7 @@ class HttpNotificationRepository implements NotificationRepository {
     // check prevents accidental writes but does not replace server security.
     final decoded = await apiClient.getJson(
       'notifications/$id',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! Map<String, Object?>) {
       throw const FormatException('Expected a notification object');
@@ -259,7 +261,7 @@ class HttpNotificationRepository implements NotificationRepository {
     if (notice.isRead) return;
     await apiClient.postJson(
       'notifications/$id/read',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
   }
 
@@ -267,7 +269,7 @@ class HttpNotificationRepository implements NotificationRepository {
     final session = await _sessionFor(userId);
     await apiClient.postJson(
       'notifications/user/${session.id}/read',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
   }
 

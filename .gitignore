@@ -65,3 +65,6 @@ __pycache__/
 # `flutterfire configure` (vegeu docs/firebase-auth.md i DP-004).
 /lib/firebase_options.dart
 /android/app/google-services.json
+
+# Reproducible, admin-only browser classifier.
+/tool/admin_image_scan/node_modules/

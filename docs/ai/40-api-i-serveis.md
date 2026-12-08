@@ -79,3 +79,13 @@ Client HTTP centralitzat: [`ApiClient`](../../lib/core/network/api_client.dart) 
 | `POST /events/{id}/signup`, `DELETE /events/{id}/signup`, `GET /users/{userId}/events` | `HttpEnrollmentRepository` | Connectat a Render (`develop`) |
 | `POST /assistant/messages`, `GET /assistant/conversation` | `HttpAssistantRepository` | Connectat a Render (`develop`) |
 | `GET /notifications/user/{id}`, `POST /notifications/{id}/read` | `HttpNotificationRepository` | Connectat a Render (`develop`) |
+
+
+## Alertes d’imatges admin — #331
+
+Contracte publicat a `feature/content-moderation-328-330@d02d504`:
+`GET /admin/events/unofficial?image-scanned=false` i
+`POST /admin/events/{id}/image-scan` amb URL `image` i cinc `predictions`
+(`class-name`, `probability`). Retorna `UnofficialEvent` complet amb estat/data/risc.
+Backend verifica R14, tipus no oficial, URL actual i calcula el flag.
+[Guia i error 409](../admin-image-alerts.md), DP-103; backend només consultat.

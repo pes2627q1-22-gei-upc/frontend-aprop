@@ -1,3 +1,8 @@
+import '../../features/admin/data/admin_image_analyzer.dart';
+import '../../features/admin/data/http_admin_image_scans_repository.dart';
+import '../../features/admin/repositories/admin_image_analyzer.dart';
+import '../../features/admin/repositories/admin_image_scans_repository.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -30,12 +35,16 @@ class AdminDependencies {
     required this.close,
     this.eventsRepository,
     this.usersRepository,
+    this.imageAnalyzer,
+    this.imageScansRepository,
   });
 
   final AdminAuthRepository authRepository;
   final AdminAccessRepository accessRepository;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminImageAnalyzer? imageAnalyzer;
+  final AdminImageScansRepository? imageScansRepository;
   final LocaleController localeController;
   final ThemeModeController themeModeController;
   final VoidCallback close;
@@ -81,6 +90,11 @@ Future<AdminDependencies> createAdminDependencies() async {
         idToken: authRepository.currentIdToken,
       ),
       usersRepository: HttpAdminUsersRepository(
+        apiClient: api,
+        idToken: authRepository.currentIdToken,
+      ),
+      imageAnalyzer: createAdminImageAnalyzer(),
+      imageScansRepository: HttpAdminImageScansRepository(
         apiClient: api,
         idToken: authRepository.currentIdToken,
       ),
@@ -149,6 +163,8 @@ class _AdminBootstrapState extends State<AdminBootstrap> {
         accessRepository: dependencies.accessRepository,
         eventsRepository: dependencies.eventsRepository,
         usersRepository: dependencies.usersRepository,
+        imageAnalyzer: dependencies.imageAnalyzer,
+        imageScansRepository: dependencies.imageScansRepository,
         localeController: dependencies.localeController,
         themeModeController: dependencies.themeModeController,
       );

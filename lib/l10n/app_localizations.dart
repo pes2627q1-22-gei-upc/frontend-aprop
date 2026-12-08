@@ -5272,6 +5272,180 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'S’ha retirat «{title}».'**
   String notifMessageWithdrawnFor(String title);
+
+  /// No description provided for @authAccountDeactivatedTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte desactivat'**
+  String get authAccountDeactivatedTitle;
+
+  /// No description provided for @authAccountDeactivatedBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.'**
+  String get authAccountDeactivatedBody;
+
+  /// No description provided for @authClosingSession.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tancant la sessió…'**
+  String get authClosingSession;
+
+  /// No description provided for @authDeactivatedSignOutFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.'**
+  String get authDeactivatedSignOutFailed;
+
+  /// No description provided for @authRetrySignOut.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a tancar la sessió'**
+  String get authRetrySignOut;
+
+  /// No description provided for @authReturnToLogin.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a iniciar sessió'**
+  String get authReturnToLogin;
+
+  /// No description provided for @apiSessionChanged.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió ha canviat. Torna a carregar les dades.'**
+  String get apiSessionChanged;
+
+  /// No description provided for @adminPriorityAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alertes prioritàries'**
+  String get adminPriorityAlerts;
+
+  /// No description provided for @adminPriorityHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.'**
+  String get adminPriorityHelp;
+
+  /// No description provided for @adminPendingImages.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatges pendents'**
+  String get adminPendingImages;
+
+  /// No description provided for @adminPendingImagesHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.'**
+  String get adminPendingImagesHelp;
+
+  /// No description provided for @adminImageScan.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitzar imatge'**
+  String get adminImageScan;
+
+  /// No description provided for @adminImageRescan.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a analitzar'**
+  String get adminImageRescan;
+
+  /// No description provided for @adminImageAnalyzing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitzant al navegador…'**
+  String get adminImageAnalyzing;
+
+  /// No description provided for @adminImageSaving.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desant resultat…'**
+  String get adminImageSaving;
+
+  /// No description provided for @adminImageScanSaved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resultat confirmat pel servidor.'**
+  String get adminImageScanSaved;
+
+  /// No description provided for @adminImageNotScanned.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge sense analitzar'**
+  String get adminImageNotScanned;
+
+  /// No description provided for @adminImageNoWarning.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge analitzada sense alerta'**
+  String get adminImageNoWarning;
+
+  /// No description provided for @adminRevealImage.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mostrar imatge'**
+  String get adminRevealImage;
+
+  /// No description provided for @adminHideImage.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ocultar imatge'**
+  String get adminHideImage;
+
+  /// No description provided for @adminImageHidden.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge oculta durant la revisió'**
+  String get adminImageHidden;
+
+  /// No description provided for @adminImageScanUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.'**
+  String get adminImageScanUnavailable;
+
+  /// No description provided for @adminImageModelUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut carregar o executar el model local. Torna-ho a provar.'**
+  String get adminImageModelUnavailable;
+
+  /// No description provided for @adminImageScanTimeout.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’anàlisi ha trigat massa. No s’ha desat cap resultat.'**
+  String get adminImageScanTimeout;
+
+  /// No description provided for @adminImageScanUnsupported.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.'**
+  String get adminImageScanUnsupported;
+
+  /// No description provided for @adminImageScanInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.'**
+  String get adminImageScanInvalid;
+
+  /// No description provided for @adminImageScanConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.'**
+  String get adminImageScanConflict;
+
+  /// No description provided for @adminImageSaveError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.'**
+  String get adminImageSaveError;
+
+  /// No description provided for @adminAlertsEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha activitats en aquesta cua.'**
+  String get adminAlertsEmpty;
 }
 
 class _AppLocalizationsDelegate

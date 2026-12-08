@@ -1787,5 +1787,34 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authAccountDeactivatedTitle": "Compte desactivat",
+  "authAccountDeactivatedBody": "El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.",
+  "authClosingSession": "Tancant la sessió…",
+  "authDeactivatedSignOutFailed": "No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.",
+  "authRetrySignOut": "Tornar a tancar la sessió",
+  "authReturnToLogin": "Tornar a iniciar sessió",
+  "apiSessionChanged": "La sessió ha canviat. Torna a carregar les dades.",
+  "adminPriorityAlerts": "Alertes prioritàries",
+  "adminPriorityHelp": "Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.",
+  "adminPendingImages": "Imatges pendents",
+  "adminPendingImagesHelp": "Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.",
+  "adminImageScan": "Analitzar imatge",
+  "adminImageRescan": "Tornar a analitzar",
+  "adminImageAnalyzing": "Analitzant al navegador…",
+  "adminImageSaving": "Desant resultat…",
+  "adminImageScanSaved": "Resultat confirmat pel servidor.",
+  "adminImageNotScanned": "Imatge sense analitzar",
+  "adminImageNoWarning": "Imatge analitzada sense alerta",
+  "adminRevealImage": "Mostrar imatge",
+  "adminHideImage": "Ocultar imatge",
+  "adminImageHidden": "Imatge oculta durant la revisió",
+  "adminImageScanUnavailable": "No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.",
+  "adminImageModelUnavailable": "No s’ha pogut carregar o executar el model local. Torna-ho a provar.",
+  "adminImageScanTimeout": "L’anàlisi ha trigat massa. No s’ha desat cap resultat.",
+  "adminImageScanUnsupported": "L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.",
+  "adminImageScanInvalid": "El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.",
+  "adminImageScanConflict": "La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.",
+  "adminImageSaveError": "No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.",
+  "adminAlertsEmpty": "No hi ha activitats en aquesta cua."
 }

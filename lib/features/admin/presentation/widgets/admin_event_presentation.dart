@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -68,28 +70,55 @@ class AdminEventBadges extends StatelessWidget {
           ),
         if (!event.alertsKnown)
           Chip(label: Text(l10n.adminAlertsUnknown))
-        else if (!event.hasAlerts)
+        else if (!event.hasAlerts && event.imageScanned == true)
           Chip(label: Text(l10n.adminNoAlerts)),
+        if (event.imageScanned != true)
+          Chip(label: Text(l10n.adminImageNotScanned)),
       ],
     );
   }
 }
 
-class AdminEventImage extends StatelessWidget {
-  const AdminEventImage({super.key, required this.url, required this.height});
+/// Conceal by default until the current image has a confirmed, non-warning scan.
+class AdminEventImage extends StatefulWidget {
+  const AdminEventImage({
+    super.key,
+    required this.url,
+    required this.height,
+    this.concealed = true,
+    this.version,
+  });
   final String url;
   final double height;
+  final bool concealed;
+  final Object? version;
+  @override
+  State<AdminEventImage> createState() => _AdminEventImageState();
+}
+
+class _AdminEventImageState extends State<AdminEventImage> {
+  bool _revealed = false;
+  @override
+  void didUpdateWidget(covariant AdminEventImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url ||
+        oldWidget.concealed != widget.concealed ||
+        oldWidget.version != widget.version) {
+      _revealed = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final uri = Uri.tryParse(url);
+    final uri = Uri.tryParse(widget.url);
     final valid =
         uri != null &&
         uri.hasAuthority &&
         ['https', 'http'].contains(uri.scheme) &&
         uri.userInfo.isEmpty;
+    final hidden = widget.concealed && !_revealed;
     Widget placeholder() => SizedBox(
-      height: height,
+      height: widget.height,
       child: Center(
         child: Icon(
           Icons.image_not_supported_outlined,
@@ -97,17 +126,66 @@ class AdminEventImage extends StatelessWidget {
         ),
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: valid
-          ? Image.network(
-              url,
-              height: height,
-              fit: BoxFit.contain,
-              semanticLabel: context.l10n.adminViewEvent,
-              errorBuilder: (_, _, _) => placeholder(),
-            )
-          : placeholder(),
+    if (!valid) return placeholder();
+    final image = ExcludeSemantics(
+      child: Image.network(
+        widget.url,
+        height: widget.height,
+        width: double.infinity,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => placeholder(),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            height: widget.height,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (hidden)
+                  ImageFiltered(
+                    imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                    child: image,
+                  )
+                else
+                  image,
+                if (hidden)
+                  ColoredBox(
+                    color: Theme.of(context).colorScheme.surface
+                        .withValues(alpha: 0.6),
+                    child: Center(
+                      child: Icon(
+                        Icons.visibility_off_outlined,
+                        semanticLabel: context.l10n.adminImageHidden,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (widget.concealed)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _revealed = !_revealed),
+              icon: Icon(
+                _revealed
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+              label: Text(
+                _revealed
+                    ? context.l10n.adminHideImage
+                    : context.l10n.adminRevealImage,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
