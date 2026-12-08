@@ -2790,6 +2790,369 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actLegendExternal => 'Externo · Talaia';
 
   @override
+  String get adminBacklogTitle => 'Revisión de actividades no oficiales';
+
+  @override
+  String get adminSearchHint =>
+      'Título, nombre de usuario o correo del creador';
+
+  @override
+  String get adminSearch => 'Buscar';
+
+  @override
+  String get adminReviewFilter => 'Estado de revisión';
+
+  @override
+  String get adminPending => 'Pendientes';
+
+  @override
+  String get adminApproved => 'Revisadas';
+
+  @override
+  String get adminWithdrawn => 'Retiradas';
+
+  @override
+  String get adminAllStates => 'Todos los estados';
+
+  @override
+  String get adminAlertFilter => 'Alertas de contenido';
+
+  @override
+  String get adminAllAlerts => 'Con y sin alertas';
+
+  @override
+  String get adminWithAlerts => 'Con alertas';
+
+  @override
+  String get adminWithoutAlerts => 'Sin alertas';
+
+  @override
+  String get adminRefresh => 'Actualizar';
+
+  @override
+  String get adminBacklogEmpty => 'No hay actividades con estos filtros.';
+
+  @override
+  String get adminScanContinue =>
+      'Todavía no se han encontrado coincidencias en las páginas consultadas. Puedes seguir cargando.';
+
+  @override
+  String get adminLoadMore => 'Cargar más actividades';
+
+  @override
+  String adminBacklogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actividades pendientes de revisión en total',
+      one: '1 actividad pendiente de revisión en total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultados con estos filtros',
+      one: '1 resultado con estos filtros',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminViewEvent => 'Ver actividad';
+
+  @override
+  String get adminBackToBacklog => 'Volver al backlog';
+
+  @override
+  String get adminReviewPending => 'Pendiente de revisión';
+
+  @override
+  String get adminReviewApproved => 'Revisada';
+
+  @override
+  String get adminReviewWithdrawn => 'Retirada';
+
+  @override
+  String get adminStateActive => 'Activa';
+
+  @override
+  String get adminStateCancelled => 'Cancelada';
+
+  @override
+  String get adminStateWithdrawn => 'Retirada por moderación';
+
+  @override
+  String get adminTextAlert => 'Alerta de texto';
+
+  @override
+  String get adminImageAlert => 'Alerta de imagen';
+
+  @override
+  String get adminAlertsUnknown => 'Análisis de alertas no disponible';
+
+  @override
+  String get adminNoAlerts => 'Sin alertas registradas';
+
+  @override
+  String adminReportsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count denuncias pendientes',
+      one: '1 denuncia pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCreator => 'Creador/a';
+
+  @override
+  String get adminCreatedAt => 'Publicada';
+
+  @override
+  String get adminSchedule => 'Fechas de la actividad';
+
+  @override
+  String get adminDescription => 'Descripción';
+
+  @override
+  String get adminLocation => 'Ubicación';
+
+  @override
+  String get adminReportsTitle => 'Denuncias de la actividad';
+
+  @override
+  String get adminNoReports =>
+      'No se han recibido denuncias de esta actividad.';
+
+  @override
+  String get adminReportsStale =>
+      'Actualiza la ficha para consultar las denuncias después del cambio.';
+
+  @override
+  String get adminReportPending => 'Pendiente';
+
+  @override
+  String get adminReportAccepted => 'Aceptada';
+
+  @override
+  String get adminReportRejected => 'Rechazada';
+
+  @override
+  String get adminExOfficio => 'Denuncia de oficio';
+
+  @override
+  String get adminDeletedReporter => 'Cuenta eliminada';
+
+  @override
+  String get adminReviewedBy => 'Revisada por';
+
+  @override
+  String get adminOwnEvent =>
+      'No puedes aprobar ni retirar una actividad creada por ti.';
+
+  @override
+  String get adminApprove => 'Aprobar';
+
+  @override
+  String get adminWithdraw => 'Retirar actividad';
+
+  @override
+  String get adminWithdrawalTitle => '¿Retirar esta actividad?';
+
+  @override
+  String get adminWithdrawalBody =>
+      'La actividad dejará de estar disponible. El servidor registrará el motivo y avisará a las personas afectadas.';
+
+  @override
+  String get adminReason => 'Motivo de la retirada';
+
+  @override
+  String get adminReasonInvalid =>
+      'Escribe un motivo de entre 1 y 1000 caracteres.';
+
+  @override
+  String get adminApproveDone => 'Actividad aprobada.';
+
+  @override
+  String get adminWithdrawDone => 'Actividad retirada.';
+
+  @override
+  String get adminModerationNotFound => 'La actividad ya no está disponible.';
+
+  @override
+  String get adminModerationConflict =>
+      'La actividad ha cambiado o ya se ha retirado. Actualiza la ficha antes de continuar.';
+
+  @override
+  String get adminModerationInvalid =>
+      'La petición no es válida para esta actividad. Actualiza la ficha y revisa los datos.';
+
+  @override
+  String get adminModerationNetwork =>
+      'No hemos podido confirmar la respuesta del servidor. Actualiza antes de repetir una acción.';
+
+  @override
+  String get adminAlertsUnavailable =>
+      'El servidor todavía no devuelve los datos de alertas necesarios para este filtro.';
+
+  @override
+  String get adminModerationError =>
+      'No hemos podido completar la operación. Vuelve a intentarlo.';
+
+  @override
+  String get adminImageUnavailable => 'Imagen no disponible';
+
+  @override
+  String get adminNoDescription => 'Sin descripción';
+
+  @override
+  String get adminNoLocation => 'Sin ubicación indicada';
+
+  @override
+  String get adminResolution => 'Resolución';
+
+  @override
+  String get adminAccountState => 'Estado de la cuenta';
+
+  @override
+  String get adminAccountActive => 'Activo';
+
+  @override
+  String get adminAccountDeactivated => 'Desactivado';
+
+  @override
+  String get adminSelfModeration =>
+      'No puedes desactivar ni reactivar tu propia cuenta.';
+
+  @override
+  String get adminProtectedModerator =>
+      'No se puede desactivar a otro moderador. Primero hay que retirarle el rol.';
+
+  @override
+  String get adminModerator => 'Moderador/a';
+
+  @override
+  String get adminUserSearchHint => 'Busca por usuario, nombre o correo';
+
+  @override
+  String get adminUsersReported => 'Con denuncias pendientes';
+
+  @override
+  String get adminUsersEmpty => 'No hay usuarios con estos filtros.';
+
+  @override
+  String get adminViewUser => 'Ver usuario';
+
+  @override
+  String get adminBackToUsers => 'Volver a usuarios';
+
+  @override
+  String get adminRegisteredAt => 'Fecha de registro';
+
+  @override
+  String adminUserEventsCount(int count) {
+    return 'Eventos no oficiales: $count';
+  }
+
+  @override
+  String adminAcceptedReportsCount(int count) {
+    return 'Denuncias de usuario aceptadas: $count';
+  }
+
+  @override
+  String get adminDeactivation => 'Desactivación de la cuenta';
+
+  @override
+  String get adminDeactivate => 'Desactivar cuenta';
+
+  @override
+  String get adminReactivate => 'Reactivar cuenta';
+
+  @override
+  String get adminDeactivateBody =>
+      'Se desactivará la cuenta y se retirarán sus eventos no oficiales. El servidor registrará el motivo y notificará a las personas afectadas.';
+
+  @override
+  String get adminReactivateBody =>
+      'Se reactivará la cuenta y se restaurarán los eventos que el servidor haya retirado por esta desactivación. ¿Quieres continuar?';
+
+  @override
+  String adminDeactivateDone(int count) {
+    return 'Cuenta desactivada. Eventos retirados: $count.';
+  }
+
+  @override
+  String adminReactivateDone(int count) {
+    return 'Cuenta reactivada. Eventos restaurados: $count.';
+  }
+
+  @override
+  String get adminFirebaseSyncPending =>
+      'El cambio se ha guardado, pero no se ha podido sincronizar el acceso con Firebase. El equipo debe revisar esta sincronización.';
+
+  @override
+  String get adminUserRelatedStale =>
+      'El cambio se ha confirmado. Actualiza la ficha para volver a consultar los eventos y las denuncias.';
+
+  @override
+  String get adminUserEvents => 'Eventos no oficiales del usuario';
+
+  @override
+  String get adminUserNoEvents => 'Este usuario no tiene eventos no oficiales.';
+
+  @override
+  String get adminUserReports => 'Denuncias del usuario y de sus eventos';
+
+  @override
+  String get adminReportAgainstEvent => 'Denuncia de evento';
+
+  @override
+  String get adminReportAgainstUser => 'Denuncia de usuario';
+
+  @override
+  String get adminUserRelatedLimit =>
+      'La ficha muestra como máximo 50 eventos y 50 denuncias. Puede haber más registros.';
+
+  @override
+  String get adminReporter => 'Denunciante';
+
+  @override
+  String get adminUserNotFound => 'Este usuario ya no está disponible.';
+
+  @override
+  String get adminUserConflict =>
+      'El estado de la cuenta ha cambiado. Actualiza la ficha antes de continuar.';
+
+  @override
+  String get adminUserInvalid =>
+      'La petición no es válida para esta cuenta. Actualiza la ficha y revisa los datos.';
+
+  @override
+  String get adminUserReason => 'Motivo de la desactivación';
+
+  @override
+  String get activityWithdrawnBadge => 'Retirado';
+
+  @override
+  String get activityWithdrawnInfo =>
+      'Esta actividad ha sido retirada y ya no está disponible.';
+
+  @override
+  String get activityWithdrawnChat =>
+      'El chat no está disponible porque la actividad ha sido retirada.';
+
+  @override
+  String notifMessageWithdrawnFor(String title) {
+    return 'Se ha retirado «$title».';
+  }
+
+  @override
   String get authAccountDeactivatedTitle => 'Cuenta desactivada';
 
   @override

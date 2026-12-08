@@ -1171,7 +1171,46 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Sessió:** scopes opacs per invalidar només la sessió origen. `ApiRequestContext` conserva bearer i scope durant operacions de múltiples peticions; s’aturen si la sessió canvia, sense atribuir un token antic al compte nou. Firebase es tanca primer; Google es neteja en segon pla amb errors capturats i comprovant que no hi hagi un compte nou. Si falla el tancament principal, l’app continua bloquejada amb reintent.
 - **Límit:** no s’afegeix sondeig ni es dedueix desactivació d’un logout. L’avís depèn del senyal explícit del SDK o d’una petició protegida. `TODO(DP-102)` al reconeixement HTTP.
 - **Pendent de l’equip:** desplegament i prova amb compte real; si s’afegeix un codi d’error estructurat o un canal d’apel·lació, substituir el missatge de contracte i adaptar l’avís. DP-026 (iOS) es manté.
-- **Numeració:** DP-100 i DP-101 estan reservades a les PR #120/#122; #322 parteix de develop sense barrejar-ne els canvis.
+- **Numeració:** DP-100 i DP-101 corresponen a les PR #120/#122, ja integrades a develop; la resolució de #322 conserva aquestes decisions juntament amb DP-102.
 - **Qui decideix:** backend per als camps d’error/contacte; equip per a la validació conjunta.
 - **Guia:** `docs/deactivated-account.md`.
 - **Resolució:**
+
+### DP-100 · Backlog admin (#337): filtre sense alertes i contracte publicat
+- **Estat:** oberta · 2026-12-07 · Taiga #337 / US #335.
+- **Obert per:** 2026-12-07 · frontend.
+- **Context:** contractes reals de #336/#176 i #328/#330 publicats en branques de backend, encara pendents de desplegament conjunt. No hi ha mockup propi de Backlog; es reutilitzen tema, navegació responsive i components Material de #334.
+- **Limitació:** `flagged=true` selecciona alertes, però `flagged=false` retorna totes les activitats. No existeix un filtre negatiu al servidor. Els camps `text-warning` i `image-warning` són necessaris; la seva absència no indica que l'activitat sigui segura.
+- **Decisió provisional:** filtrar sense alertes al repositori frontend per pàgina del servidor; conservar cursor, no mostrar un total fals, consultar com a màxim cinc pàgines per interacció i permetre continuar. No es declara buit el conjunt mentre hi hagi pàgines pendents. `TODO(DP-100)` a `http_admin_events_repository.dart`.
+- **Detall:** el backend retorna com a màxim 100 denúncies per activitat; es mostren els registres rebuts. Les operacions de revisió/retirada es confirmen amb la resposta real, sense accions administratives simulades ni modificacions al backend.
+- **Pendent de l'equip:** validar presentació admin i desplegar el contracte conjunt. Si backend afegeix un filtre triestat d'alertes, substituir el recorregut local per aquesta consulta, conservant els tests de comportament.
+- **Qui decideix:** frontend/PO per a presentació; backend per al filtre i el contracte definitiu.
+- **Guia:** `docs/admin-backlog.md`.
+- **Resolució:**
+
+### DP-101 · Moderació d’usuaris (#340): detall relacionat limitat i desplegament
+
+- **Estat:** oberta · 2026-12-08.
+- **Obert per:** frontend (#340, US #338).
+- **Contracte:** `feature/user-moderation-339-175@2da1f24`; GET llista/fitxa i POST deactivate/reactivate. Només s’ha consultat backend; no s’ha modificat.
+- **Límit:** `GetUser` inclou una primera pàgina de com a màxim 50 esdeveniments i 50 denúncies sense cursor/total de denúncies relacionades. No es pot oferir navegació completa d’aquest historial amb el contracte actual.
+- **Decisió provisional:** mostrar les files rebudes i un avís de límit quan correspon; no declarar un historial complet ni inventar endpoints. `TODO(DP-101)` a `admin_user_details_screen.dart`.
+- **Resultat parcial real:** `firebase-synced: false` confirma el canvi a la BD però no la sincronització Firebase; es mostra l’avís i no es repeteix el POST.
+- **Pendent de l’equip:** desplegament conjunt i prova amb moderador real; paginació relacionada si cal consultar tota la història. Presentació responsive coherent amb el shell provisional de DP-097, sense mockup admin nou aprovat.
+- **Qui decideix:** backend per als cursors/contracte; equip frontend/PO per a presentació i validació.
+- **Guia:** `docs/admin-users.md`.
+- **Resolució:**
+
+### DP-096 · Retirada de NoOficial (#323): contracte admin i avisos
+
+- **Estat:** oberta · creada 2026-12-05, actualitzada 2026-12-07 · només frontend.
+- **Obert per:** frontend (implementació inicial de #323).
+- **Context:** #323, història #43; [Activitats retirades](withdrawn-activities.md). La limitació inicial era la falta de web admin i d'endpoint de retirada. Ara #337 implementa el diàleg/acció i el backend publica `POST /admin/events/{id}/withdraw` a `feature/unofficial-review-336-176@6bc93a4`.
+- **Contracte:** motiu obligatori retallat d'1–1000 punts de codi Unicode, comprovació de rol/R14 al servidor, resposta `event` amb estat `Withdrawn` i resultat de denúncia/notificacions. El frontend espera confirmació i conserva els plans de l'Agenda sense esborrar inscripcions.
+- **Avisos:** el backend usa `Cancelacio` per als inscrits i `Administracio` per al creador. Aquest últim no apareix a `/notificationtypes`, que enumera els tipus configurables. Es conserva com `other`, amb el text original i el motiu; no es dedueix un tipus a partir d'un ID o d'una frase. `TODO(DP-096)` a `notification_formatter.dart`.
+- **Presentació:** distintiu «Retirat» i fitxa informativa coherent amb l'Agenda i els avisos; no es permet participar, editar, cancel·lar, valorar, contestar assistència ni obrir xat. Es diferencia de la cancel·lació del creador. Les còpies antigues respecten l'estat confirmat compartit.
+- **Validació:** proves de transport admin → estat retornat → nova instància de l'app → Agenda/avisos → fitxa/reobertura per a inscrit i creador. No s'han fet escriptures al desplegament real.
+- **Guard pendent al servidor:** `MessageService.checkSignUp` de la branca publicada només comprova existència i inscripció, no `state`. Cal rebutjar GET/POST `/events/{id}/messages` per a `Withdrawn`, conservant la inscripció. El frontend ja desmunta el xat i atura el sondeig quan coneix la retirada; no pot revocar una petició que el servidor ja estigui processant. `TODO(DP-096)` també a `MainShell`.
+- **Pendent de l'equip:** desplegament conjunt del backend, configuració/compte moderador i validació amb comptes reals. El frontend implementa el contracte publicat; el text lliure del motiu conserva l'idioma del servidor (DP-092).
+- **Qui decideix:** equip backend/admin per al contracte definitiu i frontend/PO per a la presentació.
+- **Resolució:** contracte i part administrativa disponibles en branques publicades; pendent validació conjunta, sense tancar aquesta decisió automàticament.

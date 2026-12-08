@@ -9,9 +9,13 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/theme_mode_controller.dart';
 import '../../features/admin/data/firebase_admin_auth_repository.dart';
 import '../../features/admin/data/http_admin_access_repository.dart';
+import '../../features/admin/data/http_admin_events_repository.dart';
+import '../../features/admin/data/http_admin_users_repository.dart';
 import '../../features/admin/presentation/screens/admin_status_screen.dart';
 import '../../features/admin/repositories/admin_access_repository.dart';
 import '../../features/admin/repositories/admin_auth_repository.dart';
+import '../../features/admin/repositories/admin_events_repository.dart';
+import '../../features/admin/repositories/admin_users_repository.dart';
 import '../../firebase_options.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
@@ -24,10 +28,14 @@ class AdminDependencies {
     required this.localeController,
     required this.themeModeController,
     required this.close,
+    this.eventsRepository,
+    this.usersRepository,
   });
 
   final AdminAuthRepository authRepository;
   final AdminAccessRepository accessRepository;
+  final AdminEventsRepository? eventsRepository;
+  final AdminUsersRepository? usersRepository;
   final LocaleController localeController;
   final ThemeModeController themeModeController;
   final VoidCallback close;
@@ -65,6 +73,14 @@ Future<AdminDependencies> createAdminDependencies() async {
     return AdminDependencies(
       authRepository: authRepository,
       accessRepository: HttpAdminAccessRepository(
+        apiClient: api,
+        idToken: authRepository.currentIdToken,
+      ),
+      eventsRepository: HttpAdminEventsRepository(
+        apiClient: api,
+        idToken: authRepository.currentIdToken,
+      ),
+      usersRepository: HttpAdminUsersRepository(
         apiClient: api,
         idToken: authRepository.currentIdToken,
       ),
@@ -131,6 +147,8 @@ class _AdminBootstrapState extends State<AdminBootstrap> {
       return AdminApp(
         authRepository: dependencies.authRepository,
         accessRepository: dependencies.accessRepository,
+        eventsRepository: dependencies.eventsRepository,
+        usersRepository: dependencies.usersRepository,
         localeController: dependencies.localeController,
         themeModeController: dependencies.themeModeController,
       );

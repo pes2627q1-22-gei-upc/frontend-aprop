@@ -43,6 +43,7 @@ class AdminSessionViewModel extends ChangeNotifier {
   AdminFailure? get failure => _failure;
   AdminFailure? get loginFailure => _loginFailure;
   bool get isBusy => _isBusy;
+  int get sessionVersion => _revision;
 
   void start() {
     if (_subscription != null || _isDisposed) return;
@@ -98,6 +99,17 @@ class AdminSessionViewModel extends ChangeNotifier {
         _ => AdminSessionState.error,
       }, failure: failure);
     }
+  }
+
+  /// An authenticated admin endpoint can revoke access during a session.
+  /// Hide privileged content immediately; retry is an explicit user action.
+  void rejectAccess({required bool expired}) {
+    if (_isDisposed || _state != AdminSessionState.authorized) return;
+    _revision++;
+    _setState(
+      expired ? AdminSessionState.expired : AdminSessionState.forbidden,
+      failure: expired ? AdminFailure.sessionExpired : AdminFailure.forbidden,
+    );
   }
 
   /// Hide privileged content while the browser is inactive. Recheck on resume.

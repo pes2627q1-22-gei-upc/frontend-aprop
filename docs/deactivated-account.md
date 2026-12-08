@@ -80,4 +80,12 @@ o una petició protegida ho confirma. Configuració iOS real continua fora d’a
 Verificació final (2026-12-08): **1475 proves superades amb cobertura** (55 noves), format
 sense canvis, anàlisi neta, APK debug i compilacions web mòbil/admin correctes. Revisió tècnica
 independent i de seguretat sense bloquejants. Captures amb fixtures revisades en clar/fosc.
-Aquesta branca parteix de develop i no inclou les PR admin #120/#122 ni #323 (#121).
+La branca es va crear des de develop; la resolució de la PR #123 incorpora
+`develop@bb8cdd1`, amb les PR admin #120/#122 i #323 (#121) ja integrades.
+
+
+Verificació de la resolució amb `develop@bb8cdd1` (2026-12-08): **1617 proves
+superades amb cobertura**, format/anàlisi nets, APK debug i webs mòbil/admin correctes.
+Revisions independents tècnica i de seguretat sense bloquejants; es conserven les
+proteccions de #322 i les funcionalitats admin/retirada de develop. Sense commit/push
+de la resolució ni modificacions al backend; validació real pendent.

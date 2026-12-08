@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/widgets/aprop_logo.dart';
 import '../../models/admin_moderator.dart';
+import '../../models/admin_moderation_failure.dart';
+import '../../repositories/admin_events_repository.dart';
+import '../../repositories/admin_users_repository.dart';
+import 'admin_backlog_screen.dart';
+import 'admin_users_screen.dart';
 
 enum AdminSection { alerts, backlog, users, reports }
 
@@ -14,12 +19,20 @@ class AdminShellScreen extends StatefulWidget {
     required this.onSignOut,
     this.initialSection = AdminSection.alerts,
     this.onSectionChanged,
+    this.eventsRepository,
+    this.usersRepository,
+    this.onAccessRejected,
+    this.isSessionCurrent,
   });
 
   final AdminModerator moderator;
   final VoidCallback? onSignOut;
   final AdminSection initialSection;
   final ValueChanged<AdminSection>? onSectionChanged;
+  final AdminEventsRepository? eventsRepository;
+  final AdminUsersRepository? usersRepository;
+  final ValueChanged<AdminModerationFailure>? onAccessRejected;
+  final bool Function()? isSessionCurrent;
 
   @override
   State<AdminShellScreen> createState() => _AdminShellScreenState();
@@ -27,11 +40,16 @@ class AdminShellScreen extends StatefulWidget {
 
 class _AdminShellScreenState extends State<AdminShellScreen> {
   late AdminSection _section;
+  bool _backlogVisited = false;
+  bool _usersVisited = false;
+  int _backlogRevision = 0;
 
   @override
   void initState() {
     super.initState();
     _section = widget.initialSection;
+    _backlogVisited = _section == AdminSection.backlog;
+    _usersVisited = _section == AdminSection.users;
   }
 
   String _label(AdminSection section) => switch (section) {
@@ -87,7 +105,11 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
               title: Text(_label(section)),
               minVerticalPadding: 16,
               onTap: () {
-                setState(() => _section = section);
+                setState(() {
+                  _section = section;
+                  if (section == AdminSection.backlog) _backlogVisited = true;
+                  if (section == AdminSection.users) _usersVisited = true;
+                });
                 widget.onSectionChanged?.call(section);
                 if (drawer) Navigator.of(context).pop();
               },
@@ -125,48 +147,96 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
               const VerticalDivider(width: 1),
             ],
             Expanded(
-              child: SingleChildScrollView(
-                key: ValueKey('admin-section-${_section.name}'),
-                padding: EdgeInsets.all(wide ? 40 : 24),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 960),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            _label(_section),
-                            style: Theme.of(context).textTheme.headlineLarge,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(_icon(_section), size: 32),
-                                const SizedBox(height: 16),
-                                Text(
-                                  context.l10n.adminSectionPending,
-                                  style: Theme.of(context).textTheme.titleLarge,
-                                ),
-                                const SizedBox(height: 12),
-                                // TODO(DP-097): destination content belongs to
-                                // #329/#331, #337, #340 and #324, not #334.
-                                Text(_description),
-                              ],
+              child: IndexedStack(
+                index:
+                    _section == AdminSection.backlog &&
+                        widget.eventsRepository != null
+                    ? 1
+                    : _section == AdminSection.users &&
+                          widget.usersRepository != null
+                    ? 2
+                    : 0,
+                children: [
+                  SingleChildScrollView(
+                    key: ValueKey('admin-section-${_section.name}'),
+                    padding: EdgeInsets.all(wide ? 40 : 24),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 960),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                _label(_section),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineLarge,
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 24),
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(_icon(_section), size: 32),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      context.l10n.adminSectionPending,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    // TODO(DP-097): destination content belongs to
+                                    // #329/#331 and #324; Backlog and Users are implemented below.
+                                    Text(_description),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                  if (_backlogVisited && widget.eventsRepository != null)
+                    AdminBacklogScreen(
+                      key: ValueKey((
+                        widget.moderator.id,
+                        widget.eventsRepository,
+                      )),
+                      refreshVersion: _backlogRevision,
+                      repository: widget.eventsRepository!,
+                      moderatorId: widget.moderator.id,
+                      isActive: _section == AdminSection.backlog,
+                      isSessionCurrent: widget.isSessionCurrent,
+                      onAccessRejected: widget.onAccessRejected ?? (_) {},
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  if (_usersVisited && widget.usersRepository != null)
+                    AdminUsersScreen(
+                      key: ValueKey((
+                        widget.moderator.id,
+                        widget.usersRepository,
+                      )),
+                      repository: widget.usersRepository!,
+                      eventsRepository: widget.eventsRepository,
+                      moderatorId: widget.moderator.id,
+                      isActive: _section == AdminSection.users,
+                      isSessionCurrent: widget.isSessionCurrent,
+                      onAccessRejected: widget.onAccessRejected ?? (_) {},
+                      onModerationChanged: () =>
+                          setState(() => _backlogRevision++),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                ],
               ),
             ),
           ],

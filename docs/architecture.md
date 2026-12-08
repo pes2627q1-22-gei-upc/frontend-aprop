@@ -17,6 +17,29 @@ els rebutjos de sincronització i impedeix repoblar la memòria cau des d’una 
 La vista mostra l’avís i els controls, i la composició elimina les rutes privades de l’antic
 compte, inclòs el xat del navegador arrel. [Guia i límits](deactivated-account.md), DP-102.
 
+### Moderació d’usuaris (#340)
+
+`AdminUsersRepository` i els models de compte/moderació són Dart pur dins `features/admin/`.
+`HttpAdminUsersRepository` valida el protocol publicat de #339/#175. Comparteix amb el
+repositori d’esdeveniments `AdminModerationApi` (bearer, vigència de sessió i errors tipats)
+i els lectors bàsics de `admin_json.dart`, sense moure lògica admin a `core/`.
+`AdminUsersViewModel` gestiona filtres/pàgines i `AdminUserDetailsViewModel` confirma les
+mutacions abans de substituir l’estat. Un resultat desat amb `firebase-synced: false` no és
+una fallada de la mutació ni provoca un altre POST. El detall relacionat es torna a llegir.
+La composició injecta els repositoris al panell; la sessió verificada delimita tot l’estat
+privilegiat. Cada secció conserva el seu navegador. Una moderació de compte invalida les
+fitxes antigues del Backlog i en refresca la llista conservant els filtres.
+[Contracte i límits](admin-users.md), DP-101.
+
+### Backlog de moderació (#337)
+
+`AdminEventsRepository` i els models de moderació són Dart pur dins `features/admin/`.
+L'adaptador HTTP usa el bearer admin i valida el protocol publicat; no depèn del catàleg mòbil.
+`AdminBacklogViewModel` gestiona filtres/pàgines i `AdminEventDetailsViewModel` confirma
+les accions amb el servidor. Un navegador intern conserva la llista sota la fitxa i el
+shell conserva la secció amb un `IndexedStack`; perdre sessió/rol elimina aquests estats.
+Vegeu [Backlog admin](admin-backlog.md), incloent el filtre sense alertes de DP-100.
+
 ### Web d'administració (#334)
 
 `lib/main_admin.dart` és una segona entrada Flutter Web en aquest repositori. Compon
@@ -78,6 +101,17 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 `ActivityDetailsScreen` receives an activity ID and repository contract, creates and disposes `ActivityDetailsViewModel`, and renders its loading, error, not-found or loaded state. It reloads if its ID or repository changes. `ActivityRepository.getActivityById` returns null for a missing event and throws on a data-access failure. Detail loading does not depend on a previously loaded catalogue. The same entry point can be wired to Agenda, map, search or notifications through callbacks. See [the integration guide](activity-details.md).
 
 ## Flux de dades
+
+### Activitats retirades — #323
+
+`ActivityState` representa l'estat rebut del servidor; retirada, cancel·lació i inscripció són
+conceptes separats. El mapper compartit descodifica `state`. `EnrollmentViewModel` propaga els
+estats terminals confirmats sense eliminar la inscripció, i `EnrollmentAction` en presenta l'efecte.
+La composició refresca l'Agenda/mapa quan coneix una retirada nova. Els avisos reutilitzen l'estat
+del context sense inventar un tipus de notificació; conserven el text original amb el motiu
+quan el tipus intern de moderació no és al catàleg configurable. La part administrativa reutilitza
+`AdminEventDetailsViewModel` i `HttpAdminEventsRepository.withdraw` de #337, sense duplicar el diàleg.
+Vegeu [contracte i proves](withdrawn-activities.md), DP-096.
 
 ### Talaia — Taiga #111
 
