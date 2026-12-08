@@ -1,3 +1,5 @@
+import '../../models/activity.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -19,10 +21,9 @@ class EnrollmentViewModel extends ChangeNotifier {
   final Set<String> _pendingActivityIds = {};
   final Set<String> _unenrollingActivityIds = {};
 
-  /// Activitats cancel·lades durant aquesta sessió (#46) o que el servidor
-  /// ha rebutjat per cancel·lades en apuntar-s'hi (#320). Les que ja arriben
-  /// cancel·lades ho diuen amb `Activity.isCancelled`.
-  final Set<String> _cancelledActivityIds = {};
+  /// Confirmed terminal states learned from details, received notice context
+  /// or a signup refusal. Signup IDs remain independent and are not deleted.
+  final Map<String, ActivityState> _terminalStates = {};
   final Map<String, String> _errors = {};
   final Map<String, String> _unenrollErrors = {};
 
@@ -54,12 +55,46 @@ class EnrollmentViewModel extends ChangeNotifier {
   String? errorFor(String id) => _errors[id] ?? _unenrollErrors[id];
 
   /// Cancel·lada per qui l'ha creada: ja no s'hi pot apuntar ningú.
-  bool isCancelled(String id) => _cancelledActivityIds.contains(id);
+  bool isCancelled(String id) => _terminalStates[id] == ActivityState.cancelled;
+  bool isWithdrawn(String id) => _terminalStates[id] == ActivityState.withdrawn;
+  bool isUnavailable(String id) => _terminalStates.containsKey(id);
+  Set<String> get withdrawnActivityIds => Set.unmodifiable(
+    _terminalStates.entries
+        .where((e) => e.value == ActivityState.withdrawn)
+        .map((e) => e.key),
+  );
+
+  ActivityState stateFor(
+    String id, {
+    ActivityState fallback = ActivityState.active,
+  }) {
+    if (isWithdrawn(id) || fallback == ActivityState.withdrawn) {
+      return ActivityState.withdrawn;
+    }
+    if (isCancelled(id) || fallback == ActivityState.cancelled) {
+      return ActivityState.cancelled;
+    }
+    return ActivityState.active;
+  }
+
+  void markWithdrawn(String id) => _markState(id, ActivityState.withdrawn);
+
+  void _markState(String id, ActivityState state) {
+    if (_isDisposed ||
+        _terminalStates[id] == state ||
+        (isWithdrawn(id) && state == ActivityState.cancelled)) {
+      return;
+    }
+    _terminalStates[id] = state;
+    // Keep the confirmed signup/history; a pending removal is not a request
+    // to change enrollment once the activity has become unavailable.
+    _deferredUnenrolls.remove(id)?.cancel();
+    notifyListeners();
+  }
 
   /// Marca l'activitat com a cancel·lada a totes les pantalles.
   void markCancelled(String id) {
-    if (_isDisposed || !_cancelledActivityIds.add(id)) return;
-    notifyListeners();
+    _markState(id, ActivityState.cancelled);
   }
 
   Future<void> load() async {
@@ -103,7 +138,14 @@ class EnrollmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> enroll(String activityId) async {
+  Future<void> enroll(
+    String activityId, {
+    ActivityState state = ActivityState.active,
+  }) async {
+    if (_isDisposed ||
+        stateFor(activityId, fallback: state) != ActivityState.active) {
+      return;
+    }
     // Joining again while «Desfer» is still possible is the same as undoing:
     // the backend never heard about the removal.
     if (isUnenrollDeferred(activityId)) {
@@ -111,7 +153,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       return;
     }
     if (_isDisposed ||
-        isCancelled(activityId) ||
+        isUnavailable(activityId) ||
         !_hasLoaded ||
         _isLoading ||
         _loadError != null ||
@@ -132,10 +174,13 @@ class EnrollmentViewModel extends ChangeNotifier {
         activityId,
       });
       _errors.remove(activityId);
+    } on ActivityWithdrawnFailure {
+      if (_isDisposed) return;
+      _markState(activityId, ActivityState.withdrawn);
     } on ActivityCancelledFailure {
       // Cancel·lada mentre es mirava: totes les pantalles la marquen.
       if (_isDisposed) return;
-      _cancelledActivityIds.add(activityId);
+      _markState(activityId, ActivityState.cancelled);
     } catch (_) {
       if (_isDisposed) return;
       _errors[activityId] = currentL10n.enrollSignUpError;
@@ -198,6 +243,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       !_isDisposed &&
       _hasLoaded &&
       !_isLoading &&
+      !isUnavailable(activityId) &&
       _loadError == null &&
       isEnrolled(activityId) &&
       !isEnrolling(activityId) &&

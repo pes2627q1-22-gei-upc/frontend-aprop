@@ -23,6 +23,7 @@ import 'features/auth/data/demo_user_sync_repository.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/auth/data/http_user_sync_repository.dart';
 import 'features/auth/repositories/auth_repository.dart';
+import 'features/auth/repositories/auth_session_access.dart';
 import 'features/auth/repositories/user_sync_repository.dart';
 import 'features/interest_test/data/http_interest_test_repository.dart';
 import 'features/interest_test/data/shared_preferences_interest_test_onboarding_memory.dart';
@@ -72,6 +73,13 @@ Future<APropApp> createConfiguredApp() async {
     baseUrl: Uri.parse(ApiConfig.baseUrl),
     idToken: authRepository.currentIdToken,
     language: () => localeController.locale.languageCode,
+    sessionScope: authRepository is AuthSessionAccess
+        ? () => (authRepository as AuthSessionAccess).sessionScope
+        : null,
+    onAccountDeactivated: authRepository is AuthSessionAccess
+        ? (scope) => (authRepository as AuthSessionAccess)
+              .reportAccountDeactivated(scope)
+        : null,
   );
 
   final activityRepository = HttpActivityRepository(apiClient: apiClient);

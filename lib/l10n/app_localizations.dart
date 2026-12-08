@@ -385,7 +385,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileUsernameInvalid.
   ///
   /// In ca, this message translates to:
-  /// **'Fes servir entre 3 i 30 lletres, números o guions baixos.'**
+  /// **'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.'**
   String get profileUsernameInvalid;
 
   /// No description provided for @profileUsernameTaken.
@@ -1039,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUsernameHelper.
   ///
   /// In ca, this message translates to:
-  /// **'Minúscules, números, punt o guió baix (3-20).'**
+  /// **'Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.'**
   String get authUsernameHelper;
 
   /// No description provided for @authContinue.
@@ -1321,7 +1321,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUsernameRules.
   ///
   /// In ca, this message translates to:
-  /// **'Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.'**
+  /// **'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.'**
   String get authUsernameRules;
 
   /// No description provided for @authPasswordRequired.
@@ -2506,6 +2506,12 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get actFilterCategories;
 
+  /// No description provided for @actFilterMunicipalities.
+  ///
+  /// In ca, this message translates to:
+  /// **'Municipis'**
+  String get actFilterMunicipalities;
+
   /// No description provided for @actClearAllFilters.
   ///
   /// In ca, this message translates to:
@@ -2851,7 +2857,7 @@ abstract class AppLocalizations {
   /// No description provided for @actWithoutLocation.
   ///
   /// In ca, this message translates to:
-  /// **'{count, plural, one{1 activitat no té ubicació i només surt a la llista.} other{{count} activitats no tenen ubicació i només surten a la llista.}}'**
+  /// **'{count, plural, one{1 activitat no té ubicació i no surt al mapa.} other{{count} activitats no tenen ubicació i no surten al mapa.}}'**
   String actWithoutLocation(int count);
 
   /// No description provided for @mapMyLocation.
@@ -2967,6 +2973,72 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hi ha categories disponibles. Pots consultar totes les activitats.'**
   String get actCategoriesEmpty;
+
+  /// No description provided for @actCategoriesSearch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cerca una categoria'**
+  String get actCategoriesSearch;
+
+  /// No description provided for @actCategoriesNoMatch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cap categoria coincideix amb la cerca.'**
+  String get actCategoriesNoMatch;
+
+  /// No description provided for @actMunicipalitiesTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Municipis'**
+  String get actMunicipalitiesTitle;
+
+  /// No description provided for @actMunicipalitiesSubtitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.'**
+  String get actMunicipalitiesSubtitle;
+
+  /// No description provided for @actMunicipalitiesSearch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cerca un municipi'**
+  String get actMunicipalitiesSearch;
+
+  /// No description provided for @actMunicipalitiesEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.'**
+  String get actMunicipalitiesEmpty;
+
+  /// No description provided for @actMunicipalitiesNoMatch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cap municipi coincideix amb la cerca.'**
+  String get actMunicipalitiesNoMatch;
+
+  /// No description provided for @actMunicipalitiesShowMore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mostra\'n {count} més'**
+  String actMunicipalitiesShowMore(int count);
+
+  /// No description provided for @actMunicipalityActivityCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =0{cap activitat} one{1 activitat} other{{count} activitats}}'**
+  String actMunicipalityActivityCount(int count);
+
+  /// No description provided for @municipalitiesAll.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tots els municipis'**
+  String get municipalitiesAll;
+
+  /// No description provided for @municipalitiesSelected.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, one{1 municipi seleccionat} other{{count} municipis seleccionats}}'**
+  String municipalitiesSelected(int count);
 
   /// No description provided for @actDatesTitle.
   ///
@@ -4307,17 +4379,29 @@ abstract class AppLocalizations {
   /// **'S\'aconsegueix en ser {level}'**
   String badgeLockedAt(String level);
 
-  /// No description provided for @profileRewardCurrent.
+  /// No description provided for @profileCulturalPath.
   ///
   /// In ca, this message translates to:
-  /// **'Recompensa del teu nivell: {frame}'**
-  String profileRewardCurrent(String frame);
+  /// **'El teu camí cultural'**
+  String get profileCulturalPath;
 
-  /// No description provided for @profileRewardNext.
+  /// No description provided for @profileYouAreHere.
   ///
   /// In ca, this message translates to:
-  /// **'En ser {level}: {frame}'**
-  String profileRewardNext(String level, String frame);
+  /// **'Ets aquí'**
+  String get profileYouAreHere;
+
+  /// No description provided for @profileLevelNumbered.
+  ///
+  /// In ca, this message translates to:
+  /// **'Nivell {number} · {name}'**
+  String profileLevelNumbered(String number, String name);
+
+  /// No description provided for @profileRewardShort.
+  ///
+  /// In ca, this message translates to:
+  /// **'Recompensa: {frame}'**
+  String profileRewardShort(String frame);
 
   /// No description provided for @profileBadgeSaveError.
   ///
@@ -4348,6 +4432,138 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'{weekday} {day} {monthOf}'**
   String dateWeekdayNoYear(String weekday, int day, String monthOf);
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'AProp! · Administració'**
+  String get adminTitle;
+
+  /// No description provided for @adminLoginBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Entra amb el teu compte de moderador.'**
+  String get adminLoginBody;
+
+  /// No description provided for @adminRestrictedNote.
+  ///
+  /// In ca, this message translates to:
+  /// **'Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.'**
+  String get adminRestrictedNote;
+
+  /// No description provided for @adminCheckingTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comprovant l’accés'**
+  String get adminCheckingTitle;
+
+  /// No description provided for @adminCheckingBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Estem comprovant els permisos amb el servidor.'**
+  String get adminCheckingBody;
+
+  /// No description provided for @adminForbiddenTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'403 · Accés denegat'**
+  String get adminForbiddenTitle;
+
+  /// No description provided for @adminForbiddenBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.'**
+  String get adminForbiddenBody;
+
+  /// No description provided for @adminAccessErrorTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut verificar l’accés'**
+  String get adminAccessErrorTitle;
+
+  /// No description provided for @adminSessionExpired.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.'**
+  String get adminSessionExpired;
+
+  /// No description provided for @adminServiceUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.'**
+  String get adminServiceUnavailable;
+
+  /// No description provided for @adminInvalidResponse.
+  ///
+  /// In ca, this message translates to:
+  /// **'El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.'**
+  String get adminInvalidResponse;
+
+  /// No description provided for @adminSetupErrorTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut iniciar el panell'**
+  String get adminSetupErrorTitle;
+
+  /// No description provided for @adminSetupErrorBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.'**
+  String get adminSetupErrorBody;
+
+  /// No description provided for @adminAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alertes'**
+  String get adminAlerts;
+
+  /// No description provided for @adminBacklog.
+  ///
+  /// In ca, this message translates to:
+  /// **'Backlog'**
+  String get adminBacklog;
+
+  /// No description provided for @adminUsers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Usuaris'**
+  String get adminUsers;
+
+  /// No description provided for @adminReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies'**
+  String get adminReports;
+
+  /// No description provided for @adminSectionPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Funcionalitat pendent'**
+  String get adminSectionPending;
+
+  /// No description provided for @adminAlertsPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.'**
+  String get adminAlertsPending;
+
+  /// No description provided for @adminBacklogPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.'**
+  String get adminBacklogPending;
+
+  /// No description provided for @adminUsersPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.'**
+  String get adminUsersPending;
+
+  /// No description provided for @adminReportsPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.'**
+  String get adminReportsPending;
 
   /// No description provided for @xpHistoryTitle.
   ///
@@ -4444,6 +4660,792 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Extern · Talaia'**
   String get actLegendExternal;
+
+  /// No description provided for @adminBacklogTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Revisió d’activitats no oficials'**
+  String get adminBacklogTitle;
+
+  /// No description provided for @adminSearchHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Títol, nom d’usuari o correu del creador'**
+  String get adminSearchHint;
+
+  /// No description provided for @adminSearch.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cercar'**
+  String get adminSearch;
+
+  /// No description provided for @adminReviewFilter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Estat de revisió'**
+  String get adminReviewFilter;
+
+  /// No description provided for @adminPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Pendents'**
+  String get adminPending;
+
+  /// No description provided for @adminApproved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Revisades'**
+  String get adminApproved;
+
+  /// No description provided for @adminWithdrawn.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirades'**
+  String get adminWithdrawn;
+
+  /// No description provided for @adminAllStates.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tots els estats'**
+  String get adminAllStates;
+
+  /// No description provided for @adminAlertFilter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alertes de contingut'**
+  String get adminAlertFilter;
+
+  /// No description provided for @adminAllAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Amb i sense alertes'**
+  String get adminAllAlerts;
+
+  /// No description provided for @adminWithAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Amb alertes'**
+  String get adminWithAlerts;
+
+  /// No description provided for @adminWithoutAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sense alertes'**
+  String get adminWithoutAlerts;
+
+  /// No description provided for @adminRefresh.
+  ///
+  /// In ca, this message translates to:
+  /// **'Actualitzar'**
+  String get adminRefresh;
+
+  /// No description provided for @adminBacklogEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha activitats amb aquests filtres.'**
+  String get adminBacklogEmpty;
+
+  /// No description provided for @adminScanContinue.
+  ///
+  /// In ca, this message translates to:
+  /// **'Encara no s’han trobat coincidències a les pàgines consultades. Pots continuar carregant.'**
+  String get adminScanContinue;
+
+  /// No description provided for @adminLoadMore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregar més activitats'**
+  String get adminLoadMore;
+
+  /// No description provided for @adminBacklogCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 activitat pendent de revisió en total} other{{count} activitats pendents de revisió en total}}'**
+  String adminBacklogCount(int count);
+
+  /// No description provided for @adminResultsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 resultat amb aquests filtres} other{{count} resultats amb aquests filtres}}'**
+  String adminResultsCount(int count);
+
+  /// No description provided for @adminViewEvent.
+  ///
+  /// In ca, this message translates to:
+  /// **'Veure activitat'**
+  String get adminViewEvent;
+
+  /// No description provided for @adminBackToBacklog.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar al backlog'**
+  String get adminBackToBacklog;
+
+  /// No description provided for @adminReviewPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Pendent de revisió'**
+  String get adminReviewPending;
+
+  /// No description provided for @adminReviewApproved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Revisada'**
+  String get adminReviewApproved;
+
+  /// No description provided for @adminReviewWithdrawn.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirada'**
+  String get adminReviewWithdrawn;
+
+  /// No description provided for @adminStateActive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activa'**
+  String get adminStateActive;
+
+  /// No description provided for @adminStateCancelled.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cancel·lada'**
+  String get adminStateCancelled;
+
+  /// No description provided for @adminStateWithdrawn.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirada per moderació'**
+  String get adminStateWithdrawn;
+
+  /// No description provided for @adminTextAlert.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alerta de text'**
+  String get adminTextAlert;
+
+  /// No description provided for @adminImageAlert.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alerta d’imatge'**
+  String get adminImageAlert;
+
+  /// No description provided for @adminAlertsUnknown.
+  ///
+  /// In ca, this message translates to:
+  /// **'Anàlisi d’alertes no disponible'**
+  String get adminAlertsUnknown;
+
+  /// No description provided for @adminNoAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sense alertes registrades'**
+  String get adminNoAlerts;
+
+  /// No description provided for @adminReportsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count, plural, =1{1 denúncia pendent} other{{count} denúncies pendents}}'**
+  String adminReportsCount(int count);
+
+  /// No description provided for @adminCreator.
+  ///
+  /// In ca, this message translates to:
+  /// **'Creador/a'**
+  String get adminCreator;
+
+  /// No description provided for @adminCreatedAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Publicada'**
+  String get adminCreatedAt;
+
+  /// No description provided for @adminSchedule.
+  ///
+  /// In ca, this message translates to:
+  /// **'Dates de l’activitat'**
+  String get adminSchedule;
+
+  /// No description provided for @adminDescription.
+  ///
+  /// In ca, this message translates to:
+  /// **'Descripció'**
+  String get adminDescription;
+
+  /// No description provided for @adminLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ubicació'**
+  String get adminLocation;
+
+  /// No description provided for @adminReportsTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies de l’activitat'**
+  String get adminReportsTitle;
+
+  /// No description provided for @adminNoReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’han rebut denúncies d’aquesta activitat.'**
+  String get adminNoReports;
+
+  /// No description provided for @adminReportsStale.
+  ///
+  /// In ca, this message translates to:
+  /// **'Actualitza la fitxa per consultar les denúncies després del canvi.'**
+  String get adminReportsStale;
+
+  /// No description provided for @adminReportPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Pendent'**
+  String get adminReportPending;
+
+  /// No description provided for @adminReportAccepted.
+  ///
+  /// In ca, this message translates to:
+  /// **'Acceptada'**
+  String get adminReportAccepted;
+
+  /// No description provided for @adminReportRejected.
+  ///
+  /// In ca, this message translates to:
+  /// **'Rebutjada'**
+  String get adminReportRejected;
+
+  /// No description provided for @adminExOfficio.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia d’ofici'**
+  String get adminExOfficio;
+
+  /// No description provided for @adminDeletedReporter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte eliminat'**
+  String get adminDeletedReporter;
+
+  /// No description provided for @adminReviewedBy.
+  ///
+  /// In ca, this message translates to:
+  /// **'Revisada per'**
+  String get adminReviewedBy;
+
+  /// No description provided for @adminOwnEvent.
+  ///
+  /// In ca, this message translates to:
+  /// **'No pots aprovar ni retirar una activitat creada per tu.'**
+  String get adminOwnEvent;
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aprovar'**
+  String get adminApprove;
+
+  /// No description provided for @adminWithdraw.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirar activitat'**
+  String get adminWithdraw;
+
+  /// No description provided for @adminWithdrawalTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirar aquesta activitat?'**
+  String get adminWithdrawalTitle;
+
+  /// No description provided for @adminWithdrawalBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’activitat deixarà d’estar disponible. El servidor registrarà el motiu i avisarà les persones afectades.'**
+  String get adminWithdrawalBody;
+
+  /// No description provided for @adminReason.
+  ///
+  /// In ca, this message translates to:
+  /// **'Motiu de la retirada'**
+  String get adminReason;
+
+  /// No description provided for @adminReasonInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'Escriu un motiu d’entre 1 i 1000 caràcters.'**
+  String get adminReasonInvalid;
+
+  /// No description provided for @adminApproveDone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitat aprovada.'**
+  String get adminApproveDone;
+
+  /// No description provided for @adminWithdrawDone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitat retirada.'**
+  String get adminWithdrawDone;
+
+  /// No description provided for @adminModerationNotFound.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’activitat ja no està disponible.'**
+  String get adminModerationNotFound;
+
+  /// No description provided for @adminModerationConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’activitat ha canviat o ja s’ha retirat. Actualitza la fitxa abans de continuar.'**
+  String get adminModerationConflict;
+
+  /// No description provided for @adminModerationInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'La petició no és vàlida per a aquesta activitat. Actualitza la fitxa i revisa les dades.'**
+  String get adminModerationInvalid;
+
+  /// No description provided for @adminModerationNetwork.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut confirmar la resposta del servidor. Actualitza abans de repetir una acció.'**
+  String get adminModerationNetwork;
+
+  /// No description provided for @adminAlertsUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'El servidor encara no retorna les dades d’alertes necessàries per a aquest filtre.'**
+  String get adminAlertsUnavailable;
+
+  /// No description provided for @adminModerationError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut completar l’operació. Torna-ho a provar.'**
+  String get adminModerationError;
+
+  /// No description provided for @adminImageUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge no disponible'**
+  String get adminImageUnavailable;
+
+  /// No description provided for @adminNoDescription.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sense descripció'**
+  String get adminNoDescription;
+
+  /// No description provided for @adminNoLocation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sense ubicació indicada'**
+  String get adminNoLocation;
+
+  /// No description provided for @adminResolution.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resolució'**
+  String get adminResolution;
+
+  /// No description provided for @adminAccountState.
+  ///
+  /// In ca, this message translates to:
+  /// **'Estat del compte'**
+  String get adminAccountState;
+
+  /// No description provided for @adminAccountActive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Actiu'**
+  String get adminAccountActive;
+
+  /// No description provided for @adminAccountDeactivated.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivat'**
+  String get adminAccountDeactivated;
+
+  /// No description provided for @adminSelfModeration.
+  ///
+  /// In ca, this message translates to:
+  /// **'No pots desactivar ni reactivar el teu propi compte.'**
+  String get adminSelfModeration;
+
+  /// No description provided for @adminProtectedModerator.
+  ///
+  /// In ca, this message translates to:
+  /// **'No es pot desactivar un altre moderador. Primer cal retirar-li el rol.'**
+  String get adminProtectedModerator;
+
+  /// No description provided for @adminModerator.
+  ///
+  /// In ca, this message translates to:
+  /// **'Moderador/a'**
+  String get adminModerator;
+
+  /// No description provided for @adminUserSearchHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cerca per usuari, nom o correu'**
+  String get adminUserSearchHint;
+
+  /// No description provided for @adminUsersReported.
+  ///
+  /// In ca, this message translates to:
+  /// **'Amb denúncies pendents'**
+  String get adminUsersReported;
+
+  /// No description provided for @adminUsersEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha usuaris amb aquests filtres.'**
+  String get adminUsersEmpty;
+
+  /// No description provided for @adminViewUser.
+  ///
+  /// In ca, this message translates to:
+  /// **'Veure usuari'**
+  String get adminViewUser;
+
+  /// No description provided for @adminBackToUsers.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a usuaris'**
+  String get adminBackToUsers;
+
+  /// No description provided for @adminRegisteredAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Data de registre'**
+  String get adminRegisteredAt;
+
+  /// No description provided for @adminUserEventsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esdeveniments no oficials: {count}'**
+  String adminUserEventsCount(int count);
+
+  /// No description provided for @adminAcceptedReportsCount.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies d’usuari acceptades: {count}'**
+  String adminAcceptedReportsCount(int count);
+
+  /// No description provided for @adminDeactivation.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivació del compte'**
+  String get adminDeactivation;
+
+  /// No description provided for @adminDeactivate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivar compte'**
+  String get adminDeactivate;
+
+  /// No description provided for @adminReactivate.
+  ///
+  /// In ca, this message translates to:
+  /// **'Reactivar compte'**
+  String get adminReactivate;
+
+  /// No description provided for @adminDeactivateBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Es desactivarà el compte i es retiraran els seus esdeveniments no oficials. El servidor registrarà el motiu i notificarà les persones afectades.'**
+  String get adminDeactivateBody;
+
+  /// No description provided for @adminReactivateBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Es reactivarà el compte i es restauraran els esdeveniments que el servidor hagi retirat per aquesta desactivació. Vols continuar?'**
+  String get adminReactivateBody;
+
+  /// No description provided for @adminDeactivateDone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte desactivat. Esdeveniments retirats: {count}.'**
+  String adminDeactivateDone(int count);
+
+  /// No description provided for @adminReactivateDone.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte reactivat. Esdeveniments restaurats: {count}.'**
+  String adminReactivateDone(int count);
+
+  /// No description provided for @adminFirebaseSyncPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'El canvi s’ha desat, però no s’ha pogut sincronitzar l’accés amb Firebase. Cal que l’equip revisi aquesta sincronització.'**
+  String get adminFirebaseSyncPending;
+
+  /// No description provided for @adminUserRelatedStale.
+  ///
+  /// In ca, this message translates to:
+  /// **'El canvi s’ha confirmat. Actualitza la fitxa per tornar a consultar els esdeveniments i les denúncies.'**
+  String get adminUserRelatedStale;
+
+  /// No description provided for @adminUserEvents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esdeveniments no oficials de l’usuari'**
+  String get adminUserEvents;
+
+  /// No description provided for @adminUserNoEvents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest usuari no té esdeveniments no oficials.'**
+  String get adminUserNoEvents;
+
+  /// No description provided for @adminUserReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies de l’usuari i dels seus esdeveniments'**
+  String get adminUserReports;
+
+  /// No description provided for @adminReportAgainstEvent.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia d’esdeveniment'**
+  String get adminReportAgainstEvent;
+
+  /// No description provided for @adminReportAgainstUser.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia d’usuari'**
+  String get adminReportAgainstUser;
+
+  /// No description provided for @adminUserRelatedLimit.
+  ///
+  /// In ca, this message translates to:
+  /// **'La fitxa mostra com a màxim 50 esdeveniments i 50 denúncies. Pot haver-hi més registres.'**
+  String get adminUserRelatedLimit;
+
+  /// No description provided for @adminReporter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denunciant'**
+  String get adminReporter;
+
+  /// No description provided for @adminUserNotFound.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquest usuari ja no està disponible.'**
+  String get adminUserNotFound;
+
+  /// No description provided for @adminUserConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.'**
+  String get adminUserConflict;
+
+  /// No description provided for @adminUserInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.'**
+  String get adminUserInvalid;
+
+  /// No description provided for @adminUserReason.
+  ///
+  /// In ca, this message translates to:
+  /// **'Motiu de la desactivació'**
+  String get adminUserReason;
+
+  /// No description provided for @activityWithdrawnBadge.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirat'**
+  String get activityWithdrawnBadge;
+
+  /// No description provided for @activityWithdrawnInfo.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta activitat ha estat retirada i ja no està disponible.'**
+  String get activityWithdrawnInfo;
+
+  /// No description provided for @activityWithdrawnChat.
+  ///
+  /// In ca, this message translates to:
+  /// **'El xat no està disponible perquè l’activitat ha estat retirada.'**
+  String get activityWithdrawnChat;
+
+  /// No description provided for @notifMessageWithdrawnFor.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’ha retirat «{title}».'**
+  String notifMessageWithdrawnFor(String title);
+
+  /// No description provided for @authAccountDeactivatedTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Compte desactivat'**
+  String get authAccountDeactivatedTitle;
+
+  /// No description provided for @authAccountDeactivatedBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.'**
+  String get authAccountDeactivatedBody;
+
+  /// No description provided for @authClosingSession.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tancant la sessió…'**
+  String get authClosingSession;
+
+  /// No description provided for @authDeactivatedSignOutFailed.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.'**
+  String get authDeactivatedSignOutFailed;
+
+  /// No description provided for @authRetrySignOut.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a tancar la sessió'**
+  String get authRetrySignOut;
+
+  /// No description provided for @authReturnToLogin.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a iniciar sessió'**
+  String get authReturnToLogin;
+
+  /// No description provided for @apiSessionChanged.
+  ///
+  /// In ca, this message translates to:
+  /// **'La sessió ha canviat. Torna a carregar les dades.'**
+  String get apiSessionChanged;
+
+  /// No description provided for @adminPriorityAlerts.
+  ///
+  /// In ca, this message translates to:
+  /// **'Alertes prioritàries'**
+  String get adminPriorityAlerts;
+
+  /// No description provided for @adminPriorityHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.'**
+  String get adminPriorityHelp;
+
+  /// No description provided for @adminPendingImages.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatges pendents'**
+  String get adminPendingImages;
+
+  /// No description provided for @adminPendingImagesHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.'**
+  String get adminPendingImagesHelp;
+
+  /// No description provided for @adminImageScan.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitzar imatge'**
+  String get adminImageScan;
+
+  /// No description provided for @adminImageRescan.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a analitzar'**
+  String get adminImageRescan;
+
+  /// No description provided for @adminImageAnalyzing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitzant al navegador…'**
+  String get adminImageAnalyzing;
+
+  /// No description provided for @adminImageSaving.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desant resultat…'**
+  String get adminImageSaving;
+
+  /// No description provided for @adminImageScanSaved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resultat confirmat pel servidor.'**
+  String get adminImageScanSaved;
+
+  /// No description provided for @adminImageNotScanned.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge sense analitzar'**
+  String get adminImageNotScanned;
+
+  /// No description provided for @adminImageNoWarning.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge analitzada sense alerta'**
+  String get adminImageNoWarning;
+
+  /// No description provided for @adminRevealImage.
+  ///
+  /// In ca, this message translates to:
+  /// **'Mostrar imatge'**
+  String get adminRevealImage;
+
+  /// No description provided for @adminHideImage.
+  ///
+  /// In ca, this message translates to:
+  /// **'Ocultar imatge'**
+  String get adminHideImage;
+
+  /// No description provided for @adminImageHidden.
+  ///
+  /// In ca, this message translates to:
+  /// **'Imatge oculta durant la revisió'**
+  String get adminImageHidden;
+
+  /// No description provided for @adminImageScanUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.'**
+  String get adminImageScanUnavailable;
+
+  /// No description provided for @adminImageModelUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut carregar o executar el model local. Torna-ho a provar.'**
+  String get adminImageModelUnavailable;
+
+  /// No description provided for @adminImageScanTimeout.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’anàlisi ha trigat massa. No s’ha desat cap resultat.'**
+  String get adminImageScanTimeout;
+
+  /// No description provided for @adminImageScanUnsupported.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.'**
+  String get adminImageScanUnsupported;
+
+  /// No description provided for @adminImageScanInvalid.
+  ///
+  /// In ca, this message translates to:
+  /// **'El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.'**
+  String get adminImageScanInvalid;
+
+  /// No description provided for @adminImageScanConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.'**
+  String get adminImageScanConflict;
+
+  /// No description provided for @adminImageSaveError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.'**
+  String get adminImageSaveError;
+
+  /// No description provided for @adminAlertsEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha activitats en aquesta cua.'**
+  String get adminAlertsEmpty;
 }
 
 class _AppLocalizationsDelegate

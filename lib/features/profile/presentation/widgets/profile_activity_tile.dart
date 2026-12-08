@@ -19,7 +19,11 @@ class ProfileActivityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = theme.colorScheme.onPrimary;
+    // Light text on the dark gradient, also in dark mode, where onPrimary is
+    // a very dark green.
+    final foreground = theme.brightness == Brightness.dark
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onPrimary;
     return Semantics(
       button: true,
       onTap: onTap,

@@ -119,6 +119,57 @@ void main() {
     expect(model.saveError, isNull);
   });
 
+  test('Profile username validation allows dots/hyphens and rejects invalid patterns (Issue #314)', () async {
+    await model.load();
+    for (final invalid in [
+      'ab',
+      'a' * 31,
+      '.pepe',
+      'pepe.',
+      'pepe..garcia',
+      'pepe garcia',
+      'pepe@mail',
+    ]) {
+      expect(
+        await model.saveDetails(
+          biography: 'Bio',
+          municipality: '',
+          username: invalid,
+        ),
+        isFalse,
+        reason: invalid,
+      );
+      expect(
+        model.saveError,
+        currentL10n.profileUsernameInvalid,
+        reason: invalid,
+      );
+    }
+    expect(repository.updates, isEmpty);
+
+    expect(
+      await model.saveDetails(
+        biography: 'Bio',
+        municipality: '',
+        username: 'pepe.garcia',
+      ),
+      isTrue,
+    );
+    expect(model.profile!.username, 'pepe.garcia');
+    expect(model.saveError, isNull);
+
+    expect(
+      await model.saveDetails(
+        biography: 'Bio',
+        municipality: '',
+        username: 'pepe-garcia',
+      ),
+      isTrue,
+    );
+    expect(model.profile!.username, 'pepe-garcia');
+    expect(model.saveError, isNull);
+  });
+
   test(
     'Photo cancellation and picker errors do not upload or change the profile',
     () async {

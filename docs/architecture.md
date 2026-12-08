@@ -2,6 +2,63 @@
 
 ## Objectiu i estat
 
+### Alertes d’imatges (#331)
+
+`AdminImageAnalyzer` exposa una tasca cancel·lable local; `AdminImageScanViewModel`
+valida el resultat i només confirma el flag retornat per `AdminImageScansRepository`.
+L’adaptador HTTP comparteix els guards admin. La pantalla reutilitza la cua paginada
+i la fitxa de #337. Un worker NSFWJS amb model incorporat es construeix a
+`tool/admin_image_scan/` i només s’inclou al panell; Dart l’aïlla amb import condicional.
+Sense imports web al client natiu, ni inferència remota, ni canvis al backend.
+[Flux, contracte, reproducció i límits](admin-image-alerts.md), DP-103.
+
+### Compte desactivat (#322)
+
+`AuthSessionViewModel`, a `features/auth`, és propietat d’`AuthGate`: observa el repositori,
+exposa l’estat de sessió/avís i tanca Firebase sense permetre tornar al contingut privat si
+el tancament falla. `AuthSessionAccess` proporciona un scope opac per sessió real i
+`AuthSessionFailure` l’associa al rebuig; una resposta antiga no invalida un altre inici de sessió.
+`ApiClient` conserva bearer i scope en un `ApiRequestContext` immutable per a les peticions
+HTTP que reutilitzen un token; els repositoris delegats capturen el seu propi context vigent.
+Observa el contracte HTTP i crida un callback injectat,
+sense importar features. Els repositoris que retenien headers comparteixen aquest context.
+`main.dart` connecta aquest callback amb l’adaptador Firebase. El repositori també propaga
+els rebutjos de sincronització i impedeix repoblar la memòria cau des d’una sessió antiga.
+La vista mostra l’avís i els controls, i la composició elimina les rutes privades de l’antic
+compte, inclòs el xat del navegador arrel. [Guia i límits](deactivated-account.md), DP-102.
+
+### Moderació d’usuaris (#340)
+
+`AdminUsersRepository` i els models de compte/moderació són Dart pur dins `features/admin/`.
+`HttpAdminUsersRepository` valida el protocol publicat de #339/#175. Comparteix amb el
+repositori d’esdeveniments `AdminModerationApi` (bearer, vigència de sessió i errors tipats)
+i els lectors bàsics de `admin_json.dart`, sense moure lògica admin a `core/`.
+`AdminUsersViewModel` gestiona filtres/pàgines i `AdminUserDetailsViewModel` confirma les
+mutacions abans de substituir l’estat. Un resultat desat amb `firebase-synced: false` no és
+una fallada de la mutació ni provoca un altre POST. El detall relacionat es torna a llegir.
+La composició injecta els repositoris al panell; la sessió verificada delimita tot l’estat
+privilegiat. Cada secció conserva el seu navegador. Una moderació de compte invalida les
+fitxes antigues del Backlog i en refresca la llista conservant els filtres.
+[Contracte i límits](admin-users.md), DP-101.
+
+### Backlog de moderació (#337)
+
+`AdminEventsRepository` i els models de moderació són Dart pur dins `features/admin/`.
+L'adaptador HTTP usa el bearer admin i valida el protocol publicat; no depèn del catàleg mòbil.
+`AdminBacklogViewModel` gestiona filtres/pàgines i `AdminEventDetailsViewModel` confirma
+les accions amb el servidor. Un navegador intern conserva la llista sota la fitxa i el
+shell conserva la secció amb un `IndexedStack`; perdre sessió/rol elimina aquests estats.
+Vegeu [Backlog admin](admin-backlog.md), incloent el filtre sense alertes de DP-100.
+
+### Web d'administració (#334)
+
+`lib/main_admin.dart` és una segona entrada Flutter Web en aquest repositori. Compon
+`app/admin/` i la feature `admin/` amb models/contractes purs, adaptadors Firebase/HTTP,
+ViewModel de sessió i pantalles. Comparteix `core/`, tema i ARB amb l'app; el menú admin
+és independent de `MainShell`. No carrega l'onboarding ni el catàleg mòbil. L'accés
+només s'autoritza amb `GET /admin/me` i mai amb un rol desat al dispositiu. Cada canvi
+de compte invalida les respostes pendents. Vegeu [accés i desplegament](admin-web.md).
+
 Organitzem el projecte per funcionalitats i separem presentació, estat i dades amb un patró MVVM. Aquesta estructura orienta la implementació de la tasca #77 i les funcionalitats següents. Ja existeixen l’arrencada, el tema, el menú, l'accés amb comptes de demostració i la llista d'activitats amb dades de demostració i capçalera fixa.
 
 La qualitat depèn de respectar les responsabilitats i revisar els canvis, no del nombre de carpetes. No creem implementacions fictícies, dependències o capes que encara no necessitem.
@@ -29,7 +86,7 @@ Les tasques #75 i #82 afegeixen el detall i les inscripcions compartides entre l
 | `features/push/` | Notificacions push (#265): registre del mòbil al backend i pushes rebuts o tocats; només Android. Vegeu [Notificacions push](push-notifications.md). |
 | `features/attendance/` | «Com va anar?» (#64): respostes d’assistència compartides per l’Agenda i les valoracions; el «Sí», el «No» i «sense resposta» es llegeixen de `GET /events/{id}/enrollment` (#319, DP-068). |
 | `features/activity_chat/` | Xat de cada activitat entre les persones apuntades (#148): missatges, enviament i refresc periòdic. Vegeu [Xat de l’activitat](activity-chat.md). |
-| `features/notifications/` | Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
+| `features/notifications/` | #130 reutilitza la bústia i la fitxa compartida per a recomanacions, amb categories traduïdes i sense autoinscripció ([flux](recommendation-notifications.md)). Bústia d’Avisos, filtres, lectura i respostes d’amistat confirmades mitjançant el contracte compartit de Perfil, separats de l’enviament de notificacions. |
 | `assets/images/` | Fotografies i imatges de contingut. |
 | `assets/branding/` | Logotip i recursos d’identitat d’AProp!. |
 | `assets/icons/` | Icones de tercers que no ofereix Material, com el logotip de Google. |
@@ -54,6 +111,17 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 `ActivityDetailsScreen` receives an activity ID and repository contract, creates and disposes `ActivityDetailsViewModel`, and renders its loading, error, not-found or loaded state. It reloads if its ID or repository changes. `ActivityRepository.getActivityById` returns null for a missing event and throws on a data-access failure. Detail loading does not depend on a previously loaded catalogue. The same entry point can be wired to Agenda, map, search or notifications through callbacks. See [the integration guide](activity-details.md).
 
 ## Flux de dades
+
+### Activitats retirades — #323
+
+`ActivityState` representa l'estat rebut del servidor; retirada, cancel·lació i inscripció són
+conceptes separats. El mapper compartit descodifica `state`. `EnrollmentViewModel` propaga els
+estats terminals confirmats sense eliminar la inscripció, i `EnrollmentAction` en presenta l'efecte.
+La composició refresca l'Agenda/mapa quan coneix una retirada nova. Els avisos reutilitzen l'estat
+del context sense inventar un tipus de notificació; conserven el text original amb el motiu
+quan el tipus intern de moderació no és al catàleg configurable. La part administrativa reutilitza
+`AdminEventDetailsViewModel` i `HttpAdminEventsRepository.withdraw` de #337, sense duplicar el diàleg.
+Vegeu [contracte i proves](withdrawn-activities.md), DP-096.
 
 ### Talaia — Taiga #111
 
