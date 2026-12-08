@@ -143,10 +143,28 @@ class HttpNotificationRepository implements NotificationRepository {
     final matched = <String>{};
     final result = <AppNotification>[];
     for (final record in records) {
-      final request = types[record.typeId] == NotificationType.socialUpdate
+      final request = types[record.typeId] == NotificationType.friendRequest
+          ? known.values
+                    .where(
+                      (r) =>
+                          !matched.contains(r.id) &&
+                          r.senderId == record.personId &&
+                          (record.requestDate == null ||
+                              r.sentAt == record.requestDate),
+                    )
+                    .firstOrNull ??
+                known.values
+                    .where(
+                      (r) =>
+                          !matched.contains(r.id) &&
+                          r.senderId == record.personId,
+                    )
+                    .firstOrNull
+          : types[record.typeId] == NotificationType.socialUpdate
           ? known.values
                 .where(
                   (r) =>
+                      !matched.contains(r.id) &&
                       r.senderId == record.personId &&
                       r.sentAt == record.requestDate,
                 )
@@ -163,6 +181,10 @@ class HttpNotificationRepository implements NotificationRepository {
             isRead: record.isRead,
           ),
         );
+      } else if (types[record.typeId] == NotificationType.friendRequest) {
+        // A persisted request notice is actionable only while the matching
+        // request remains pending in the canonical friend-requests response.
+        continue;
       } else if (types[record.typeId] == NotificationType.socialUpdate &&
           record.isFriendSignup &&
           activities[record.activityId]?.activity != null &&
@@ -210,9 +232,7 @@ class HttpNotificationRepository implements NotificationRepository {
         );
       }
     }
-    // TODO(DP-066): sending a request currently creates no DB notification.
-    // These cards come from the received-requests API. They have no persisted
-    // unread receipt and must never call /notifications/{id}/read.
+    // Requests without a persisted notification retain the API-backed card.
     for (final request in known.values.where((r) => !matched.contains(r.id))) {
       result.add(
         _requestNotice(
