@@ -42,6 +42,7 @@ const Map<String, _LocalizedCategory> _categoryLabels = {
   ),
   'concerts': (ca: 'Concerts', es: 'Conciertos', en: 'Concerts'),
   'conferencies': (ca: 'Conferències', es: 'Conferencias', en: 'Conferences'),
+  'conjuncio': (ca: 'Conjunció', es: 'Conjunción', en: 'Conjunction'),
   'cultura-digital': (
     ca: 'Cultura digital',
     es: 'Cultura digital',
@@ -79,7 +80,13 @@ const Map<String, _LocalizedCategory> _categoryLabels = {
   'magia': (ca: 'Màgia', es: 'Magia', en: 'Magic'),
   'musica': (ca: 'Música', es: 'Música', en: 'Music'),
   'nadal': (ca: 'Nadal', es: 'Navidad', en: 'Christmas'),
+  'ocultacio': (ca: 'Ocultació', es: 'Ocultación', en: 'Occultation'),
   'opera': (ca: 'Òpera', es: 'Ópera', en: 'Opera'),
+  'pluja-d-estels': (
+    ca: 'Pluja d’estels',
+    es: 'Lluvia de estrellas',
+    en: 'Meteor shower',
+  ),
   'rutes-i-visites': (
     ca: 'Rutes i visites',
     es: 'Rutas y visitas',
@@ -105,6 +112,11 @@ final Map<String, String> _reverseLabelLookup = {
     _toSlug(value.es): key,
     _toSlug(value.en): key,
   },
+  // Variants of the astronomical tag that must never fall back to unaccented
+  // "Astronomic".
+  'astronomica': 'astronomic',
+  'astronomics': 'astronomic',
+  'astronomiques': 'astronomic',
 };
 
 /// Leading Gencat sort-key prefixes such as `zz-`, `za-`, `zz `, `Zz `.

@@ -189,4 +189,66 @@ void main() {
     expect(find.text('Performing arts'), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
   });
+
+  testWidgets(
+    '#356: shows place (directions) on card when municipality is empty',
+    (tester) async {
+      final venueOnly = Activity(
+        id: '356',
+        title: 'Exposició Gaudí',
+        category: 'Exposicions',
+        municipality: '',
+        directions: 'Casa Botines Gaudí',
+        startsAt: DateTime(2026, 11, 14),
+        imageAsset: '',
+        source: ActivitySource.culturalAgenda,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ActivityCard(activity: venueOnly, onTap: () {}),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Exposició Gaudí'), findsOneWidget);
+      expect(find.byIcon(Icons.location_on_outlined), findsOneWidget);
+      expect(find.text('Casa Botines Gaudí'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '#356: omits location row when both municipality and directions are empty',
+    (tester) async {
+      final withoutLocation = Activity(
+        id: '356-empty',
+        title: 'Sessió en línia',
+        category: 'Divulgació',
+        municipality: '',
+        startsAt: DateTime(2026, 11, 14),
+        imageAsset: '',
+        source: ActivitySource.culturalAgenda,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ActivityCard(activity: withoutLocation, onTap: () {}),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Sessió en línia'), findsOneWidget);
+      expect(find.byIcon(Icons.location_on_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

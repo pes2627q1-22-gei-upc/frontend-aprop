@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../activities/presentation/formatters/activity_categories_formatter.dart';
+import '../../../activities/presentation/formatters/activity_location_formatter.dart';
 import '../../models/app_notification.dart';
 import '../formatters/notification_formatter.dart';
 import 'friend_request_notification_actions.dart';
@@ -138,7 +139,7 @@ class NotificationCard extends StatelessWidget {
                                     activity,
                                     languageCode: context.l10n.localeName,
                                   ),
-                                  activity.municipality,
+                                  activityLocationLabel(activity),
                                 ].where((text) => text.isNotEmpty).join(' · '),
                                 style: theme.textTheme.bodyMedium,
                               ),

@@ -2,6 +2,7 @@ import '../models/activity.dart';
 import '../models/activity_category_labels.dart';
 import '../models/geo_point.dart';
 import '../models/new_activity.dart';
+import 'catalan_municipality_labels.dart';
 
 /// Converteix un objecte JSON d'esdeveniment del backend (en `kebab-case`)
 /// al model de domini [Activity] (en `camelCase`).
@@ -67,7 +68,7 @@ Activity activityFromJson(Map<String, Object?> json) {
     title: title,
     category: categories.firstOrNull ?? 'Activitat',
     categories: categories,
-    municipality: _municipality(json['municipality']) ?? place ?? '',
+    municipality: formatActivityMunicipality(json['municipality']) ?? '',
     // Local civil time. Midnight UTC stays the calendar day (hour unknown).
     startsAt: startsAt,
     endsAt: endsAt != null && endsAt.isAfter(startsAt) ? endsAt : null,
@@ -283,32 +284,6 @@ List<String> parseActivityCategories(Object? rawCategories) {
 
 String activityCategoryLabel(String tag, {String languageCode = 'ca'}) =>
     localizeActivityCategory(tag, languageCode: languageCode);
-
-const _lowercaseWords = {'de', 'del', 'dels', 'la', 'les', 'el', 'els', 'i'};
-
-String? _municipality(Object? tag) {
-  final raw = _text(tag);
-  if (raw == null) return null;
-  if (!raw.contains('/') && !raw.contains('-')) {
-    return raw;
-  }
-  final slug = raw.split('/').last;
-  if (slug.isEmpty) return null;
-
-  final words = slug.split('-').where((w) => w.isNotEmpty).toList();
-  final name = StringBuffer();
-  for (var i = 0; i < words.length; i++) {
-    final word = words[i];
-    final elided = (word == 'l' || word == 'd') && i + 1 < words.length;
-    final keepLowercase = i > 0 && (elided || _lowercaseWords.contains(word));
-    name.write(keepLowercase ? word : _capitalize(word));
-    if (i + 1 < words.length) name.write(elided ? '’' : ' ');
-  }
-  return name.toString();
-}
-
-String _capitalize(String text) =>
-    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
 // The published moderation contract (#176/#337) preserves Withdrawn in detail
 // and agenda DTOs. Only community activities participate in this state machine.
