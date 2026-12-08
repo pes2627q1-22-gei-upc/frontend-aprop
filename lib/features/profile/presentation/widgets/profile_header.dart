@@ -5,6 +5,7 @@ import '../../../../core/widgets/content_image.dart';
 
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
+import 'profile_level_arch.dart';
 import 'profile_palette.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
@@ -315,7 +316,6 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final palette = Theme.of(context).extension<ProfilePalette>()!;
     final badge = profile.progress.displayedBadge;
     return SizedBox(
       width: 96,
@@ -349,47 +349,17 @@ class _ProfileAvatar extends StatelessWidget {
               key: const ValueKey('profile-badge-icon'),
               right: 0,
               bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: palette.gold,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    width: 3,
-                  ),
-                ),
-                child: Icon(
-                  profileLevelIcon(level),
-                  size: 20,
-                  color: palette.goldInk,
-                ),
+              // The same arch as the cultural path (design B).
+              child: ProfileLevelArch(
+                level: level,
+                state: ProfileLevelArchState.reached,
+                width: 30,
+                showNumeral: false,
+                showCorner: false,
               ),
             ),
         ],
       ),
     );
   }
-}
-
-/// Icon of each level badge, shared by the header, the progress and «Decora».
-IconData profileLevelIcon(ProfileLevel level) => switch (level) {
-  ProfileLevel.curious => Icons.visibility_outlined,
-  ProfileLevel.explorer => Icons.explore_outlined,
-  ProfileLevel.adventurer => Icons.hiking,
-  ProfileLevel.discoverer => Icons.travel_explore,
-  ProfileLevel.ambassador => Icons.workspace_premium_outlined,
-};
-
-/// Colour of the photo frame each level unlocks (#67), from the theme.
-Color profileFrameColor(BuildContext context, ProfileLevel level) {
-  final theme = Theme.of(context);
-  final palette = theme.extension<ProfilePalette>()!;
-  return switch (level) {
-    ProfileLevel.curious => theme.colorScheme.primary,
-    ProfileLevel.explorer => theme.colorScheme.secondary,
-    ProfileLevel.adventurer => palette.frameBlue,
-    ProfileLevel.discoverer => palette.framePurple,
-    ProfileLevel.ambassador => palette.gold,
-  };
 }

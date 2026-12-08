@@ -22,6 +22,8 @@ class AgendaScreen extends StatefulWidget {
     required this.onActivitySelected,
     this.googleCalendarExport,
     this.activitiesChanged,
+    this.activityStateChanges,
+    this.isActivityWithdrawn,
     this.participationActionBuilder,
     this.ratingBuilder,
     this.attendanceViewModel,
@@ -41,6 +43,11 @@ class AgendaScreen extends StatefulWidget {
   /// Avisa que alguna activitat ha canviat (p. ex. se n'han desat canvis):
   /// l'Agenda torna a carregar els plans.
   final Listenable? activitiesChanged;
+
+  /// Confirmed session state, so stale DTOs cannot offer attendance while a
+  /// detail refresh is pending or has failed. No duplicated state is stored.
+  final Listenable? activityStateChanges;
+  final bool Function(String activityId)? isActivityWithdrawn;
 
   /// Enrollment action for each plan, shared with the activity cards, so
   /// unenrolling works and looks the same everywhere.
@@ -98,7 +105,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
     // Reads whether the started plans were attended («Com va anar?»).
     model.addListener(
       () => widget.attendanceViewModel?.ensureLoaded(
-        model.startedPlans.map((plan) => plan.id),
+        model.startedPlans
+            .where((plan) => widget.isActivityWithdrawn?.call(plan.id) != true)
+            .map((plan) => plan.id),
       ),
     );
     return model..load();
@@ -183,7 +192,12 @@ class _AgendaScreenState extends State<AgendaScreen> {
     final attendance = widget.attendanceViewModel;
     final exporter = widget.googleCalendarExport;
     return ListenableBuilder(
-      listenable: Listenable.merge([_viewModel, ?attendance, ?exporter]),
+      listenable: Listenable.merge([
+        _viewModel,
+        ?attendance,
+        ?exporter,
+        ?widget.activityStateChanges,
+      ]),
       builder: (context, child) {
         final theme = Theme.of(context);
         final selectedDay = _viewModel.selectedDay;
@@ -191,9 +205,10 @@ class _AgendaScreenState extends State<AgendaScreen> {
             ? const <Activity>[]
             : [
                 for (final plan in _viewModel.startedPlans)
-                  if (attendance.isPending(plan.id) ||
-                      attendance.isAnswering(plan.id) ||
-                      attendance.errorFor(plan.id) != null)
+                  if (widget.isActivityWithdrawn?.call(plan.id) != true &&
+                      (attendance.isPending(plan.id) ||
+                          attendance.isAnswering(plan.id) ||
+                          attendance.errorFor(plan.id) != null))
                     plan,
               ];
         return ListView(

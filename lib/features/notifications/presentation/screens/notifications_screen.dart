@@ -19,6 +19,7 @@ class NotificationsScreen extends StatefulWidget {
     this.onOwnProfileSelected,
     this.friendshipRepository,
     this.onActivitiesCancelled,
+    this.onActivitiesWithdrawn,
     this.reload,
     this.now,
   });
@@ -36,6 +37,7 @@ class NotificationsScreen extends StatefulWidget {
   /// Activities that the received notices say were cancelled (#47): the app
   /// shows them as cancelled everywhere.
   final ValueChanged<Set<String>>? onActivitiesCancelled;
+  final ValueChanged<Set<String>>? onActivitiesWithdrawn;
   final DateTime Function()? now;
 
   /// Notifies when the inbox has to be read again (a push arrived, #265).
@@ -71,14 +73,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   // The activities also say it (`state`, #320); the notice marks it at once,
   // before the Agenda or the details are loaded again.
   void _reportCancelled() {
-    final report = widget.onActivitiesCancelled;
-    if (report == null) return;
-    final ids = {
-      for (final notice in _viewModel.notifications)
-        if (notice.type == NotificationType.activityCancelled)
+    final notices = _viewModel.notifications;
+    final withdrawn = {
+      for (final notice in notices)
+        if (notice.activity?.isWithdrawn == true) ?notice.activityId,
+    };
+    final cancelled = {
+      for (final notice in notices)
+        if (notice.type == NotificationType.activityCancelled &&
+            notice.activity?.isWithdrawn != true)
           ?notice.activityId,
     };
-    if (ids.isNotEmpty) report(ids);
+    if (withdrawn.isNotEmpty) widget.onActivitiesWithdrawn?.call(withdrawn);
+    if (cancelled.isNotEmpty) widget.onActivitiesCancelled?.call(cancelled);
   }
 
   @override

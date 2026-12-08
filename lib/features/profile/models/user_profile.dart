@@ -37,9 +37,8 @@ class ProfileProgress {
 
   final int? serverLevel;
 
-  /// Floor of the current level (`current-level-experience`).
-  /// The bar uses [experience] / [nextLevelTarget], the same ratio as the
-  /// «340 / 500 XP» label, so this floor is kept without changing the fill.
+  /// Floor of the current level (`current-level-experience`): the XP at
+  /// which it was reached. Missing means 0.
   final int? currentLevelExperience;
 
   /// Badges the server marked `unlocked`. Null means every level up to
@@ -86,6 +85,18 @@ class ProfileProgress {
       return (experience / target).clamp(0, 1).toDouble();
     }
     return 0;
+  }
+
+  /// Progress from the floor of the current level to the next one: what the
+  /// gold stretch of the cultural path fills. Unlike [fraction], it starts
+  /// empty right after levelling up.
+  double get levelFraction {
+    if (level == ProfileLevel.ambassador) return 1;
+    final target = nextLevelTarget;
+    if (target == null) return 0;
+    final floor = currentLevelExperience ?? 0;
+    if (target <= floor) return 0;
+    return ((experience - floor) / (target - floor)).clamp(0, 1).toDouble();
   }
 
   int? get remainingExperience => switch (nextLevelTarget) {

@@ -1,6 +1,7 @@
 import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
+import '../../models/activity_start.dart';
 
 /// «20.00 h».
 String formatActivityTime(DateTime date) => timeOfDay(date);
@@ -25,8 +26,14 @@ String formatActivitySchedule(DateTime date, {bool includeDate = false}) {
 /// (l'agenda oficial hi posa l'hora). Si no n'hi ha, es mostra l'hora local
 /// de [Activity.startsAt] quan no és mitjanit — també si el text és buit.
 /// Mitjanit sense horari és un dia sense hora coneguda: no surt «00.00 h».
-/// Amb [short], només la primera línia i retallada.
-String? activityTimeLabel(Activity activity, {bool short = false}) {
+/// Amb [short], només la primera línia i retallada. Amb [scheduleOnly], només
+/// l'«Horari»: al costat de «Fins al …», l'hora de l'inici semblaria la de
+/// tancament.
+String? activityTimeLabel(
+  Activity activity, {
+  bool short = false,
+  bool scheduleOnly = false,
+}) {
   // Talaia describes a maximum in UTC, not an opening hour. Compact cards
   // show the calendar date; the detail keeps its full wording and time zone.
   final schedule = activity.source == ActivitySource.external && short
@@ -39,6 +46,7 @@ String? activityTimeLabel(Activity activity, {bool short = false}) {
         ? line
         : '${line.substring(0, _shortScheduleLength - 1).trimRight()}…';
   }
+  if (scheduleOnly) return null;
   final start = activity.startsAt;
   if (start.hour == 0 && start.minute == 0) return null;
   return formatActivityTime(start);
@@ -56,20 +64,55 @@ const _shortScheduleLength = 40;
 /// «Dissabte · 17.30 h»; amb [includeDayMonth], «Dissabte 24 d’octubre ·
 /// 17.30 h»; amb [includeDate], «Dissabte 24 d’octubre de 2026 · 17.30 h».
 /// Sense hora coneguda, només el dia.
+///
+/// Sense [includeDate], una activitat de diversos dies que ja ha començat
+/// diu fins quan dura («Fins al 31 de desembre · …») i una de permanent,
+/// que és permanent (#345): amb la data d'inici semblarien passades.
 String formatActivityWhen(
   Activity activity, {
   bool includeDate = false,
   bool includeDayMonth = false,
+  DateTime? now,
 }) {
   final date = activity.startsAt;
   if (_isUnknownDate(date)) return currentL10n.dateUnknown;
-  final day = includeDate
-      ? formatActivityDate(date)
-      : includeDayMonth
-      ? weekdayDateWithoutYear(date)
-      : weekdayName(date.weekday);
-  final time = activityTimeLabel(activity, short: !includeDate);
+  final ongoing = includeDate
+      ? null
+      : ongoingActivityLabel(activity, now ?? DateTime.now());
+  final day =
+      ongoing ??
+      (includeDate
+          ? formatActivityDate(date)
+          : includeDayMonth
+          ? weekdayDateWithoutYear(date)
+          : weekdayName(date.weekday));
+  final time = activityTimeLabel(
+    activity,
+    short: !includeDate,
+    scheduleOnly: ongoing != null,
+  );
   return time == null ? day : currentL10n.scheduleJoin(day, time);
+}
+
+/// «Fins al 31 de desembre» (amb l'any si no és l'actual) per a una activitat
+/// de diversos dies que va començar un dia anterior a [now] i encara no ha
+/// acabat; «Activitat permanent» per a una de permanent ja començada. Null en
+/// la resta de casos, on mana la data d'inici (#345).
+String? ongoingActivityLabel(Activity activity, DateTime now) {
+  final start = activity.startsAt;
+  if (_isUnknownDate(start)) return null;
+  final today = DateTime(now.year, now.month, now.day);
+  final startDay = DateTime(start.year, start.month, start.day);
+  if (!startDay.isBefore(today) || activityHasEnded(activity, now)) {
+    return null;
+  }
+  if (activity.isPermanent) return currentL10n.actPermanent;
+  final end = activity.endsAt;
+  if (end == null || _isUnknownDate(end)) return null;
+  final endDay = end.year == now.year
+      ? dateWithoutYear(end)
+      : dateWithYear(end);
+  return currentL10n.actUntil(endDay);
 }
 
 // TODO(DP-037): Go serializes an absent start date as its zero time, year 1.

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:aprop/core/network/api_client.dart';
 import 'package:aprop/features/activities/data/http_discovery_repository.dart';
+import 'package:aprop/features/activities/models/discovery_feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -309,5 +310,99 @@ void main() {
       offline.searchActivitiesPage('jazz'),
       throwsA(isA<ApiException>()),
     );
+  });
+
+  group('More «Destacats» (#342)', () {
+    Map<String, Object?> ended(int id) => {
+      ...backendEvent(id),
+      'start-date': '2026-09-01T00:00:00Z',
+      'end-date': '2026-09-02T00:00:00Z',
+    };
+
+    Future<http.Response> feedWith(
+      http.Request request,
+      List<Object?> Function(int page) popular,
+    ) async => switch (request.url.path) {
+      '/users/me' => discoveryJson(discoveryProfile),
+      '/preferences' => discoveryJson([]),
+      '/events/popular' => discoveryJson(
+        popular(int.parse(request.url.queryParameters['pageNum']!)),
+      ),
+      _ => discoveryJson({'error': 'unexpected'}, 404),
+    };
+
+    test('A full page says which one comes next; a short one, that it is '
+        'the end', () async {
+      final pages = <String>[];
+      final repo = repository((request) {
+        if (request.url.path == '/events/popular') {
+          pages.add(request.url.query);
+        }
+        return feedWith(
+          request,
+          (page) => page == 0
+              ? [for (var id = 1; id <= 5; id++) backendEvent(id)]
+              : [backendEvent(6), backendEvent(7)],
+        );
+      });
+
+      final feed = await repo.getFeed(userId: discoveryAccount);
+      expect(feed.featured, hasLength(5));
+      expect(feed.featuredNextPage, 1);
+      expect(feed.recommendedNextPage, isNull);
+
+      final more = await repo.getSectionPage(
+        DiscoverySection.featured,
+        page: 1,
+      );
+      expect(more.activities.map((a) => a.id), ['6', '7']);
+      expect(more.nextPage, isNull);
+      expect(pages, ['pageNum=0&pageSize=5', 'pageNum=1&pageSize=5']);
+    });
+
+    test('Pages left short by ended activities are refilled from the next '
+        'ones', () async {
+      final requested = <int>[];
+      final repo = repository(
+        (request) => feedWith(request, (page) {
+          requested.add(page);
+          return switch (page) {
+            0 => [backendEvent(1), ended(2), ended(3), ended(4), ended(5)],
+            1 => [
+              ended(6),
+              backendEvent(7),
+              backendEvent(8),
+              ended(9),
+              ended(10),
+            ],
+            _ => [for (var id = 11; id <= 15; id++) backendEvent(id)],
+          };
+        }),
+      );
+
+      final feed = await repo.getFeed(userId: discoveryAccount);
+      expect(feed.featured.map((a) => a.id), [
+        '1',
+        '7',
+        '8',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+      ]);
+      expect(requested, [0, 1, 2]);
+      expect(feed.featuredNextPage, 3);
+    });
+
+    test('A failed page is an error, not the end of the list', () async {
+      final repo = repository(
+        (request) async => discoveryJson({'error': 'offline'}, 500),
+      );
+      expect(
+        () => repo.getSectionPage(DiscoverySection.featured, page: 1),
+        throwsA(isA<ApiException>()),
+      );
+    });
   });
 }

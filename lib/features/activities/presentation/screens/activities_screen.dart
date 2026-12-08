@@ -14,6 +14,7 @@ import '../widgets/activity_categories_filter_sheet.dart';
 import '../widgets/activity_date_filter_sheet.dart';
 import '../widgets/activity_filter_feedback.dart';
 import '../widgets/activity_list_pagination.dart';
+import '../widgets/activity_municipalities_filter_sheet.dart';
 import '../widgets/enrollment_action.dart';
 import '../widgets/google_maps_availability.dart';
 import '../widgets/map_filter_bar.dart';
@@ -167,6 +168,25 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     }
   }
 
+  /// Els municipis on hi ha activitats carregades: les de la zona del mapa o,
+  /// sense mapa del backend, les del catàleg.
+  Future<void> _openMunicipalities() async {
+    final owner = viewModel;
+    final filters = owner.filters;
+    final source = widget.mapViewModel?.activities ?? owner.loadedActivities;
+    final options = activityMunicipalityOptions(source, filters);
+    final result = await _showFilter<Set<String>>(
+      'municipalities',
+      (_) => ActivityMunicipalitiesFilterSheet(
+        initialMunicipalities: filters.municipalities,
+        municipalities: options,
+      ),
+    );
+    if (mounted && identical(owner, viewModel) && result != null) {
+      _applyFilters(owner.filters.withMunicipalities(result));
+    }
+  }
+
   ActivitiesViewModel get viewModel => widget.viewModel;
   EnrollmentViewModel get enrollmentViewModel => widget.enrollmentViewModel;
 
@@ -175,7 +195,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
     viewModel: enrollmentViewModel,
     activityId: activity.id,
     activityTitle: activity.title,
-    cancelled: activity.isCancelled,
+    state: activity.state,
   );
   ValueChanged<String> get onActivitySelected => widget.onActivitySelected;
 
@@ -191,6 +211,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             onSearchPressed: widget.onSearchPressed,
             onDatesPressed: _openDates,
             onCategoriesPressed: _openCategories,
+            onMunicipalitiesPressed: _openMunicipalities,
             onClearFilters: filters.isActive ? _clearFilters : null,
             datesLabel: filters.dates == null
                 ? null
@@ -198,6 +219,9 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
             categoriesLabel: filters.categories.isEmpty
                 ? null
                 : formatCategorySelection(filters.categories),
+            municipalitiesLabel: filters.municipalities.isEmpty
+                ? null
+                : formatMunicipalitySelection(filters.municipalities),
           );
         },
       ),
@@ -412,7 +436,7 @@ class _ActivitiesScreenState extends State<ActivitiesScreen> {
                         viewModel: enrollmentViewModel,
                         activityId: activity.id,
                         activityTitle: activity.title,
-                        cancelled: activity.isCancelled,
+                        state: activity.state,
                       ),
                     );
                   },

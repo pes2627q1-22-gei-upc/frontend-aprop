@@ -11,9 +11,11 @@ class MapFilterBar extends StatelessWidget {
     this.onSearchPressed,
     this.onDatesPressed,
     this.onCategoriesPressed,
+    this.onMunicipalitiesPressed,
     this.onClearFilters,
     this.datesLabel,
     this.categoriesLabel,
+    this.municipalitiesLabel,
   });
 
   /// Obre la cerca. Si és nul, no es mostra el camp.
@@ -21,13 +23,17 @@ class MapFilterBar extends StatelessWidget {
   final VoidCallback? onDatesPressed;
   final VoidCallback? onCategoriesPressed;
 
+  /// Obre els municipis. Si és nul, no es mostra el xip.
+  final VoidCallback? onMunicipalitiesPressed;
+
   /// Si hi ha filtres, el xip per treure'ls tots.
   final VoidCallback? onClearFilters;
 
-  /// Les dates o les categories triades («Avui», «Música»). Nul si el filtre
-  /// no s'aplica: el xip mostra el nom del filtre.
+  /// Les dates, les categories o els municipis triats («Avui», «Música»,
+  /// «Girona»). Nul si el filtre no s'aplica: el xip mostra el nom del filtre.
   final String? datesLabel;
   final String? categoriesLabel;
+  final String? municipalitiesLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -40,45 +46,94 @@ class MapFilterBar extends StatelessWidget {
           _SearchField(onPressed: onSearch),
           const SizedBox(height: 8),
         ],
-        SingleChildScrollView(
-          key: const ValueKey('map-filter-chips'),
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            children: [
-              _FilterChip(
-                key: const ValueKey('activities-filter-dates'),
-                label: datesLabel ?? l10n.actFilterDates,
-                tooltip: l10n.actFilterDates,
-                icon: Icons.calendar_month_outlined,
-                selected: datesLabel != null,
-                onPressed: onDatesPressed,
-              ),
-              const SizedBox(width: 8),
-              _FilterChip(
-                key: const ValueKey('activities-filter-categories'),
-                label: categoriesLabel ?? l10n.actFilterCategories,
-                tooltip: l10n.actFilterCategories,
-                icon: Icons.sell_outlined,
-                selected: categoriesLabel != null,
-                onPressed: onCategoriesPressed,
-              ),
-              if (onClearFilters case final onClear?) ...[
-                const SizedBox(width: 8),
-                // Només la icona, perquè la fila no s'allargui.
-                _FilterChip(
-                  key: const ValueKey('activities-filter-clear'),
-                  tooltip: l10n.actClearAllFilters,
-                  icon: Icons.filter_alt_off_outlined,
-                  onPressed: onClear,
+        Row(
+          children: [
+            Expanded(
+              // Amb el botó de netejar, cap xip no hi passa per sota.
+              child: ClipRect(
+                clipper: _RightEdgeClipper(clip: onClearFilters != null),
+                child: SingleChildScrollView(
+                  key: const ValueKey('map-filter-chips'),
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      _FilterChip(
+                        key: const ValueKey('activities-filter-dates'),
+                        label: datesLabel ?? l10n.actFilterDates,
+                        tooltip: l10n.actFilterDates,
+                        icon: Icons.calendar_month_outlined,
+                        selected: datesLabel != null,
+                        onPressed: onDatesPressed,
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterChip(
+                        key: const ValueKey('activities-filter-categories'),
+                        label: categoriesLabel ?? l10n.actFilterCategories,
+                        tooltip: l10n.actFilterCategories,
+                        icon: Icons.sell_outlined,
+                        selected: categoriesLabel != null,
+                        onPressed: onCategoriesPressed,
+                      ),
+                      if (onMunicipalitiesPressed
+                          case final onMunicipalities?) ...[
+                        const SizedBox(width: 8),
+                        _FilterChip(
+                          key: const ValueKey(
+                            'activities-filter-municipalities',
+                          ),
+                          label:
+                              municipalitiesLabel ??
+                              l10n.actFilterMunicipalities,
+                          tooltip: l10n.actFilterMunicipalities,
+                          icon: Icons.location_city_outlined,
+                          selected: municipalitiesLabel != null,
+                          onPressed: onMunicipalities,
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ],
+              ),
+            ),
+            // Fora de la fila que es desplaça: amb tres filtres, en un mòbil
+            // estret, no queda mai amagat (DP-104).
+            if (onClearFilters case final onClear?) ...[
+              const SizedBox(width: 8),
+              // Només la icona, perquè ocupi poc.
+              _FilterChip(
+                key: const ValueKey('activities-filter-clear'),
+                tooltip: l10n.actClearAllFilters,
+                icon: Icons.filter_alt_off_outlined,
+                onPressed: onClear,
+              ),
             ],
-          ),
+          ],
         ),
       ],
     );
   }
+}
+
+/// Si [clip], retalla només el que passa del costat dret. Les ombres i la
+/// resta de costats queden com sense retallar.
+class _RightEdgeClipper extends CustomClipper<Rect> {
+  const _RightEdgeClipper({required this.clip});
+
+  final bool clip;
+
+  static const double _unbounded = 10000;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    -_unbounded,
+    -_unbounded,
+    clip ? size.width : _unbounded,
+    _unbounded,
+  );
+
+  @override
+  bool shouldReclip(_RightEdgeClipper oldClipper) => oldClipper.clip != clip;
 }
 
 class _SearchField extends StatelessWidget {

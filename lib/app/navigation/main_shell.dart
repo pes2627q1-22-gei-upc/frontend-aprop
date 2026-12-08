@@ -180,6 +180,18 @@ class _MainShellState extends State<MainShell> {
   /// Avisa que una activitat ha canviat (s'ha editat), perquè les pantalles
   /// que en guarden una còpia, com l'Agenda, la tornin a carregar.
   final _activitiesChanged = ValueNotifier<int>(0);
+  final Set<String> _observedWithdrawals = {};
+
+  void _onWithdrawalChanged() {
+    final added = _enrollmentViewModel.withdrawnActivityIds.difference(
+      _observedWithdrawals,
+    );
+    if (added.isEmpty) return;
+    _observedWithdrawals.addAll(added);
+    _activitiesChanged.value++;
+    _activitiesMapViewModel?.refresh();
+  }
+
   final _sectionNavigatorKeys = List.generate(
     5,
     (_) => GlobalKey<NavigatorState>(),
@@ -246,6 +258,7 @@ class _MainShellState extends State<MainShell> {
     _attendanceViewModel = AttendanceViewModel(
       userId: _enrollmentUserId,
       repository: widget.attendanceRepository ?? DemoAttendanceRepository(),
+      canAnswer: (id) => !_enrollmentViewModel.isWithdrawn(id),
     );
     _assistantViewModel = AssistantViewModel(
       repository: widget.assistantRepository,
@@ -258,6 +271,7 @@ class _MainShellState extends State<MainShell> {
           ? GalleryProfileImagePicker()
           : null,
     )..load();
+    _enrollmentViewModel.addListener(_onWithdrawalChanged);
     _profileViewModel.checkInterruptedAvatarSelection();
     // Després del primer frame: els pushes poden obrir pantalles i avisos.
     WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
@@ -429,6 +443,8 @@ class _MainShellState extends State<MainShell> {
             creatorId != null &&
             (creatorId == widget.user.id || creatorId == widget.user.serverId);
         if (isOwn ||
+            activity.isWithdrawn ||
+            _enrollmentViewModel.isWithdrawn(activity.id) ||
             !_enrollmentViewModel.isEnrolled(activity.id) ||
             !activityHasStarted(activity, (widget.now ?? DateTime.now)()) ||
             !_attendanceViewModel.attended(activity.id)) {
@@ -456,18 +472,45 @@ class _MainShellState extends State<MainShell> {
   /// Xat de l'activitat (#26), a pantalla completa per sobre de la barra
   /// inferior, com el de l'Assistent (#261). «Enrere» torna a la fitxa.
   void _openActivityChat(Activity activity) {
+    if (activity.isWithdrawn || _enrollmentViewModel.isWithdrawn(activity.id)) {
+      return;
+    }
     Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         settings: RouteSettings(
           name: '/activities/${Uri.encodeComponent(activity.id)}/chat',
         ),
-        builder: (context) => ActivityChatScreen(
-          activityId: activity.id,
-          activityTitle: activity.title,
-          // Els missatges del backend porten l'UUID de l'usuari, com les
-          // inscripcions.
-          userId: _enrollmentUserId,
-          repository: _activityChatRepository,
+        builder: (context) => ListenableBuilder(
+          listenable: _enrollmentViewModel,
+          builder: (context, _) {
+            if (_enrollmentViewModel.isWithdrawn(activity.id)) {
+              // Dispose the chat and its polling timer, even if it was open
+              // when another screen confirmed the withdrawal.
+              // TODO(DP-096): the server must also reject chat access for
+              // Withdrawn events, even when enrollment is retained.
+              return Scaffold(
+                key: const ValueKey('withdrawn-activity-chat'),
+                appBar: AppBar(title: Text(context.l10n.actChat)),
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      context.l10n.activityWithdrawnChat,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              );
+            }
+            return ActivityChatScreen(
+              activityId: activity.id,
+              activityTitle: activity.title,
+              // Els missatges del backend porten l'UUID de l'usuari, com les
+              // inscripcions.
+              userId: _enrollmentUserId,
+              repository: _activityChatRepository,
+            );
+          },
         ),
       ),
     );
@@ -571,7 +614,7 @@ class _MainShellState extends State<MainShell> {
               viewModel: _enrollmentViewModel,
               activityId: activity.id,
               activityTitle: activity.title,
-              cancelled: activity.isCancelled,
+              state: activity.state,
             ),
           ),
         ),
@@ -667,8 +710,8 @@ class _MainShellState extends State<MainShell> {
         (creatorId == widget.user.serverId || creatorId == widget.user.id) &&
         activity.startsAt.isAfter(DateTime.now()) &&
         // Una activitat cancel·lada ja no es pot modificar (#46).
-        !activity.isCancelled &&
-        !_enrollmentViewModel.isCancelled(activity.id);
+        !activity.isUnavailable &&
+        !_enrollmentViewModel.isUnavailable(activity.id);
   }
 
   /// Cancel·la una activitat pròpia (#46): el servidor avisa les persones
@@ -1076,11 +1119,13 @@ class _MainShellState extends State<MainShell> {
                   googleCalendarExport: _googleCalendarExport,
                   onActivitySelected: _openActivityDetails,
                   activitiesChanged: _activitiesChanged,
+                  activityStateChanges: _enrollmentViewModel,
+                  isActivityWithdrawn: _enrollmentViewModel.isWithdrawn,
                   participationActionBuilder: (activity) => EnrollmentAction(
                     viewModel: _enrollmentViewModel,
                     activityId: activity.id,
                     activityTitle: activity.title,
-                    cancelled: activity.isCancelled,
+                    state: activity.state,
                   ),
                   ratingBuilder: _buildRating,
                   attendanceViewModel: _attendanceViewModel,
@@ -1117,6 +1162,11 @@ class _MainShellState extends State<MainShell> {
                   reload: _noticesChanged,
                   // Qui s'hi havia apuntat sap per l'avís que s'ha cancel·lat
                   // (#47): ja no s'hi pot tornar a apuntar.
+                  onActivitiesWithdrawn: (ids) {
+                    for (final id in ids) {
+                      _enrollmentViewModel.markWithdrawn(id);
+                    }
+                  },
                   onActivitiesCancelled: (ids) {
                     for (final id in ids) {
                       _enrollmentViewModel.markCancelled(id);

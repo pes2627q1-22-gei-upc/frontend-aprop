@@ -15,18 +15,22 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     final session = await ProfileApi(apiClient).own(userId);
     final decoded = await apiClient.getJson(
       'users/me/blocked',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     return _blockedList(decoded, _uuid(session.profile['id']));
   }
 
-  Future<({String target, String owner, Map<String, String> headers})>
+  Future<({String target, String owner, ApiRequestContext requestContext})>
   _blockingSession(String userId, String targetId) async {
     final target = _uuid(targetId);
     final session = await ProfileApi(apiClient).own(userId);
     final owner = _uuid(session.profile['id']);
     if (target == owner) throw ArgumentError('Cannot block yourself');
-    return (target: target, owner: owner, headers: session.headers);
+    return (
+      target: target,
+      owner: owner,
+      requestContext: session.requestContext,
+    );
   }
 
   @override
@@ -36,12 +40,15 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     try {
       decoded = await apiClient.postJson(
         'users/${session.target}/block',
-        headers: session.headers,
+        requestContext: session.requestContext,
       );
     } on ApiException catch (error) {
       if (error.statusCode != 409) rethrow;
       final rows = _blockedList(
-        await apiClient.getJson('users/me/blocked', headers: session.headers),
+        await apiClient.getJson(
+          'users/me/blocked',
+          requestContext: session.requestContext,
+        ),
         session.owner,
       );
       final confirmed = rows
@@ -63,12 +70,15 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     try {
       await apiClient.deleteJson(
         'users/${session.target}/block',
-        headers: session.headers,
+        requestContext: session.requestContext,
       );
     } on ApiException catch (error) {
       if (error.statusCode != 404) rethrow;
       final rows = _blockedList(
-        await apiClient.getJson('users/me/blocked', headers: session.headers),
+        await apiClient.getJson(
+          'users/me/blocked',
+          requestContext: session.requestContext,
+        ),
         session.owner,
       );
       if (rows.any((row) => row.user.id == session.target)) rethrow;
@@ -133,7 +143,7 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     // The 200 response confirms the write; its free-form message is not state.
     await apiClient.postJson(
       'users/${Uri.encodeComponent(target)}/unfriend',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
   }
 
@@ -143,7 +153,7 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     final owner = (session.profile['id']! as String).toLowerCase();
     final decoded = await apiClient.getJson(
       'users/me/friend-requests',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected received requests');
@@ -172,7 +182,7 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     final state = accept ? 'Accepted' : 'Rejected';
     final decoded = await apiClient.postJson(
       'users/${Uri.encodeComponent(request.senderId)}/friend-requests/$date/${accept ? 'accept' : 'deny'}',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     final confirmed = _request(decoded, owner, state);
     if (confirmed.id != request.id) {

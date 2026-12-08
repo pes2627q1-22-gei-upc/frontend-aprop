@@ -6,21 +6,22 @@ class ProfileApi {
   ProfileApi(this.client);
   final ApiClient client;
 
-  Future<({Map<String, Object?> profile, Map<String, String> headers})> own(
-    String accountId,
-  ) async {
-    final headers = Map<String, String>.unmodifiable(
-      await client.buildHeaders(),
-    );
+  Future<({Map<String, Object?> profile, ApiRequestContext requestContext})>
+  own(String accountId) async {
+    final requestContext = await client.captureContext();
+    final headers = requestContext.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
       throw ApiException(
         'Cal iniciar sessió per consultar el perfil.',
         statusCode: 401,
       );
     }
-    final decoded = await client.getJson('users/me', headers: headers);
+    final decoded = await client.getJson(
+      'users/me',
+      requestContext: requestContext,
+    );
     final profile = validateOwnProfile(decoded, accountId);
-    return (profile: profile, headers: headers);
+    return (profile: profile, requestContext: requestContext);
   }
 }
 

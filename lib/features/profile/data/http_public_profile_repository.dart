@@ -22,7 +22,7 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
     try {
       decoded = await apiClient.getJson(
         'users/${Uri.encodeComponent(userId)}',
-        headers: await apiClient.buildHeaders(),
+        requestContext: await apiClient.captureContext(),
       );
     } on ApiException catch (error) {
       if (error.statusCode == 404) throw const PublicProfileNotFound();
@@ -83,7 +83,7 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
     try {
       await apiClient.postJson(
         'users/${Uri.encodeComponent(userId)}/friend-requests',
-        headers: await apiClient.buildHeaders(),
+        requestContext: await apiClient.captureContext(),
       );
       return FriendRequestResult.sent;
     } on ApiException catch (error) {
@@ -106,7 +106,7 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
   Future<List<Activity>> _activities(String path) async {
     final decoded = await apiClient.getJson(
       path,
-      headers: await apiClient.buildHeaders(),
+      requestContext: await apiClient.captureContext(),
     );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected a list of activities');

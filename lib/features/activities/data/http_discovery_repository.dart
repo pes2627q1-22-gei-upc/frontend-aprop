@@ -22,23 +22,25 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
   final int feedPageSize;
   final DateTime Function() _clock;
 
-  Future<Map<String, String>> _headers() async {
-    final headers = Map<String, String>.unmodifiable(
-      await apiClient.buildHeaders(),
-    );
+  Future<ApiRequestContext> _headers() async {
+    final context = await apiClient.captureContext();
+    final headers = context.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
       throw ApiException(
         'Cal iniciar sessió per descobrir activitats.',
         statusCode: 401,
       );
     }
-    return headers;
+    return context;
   }
 
   @override
   Future<DiscoveryFeed> getFeed({required String userId}) async {
-    final headers = await _headers();
-    final profile = await apiClient.getJson('users/me', headers: headers);
+    final context = await _headers();
+    final profile = await apiClient.getJson(
+      'users/me',
+      requestContext: context,
+    );
     if (profile is! Map<String, Object?>) {
       throw const FormatException('Expected the authenticated profile');
     }
@@ -58,8 +60,8 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       );
     }
     final sections = await Future.wait([
-      _recommendations(headers),
-      _featured(headers),
+      _recommendations(context),
+      _featured(context),
     ]);
     final recommended = sections[0];
     final featured = sections[1];
@@ -71,14 +73,32 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       recommendationAvailability: recommended.availability,
       featuredUnavailable:
           featured.availability == RecommendationAvailability.failed,
+      recommendedNextPage: recommended.nextPage,
+      featuredNextPage: featured.nextPage,
     );
   }
 
-  Future<_SectionResult> _recommendations(Map<String, String> headers) async {
+  @override
+  Future<DiscoverySectionPage> getSectionPage(
+    DiscoverySection section, {
+    required int page,
+  }) async {
+    if (page < 0) throw ArgumentError.value(page, 'page');
+    return _page(
+      switch (section) {
+        DiscoverySection.recommended => 'events/recommended',
+        DiscoverySection.featured => 'events/popular',
+      },
+      await _headers(),
+      page,
+    );
+  }
+
+  Future<_SectionResult> _recommendations(ApiRequestContext context) async {
     try {
       final preferences = await apiClient.getJson(
         'preferences',
-        headers: headers,
+        requestContext: context,
       );
       if (preferences is! List<Object?>) {
         throw const FormatException('Expected preferences');
@@ -103,7 +123,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       }
       // TODO(DP-041): Backend ranks within a catalogue page and currently returns
       // 500 for missing category weights. Keep its order; expose a real error.
-      return _SectionResult(await _selection('events/recommended', headers));
+      return _SectionResult.of(await _page('events/recommended', context, 0));
     } catch (error) {
       if (error is ApiException && {401, 403}.contains(error.statusCode)) {
         rethrow;
@@ -112,9 +132,9 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     }
   }
 
-  Future<_SectionResult> _featured(Map<String, String> headers) async {
+  Future<_SectionResult> _featured(ApiRequestContext context) async {
     try {
-      return _SectionResult(await _selection('events/popular', headers));
+      return _SectionResult.of(await _page('events/popular', context, 0));
     } catch (error) {
       if (error is ApiException && {401, 403}.contains(error.statusCode)) {
         rethrow;
@@ -123,16 +143,36 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     }
   }
 
-  Future<List<Activity>> _selection(
+  /// The server pages the selections, but the activities that already ended
+  /// are dropped here (#342). When that leaves a page short, the next ones are
+  /// asked for too (at most [_requestsPerPage]), so a section does not look
+  /// finished while the catalogue still has more.
+  Future<DiscoverySectionPage> _page(
     String path,
-    Map<String, String> headers,
-  ) async => _activities(
-    await apiClient.getJson(
-      path,
-      headers: headers,
-      queryParameters: {'pageNum': '0', 'pageSize': '$feedPageSize'},
-    ),
-  );
+    ApiRequestContext context,
+    int page,
+  ) async {
+    final activities = <String, Activity>{};
+    var next = page;
+    for (var request = 0; request < _requestsPerPage; request++) {
+      final decoded = await apiClient.getJson(
+        path,
+        requestContext: context,
+        queryParameters: {'pageNum': '$next', 'pageSize': '$feedPageSize'},
+      );
+      next++;
+      for (final activity in _activities(decoded)) {
+        activities.putIfAbsent(activity.id, () => activity);
+      }
+      if ((decoded as List<Object?>).length < feedPageSize) {
+        return DiscoverySectionPage(activities: activities.values);
+      }
+      if (activities.length >= feedPageSize) break;
+    }
+    return DiscoverySectionPage(activities: activities.values, nextPage: next);
+  }
+
+  static const _requestsPerPage = 3;
 
   List<Activity> _activities(Object? decoded) {
     if (decoded is! List<Object?>) {
@@ -161,10 +201,10 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     if (trimmed.isEmpty) {
       return ActivitySearchPage(activities: [], totalCount: 0);
     }
-    final headers = await _headers();
+    final context = await _headers();
     final decoded = await apiClient.getJson(
       'events/search',
-      headers: headers,
+      requestContext: context,
       queryParameters: {
         'q': trimmed,
         'pageNum': '$page',
@@ -198,7 +238,12 @@ class _SectionResult {
   const _SectionResult(
     this.activities, [
     this.availability = RecommendationAvailability.available,
-  ]);
+  ]) : nextPage = null;
+  _SectionResult.of(DiscoverySectionPage page)
+    : activities = page.activities,
+      availability = RecommendationAvailability.available,
+      nextPage = page.nextPage;
   final List<Activity> activities;
   final RecommendationAvailability availability;
+  final int? nextPage;
 }
