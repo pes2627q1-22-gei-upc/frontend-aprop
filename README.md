@@ -4,6 +4,10 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+La tasca #322 gestiona comptes desactivats: el rebuig explícit del backend o Firebase bloqueja
+l’accés, tanca la sessió i mostra un avís ca/es/en. Els errors normals de permisos o xarxa
+no impliquen desactivació. [Flux, arquitectura i comprovacions](docs/deactivated-account.md).
+
 Talaia (**Taiga #111, història #100**): els esdeveniments importats mostren «Extern» i «Font: Talaia»
 a llista, previsualització del mapa, fitxa i Agenda, amb pin d'estrella i llegenda. Utilitzen el catàleg
 i les inscripcions existents, sense accés directe al servei extern.
@@ -147,3 +151,53 @@ flutter test
 ## Col·laboració
 
 Treballa en una branca de funcionalitat i obre la PR cap a `develop`, amb revisió d’un altre membre. Utilitza el número real de Taiga; per a la llista, **#77**. Explica quines parts funcionen amb dades de demostració i quina integració continua pendent. La carpeta creada no implica que la funcionalitat estigui implementada.
+
+## Web d’administració (#334)
+
+Entrada independent `lib/main_admin.dart`, mateix repositori i Flutter Web/MVVM.
+Login Firebase + comprovació real amb `GET /admin/me`, 403, error/reintent i menú
+Alertes · Backlog · Usuaris · Denúncies. Les eines de moderació són tasques posteriors.
+`flutter run -d chrome -t lib/main_admin.dart --web-port 7357` obre el panell;
+`sh tool/build_admin_web.sh` compila a `build/admin/` sense publicar-lo.
+Requereix desplegar backend #333, CORS/domini Firebase i un compte amb rol assignat.
+[Arquitectura, contracte, comprovacions i pendents](docs/admin-web.md) · DP-097.
+
+### Backlog de moderació — Taiga #337
+
+Llista paginada amb cerca, filtres de revisió i alertes, fitxa amb creador i denúncies,
+aprovació i retirada amb confirmació/motiu. Les accions estan protegides per rol al
+servidor i per R14; la UI no simula cap operació. El filtre sense alertes usa el
+contracte existent amb paginació local (DP-100). Requereix desplegar les dependències
+de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
+[Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
+
+### Alertes d’imatges — Taiga #331
+
+Alertes prioritàries i cua d’imatges pendents al panell admin, amb NSFWJS local,
+resultat confirmat pel servidor i blur reversible. El model es distribueix només
+amb el panell. [Construcció, proves i requisits de desplegament](docs/admin-image-alerts.md).
+DP-103: model/límits provisionals i validació conjunta amb #328/#330 pendent.
+
+### Moderació d’usuaris — Taiga #340
+
+La secció Usuaris del panell admin permet cercar per usuari/nom/correu, filtrar per estat
+i denúncies pendents i carregar més resultats. La fitxa mostra dades del compte, esdeveniments
+i denúncies; desactivar requereix confirmació i motiu, i reactivar també demana confirmació.
+Es respecten R14 i la protecció d’altres moderadors, sense canvis anticipats ni POST automàtics
+en reintentar una lectura. Requereix desplegar backend #339/#175 i les seves dependències.
+[Contracte, límits i proves](docs/admin-users.md) · DP-101.
+
+### Recomanacions rebudes — Taiga #130
+
+Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les categories es tradueixen
+amb el formatador comú; consultar una recomanació només confirma la lectura i conserva l'estat
+d'inscripció. La generació automàtica d'aquests avisos continua pendent de #129 al backend.
+[Flux, contracte i proves](docs/recommendation-notifications.md).
+
+### Activitats retirades — Taiga #323
+
+`Withdrawn` es mostra com «Retirat» a la fitxa, l'Agenda i els avisos amb context, diferenciat de la
+cancel·lació. Es conserva el pla i es bloquegen les accions de participació. La retirada administrativa
+reutilitza #337 i el contracte publicat `POST /admin/events/{id}/withdraw`, amb confirmació i motiu.
+L'avís al creador conserva el motiu; la prova contra el desplegament requereix integrar backend.
+[Contracte, flux i proves](docs/withdrawn-activities.md) · DP-096.

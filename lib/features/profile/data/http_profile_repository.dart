@@ -28,7 +28,7 @@ class HttpProfileRepository implements ProfileRepository {
     final session = await _profiles.own(user.id);
     final decoded = await apiClient.getJson(
       'users/me/created-events',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected created activities');
@@ -66,7 +66,7 @@ class HttpProfileRepository implements ProfileRepository {
     try {
       final decoded = await apiClient.patchJson(
         'users/me',
-        headers: session.headers,
+        requestContext: session.requestContext,
         body: {
           'biography': biography.trim(),
           if (name != null) 'name': name.trim(),
@@ -89,7 +89,7 @@ class HttpProfileRepository implements ProfileRepository {
     try {
       final decoded = await apiClient.patchJson(
         'users/me',
-        headers: session.headers,
+        requestContext: session.requestContext,
         body: {'active-badge': badge == null ? null : badge.index + 1},
       );
       return profileFromJson(validateOwnProfile(decoded, user.id), user);
@@ -109,7 +109,7 @@ class HttpProfileRepository implements ProfileRepository {
     try {
       decoded = await apiClient.postMultipart(
         'users/me/avatar',
-        headers: session.headers,
+        requestContext: session.requestContext,
         fieldName: 'avatar',
         bytes: avatar.bytes,
         filename: avatar.filename,

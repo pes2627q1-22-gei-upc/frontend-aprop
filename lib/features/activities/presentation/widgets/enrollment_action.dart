@@ -1,3 +1,5 @@
+import '../../models/activity.dart';
+
 import 'package:flutter/material.dart';
 
 import '../view_models/enrollment_view_model.dart';
@@ -18,16 +20,15 @@ class EnrollmentAction extends StatelessWidget {
     required this.activityTitle,
     this.primary = false,
     this.showHelper = false,
-    this.cancelled = false,
+    this.state = ActivityState.active,
   });
 
   final EnrollmentViewModel viewModel;
   final String activityId;
   final String activityTitle;
 
-  /// The server says it is cancelled (#320), even if it was not cancelled
-  /// during this session.
-  final bool cancelled;
+  /// Persisted event state, combined with newer confirmed session updates.
+  final ActivityState state;
   final bool primary;
   final bool showHelper;
 
@@ -38,15 +39,17 @@ class EnrollmentAction extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, child) {
-        // Cancel·lada (#46): ni s'hi pot apuntar ni desapuntar.
-        if (cancelled || viewModel.isCancelled(activityId)) {
+        final effectiveState = viewModel.stateFor(activityId, fallback: state);
+        if (effectiveState != ActivityState.active) {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
             onTap: () {},
             child: Align(
               alignment: primary ? Alignment.center : Alignment.centerRight,
-              child: const CancelledBadge(),
+              child: effectiveState == ActivityState.withdrawn
+                  ? const WithdrawnBadge()
+                  : const CancelledBadge(),
             ),
           );
         }
@@ -80,7 +83,7 @@ class EnrollmentAction extends StatelessWidget {
             ? (readFailed ? null : () => _unenrollWithUndo(context))
             : readFailed
             ? viewModel.load
-            : () => viewModel.enroll(activityId);
+            : () => viewModel.enroll(activityId, state: state);
         final content = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -105,14 +108,19 @@ class EnrollmentAction extends StatelessWidget {
         );
         final Widget button;
         if (enrolled || !primary) {
+          // In dark mode a thin border on the card colour looked like text:
+          // a soft mint fill shows it can be tapped.
+          final dark = Theme.of(context).brightness == Brightness.dark;
           button = OutlinedButton(
             onPressed: onPressed,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(144, 48),
               foregroundColor: colors.primary,
               disabledForegroundColor: colors.primary,
-              backgroundColor: colors.surface,
-              side: BorderSide(color: colors.primary),
+              backgroundColor: dark
+                  ? colors.primary.withValues(alpha: .12)
+                  : colors.surface,
+              side: BorderSide(color: colors.primary, width: dark ? 1.5 : 1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),

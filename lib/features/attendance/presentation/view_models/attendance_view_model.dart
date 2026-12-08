@@ -6,7 +6,15 @@ import '../../repositories/attendance_repository.dart';
 /// The person's answers to «Com va anar?» (#64), shared by the Agenda and
 /// the ratings: only who went can rate (R10).
 class AttendanceViewModel extends ChangeNotifier {
-  AttendanceViewModel({required this.userId, required this._repository});
+  AttendanceViewModel({
+    required this.userId,
+    required this._repository,
+    this.canAnswer,
+  });
+
+  /// Composition can reject answers for a withdrawn activity even before a
+  /// stale card is rebuilt. The server remains the final authority.
+  final bool Function(String activityId)? canAnswer;
 
   final String userId;
   final AttendanceRepository _repository;
@@ -70,7 +78,11 @@ class AttendanceViewModel extends ChangeNotifier {
   /// Stores «Sí, hi vaig anar» (true) or «No hi vaig anar» (false). The
   /// card stays until the server confirms it.
   Future<bool> answer(String activityId, {required bool attended}) async {
-    if (_isDisposed || _answering.contains(activityId)) return false;
+    if (_isDisposed ||
+        _answering.contains(activityId) ||
+        canAnswer?.call(activityId) == false) {
+      return false;
+    }
     _answering.add(activityId);
     _errors.remove(activityId);
     notifyListeners();

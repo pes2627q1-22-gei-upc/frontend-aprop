@@ -46,10 +46,10 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
       Map<ProfilePreference, int> types,
     })
   >
-  _notificationSettings(Map<String, String> headers) async {
+  _notificationSettings(ApiRequestContext requestContext) async {
     final values = await Future.wait([
-      apiClient.getJson('users/me/settings', headers: headers),
-      apiClient.getJson('notificationtypes', headers: headers),
+      apiClient.getJson('users/me/settings', requestContext: requestContext),
+      apiClient.getJson('notificationtypes', requestContext: requestContext),
     ]);
     return (
       settings: NotificationPreferencesPayload.fromJson(values[0]),
@@ -62,7 +62,7 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     String userId,
   ) async {
     final session = await _profiles.own(userId);
-    final result = await _notificationSettings(session.headers);
+    final result = await _notificationSettings(session.requestContext);
     return result.settings.preferences(result.types);
   }
 
@@ -78,7 +78,7 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     final session = await _profiles.own(userId);
     // Read the complete set immediately before changing one type. Unknown or
     // future IDs belong to the server and must not be removed by this client.
-    final current = await _notificationSettings(session.headers);
+    final current = await _notificationSettings(session.requestContext);
     final id = current.types[preference];
     if (id == null) throw UnsupportedError('Unavailable notification type');
     final allowed = {...current.settings.allowedIds};
@@ -90,7 +90,7 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     final sorted = allowed.toList()..sort();
     final decoded = await apiClient.patchJson(
       'users/me',
-      headers: session.headers,
+      requestContext: session.requestContext,
       body: {'allowed-notif-types': sorted},
     );
     final profile = validateOwnProfile(decoded, userId);
@@ -103,7 +103,10 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     // TODO(DP-084): backend 4f98835 can skip this write when Language is set.
     // Keep read-back confirmation; never turn a 200 into a fictitious success.
     final confirmed = NotificationPreferencesPayload.fromJson(
-      await apiClient.getJson('users/me/settings', headers: session.headers),
+      await apiClient.getJson(
+        'users/me/settings',
+        requestContext: session.requestContext,
+      ),
     );
     if (confirmed.settingsId != current.settings.settingsId ||
         confirmed.allowedIds.length != allowed.length ||
@@ -125,7 +128,7 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     final session = await _profiles.own(userId);
     await apiClient.patchJson(
       'users/me',
-      headers: session.headers,
+      requestContext: session.requestContext,
       body: {'language': language},
     );
   }
@@ -144,7 +147,7 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     final session = await _profiles.own(userId);
     final decoded = await apiClient.patchJson(
       'users/me',
-      headers: session.headers,
+      requestContext: session.requestContext,
       body: {'show-plans': enabled},
     );
     final profile = validateOwnProfile(decoded, userId);

@@ -149,4 +149,28 @@ void main() {
     expect(disposed.filterCategories, isEmpty);
     expect(model.filterCategories, isEmpty);
   });
+
+  test(
+    'Choosing only municipalities filters what is loaded without asking again',
+    () async {
+      final girona = event(
+        'girona',
+        DateTime(2026, 11, 14),
+        municipality: 'Girona',
+      );
+      repository.onPage = (_) async =>
+          ActivityPage(items: [music, girona], hasMore: false);
+      await model.load();
+      expect(repository.pagesRequested, [0]);
+
+      await model.applyFilters(ActivityFilters(municipalities: ['Girona']));
+      expect(model.activities.map((activity) => activity.id), ['girona']);
+      expect(model.loadedActivities, hasLength(2));
+      expect(repository.pagesRequested, [0]);
+
+      await model.applyFilters(ActivityFilters());
+      expect(model.activities, hasLength(2));
+      expect(repository.pagesRequested, [0]);
+    },
+  );
 }
