@@ -2,6 +2,8 @@ enum AdminModerationFailure implements Exception {
   sessionExpired,
   forbidden,
   ownEvent,
+  selfModeration,
+  protectedModerator,
   notFound,
   conflict,
   invalidInput,

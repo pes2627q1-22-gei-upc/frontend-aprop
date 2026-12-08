@@ -2986,6 +2986,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAccountDeactivated => 'Deactivated';
 
   @override
+  String get adminSelfModeration =>
+      'You cannot deactivate or reactivate your own account.';
+
+  @override
+  String get adminProtectedModerator =>
+      'Another moderator cannot be deactivated. Their role must be removed first.';
+
+  @override
+  String get adminModerator => 'Moderator';
+
+  @override
+  String get adminUserSearchHint => 'Search by username, name or email';
+
+  @override
+  String get adminUsersReported => 'With pending reports';
+
+  @override
+  String get adminUsersEmpty => 'No users match these filters.';
+
+  @override
+  String get adminViewUser => 'View user';
+
+  @override
+  String get adminBackToUsers => 'Back to users';
+
+  @override
+  String get adminRegisteredAt => 'Registration date';
+
+  @override
+  String adminUserEventsCount(int count) {
+    return 'Unofficial events: $count';
+  }
+
+  @override
+  String adminAcceptedReportsCount(int count) {
+    return 'Accepted user reports: $count';
+  }
+
+  @override
+  String get adminDeactivation => 'Account deactivation';
+
+  @override
+  String get adminDeactivate => 'Deactivate account';
+
+  @override
+  String get adminReactivate => 'Reactivate account';
+
+  @override
+  String get adminDeactivateBody =>
+      'The account will be deactivated and its unofficial events withdrawn. The server will record the reason and notify affected people.';
+
+  @override
+  String get adminReactivateBody =>
+      'The account will be reactivated and the server will restore events withdrawn by this deactivation. Continue?';
+
+  @override
+  String adminDeactivateDone(int count) {
+    return 'Account deactivated. Events withdrawn: $count.';
+  }
+
+  @override
+  String adminReactivateDone(int count) {
+    return 'Account reactivated. Events restored: $count.';
+  }
+
+  @override
+  String get adminFirebaseSyncPending =>
+      'The change was saved, but access could not be synchronized with Firebase. The team needs to check this synchronization.';
+
+  @override
+  String get adminUserRelatedStale =>
+      'The change is confirmed. Refresh the details to view the updated events and reports.';
+
+  @override
+  String get adminUserEvents => 'User’s unofficial events';
+
+  @override
+  String get adminUserNoEvents => 'This user has no unofficial events.';
+
+  @override
+  String get adminUserReports => 'Reports against the user and their events';
+
+  @override
+  String get adminReportAgainstEvent => 'Event report';
+
+  @override
+  String get adminReportAgainstUser => 'User report';
+
+  @override
+  String get adminUserRelatedLimit =>
+      'The details show up to 50 events and 50 reports. More records may exist.';
+
+  @override
+  String get adminReporter => 'Reporter';
+
+  @override
+  String get adminUserNotFound => 'This user is no longer available.';
+
+  @override
+  String get adminUserConflict =>
+      'The account state has changed. Refresh the details before continuing.';
+
+  @override
+  String get adminUserInvalid =>
+      'The request is not valid for this account. Refresh the details and check the information.';
+
+  @override
+  String get adminUserReason => 'Reason for deactivation';
+
+  @override
   String get activityWithdrawnBadge => 'Withdrawn';
 
   @override

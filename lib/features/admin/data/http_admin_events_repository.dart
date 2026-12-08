@@ -1,63 +1,18 @@
 import '../../../core/network/api_client.dart';
 import '../models/admin_event.dart';
-import '../models/admin_failure.dart';
 import '../models/admin_moderation_failure.dart';
 import '../repositories/admin_events_repository.dart';
 import 'admin_event_json_mapper.dart';
+import 'admin_moderation_api.dart';
 
 class HttpAdminEventsRepository implements AdminEventsRepository {
-  HttpAdminEventsRepository({required this._apiClient, required this._idToken});
+  HttpAdminEventsRepository({
+    required ApiClient apiClient,
+    required Future<String?> Function() idToken,
+  }) : _api = AdminModerationApi(apiClient: apiClient, idToken: idToken);
 
-  final ApiClient _apiClient;
-  final Future<String?> Function() _idToken;
+  final AdminModerationApi _api;
   static const pageSize = 20;
-
-  Future<T> _request<T>(
-    Future<T> Function(Map<String, String> headers) operation, {
-    bool Function()? isCurrent,
-  }) async {
-    try {
-      if (isCurrent?.call() == false) throw const AdminRequestCancelled();
-      final token = await _idToken();
-      if (isCurrent?.call() == false) throw const AdminRequestCancelled();
-      if (token == null || token.trim().isEmpty) {
-        throw AdminModerationFailure.sessionExpired;
-      }
-      return await operation({'Authorization': 'Bearer $token'});
-    } on AdminRequestCancelled {
-      rethrow;
-    } on AdminModerationFailure {
-      rethrow;
-    } on AdminFailure catch (failure) {
-      throw switch (failure) {
-        AdminFailure.sessionExpired || AdminFailure.invalidCredentials =>
-          AdminModerationFailure.sessionExpired,
-        AdminFailure.forbidden => AdminModerationFailure.forbidden,
-        AdminFailure.network => AdminModerationFailure.network,
-        _ => AdminModerationFailure.unexpected,
-      };
-    } on ApiException catch (error) {
-      throw switch (error.statusCode) {
-        401 => AdminModerationFailure.sessionExpired,
-        403 =>
-          error.message == 'moderators cannot review their own events'
-              ? AdminModerationFailure.ownEvent
-              : AdminModerationFailure.forbidden,
-        404 => AdminModerationFailure.notFound,
-        409 => AdminModerationFailure.conflict,
-        400 || 422 => AdminModerationFailure.invalidInput,
-        405 || 501 || 503 => AdminModerationFailure.unavailable,
-        _ =>
-          error.isNetworkError || error.isTimeout
-              ? AdminModerationFailure.network
-              : AdminModerationFailure.unexpected,
-      };
-    } on FormatException {
-      throw AdminModerationFailure.invalidResponse;
-    } catch (_) {
-      throw AdminModerationFailure.unexpected;
-    }
-  }
 
   @override
   Future<AdminEventPage> getEvents(
@@ -68,8 +23,8 @@ class HttpAdminEventsRepository implements AdminEventsRepository {
     if (page < 0 || filter.query.trim().runes.length > 100) {
       return Future.error(AdminModerationFailure.invalidInput);
     }
-    return _request((headers) async {
-      final raw = await _apiClient.getJson(
+    return _api.request((headers) async {
+      final raw = await _api.client.getJson(
         'admin/events/unofficial',
         headers: headers,
         queryParameters: {
@@ -113,43 +68,45 @@ class HttpAdminEventsRepository implements AdminEventsRepository {
 
   @override
   Future<AdminEventDetail> getEvent(int id, {bool Function()? isCurrent}) =>
-      _request((headers) async {
+      _api.request((headers) async {
         _checkId(id);
         final detail = adminEventDetailFromJson(
-          await _apiClient.getJson('admin/events/$id', headers: headers),
+          await _api.client.getJson('admin/events/$id', headers: headers),
         );
         if (detail.event.id != id) throw const FormatException('Wrong event');
         return detail;
       }, isCurrent: isCurrent);
 
   @override
-  Future<AdminEvent> approve(int id, {bool Function()? isCurrent}) => _request((
-    headers,
-  ) async {
-    _checkId(id);
-    final event = adminEventFromJson(
-      await _apiClient.postJson('admin/events/$id/approve', headers: headers),
-    );
-    if (event.id != id ||
-        event.reviewStatus != AdminReviewStatus.approved ||
-        event.isWithdrawn) {
-      throw const FormatException('Approval not confirmed');
-    }
-    return event;
-  }, isCurrent: isCurrent);
+  Future<AdminEvent> approve(int id, {bool Function()? isCurrent}) =>
+      _api.request((headers) async {
+        _checkId(id);
+        final event = adminEventFromJson(
+          await _api.client.postJson(
+            'admin/events/$id/approve',
+            headers: headers,
+          ),
+        );
+        if (event.id != id ||
+            event.reviewStatus != AdminReviewStatus.approved ||
+            event.isWithdrawn) {
+          throw const FormatException('Approval not confirmed');
+        }
+        return event;
+      }, isCurrent: isCurrent);
 
   @override
   Future<AdminEvent> withdraw(
     int id, {
     required String reason,
     bool Function()? isCurrent,
-  }) => _request((headers) async {
+  }) => _api.request((headers) async {
     _checkId(id);
     final trimmed = reason.trim();
     if (trimmed.isEmpty || trimmed.runes.length > 1000) {
       throw AdminModerationFailure.invalidInput;
     }
-    final json = await _apiClient.postJson(
+    final json = await _api.client.postJson(
       'admin/events/$id/withdraw',
       headers: headers,
       body: {'reason': trimmed},

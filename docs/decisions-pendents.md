@@ -1174,6 +1174,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Guia:** `docs/admin-backlog.md`.
 - **Resolució:**
 
+### DP-101 · Moderació d’usuaris (#340): detall relacionat limitat i desplegament
+
+- **Estat:** oberta · 2026-12-08.
+- **Obert per:** frontend (#340, US #338).
+- **Contracte:** `feature/user-moderation-339-175@2da1f24`; GET llista/fitxa i POST deactivate/reactivate. Només s’ha consultat backend; no s’ha modificat.
+- **Límit:** `GetUser` inclou una primera pàgina de com a màxim 50 esdeveniments i 50 denúncies sense cursor/total de denúncies relacionades. No es pot oferir navegació completa d’aquest historial amb el contracte actual.
+- **Decisió provisional:** mostrar les files rebudes i un avís de límit quan correspon; no declarar un historial complet ni inventar endpoints. `TODO(DP-101)` a `admin_user_details_screen.dart`.
+- **Resultat parcial real:** `firebase-synced: false` confirma el canvi a la BD però no la sincronització Firebase; es mostra l’avís i no es repeteix el POST.
+- **Pendent de l’equip:** desplegament conjunt i prova amb moderador real; paginació relacionada si cal consultar tota la història. Presentació responsive coherent amb el shell provisional de DP-097, sense mockup admin nou aprovat.
+- **Qui decideix:** backend per als cursors/contracte; equip frontend/PO per a presentació i validació.
+- **Guia:** `docs/admin-users.md`.
+- **Resolució:**
+
 ### DP-096 · Retirada de NoOficial (#323): contracte admin i avisos
 
 - **Estat:** oberta · creada 2026-12-05, actualitzada 2026-12-07 · només frontend.

@@ -3014,6 +3014,118 @@ class AppLocalizationsCa extends AppLocalizations {
   String get adminAccountDeactivated => 'Desactivat';
 
   @override
+  String get adminSelfModeration =>
+      'No pots desactivar ni reactivar el teu propi compte.';
+
+  @override
+  String get adminProtectedModerator =>
+      'No es pot desactivar un altre moderador. Primer cal retirar-li el rol.';
+
+  @override
+  String get adminModerator => 'Moderador/a';
+
+  @override
+  String get adminUserSearchHint => 'Cerca per usuari, nom o correu';
+
+  @override
+  String get adminUsersReported => 'Amb denúncies pendents';
+
+  @override
+  String get adminUsersEmpty => 'No hi ha usuaris amb aquests filtres.';
+
+  @override
+  String get adminViewUser => 'Veure usuari';
+
+  @override
+  String get adminBackToUsers => 'Tornar a usuaris';
+
+  @override
+  String get adminRegisteredAt => 'Data de registre';
+
+  @override
+  String adminUserEventsCount(int count) {
+    return 'Esdeveniments no oficials: $count';
+  }
+
+  @override
+  String adminAcceptedReportsCount(int count) {
+    return 'Denúncies d’usuari acceptades: $count';
+  }
+
+  @override
+  String get adminDeactivation => 'Desactivació del compte';
+
+  @override
+  String get adminDeactivate => 'Desactivar compte';
+
+  @override
+  String get adminReactivate => 'Reactivar compte';
+
+  @override
+  String get adminDeactivateBody =>
+      'Es desactivarà el compte i es retiraran els seus esdeveniments no oficials. El servidor registrarà el motiu i notificarà les persones afectades.';
+
+  @override
+  String get adminReactivateBody =>
+      'Es reactivarà el compte i es restauraran els esdeveniments que el servidor hagi retirat per aquesta desactivació. Vols continuar?';
+
+  @override
+  String adminDeactivateDone(int count) {
+    return 'Compte desactivat. Esdeveniments retirats: $count.';
+  }
+
+  @override
+  String adminReactivateDone(int count) {
+    return 'Compte reactivat. Esdeveniments restaurats: $count.';
+  }
+
+  @override
+  String get adminFirebaseSyncPending =>
+      'El canvi s’ha desat, però no s’ha pogut sincronitzar l’accés amb Firebase. Cal que l’equip revisi aquesta sincronització.';
+
+  @override
+  String get adminUserRelatedStale =>
+      'El canvi s’ha confirmat. Actualitza la fitxa per tornar a consultar els esdeveniments i les denúncies.';
+
+  @override
+  String get adminUserEvents => 'Esdeveniments no oficials de l’usuari';
+
+  @override
+  String get adminUserNoEvents =>
+      'Aquest usuari no té esdeveniments no oficials.';
+
+  @override
+  String get adminUserReports =>
+      'Denúncies de l’usuari i dels seus esdeveniments';
+
+  @override
+  String get adminReportAgainstEvent => 'Denúncia d’esdeveniment';
+
+  @override
+  String get adminReportAgainstUser => 'Denúncia d’usuari';
+
+  @override
+  String get adminUserRelatedLimit =>
+      'La fitxa mostra com a màxim 50 esdeveniments i 50 denúncies. Pot haver-hi més registres.';
+
+  @override
+  String get adminReporter => 'Denunciant';
+
+  @override
+  String get adminUserNotFound => 'Aquest usuari ja no està disponible.';
+
+  @override
+  String get adminUserConflict =>
+      'L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.';
+
+  @override
+  String get adminUserInvalid =>
+      'La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.';
+
+  @override
+  String get adminUserReason => 'Motiu de la desactivació';
+
+  @override
   String get activityWithdrawnBadge => 'Retirat';
 
   @override

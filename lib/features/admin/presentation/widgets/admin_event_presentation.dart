@@ -27,6 +27,8 @@ String adminModerationMessage(
   AdminModerationFailure.sessionExpired => l10n.adminSessionExpired,
   AdminModerationFailure.forbidden => l10n.adminForbiddenBody,
   AdminModerationFailure.ownEvent => l10n.adminOwnEvent,
+  AdminModerationFailure.selfModeration => l10n.adminSelfModeration,
+  AdminModerationFailure.protectedModerator => l10n.adminProtectedModerator,
   AdminModerationFailure.notFound => l10n.adminModerationNotFound,
   AdminModerationFailure.conflict => l10n.adminModerationConflict,
   AdminModerationFailure.invalidInput => l10n.adminModerationInvalid,

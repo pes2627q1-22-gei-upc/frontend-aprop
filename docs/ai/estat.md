@@ -2,11 +2,38 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #323 · Retirada de NoOficial / US #43
+## Tasca actual #340 · Moderació d’usuaris admin / US #338
+
+- Branca `feature/admin-users-340` des de `origin/feature/admin-backlog-337@d85974f`;
+  #337 i #323 ja estan integrades a `origin/develop@33b8991`. La PR #122 incorpora
+  aquests canvis conservant la moderació d’usuaris i totes les traduccions.
+- Secció Usuaris amb cerca/filtres/paginació i fitxa amb compte, esdeveniments i denúncies.
+  Desactivar amb confirmació/motiu i reactivar amb confirmació; R14 i protecció de moderadors.
+- Contracte backend publicat `feature/user-moderation-339-175@2da1f24`, només lectura.
+  Cap dada demo al producte, compte real moderat, secret, paquet nou ni canvi de backend.
+- Transport admin compartit, resultat confirmat abans de canviar estat, avís de sincronització
+  Firebase pendent i relectura explícita després d’una operació amb resultat ambigu.
+- La sessió verificada delimita el contingut i les peticions; el Backlog es refresca després
+  de moderar un compte, sense conservar una fitxa d’esdeveniment antiga.
+- DP-101: el detall relacionat retorna com a màxim 50 esdeveniments/50 denúncies sense cursor;
+  s’indica el límit. [Contracte, arquitectura i comprovacions](../admin-users.md).
+- **Verificat:** **1524 proves superades** (53 noves), format de 518 fitxers sense canvis,
+  anàlisi neta, ARB ca/es/en coherents i originals conservats, APK debug i webs mòbil/admin correctes.
+- Revisió tècnica independent i de seguretat sense bloquejants. Corregida i provada la
+  reconciliació d’un POST ambigu: el GET confirmatori invalida Usuaris/Backlog sense repetir el POST.
+- Captures Flutter del llistat, fitxa, confirmació i estat desactivat revisades en clar/fosc a
+  `PES/output/frontend/task-340-*.png` (fixtures). Validació real pendent del desplegament.
+- Commit funcional `e55d24a`, PR #122 oberta. Resolució amb `origin/develop@33b8991`
+  preparada localment i verificada: **1562 proves superades**, format de 526 fitxers sense canvis,
+  anàlisi neta, APK debug i webs mòbil/admin correctes. Revisió tècnica independent sense
+  bloquejants; traduccions dels dos pares íntegres. Pendent commit/push de la resolució;
+  backend i stashes preservats.
+
+## Registre de la tasca #323 · Retirada de NoOficial / US #43
 
 - Branca `feature/withdrawn-events-323`, commit inicial `e975393` conservat.
-  Actualització preparada amb `origin/feature/admin-backlog-337@d85974f` (PR #120 encara oberta);
-  fusionar #337 abans de comparar/obrir la PR de #323 cap a `develop`.
+  Actualització completada amb #337; integrada a `develop` amb PR #121 (`33b8991`),
+  després de la PR #120 (`7ca098e`).
 - La retirada admin reutilitza la implementació de #337; cap diàleg, repositori ni endpoint duplicat.
   El model Flutter diferencia `Active`, `Cancelled` i `Withdrawn` i propaga l'estat a fitxa,
   Agenda i avisos; conserva les inscripcions i bloqueja accions incompatibles.
@@ -21,17 +48,17 @@
 - **Verificat:** suite completa de **1509 proves superades**, format i anàlisi nets, APK debug
   i compilacions web mòbil/admin correctes. Revisió tècnica independent sense bloquejants.
   Captures del detall, Agenda i avisos amb motiu revisades amb fixtures de transport.
-  Sense commit/push de l'actualització de #323; prova real conjunta pendent del desplegament.
+  Integrada amb PR #121; prova real conjunta pendent del desplegament.
 
 ## Registre de la tasca #337 · Backlog admin / US #335
 
 - Branca `feature/admin-backlog-337` creada des d'`origin/develop@e2b5c7e`;
-  #334 integrada amb PR #107 i #130 amb PR #106. Commit `f0ceff0`, PR #120 oberta.
-  Combinació amb `origin/develop@dc56ff9` publicada amb `d85974f`; PR #120 oberta i sense conflictes.
+  #334 integrada amb PR #107 i #130 amb PR #106. Commit `f0ceff0`; PR #120 integrada.
+  Combinació amb `origin/develop@dc56ff9` publicada amb `d85974f`, sense conflictes.
 - Resolució del merge amb `dc56ff9`: es conserva DP-098 per al perfil i DP-099 per al tema;
   el backlog passa a DP-100 amb totes les referències actualitzades. Verificació: **1471 proves**,
   format de 502 fitxers sense canvis, anàlisi neta, ARB/generats coherents, APK debug i webs
-  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; CI de PR #120 en verd.
+  mòbil/admin correctes. Revisió tècnica independent sense bloquejants; CI de PR #120 en verd en la darrera consulta.
 - Backlog paginat, cerca per títol/usuari/correu, filtres de revisió i alertes, fitxa amb
   autor, imatge, text, dates, ubicació i denúncies. Navegador intern que conserva la llista.
 - Aprovar i retirar contra el contracte publicat de backend; confirmació amb motiu per retirar,
@@ -114,15 +141,16 @@
 
 ## Sprint
 
-- Frontend mòbil i web admin. Tasca activa #323 (US #43): retirada administrativa i estat Retirat compartit.
-- Base #337 (PR #120 encara oberta); fusionar-la abans de comparar la PR de #323 amb develop.
+- Frontend mòbil + web admin. Tasca activa #340 (US #338): moderació d’usuaris al panell admin.
+- #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #323 | [FE/Web] Retirada de NoOficial i estat Retirat (US #43) | `feature/withdrawn-events-323` | Implementació completada sobre #337; verificació final en curs, DP-096; sense commit/push |
-| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | PR #120 oberta; conflicte documental resolt amb `develop@dc56ff9`; backlog DP-100 (abans DP-098), pendent de publicar la resolució |
+| #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | PR #122 oberta; conflictes amb `develop@33b8991` resolts; 1562 proves, anàlisi/APK/webs correctes; DP-101; pendent publicar resolució i validació real |
+| #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | Integrada a develop amb PR #120 (`7ca098e`); backlog DP-100 |
+| #323 | [FE/Web] Retirada de NoOficial i estat Retirat (US #43) | `feature/withdrawn-events-323` | Integrada a develop amb PR #121 (`33b8991`); DP-096 i validació real pendents |
 | #334 | [Web] Base admin, login Firebase i verificació de permisos (US #332) | `feature/admin-login-334` | Integrada a `develop` amb PR #107; revisió humana i CI correctes |
 | #130 | [FE] Recomanacions a Avisos i navegació a la fitxa sense autoinscripció (història #18) | `feature/recommendation-notifications-130` | Integrada a `develop` amb PR #106; 1330 proves i CI correctes |
 | #111 | [FE] Mostrar Extern al mapa, llista i Agenda (història #100) | `feature/talaia-events-111` | Integrada a `develop` amb PR #105; 1313 proves (24 noves), format, anàlisi i APK correctes; DP-094 |
