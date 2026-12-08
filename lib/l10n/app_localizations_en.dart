@@ -3389,4 +3389,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportUncertain =>
       'We could not confirm submission. Your reason is preserved; if you send it again, the server will check for an existing pending report.';
+
+  @override
+  String get adminReportOwn =>
+      'You cannot resolve reports against yourself or events you created.';
+
+  @override
+  String get adminReportMissing => 'This report is no longer available.';
+
+  @override
+  String get adminReportConflict =>
+      'The report has already been resolved or has changed. Refresh before continuing.';
+
+  @override
+  String get adminReportStatusFilter => 'Report status';
+
+  @override
+  String get adminReportTypeFilter => 'Type';
+
+  @override
+  String get adminReportAllTypes => 'All types';
+
+  @override
+  String get adminReportEvents => 'Events';
+
+  @override
+  String get adminReportsEmpty => 'No reports match these filters.';
+
+  @override
+  String adminReportTotal(int count) {
+    return 'Total reports: $count';
+  }
+
+  @override
+  String adminReportNumber(int id) {
+    return 'Report #$id';
+  }
+
+  @override
+  String get adminReportTargetMissing =>
+      'The reported content is unavailable or information needed to moderate it is missing.';
+
+  @override
+  String get adminReportsMore => 'Load more reports';
+
+  @override
+  String get adminBackToReports => 'Back to reports';
+
+  @override
+  String get adminReportTarget => 'Reported content';
+
+  @override
+  String get adminReportOpenTarget => 'View full details';
+
+  @override
+  String get adminReportResolved => 'Resolution confirmed by the server.';
+
+  @override
+  String get adminReportAccept => 'Accept report';
+
+  @override
+  String get adminReportReject => 'Reject report';
+
+  @override
+  String get adminReportRejectBody =>
+      'The report will be rejected. This decision will not withdraw the event or deactivate the account.';
+
+  @override
+  String get adminReportAcceptUserBody =>
+      'Accepting this report will leave this account deactivated and its unofficial events withdrawn.';
+
+  @override
+  String get adminReportAcceptEventBody =>
+      'Accepting this report will leave this event withdrawn.';
 }

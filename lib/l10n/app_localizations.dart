@@ -5644,6 +5644,132 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent.'**
   String get reportUncertain;
+
+  /// No description provided for @adminReportOwn.
+  ///
+  /// In ca, this message translates to:
+  /// **'No pots resoldre denúncies contra tu o contra activitats creades per tu.'**
+  String get adminReportOwn;
+
+  /// No description provided for @adminReportMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta denúncia ja no està disponible.'**
+  String get adminReportMissing;
+
+  /// No description provided for @adminReportConflict.
+  ///
+  /// In ca, this message translates to:
+  /// **'La denúncia ja s’ha resolt o ha canviat. Actualitza abans de continuar.'**
+  String get adminReportConflict;
+
+  /// No description provided for @adminReportStatusFilter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Estat de la denúncia'**
+  String get adminReportStatusFilter;
+
+  /// No description provided for @adminReportTypeFilter.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tipus'**
+  String get adminReportTypeFilter;
+
+  /// No description provided for @adminReportAllTypes.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tots els tipus'**
+  String get adminReportAllTypes;
+
+  /// No description provided for @adminReportEvents.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activitats'**
+  String get adminReportEvents;
+
+  /// No description provided for @adminReportsEmpty.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hi ha denúncies amb aquests filtres.'**
+  String get adminReportsEmpty;
+
+  /// No description provided for @adminReportTotal.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncies en total: {count}'**
+  String adminReportTotal(int count);
+
+  /// No description provided for @adminReportNumber.
+  ///
+  /// In ca, this message translates to:
+  /// **'Denúncia #{id}'**
+  String adminReportNumber(int id);
+
+  /// No description provided for @adminReportTargetMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'El contingut denunciat ja no està disponible o falta informació per moderar-lo.'**
+  String get adminReportTargetMissing;
+
+  /// No description provided for @adminReportsMore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregar més denúncies'**
+  String get adminReportsMore;
+
+  /// No description provided for @adminBackToReports.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a denúncies'**
+  String get adminBackToReports;
+
+  /// No description provided for @adminReportTarget.
+  ///
+  /// In ca, this message translates to:
+  /// **'Contingut denunciat'**
+  String get adminReportTarget;
+
+  /// No description provided for @adminReportOpenTarget.
+  ///
+  /// In ca, this message translates to:
+  /// **'Veure fitxa completa'**
+  String get adminReportOpenTarget;
+
+  /// No description provided for @adminReportResolved.
+  ///
+  /// In ca, this message translates to:
+  /// **'Resolució confirmada pel servidor.'**
+  String get adminReportResolved;
+
+  /// No description provided for @adminReportAccept.
+  ///
+  /// In ca, this message translates to:
+  /// **'Acceptar denúncia'**
+  String get adminReportAccept;
+
+  /// No description provided for @adminReportReject.
+  ///
+  /// In ca, this message translates to:
+  /// **'Rebutjar denúncia'**
+  String get adminReportReject;
+
+  /// No description provided for @adminReportRejectBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'La denúncia quedarà rebutjada. Aquesta decisió no retirarà l’activitat ni desactivarà el compte.'**
+  String get adminReportRejectBody;
+
+  /// No description provided for @adminReportAcceptUserBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Acceptar la denúncia deixarà aquest compte desactivat i les seves activitats no oficials retirades.'**
+  String get adminReportAcceptUserBody;
+
+  /// No description provided for @adminReportAcceptEventBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'Acceptar la denúncia deixarà aquesta activitat retirada.'**
+  String get adminReportAcceptEventBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1044,5 +1044,40 @@
   "reportNotAllowed": "You cannot report this profile or activity.",
   "reportReasonInvalid": "Enter a reason between 1 and 1000 characters.",
   "reportSessionExpired": "Your session has changed. Sign in again before sending the report.",
-  "reportUncertain": "We could not confirm submission. Your reason is preserved; if you send it again, the server will check for an existing pending report."
+  "reportUncertain": "We could not confirm submission. Your reason is preserved; if you send it again, the server will check for an existing pending report.",
+  "adminReportOwn": "You cannot resolve reports against yourself or events you created.",
+  "adminReportMissing": "This report is no longer available.",
+  "adminReportConflict": "The report has already been resolved or has changed. Refresh before continuing.",
+  "adminReportStatusFilter": "Report status",
+  "adminReportTypeFilter": "Type",
+  "adminReportAllTypes": "All types",
+  "adminReportEvents": "Events",
+  "adminReportsEmpty": "No reports match these filters.",
+  "adminReportTotal": "Total reports: {count}",
+  "adminReportNumber": "Report #{id}",
+  "adminReportTargetMissing": "The reported content is unavailable or information needed to moderate it is missing.",
+  "adminReportsMore": "Load more reports",
+  "adminBackToReports": "Back to reports",
+  "adminReportTarget": "Reported content",
+  "adminReportOpenTarget": "View full details",
+  "adminReportResolved": "Resolution confirmed by the server.",
+  "adminReportAccept": "Accept report",
+  "adminReportReject": "Reject report",
+  "adminReportRejectBody": "The report will be rejected. This decision will not withdraw the event or deactivate the account.",
+  "adminReportAcceptUserBody": "Accepting this report will leave this account deactivated and its unofficial events withdrawn.",
+  "adminReportAcceptEventBody": "Accepting this report will leave this event withdrawn.",
+  "@adminReportTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@adminReportNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  }
 }

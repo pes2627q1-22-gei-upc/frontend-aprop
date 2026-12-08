@@ -1,3 +1,5 @@
+import '../widgets/admin_detail_refresh_binding.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
@@ -17,6 +19,8 @@ class AdminUserDetailsScreen extends StatefulWidget {
     required this.onChanged,
     required this.onAccessRejected,
     this.isSessionCurrent,
+    this.isActive,
+    this.refreshSignal,
     this.onOpenEvent,
   });
   final AdminUsersRepository repository;
@@ -25,6 +29,8 @@ class AdminUserDetailsScreen extends StatefulWidget {
   final VoidCallback onChanged;
   final ValueChanged<AdminModerationFailure> onAccessRejected;
   final bool Function()? isSessionCurrent;
+  final bool Function()? isActive;
+  final Listenable? refreshSignal;
   final Future<void> Function(int)? onOpenEvent;
   @override
   State<AdminUserDetailsScreen> createState() => _AdminUserDetailsScreenState();
@@ -32,6 +38,7 @@ class AdminUserDetailsScreen extends StatefulWidget {
 
 class _AdminUserDetailsScreenState extends State<AdminUserDetailsScreen> {
   late final AdminUserDetailsViewModel _vm;
+  late final AdminDetailRefreshBinding _refreshBinding;
   bool _accessReported = false;
   int _seenChangeVersion = 0;
   @override
@@ -44,6 +51,12 @@ class _AdminUserDetailsScreenState extends State<AdminUserDetailsScreen> {
       isSessionCurrent: widget.isSessionCurrent,
     );
     _vm.addListener(_checkAccess);
+    _refreshBinding = AdminDetailRefreshBinding(
+      model: _vm,
+      signal: widget.refreshSignal,
+      isBusy: () => _vm.isLoading || _vm.isSaving,
+      reload: _vm.load,
+    );
     _vm.load();
   }
 
@@ -68,19 +81,28 @@ class _AdminUserDetailsScreenState extends State<AdminUserDetailsScreen> {
 
   @override
   void dispose() {
+    _refreshBinding.dispose();
     _vm.removeListener(_checkAccess);
     _vm.dispose();
     super.dispose();
   }
 
   Future<void> _change({required bool deactivate}) async {
-    if (deactivate ? !_vm.canDeactivate : !_vm.canReactivate) return;
+    if (widget.isActive?.call() == false ||
+        (deactivate ? !_vm.canDeactivate : !_vm.canReactivate)) {
+      return;
+    }
     final confirmation = await showDialog<String>(
       context: context,
       useRootNavigator: false,
       builder: (_) => _UserModerationDialog(deactivate: deactivate),
     );
-    if (!mounted || confirmation == null) return;
+    if (!mounted ||
+        confirmation == null ||
+        widget.isActive?.call() == false ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
     if (deactivate) {
       await _vm.deactivate(confirmation);
     } else {

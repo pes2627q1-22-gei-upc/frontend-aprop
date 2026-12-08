@@ -1,3 +1,4 @@
+import '../../repositories/admin_reports_repository.dart';
 import '../../repositories/admin_image_analyzer.dart';
 import '../../repositories/admin_image_scans_repository.dart';
 
@@ -22,6 +23,7 @@ class AdminSessionScreen extends StatefulWidget {
     required this.accessRepository,
     this.eventsRepository,
     this.usersRepository,
+    this.reportsRepository,
     this.imageAnalyzer,
     this.imageScansRepository,
   });
@@ -30,6 +32,7 @@ class AdminSessionScreen extends StatefulWidget {
   final AdminAccessRepository accessRepository;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminReportsRepository? reportsRepository;
   final AdminImageAnalyzer? imageAnalyzer;
   final AdminImageScansRepository? imageScansRepository;
 
@@ -83,6 +86,7 @@ class _AdminSessionScreenState extends State<AdminSessionScreen>
           moderator: moderator,
           eventsRepository: widget.eventsRepository,
           usersRepository: widget.usersRepository,
+          reportsRepository: widget.reportsRepository,
           imageAnalyzer: widget.imageAnalyzer,
           imageScansRepository: widget.imageScansRepository,
           isSessionCurrent: () =>

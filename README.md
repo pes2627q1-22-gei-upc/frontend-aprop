@@ -4,6 +4,11 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+Denúncies admin (**Taiga #324, història #44**): cua paginada amb filtres d’estat/tipus,
+fitxa completa i resolució amb motiu/confirmació. Acceptar retira l’activitat o desactiva
+el compte a través del backend; els resultats incerts requereixen consultar abans de repetir.
+[Contracte, arquitectura i comprovacions](docs/admin-reports.md) · DP-108.
+
 Denúncies (**Taiga #174, història #41**): menú al perfil aliè i a activitats no oficials
 alienes, motiu obligatori i enviament autenticat als endpoints reals. Inclou validació
 Unicode, confirmació, duplicats i errors sense retirar ni bloquejar contingut.

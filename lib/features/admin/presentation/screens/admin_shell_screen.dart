@@ -1,3 +1,5 @@
+import '../../repositories/admin_reports_repository.dart';
+import 'admin_reports_screen.dart';
 import 'admin_alerts_screen.dart';
 import '../../repositories/admin_image_analyzer.dart';
 import '../../repositories/admin_image_scans_repository.dart';
@@ -25,6 +27,7 @@ class AdminShellScreen extends StatefulWidget {
     this.onSectionChanged,
     this.eventsRepository,
     this.usersRepository,
+    this.reportsRepository,
     this.imageAnalyzer,
     this.imageScansRepository,
     this.onAccessRejected,
@@ -37,6 +40,7 @@ class AdminShellScreen extends StatefulWidget {
   final ValueChanged<AdminSection>? onSectionChanged;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminReportsRepository? reportsRepository;
   final AdminImageAnalyzer? imageAnalyzer;
   final AdminImageScansRepository? imageScansRepository;
   final ValueChanged<AdminModerationFailure>? onAccessRejected;
@@ -51,6 +55,9 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
   bool _backlogVisited = false;
   bool _usersVisited = false;
   bool _alertsVisited = false;
+  bool _reportsVisited = false;
+  int _reportsRevision = 0;
+  int _usersRevision = 0;
   int _alertsRevision = 0;
   int _backlogRevision = 0;
 
@@ -59,6 +66,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
     super.initState();
     _section = widget.initialSection;
     _alertsVisited = _section == AdminSection.alerts;
+    _reportsVisited = _section == AdminSection.reports;
     _backlogVisited = _section == AdminSection.backlog;
     _usersVisited = _section == AdminSection.users;
   }
@@ -121,6 +129,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                   if (section == AdminSection.backlog) _backlogVisited = true;
                   if (section == AdminSection.users) _usersVisited = true;
                   if (section == AdminSection.alerts) _alertsVisited = true;
+                  if (section == AdminSection.reports) _reportsVisited = true;
                 });
                 widget.onSectionChanged?.call(section);
                 if (drawer) Navigator.of(context).pop();
@@ -172,6 +181,9 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                           widget.imageAnalyzer != null &&
                           widget.eventsRepository != null
                     ? 3
+                    : _section == AdminSection.reports &&
+                          widget.reportsRepository != null
+                    ? 4
                     : 0,
                 children: [
                   SingleChildScrollView(
@@ -209,8 +221,8 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                                           .titleLarge,
                                     ),
                                     const SizedBox(height: 12),
-                                    // TODO(DP-097): destination content belongs to
-                                    // #324; Alerts, Backlog and Users are implemented below.
+                                    // A missing injected service stays unavailable;
+                                    // privileged data is never simulated.
                                     Text(_description),
                                   ],
                                 ),
@@ -228,6 +240,11 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                         widget.eventsRepository,
                       )),
                       refreshVersion: _backlogRevision,
+                      onModerationChanged: () => setState(() {
+                        _reportsRevision++;
+                        _usersRevision++;
+                        _alertsRevision++;
+                      }),
                       repository: widget.eventsRepository!,
                       moderatorId: widget.moderator.id,
                       isActive: _section == AdminSection.backlog,
@@ -243,6 +260,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                         widget.usersRepository,
                       )),
                       repository: widget.usersRepository!,
+                      refreshVersion: _usersRevision,
                       eventsRepository: widget.eventsRepository,
                       moderatorId: widget.moderator.id,
                       isActive: _section == AdminSection.users,
@@ -251,6 +269,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                       onModerationChanged: () => setState(() {
                         _backlogRevision++;
                         _alertsRevision++;
+                        _reportsRevision++;
                       }),
                     )
                   else
@@ -268,7 +287,33 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
                       refreshVersion: _alertsRevision,
                       isSessionCurrent: widget.isSessionCurrent,
                       onAccessRejected: widget.onAccessRejected ?? (_) {},
-                      onChanged: () => setState(() => _backlogRevision++),
+                      onChanged: () => setState(() {
+                        _backlogRevision++;
+                        _reportsRevision++;
+                        _usersRevision++;
+                      }),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  if (_reportsVisited && widget.reportsRepository != null)
+                    AdminReportsScreen(
+                      key: ValueKey((
+                        widget.moderator.id,
+                        widget.reportsRepository,
+                      )),
+                      repository: widget.reportsRepository!,
+                      moderatorId: widget.moderator.id,
+                      eventsRepository: widget.eventsRepository,
+                      usersRepository: widget.usersRepository,
+                      isActive: _section == AdminSection.reports,
+                      refreshVersion: _reportsRevision,
+                      isSessionCurrent: widget.isSessionCurrent,
+                      onAccessRejected: widget.onAccessRejected ?? (_) {},
+                      onModerationChanged: () => setState(() {
+                        _backlogRevision++;
+                        _alertsRevision++;
+                        _usersRevision++;
+                      }),
                     )
                   else
                     const SizedBox.shrink(),

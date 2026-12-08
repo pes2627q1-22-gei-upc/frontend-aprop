@@ -1,3 +1,5 @@
+import '../../features/admin/data/http_admin_reports_repository.dart';
+import '../../features/admin/repositories/admin_reports_repository.dart';
 import '../../features/admin/data/admin_image_analyzer.dart';
 import '../../features/admin/data/http_admin_image_scans_repository.dart';
 import '../../features/admin/repositories/admin_image_analyzer.dart';
@@ -35,6 +37,7 @@ class AdminDependencies {
     required this.close,
     this.eventsRepository,
     this.usersRepository,
+    this.reportsRepository,
     this.imageAnalyzer,
     this.imageScansRepository,
   });
@@ -43,6 +46,7 @@ class AdminDependencies {
   final AdminAccessRepository accessRepository;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminReportsRepository? reportsRepository;
   final AdminImageAnalyzer? imageAnalyzer;
   final AdminImageScansRepository? imageScansRepository;
   final LocaleController localeController;
@@ -86,6 +90,10 @@ Future<AdminDependencies> createAdminDependencies() async {
         idToken: authRepository.currentIdToken,
       ),
       eventsRepository: HttpAdminEventsRepository(
+        apiClient: api,
+        idToken: authRepository.currentIdToken,
+      ),
+      reportsRepository: HttpAdminReportsRepository(
         apiClient: api,
         idToken: authRepository.currentIdToken,
       ),
@@ -163,6 +171,7 @@ class _AdminBootstrapState extends State<AdminBootstrap> {
         accessRepository: dependencies.accessRepository,
         eventsRepository: dependencies.eventsRepository,
         usersRepository: dependencies.usersRepository,
+        reportsRepository: dependencies.reportsRepository,
         imageAnalyzer: dependencies.imageAnalyzer,
         imageScansRepository: dependencies.imageScansRepository,
         localeController: dependencies.localeController,

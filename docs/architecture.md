@@ -2,6 +2,18 @@
 
 ## Objectiu i estat
 
+### Denúncies admin (#324)
+
+`AdminReportsRepository` i els models de denúncia són Dart pur de `features/admin/`.
+El mapper i `HttpAdminReportsRepository` utilitzen el transport admin compartit i validen
+la resolució completa abans de confirmar-la. Els ViewModels de llista/detall gestionen
+paginació, filtres, R14/R15, escriptura única i reconciliació; els widgets no fan HTTP.
+`AdminShellScreen` coordina les invalidacions de Reports/Users/Backlog/Alertes amb les
+revisions existents. Una invalidació d’escriptura pertany a la sessió i sobreviu a la ruta,
+mentre que les respostes visuals s’ignoren després de dispose. `AdminDetailRefreshBinding`
+agrupa refrescos externs fins que la fitxa queda lliure. Es reutilitzen les fitxes i
+confirmacions admin amb guard de secció/ruta activa. [Contracte i proves](admin-reports.md), DP-108.
+
 ### Denúncies (#174)
 
 `ReportTarget` i `ReportRepository` són Dart pur dins `features/reports/`.

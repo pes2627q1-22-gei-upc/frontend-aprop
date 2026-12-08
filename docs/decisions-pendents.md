@@ -637,6 +637,21 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** sense `TODO`; vegeu `docs/profile.md`.
 - **Qui decideix:** equip/PO (textos i confirmació)
 
+### DP-108 · Gestió de denúncies admin (#324): presentació sense mockup específic
+
+- **Estat:** oberta.
+- **Obert per:** 2026-12-08, implementació frontend de la tasca #324 / US #44.
+- **Dubte:** no hi ha un mockup aprovat de la cua i del detall de denúncia administrativa.
+- **Presentació provisional:** llista paginada amb filtres d’estat/tipus, detall amb dades
+  originals i resolució, accés a les fitxes admin existents i confirmació amb motiu que
+  explica l’efecte d’acceptar o rebutjar. Responsive, ca/es/en i tema clar/fosc compartits.
+- **Contracte confirmat:** GET de llista/detall i POST de resolució ja existeixen. R14/R15,
+  motiu d’1–1000 punts Unicode i retirada/desactivació en acceptar provenen del backend.
+- **Pendent:** acordar la presentació amb frontend/PO i validar el flux amb servidor desplegat.
+- **Codi:** `TODO(DP-108)` a `admin_reports_screen.dart`. Guia: `docs/admin-reports.md`.
+- **Qui decideix:** equip frontend/PO.
+- **Resolució:** pendent.
+
 ## Resoltes
 
 ### DP-058 · Enllaços de la fitxa: obrir-los amb `url_launcher`
