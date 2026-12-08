@@ -112,7 +112,27 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
       // activities (#320). Other 400s stay generic errors.
       if (error.statusCode == 400 &&
           error.message.toLowerCase().contains('cancel')) {
-        throw const ActivityCancelledFailure();
+        // The current API uses the same refusal for Cancelled and Withdrawn.
+        // Read the existing detail contract before deciding which state to show.
+        // If that read fails, keep the original error instead of guessing.
+        Activity? activity;
+        try {
+          final decoded = await apiClient.getJson('events/$activityId');
+          if (decoded is Map<String, Object?>) {
+            activity = activityFromJson(decoded);
+          }
+        } on ApiException {
+          throw error;
+        } on FormatException {
+          throw error;
+        }
+        if (activity?.isWithdrawn == true) {
+          throw const ActivityWithdrawnFailure();
+        }
+        if (activity?.isCancelled == true) {
+          throw const ActivityCancelledFailure();
+        }
+        rethrow;
       }
       rethrow;
     }

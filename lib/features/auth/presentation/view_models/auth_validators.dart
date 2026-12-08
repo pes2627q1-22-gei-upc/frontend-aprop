@@ -1,4 +1,5 @@
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../../core/validation/username_validator.dart';
 
 /// Validacions dels formularis d'accés. Retornen el missatge d'error o
 /// `null` si el valor és correcte.
@@ -6,7 +7,6 @@ abstract final class AuthValidators {
   static const minPasswordLength = 8;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  static final _usernamePattern = RegExp(r'^[a-z0-9._]{3,20}$');
   // Amb `unicode`, À o ç compten com a lletres i no com a caràcters especials.
   static final _uppercasePattern = RegExp(r'\p{Lu}', unicode: true);
   static final _lowercasePattern = RegExp(r'\p{Ll}', unicode: true);
@@ -29,13 +29,11 @@ abstract final class AuthValidators {
   }
 
   static String? username(String? value) {
-    final username = value?.trim() ?? '';
-
-    if (username.isEmpty) return currentL10n.authUsernameRequired;
-    if (!_usernamePattern.hasMatch(username)) {
-      return currentL10n.authUsernameRules;
-    }
-    return null;
+    return UsernameValidator.validate(
+      value,
+      emptyMessage: currentL10n.authUsernameRequired,
+      invalidMessage: currentL10n.authUsernameRules,
+    );
   }
 
   /// Criteri de Taiga: mínim 8 caràcters amb majúscula, minúscula, número i

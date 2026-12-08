@@ -20,7 +20,8 @@ import '../../features/assistant/data/demo_assistant_repository.dart';
 import '../../features/assistant/repositories/assistant_repository.dart';
 import '../../features/attendance/data/demo_attendance_repository.dart';
 import '../../features/attendance/repositories/attendance_repository.dart';
-import '../../features/auth/models/app_user.dart';
+import '../../features/auth/presentation/view_models/auth_session_view_model.dart';
+import '../../features/auth/presentation/screens/deactivated_account_screen.dart';
 import '../../features/auth/presentation/screens/choose_username_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_screen.dart';
@@ -229,31 +230,66 @@ class _AuthGateState extends State<AuthGate> {
     _interestTestOnboardingMemory =
         widget.interestTestOnboardingMemory ??
         InMemoryInterestTestOnboardingMemory();
+    _session = AuthSessionViewModel(repository: widget.authRepository);
+    _session.addListener(_sessionChanged);
+    _session.start();
   }
 
   @override
   void dispose() {
+    _session.removeListener(_sessionChanged);
+    _session.dispose();
     unawaited(_ownedEnrollmentRepository?.dispose());
     unawaited(_ownedFriendshipRepository?.dispose());
     super.dispose();
   }
 
-  // Es crea un sol cop: si es creés a build, cada redibuix tornaria a subscriure's.
-  late final Stream<AppUser?> _authState = widget.authRepository
-      .authStateChanges();
+  late final AuthSessionViewModel _session;
+  bool _routeResetScheduled = false;
+  String? _routeOwner;
+
+  void _sessionChanged() {
+    final owner = _session.user?.id;
+    final boundary =
+        _session.isDeactivated || (_routeOwner != null && _routeOwner != owner);
+    _routeOwner = owner;
+    if (!boundary || _routeResetScheduled) return;
+    _routeResetScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _routeResetScheduled = false;
+      if (!mounted) return;
+      // Remove old account routes even if a new login arrived in the same frame.
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).popUntil((route) => route.isFirst);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<AppUser?>(
-      stream: _authState,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return ListenableBuilder(
+      listenable: _session,
+      builder: (context, _) {
+        if (_session.isDeactivated) {
+          _activeUserId = null;
+          _languageSyncedUserId = null;
+          return DeactivatedAccountScreen(
+            isClosing: _session.isSigningOut,
+            signOutFailed: _session.signOutFailed,
+            onRetry: _session.closeDeactivatedSession,
+            onContinue: _session.canReturnToLogin
+                ? _session.returnToLogin
+                : null,
+          );
+        }
+        if (_session.isLoading) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
-        final user = snapshot.data;
+        final user = _session.user;
         _activeUserId = user?.id;
 
         if (user == null) {

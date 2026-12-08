@@ -66,9 +66,11 @@ void main() {
       final types = notificationTypesFromJson([
         {'id': 92, 'name': ' Recomanació '},
         {'id': 18, 'name': 'SOCIAL'},
+        {'id': 7, 'name': 'Nivell'},
       ]);
       expect(types['92'], NotificationType.recommendation);
       expect(types['18'], NotificationType.socialUpdate);
+      expect(types['7'], NotificationType.levelUp);
       expect(() => types.clear(), throwsUnsupportedError);
     },
   );

@@ -9,7 +9,6 @@ void main() {
     'wrong-password',
     'user-not-found',
     'invalid-email',
-    'user-disabled',
   ];
 
   test('En entrar no diu si falla el correu o la contrasenya', () {
@@ -28,6 +27,17 @@ void main() {
     for (final code in credentialCodes) {
       expect(authFailureFromFirebaseCode(code), isNull, reason: code);
     }
+  });
+
+  test('Distingeix un compte desactivat de credencials incorrectes', () {
+    expect(
+      authFailureFromFirebaseCode('user-disabled'),
+      AuthFailure.accountDeactivated,
+    );
+    expect(
+      signInFailureFromFirebaseCode('user-disabled'),
+      AuthFailure.accountDeactivated,
+    );
   });
 
   test('Tradueix els errors que la interfície sap explicar', () {
