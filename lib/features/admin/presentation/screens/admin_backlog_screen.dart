@@ -1,3 +1,5 @@
+import '../widgets/admin_text_moderation_notice.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
@@ -297,6 +299,7 @@ class _BacklogListState extends State<_BacklogList> {
                                 ),
                                 const SizedBox(height: 8),
                                 AdminEventBadges(event: event),
+                                AdminTextModerationNotice(event: event),
                                 const SizedBox(height: 12),
                                 Text(
                                   '${event.creator.displayName} · @${event.creator.username}',

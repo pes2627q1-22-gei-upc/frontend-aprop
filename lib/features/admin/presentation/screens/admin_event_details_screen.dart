@@ -1,3 +1,5 @@
+import '../widgets/admin_text_moderation_notice.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
@@ -149,6 +151,10 @@ class _AdminEventDetailsScreenState extends State<AdminEventDetailsScreen> {
                       ),
                       const SizedBox(height: 12),
                       AdminEventBadges(event: detail.event),
+                      AdminTextModerationNotice(
+                        event: detail.event,
+                        showUnflagged: true,
+                      ),
                       const SizedBox(height: 16),
                       AdminEventImage(
                         url: detail.event.image,
