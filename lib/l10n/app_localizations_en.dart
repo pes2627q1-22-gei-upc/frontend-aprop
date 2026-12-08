@@ -171,7 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileUsernameInvalid =>
-      'Use 3 to 30 letters, numbers or underscores.';
+      'Use 3 to 30 characters (unaccented letters, numbers, dots, hyphens or underscores), starting and ending with a letter or number, with no consecutive dots.';
 
   @override
   String get profileUsernameTaken =>
@@ -545,7 +545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authUsernameHelper =>
-      'Lowercase letters, numbers, dots or underscores (3-20).';
+      '3 to 30 characters: letters, numbers, dots, hyphens or underscores.';
 
   @override
   String get authContinue => 'Continue';
@@ -702,7 +702,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authUsernameRules =>
-      '3 to 20 characters: lowercase letters, numbers, dots or underscores.';
+      'Use 3 to 30 characters (unaccented letters, numbers, dots, hyphens or underscores), starting and ending with a letter or number, with no consecutive dots.';
 
   @override
   String get authPasswordRequired => 'Enter a password.';

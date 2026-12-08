@@ -385,7 +385,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileUsernameInvalid.
   ///
   /// In ca, this message translates to:
-  /// **'Fes servir entre 3 i 30 lletres, números o guions baixos.'**
+  /// **'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.'**
   String get profileUsernameInvalid;
 
   /// No description provided for @profileUsernameTaken.
@@ -1039,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUsernameHelper.
   ///
   /// In ca, this message translates to:
-  /// **'Minúscules, números, punt o guió baix (3-20).'**
+  /// **'Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.'**
   String get authUsernameHelper;
 
   /// No description provided for @authContinue.
@@ -1321,7 +1321,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUsernameRules.
   ///
   /// In ca, this message translates to:
-  /// **'Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.'**
+  /// **'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.'**
   String get authUsernameRules;
 
   /// No description provided for @authPasswordRequired.

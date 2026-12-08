@@ -82,7 +82,7 @@
   "profileMunicipalityTooLong": "Escriu com a màxim 80 caràcters.",
   "profileNameRequired": "Escriu el teu nom.",
   "profileNameTooLong": "El nom és massa llarg.",
-  "profileUsernameInvalid": "Fes servir entre 3 i 30 lletres, números o guions baixos.",
+  "profileUsernameInvalid": "Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.",
   "profileUsernameTaken": "El nom d’usuari ja està ocupat. Tria’n un altre.",
   "profileSaveError": "No hem pogut desar el perfil. Torna-ho a provar.",
   "profileAvatarError": "No hem pogut canviar la foto. Torna-ho a provar.",
@@ -305,7 +305,7 @@
     }
   },
   "authUsernameLabel": "Nom d'usuari",
-  "authUsernameHelper": "Minúscules, números, punt o guió baix (3-20).",
+  "authUsernameHelper": "Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.",
   "authContinue": "Continua",
   "authNotYourAccount": "No és el teu compte?",
   "authSignOutLink": "Tanca la sessió",
@@ -366,7 +366,7 @@
   "forgotBackToLogin": "Torna a l’inici de sessió",
   "forgotSent": "Si hi ha un compte amb aquest correu, t’hi hem enviat un enllaç per triar una contrasenya nova. Si no el trobes, mira el correu brossa.",
   "authUsernameRequired": "Introdueix un nom d'usuari.",
-  "authUsernameRules": "Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.",
+  "authUsernameRules": "Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.",
   "authPasswordRequired": "Introdueix una contrasenya.",
   "authPasswordMissingLength": "almenys {min} caràcters",
   "@authPasswordMissingLength": {
