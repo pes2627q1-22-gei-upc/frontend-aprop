@@ -65,6 +65,10 @@ void main() {
             find.descendant(of: list, matching: find.text(category)),
             findsOneWidget,
           );
+          expect(
+            find.descendant(of: list, matching: find.text('Barcelona')),
+            findsOneWidget,
+          );
           await tester.tap(
             find.descendant(of: list, matching: find.text(activity.title)),
           );
@@ -81,6 +85,10 @@ void main() {
           );
           expect(
             find.descendant(of: agenda, matching: find.text(source)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: agenda, matching: find.text('Barcelona')),
             findsOneWidget,
           );
           expect(find.textContaining('Generalitat'), findsNothing);

@@ -72,7 +72,7 @@ void main() {
         'agenda:ubicacions/tarragona/ribera-d-ebre/asco': 'Ascó',
         'agenda:ubicacions/tarragona/montsia/la-rapita': 'La Ràpita',
         'agenda:ubicacions/tarragona/montsia/sant-carles-de-la-rapita':
-            'Sant Carles de la Ràpita',
+            'La Ràpita',
       };
 
       for (final MapEntry(key: raw, value: expected) in cases.entries) {
@@ -130,6 +130,11 @@ void main() {
       expect(
         formatActivityMunicipality("L'Hospitalet de Llobregat"),
         'L’Hospitalet de Llobregat',
+      );
+      // Renamed officially to La Ràpita in 2023; old name still normalizes.
+      expect(
+        formatActivityMunicipality('Sant Carles de la Ràpita'),
+        'La Ràpita',
       );
       // Unknown plain user input is preserved untouched.
       expect(formatActivityMunicipality('Poble inventat'), 'Poble inventat');

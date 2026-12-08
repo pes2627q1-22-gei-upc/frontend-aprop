@@ -10,6 +10,7 @@ import 'package:aprop/features/activities/models/activity_category_labels.dart';
 import 'package:aprop/features/activities/models/activity_filters.dart';
 import 'package:aprop/features/activities/models/activity_start.dart';
 import 'package:aprop/features/activities/presentation/formatters/activity_date_formatter.dart';
+import 'package:aprop/features/activities/presentation/formatters/activity_location_formatter.dart';
 import 'package:aprop/features/activities/models/geo_bounds.dart';
 import 'package:aprop/features/activities/models/geo_point.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,9 +34,11 @@ void main() {
     expect(activity.category, 'Astronomia');
     expect(activity.categories, ['Astronomia', 'Eclipsi']);
     // Talaia populates `place` without a `municipality`: keep venue/place in
-    // `directions` and never copy `place` into `municipality` (#356).
+    // `directions` (never copy `place` into `municipality`), while card
+    // display falls back to `directions` (#356).
     expect(activity.municipality, isEmpty);
     expect(activity.directions, 'Barcelona');
+    expect(activityLocationLabel(activity), 'Barcelona');
     expect(activity.imageUrl, isNull);
     expect(activity.imageAsset, isEmpty);
     expect(activity.isCancelled, isFalse);

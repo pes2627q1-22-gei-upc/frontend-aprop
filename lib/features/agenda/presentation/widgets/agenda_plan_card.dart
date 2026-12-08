@@ -4,6 +4,7 @@ import '../../../../core/l10n/locale_controller.dart';
 import '../../../activities/models/activity.dart';
 import '../../../activities/presentation/formatters/activity_categories_formatter.dart';
 import '../../../activities/presentation/formatters/activity_date_formatter.dart';
+import '../../../activities/presentation/formatters/activity_location_formatter.dart';
 import '../../../activities/presentation/widgets/activity_image.dart';
 import '../../../activities/presentation/widgets/activity_source_label.dart';
 import '../../../activities/presentation/widgets/enrollment_badge.dart';
@@ -39,6 +40,7 @@ class AgendaPlanCard extends StatelessWidget {
     final secondaryStyle = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,
     );
+    final location = activityLocationLabel(activity);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -116,7 +118,7 @@ class AgendaPlanCard extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    if (activity.municipality.isNotEmpty)
+                    if (location.isNotEmpty)
                       Row(
                         children: [
                           Icon(
@@ -126,10 +128,7 @@ class AgendaPlanCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Expanded(
-                            child: Text(
-                              activity.municipality,
-                              style: secondaryStyle,
-                            ),
+                            child: Text(location, style: secondaryStyle),
                           ),
                         ],
                       ),

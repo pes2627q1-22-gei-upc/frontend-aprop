@@ -1,10 +1,16 @@
 /// Pure-Dart Catalan municipality and comarca slug formatter.
 ///
+/// Source: Idescat / official municipality and comarca list of the Generalitat
+/// de Catalunya (Nomenclàtor oficial de toponímia major de Catalunya).
+///
 /// Gencat Agenda Cultural stores locations as ASCII slugs without diacritics,
 /// such as `agenda:ubicacions/lleida/urgell/tarrega` or comarca-level tags
 /// like `agenda:ubicacions/tarragona/tarragones`. This helper restores proper
 /// Catalan accents, cedillas, apostrophes (`’`) and hyphenated names both for
 /// Gencat tags and for plain unaccented municipality names.
+// TODO(DP-105): Verify every entry in `_catalanLocations` against the current
+// official Idescat / Generalitat municipality list (recent renames, hyphens
+// and diacritics).
 String? formatActivityMunicipality(Object? rawValue) {
   if (rawValue is! String) return null;
   final raw = rawValue.trim();
@@ -963,7 +969,8 @@ const Map<String, String> _catalanLocations = {
   'roquetes': 'Roquetes',
   'salomo': 'Salomó',
   'salou': 'Salou',
-  'sant-carles-de-la-rapita': 'Sant Carles de la Ràpita',
+  // Renamed from Sant Carles de la Ràpita to La Ràpita in 2023; keep old slug.
+  'sant-carles-de-la-rapita': 'La Ràpita',
   'sant-jaume-d-enveja': 'Sant Jaume d’Enveja',
   'sant-jaume-dels-domenys': 'Sant Jaume dels Domenys',
   'santa-barbara': 'Santa Bàrbara',
