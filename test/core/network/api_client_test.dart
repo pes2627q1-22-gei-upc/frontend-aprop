@@ -35,14 +35,27 @@ void main() {
       expect(q('preferences/test'), {'lang': 'es'});
       expect(q('/preferences/test'), {'lang': 'es'});
       expect(q('preferences/test/status'), isEmpty);
+      expect(q('notifications'), {'lang': 'es'});
+      expect(q('/notifications/12'), {'lang': 'es'});
+      expect(q('notifications/user/u1'), {'lang': 'es'});
+      expect(q('notifications/user/u1?filterType=Social'), {
+        'filterType': 'Social',
+        'lang': 'es',
+      });
+      expect(q('notificationtypes'), isEmpty);
       expect(q('users/me/events/extra'), isEmpty);
       language = 'en';
       expect(q('events/12'), {'lang': 'en'});
       expect(q('preferences/test'), {'lang': 'en'});
+      expect(q('notifications/user/u1'), {'lang': 'en'});
       expect(q('users/me'), isEmpty);
       // Només les lectures (GET) en porten.
       expect(client.resolveUri('events').queryParameters, isEmpty);
       expect(client.resolveUri('preferences/test').queryParameters, isEmpty);
+      expect(
+        client.resolveUri('notifications/user/u1').queryParameters,
+        isEmpty,
+      );
       expect(
         ApiClient(baseUrl: Uri.parse('https://x.test/'))
             .resolveUri('events', null, true)

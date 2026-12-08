@@ -200,4 +200,65 @@ void main() {
     model.dispose();
     await friendships.dispose();
   });
+
+  test('#353: SolicitudAmistat deduplicates pending request and suppresses stale notices', () async {
+    var pending = true;
+    final client = ApiClient(
+      idToken: () async => 'test-token',
+      client: MockClient((r) async {
+        if (r.url.path == '/users/me') return jsonResponse(backendProfile());
+        if (r.url.path == '/users/me/friend-requests') {
+          return jsonResponse(pending ? [requestJson()] : []);
+        }
+        if (r.url.path == '/notifications/user/$profileServerId') {
+          return jsonResponse([
+            {
+              ...backendNotification(21, type: 46, event: null),
+              'friend-id': otherProfileServerId,
+              'request-date': '2026-11-20T12:34:56.123456',
+              'read': false,
+            },
+            {
+              ...backendNotification(20, type: 46, event: null),
+              'friend-id': otherProfileServerId,
+              'request-date': '2026-11-18T10:00:00.000000',
+              'read': true,
+            },
+          ]);
+        }
+        if (r.url.path == '/notificationtypes') {
+          return jsonResponse([
+            ...backendNotificationTypes,
+            {'id': 46, 'name': 'SolicitudAmistat'},
+          ]);
+        }
+        if (r.url.path == '/users/$otherProfileServerId') {
+          return jsonResponse({
+            'id': otherProfileServerId,
+            'name': 'Marc Vidal',
+          });
+        }
+        throw StateError('Unexpected endpoint ${r.url}');
+      }),
+    );
+    final friendships = HttpFriendshipRepository(apiClient: client);
+    final repository = HttpNotificationRepository(
+      apiClient: client,
+      activityRepository: FakeActivityRepository(),
+      friendshipRepository: friendships,
+    );
+
+    final first = await repository.getNotifications('user-a');
+    expect(first, hasLength(1));
+    expect(first.single.type, NotificationType.friendRequest);
+    expect(first.single.id, '21');
+    expect(first.single.isRead, isFalse);
+    expect(first.single.person?.name, 'Marc Vidal');
+
+    pending = false;
+    final second = await repository.getNotifications('user-a');
+    expect(second, isEmpty);
+
+    await friendships.dispose();
+  });
 }

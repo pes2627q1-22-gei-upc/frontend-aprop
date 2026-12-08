@@ -8,13 +8,9 @@ import 'profile_json_mapper.dart';
 /// `GET /users/{id}` and its lists. The session token goes with every call:
 /// the server only reports friendship and visible plans to a known requester.
 class HttpPublicProfileRepository implements PublicProfileRepository {
-  HttpPublicProfileRepository({
-    required this.apiClient,
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+  HttpPublicProfileRepository({required this.apiClient});
 
   final ApiClient apiClient;
-  final DateTime Function() _now;
 
   @override
   Future<PublicProfile> getPublicProfile(String userId) async {
@@ -65,17 +61,13 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
     return activities;
   }
 
-  // TODO(DP-063): the API lists sign-ups, not confirmed attendance; «Plans
-  // fets» shows the ones that have already started.
   @override
   Future<List<Activity>> getPastPlans(String userId) async {
-    final now = _now();
-    final activities = await _activities(
-      'users/${Uri.encodeComponent(userId)}/events',
+    final activities = List<Activity>.of(
+      await _activities('users/${Uri.encodeComponent(userId)}/attended'),
     );
-    final past = activities.where((a) => !a.startsAt.isAfter(now)).toList()
-      ..sort((a, b) => b.startsAt.compareTo(a.startsAt));
-    return List.unmodifiable(past);
+    activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+    return List.unmodifiable(activities);
   }
 
   @override

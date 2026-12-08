@@ -36,7 +36,6 @@ void main() {
       idToken: () async => 'profile-token',
       client: MockClient(handle),
     ),
-    now: () => DateTime.utc(2026, 11, 20),
   );
 
   test(
@@ -120,19 +119,38 @@ void main() {
     );
   });
 
-  test('Past plans keep only started activities, newest first', () async {
-    final repo = repository((request) async {
-      expect(request.url.path, '/users/$otherProfileServerId/events');
-      return _json([
-        {...backendEvent(1), 'start-date': '2026-10-01T18:00:00Z'},
-        {...backendEvent(2), 'start-date': '2026-12-01T18:00:00Z'},
-        {...backendEvent(3), 'start-date': '2026-11-10T18:00:00Z'},
-      ]);
-    });
+  test(
+    'Past plans load confirmed attended activities, newest first (#357)',
+    () async {
+      final repo = repository((request) async {
+        expect(request.url.path, '/users/$otherProfileServerId/attended');
+        return _json([
+          {...backendEvent(1), 'start-date': '2026-10-01T18:00:00Z'},
+          {...backendEvent(2), 'start-date': '2026-12-01T18:00:00Z'},
+          {...backendEvent(3), 'start-date': '2026-11-10T18:00:00Z'},
+        ]);
+      });
 
-    final plans = await repo.getPastPlans(otherProfileServerId);
+      final plans = await repo.getPastPlans(otherProfileServerId);
 
-    expect(plans.map((a) => a.id), ['3', '1']);
+      expect(plans.map((a) => a.id), ['2', '3', '1']);
+    },
+  );
+
+  test('Past plans failures on /attended throw instead of becoming an empty list (#357)', () async {
+    for (final status in [403, 404, 503]) {
+      final repo = repository((request) async {
+        expect(request.url.path, '/users/$otherProfileServerId/attended');
+        return _json({'error': 'failure'}, status);
+      });
+
+      await expectLater(
+        repo.getPastPlans(otherProfileServerId),
+        throwsA(
+          isA<ApiException>().having((e) => e.statusCode, 'status', status),
+        ),
+      );
+    }
   });
 
   test('A malformed list is an error, not an empty list', () async {

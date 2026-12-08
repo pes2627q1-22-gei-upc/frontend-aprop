@@ -40,6 +40,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileCreatedLoading => 'Loading created activities';
 
   @override
+  String get profileCompletedLoading => 'Loading plans done';
+
+  @override
   String get profileNoCompletedPlans => 'You have no plans done yet';
 
   @override
@@ -66,6 +69,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileCreatedLoadError =>
       'We couldn’t load the activities you created.';
+
+  @override
+  String get profileCompletedLoadError => 'We couldn’t load the plans done.';
 
   @override
   String get publicProfileLoadError => 'We couldn’t load the profile.';
@@ -1027,6 +1033,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifMessageReminder => 'You have a cultural reminder.';
 
   @override
+  String notifMessageReminderFor(String title) {
+    return '“$title” starts soon.';
+  }
+
+  @override
   String get notifMessageRecommendation =>
       'You have a cultural recommendation.';
 
@@ -1097,6 +1108,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifMessageFriendAccepted(String name) {
     return '$name accepted your friend request.';
+  }
+
+  @override
+  String notifMessageFriendRejected(String name) {
+    return '$name declined your friend request.';
+  }
+
+  @override
+  String notifMessageFriendRemoved(String name) {
+    return '$name removed you from their friends.';
+  }
+
+  @override
+  String notifMessageFriendUnenrolled(String name, String title) {
+    return '$name left “$title”.';
   }
 
   @override

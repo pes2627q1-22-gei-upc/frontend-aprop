@@ -32,6 +32,117 @@ void main() {
   });
   tearDown(() => model.dispose());
 
+  test('Completed plans load separately with own loading, error, retry and preserve prior results (#357)', () async {
+    final pending = Completer<List<CompletedPlan>>();
+    repository.onCompletedPlans = (_) => pending.future;
+    repository.onCreated = (_) async => sampleProfile().createdActivities;
+    final loading = model.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(model.profile!.username, 'maria');
+    expect(model.isLoading, isFalse);
+    expect(model.isLoadingCompletedPlans, isTrue);
+    expect(model.hasLoadedCompletedPlans, isFalse);
+    expect(model.completedPlansError, isNull);
+    expect(model.profile!.createdActivities, isNotEmpty);
+
+    pending.completeError(StateError('Offline'));
+    await loading;
+    expect(model.isLoadingCompletedPlans, isFalse);
+    expect(model.completedPlansError, currentL10n.profileCompletedLoadError);
+    expect(model.errorMessage, isNull);
+    expect(model.createdError, isNull);
+    expect(model.hasLoadedCompletedPlans, isFalse);
+
+    repository.onCompletedPlans = (_) async => sampleProfile().completedPlans;
+    await model.loadCompletedPlans();
+    final before = model.profile!.completedPlans;
+    expect(before, isNotEmpty);
+    expect(model.hasLoadedCompletedPlans, isTrue);
+    expect(model.completedPlansError, isNull);
+
+    repository.onCompletedPlans = (_) async => throw StateError('Offline');
+    await model.loadCompletedPlans();
+    expect(model.profile!.completedPlans, before);
+    expect(model.completedPlansError, currentL10n.profileCompletedLoadError);
+  });
+
+  test('Completed plans are preserved after updateDetails, setActiveBadge and uploadAvatar (#357)', () async {
+    repository.profile = profileFromJson(
+      backend.backendProfile(withLevelProgress: true),
+      profileUser,
+    );
+    final attended = sampleProfile().completedPlans;
+    repository.onCompletedPlans = (_) async => attended;
+    repository.onCreated = (_) async => sampleProfile().createdActivities;
+    await model.load();
+    expect(model.profile!.completedPlans, attended);
+
+    repository.onUpdate = (_, biography, _) async => profileFromJson({
+      ...backend.backendProfile(withLevelProgress: true),
+      'biography': biography,
+      'name': 'Maria Casals',
+      'username': 'maria_c',
+    }, profileUser);
+    expect(
+      await model.saveDetails(
+        biography: 'Cinema',
+        municipality: '',
+        name: 'Maria Casals',
+        username: 'maria_c',
+      ),
+      isTrue,
+    );
+    expect(model.profile!.username, 'maria_c');
+    expect(model.profile!.completedPlans, attended);
+
+    repository.onSetBadge = (badge) async => profileFromJson({
+      ...backend.backendProfile(withLevelProgress: true),
+      'name': 'Maria Casals',
+      'username': 'maria_c',
+      'active-badge': badge == null ? null : badge.index + 1,
+    }, profileUser);
+    expect(await model.selectBadge(ProfileLevel.explorer), isTrue);
+    expect(model.profile!.progress.displayedBadge, ProfileLevel.explorer);
+    expect(model.profile!.completedPlans, attended);
+
+    picker.onPick = () async =>
+        ProfileAvatar(bytes: [1], filename: 'avatar.png');
+    repository.onUpload = (_) async => profileFromJson({
+      ...backend.backendProfile(withLevelProgress: true),
+      'name': 'Maria Casals',
+      'username': 'maria_c',
+      'profile-picture': 'https://images.example.test/new.png',
+    }, profileUser);
+    expect(await model.changeAvatar(), isTrue);
+    expect(model.profile!.avatarUrl, endsWith('/new.png'));
+    expect(model.profile!.completedPlans, attended);
+  });
+
+  test(
+    'An in-flight completed plans refresh cannot erase a confirmed edit (#357)',
+    () async {
+      await model.load();
+      final pending = Completer<List<CompletedPlan>>();
+      repository.onCompletedPlans = (_) => pending.future;
+      final loading = model.loadCompletedPlans();
+      await model.loadCompletedPlans();
+      expect(repository.completedPlanUsers, hasLength(2));
+      expect(
+        await model.saveDetails(
+          biography: 'Cinema',
+          municipality: '',
+          name: 'Maria Casals',
+          username: 'maria_c',
+        ),
+        isTrue,
+      );
+      pending.complete(sampleProfile().completedPlans);
+      await loading;
+      expect(model.profile!.username, 'maria_c');
+      expect(model.profile!.completedPlans, isNotEmpty);
+    },
+  );
+
   test('Created activities fail independently and retry without losing identity or prior results', () async {
     repository.onCreated = (_) async => throw StateError('Offline');
     await model.load();

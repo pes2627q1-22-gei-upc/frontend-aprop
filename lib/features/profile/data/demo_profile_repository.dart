@@ -101,6 +101,10 @@ class DemoProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async =>
+      (await getProfile(user)).completedPlans;
+
+  @override
   Future<List<Activity>> getCreatedActivities(AppUser user) async =>
       (await getProfile(user)).createdActivities;
 
