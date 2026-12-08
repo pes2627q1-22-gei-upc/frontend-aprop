@@ -111,7 +111,8 @@ void main() {
       ...talaiaEvent(),
       'start-date': '2026-11-14T18:15:00Z',
     });
-    expect(activityStartTime(explicitTime), DateTime(2026, 11, 14, 18, 15));
+    expect(activityStartTime(explicitTime), explicitTime.startsAt);
+    expect(explicitTime.startsAt.toUtc(), DateTime.utc(2026, 11, 14, 18, 15));
   });
 
   test(
