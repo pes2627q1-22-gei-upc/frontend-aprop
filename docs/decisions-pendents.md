@@ -1241,12 +1241,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** usuari i equip (disseny i backend).
 - **Resolució:**
 
-### DP-105 · Taula de municipis i comarques de Catalunya: verificació contra la llista oficial d’Idescat / Generalitat
+### DP-106 · Taula de municipis i comarques de Catalunya: verificació contra la llista oficial d’Idescat / Generalitat
 - **Estat:** oberta · 2026-12-08 · frontend · Issue #356.
 - **Obert per:** 2026-12-08 · frontend · Issue #356.
 - **Context:** `lib/features/activities/data/catalan_municipality_labels.dart` (`_catalanLocations`). La taula restaura els accents, apòstrofs i guionets dels slugs ASCII de l’Agenda Cultural de la Generalitat.
 - **Dubte:** la taula no s’ha contrastat automàticament entrada per entrada contra el nomenclàtor oficial vigent d’Idescat / Generalitat de Catalunya i pot contenir noms anteriors a canvis oficials recents (com ja passava amb «Sant Carles de la Ràpita», oficialment «La Ràpita» des del 2023) o discrepàncies puntuals de grafia.
 - **Opcions:** A) verificar i regenerar la taula a partir del conjunt oficial d’Idescat / Generalitat (conservant àlies per als slugs antics) · B) obtenir els noms normalitzats directament del backend o d’un catàleg oficial versionat.
-- **Provisionalment:** s’indica la font (Idescat / llista oficial de municipis de la Generalitat) a la capçalera de `catalan_municipality_labels.dart`, s’actualitza el cas conegut (`sant-carles-de-la-rapita` → `La Ràpita`) conservant l’slug antic i queda pendent la verificació completa contra la llista oficial. `TODO(DP-105)` a `catalan_municipality_labels.dart`.
+- **Provisionalment:** s’indica la font (Idescat / llista oficial de municipis de la Generalitat) a la capçalera de `catalan_municipality_labels.dart`, s’actualitza el cas conegut (`sant-carles-de-la-rapita` → `La Ràpita`) conservant l’slug antic i queda pendent la verificació completa contra la llista oficial. `TODO(DP-106)` a `catalan_municipality_labels.dart`.
 - **Qui decideix:** equip (frontend / backend).
 - **Resolució:**

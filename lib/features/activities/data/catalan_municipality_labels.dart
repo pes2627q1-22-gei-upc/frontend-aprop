@@ -8,7 +8,7 @@
 /// like `agenda:ubicacions/tarragona/tarragones`. This helper restores proper
 /// Catalan accents, cedillas, apostrophes (`’`) and hyphenated names both for
 /// Gencat tags and for plain unaccented municipality names.
-// TODO(DP-105): Verify every entry in `_catalanLocations` against the current
+// TODO(DP-106): Verify every entry in `_catalanLocations` against the current
 // official Idescat / Generalitat municipality list (recent renames, hyphens
 // and diacritics).
 String? formatActivityMunicipality(Object? rawValue) {
