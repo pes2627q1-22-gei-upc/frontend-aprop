@@ -23,6 +23,15 @@ String notificationFilterLabel(NotificationCategory? category) =>
         currentL10n.notifFilterRecommendations,
     };
 
+String? _friendActorLabel(AppNotification notice) {
+  final rawUsername = notice.friendUsername?.trim();
+  if (rawUsername != null && rawUsername.isNotEmpty) {
+    final handle = rawUsername.replaceFirst(RegExp(r'^@+'), '').trim();
+    if (handle.isNotEmpty) return '@$handle';
+  }
+  return notice.friendName ?? notice.person?.name;
+}
+
 /// Renders the localized message from structured [AppNotification.action] or
 /// known [NotificationType] + context (`ca`/`es`/`en`, #355). Falls back to
 /// the backend's legacy `text` only when no structured action or context is
@@ -30,9 +39,17 @@ String notificationFilterLabel(NotificationCategory? category) =>
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
   final title = notice.eventTitle ?? notice.activity?.title;
-  final actor =
-      notice.friendName ?? notice.person?.name ?? notice.friendUsername;
+  final actor = _friendActorLabel(notice);
   final text = notice.text;
+
+  // TODO(DP-096): the backend uses Cancelacio for attendees and Administracio
+  // for the creator; the latter is omitted from /notificationtypes and maps
+  // to "other". Preserve its original reason without parsing free text or IDs.
+  // The authoritative activity state supplies the withdrawal badge (#323).
+  if (notice.activity?.isWithdrawn == true) {
+    if (notice.type == NotificationType.other && text != null) return text;
+    return l10n.notifMessageWithdrawnFor(title ?? notice.activity!.title);
+  }
 
   if (notice.action case final action?) {
     return switch (action) {
@@ -119,9 +136,10 @@ String notificationMessage(AppNotification notice) {
       title != null
           ? l10n.notifMessageRateReminder(title)
           : text ?? l10n.notifMessageRateReminderGeneric,
-    NotificationType.levelUp => l10n.notifMessageLevelUp(
-      notice.level!.fullLabel,
-    ),
+    NotificationType.levelUp =>
+      notice.level == null
+          ? text ?? l10n.notifMessageOther
+          : l10n.notifMessageLevelUp(notice.level!.fullLabel),
     NotificationType.other => text ?? l10n.notifMessageOther,
     NotificationType.activityPublished => l10n.notifMessagePublished(
       actor!,
@@ -155,12 +173,19 @@ String notificationDate(DateTime date) => dateWithYear(date.toLocal());
 
 /// «26 de setembre de 2026 · 19.00 h». The hour follows the activity's
 /// schedule, as in its card and detail; never «00.00 h» when it is unknown.
-String notificationActivitySchedule(Activity activity) {
+/// A long activity that has already started says until when it lasts
+/// (#345), as in the cards.
+String notificationActivitySchedule(Activity activity, {DateTime? now}) {
   final date = activity.startsAt;
   if (date.year == 1 && date.month == 1 && date.day == 1) {
     return currentL10n.dateUnknown;
   }
-  final day = notificationDate(date);
-  final time = activityTimeLabel(activity, short: true);
+  final ongoing = ongoingActivityLabel(activity, now ?? DateTime.now());
+  final day = ongoing ?? notificationDate(date);
+  final time = activityTimeLabel(
+    activity,
+    short: true,
+    scheduleOnly: ongoing != null,
+  );
   return time == null ? day : currentL10n.scheduleJoin(day, time);
 }

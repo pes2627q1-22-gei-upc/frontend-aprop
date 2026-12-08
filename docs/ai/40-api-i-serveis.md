@@ -5,6 +5,19 @@
 > (`api-aprop/internal/router/router.go`) i cal actualitzar aquest fitxer.
 > **Font:** `incepcio-2.pdf` §9.5 i §11, i l'estat de `api-aprop@develop`.
 
+## Contractes admin publicats en branques (desembre 2026)
+
+No s’han de confondre amb un desplegament real ja validat. La web Flutter admin reutilitza
+Firebase amb comprovació estricta `GET /admin/me`; el contracte i les dependències són a
+[Admin web](../admin-web.md) i [Backlog](../admin-backlog.md).
+
+Per a #340 / US #338 s’ha consultat `feature/user-moderation-339-175@2da1f24`:
+`GET /admin/users`, `GET /admin/users/{id}`, `POST /admin/users/{id}/deactivate`
+amb `reason`, i `POST /admin/users/{id}/reactivate`. Llista paginada amb `q`, `state`,
+`reported`, `pageNum`, `pageSize`; detall relacionat limitat a 50/50 sense cursors.
+`firebase-synced: false` no desfà el canvi confirmat a la BD. Contracte, DTO, permisos,
+errors i límits: [Moderació d’usuaris](../admin-users.md), DP-101.
+
 ## Endpoints existents (backend `develop`)
 
 | Mètode i ruta | Handler | Estat |
@@ -66,3 +79,13 @@ Client HTTP centralitzat: [`ApiClient`](../../lib/core/network/api_client.dart) 
 | `POST /events/{id}/signup`, `DELETE /events/{id}/signup`, `GET /users/{userId}/events` | `HttpEnrollmentRepository` | Connectat a Render (`develop`) |
 | `POST /assistant/messages`, `GET /assistant/conversation` | `HttpAssistantRepository` | Connectat a Render (`develop`) |
 | `GET /notifications/user/{id}`, `POST /notifications/{id}/read` | `HttpNotificationRepository` | Connectat a Render (`develop`) |
+
+
+## Alertes d’imatges admin — #331
+
+Contracte publicat a `feature/content-moderation-328-330@d02d504`:
+`GET /admin/events/unofficial?image-scanned=false` i
+`POST /admin/events/{id}/image-scan` amb URL `image` i cinc `predictions`
+(`class-name`, `probability`). Retorna `UnofficialEvent` complet amb estat/data/risc.
+Backend verifica R14, tipus no oficial, URL actual i calcula el flag.
+[Guia i error 409](../admin-image-alerts.md), DP-103; backend només consultat.

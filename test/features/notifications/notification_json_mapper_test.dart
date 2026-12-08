@@ -70,10 +70,12 @@ void main() {
         {'id': 92, 'name': ' Recomanació '},
         {'id': 18, 'name': 'SOCIAL'},
         {'id': 45, 'name': 'SolicitudAmistat'},
+        {'id': 7, 'name': 'Nivell'},
       ]);
       expect(types['92'], NotificationType.recommendation);
       expect(types['18'], NotificationType.socialUpdate);
       expect(types['45'], NotificationType.friendRequest);
+      expect(types['7'], NotificationType.levelUp);
       expect(() => types.clear(), throwsUnsupportedError);
     },
   );
@@ -287,19 +289,19 @@ void main() {
         NotificationAction.recommendation: '“Jazz al parc” et pot interessar.',
         NotificationAction.eventCancelled: 'S’ha cancel·lat «Jazz al parc».',
         NotificationAction.friendRequest:
-            'Marc Vidal t’ha enviat una sol·licitud d’amistat.',
+            '@marc_v t’ha enviat una sol·licitud d’amistat.',
         NotificationAction.friendAccepted:
-            'Marc Vidal ha acceptat la teva sol·licitud d’amistat.',
+            '@marc_v ha acceptat la teva sol·licitud d’amistat.',
         NotificationAction.friendRejected:
-            'Marc Vidal ha rebutjat la teva sol·licitud d’amistat.',
+            '@marc_v ha rebutjat la teva sol·licitud d’amistat.',
         NotificationAction.friendRemoved:
-            'Marc Vidal ha eliminat l’amistat amb tu.',
+            '@marc_v ha eliminat l’amistat amb tu.',
         NotificationAction.friendSignup:
-            'Marc Vidal s’ha apuntat a “Jazz al parc”.',
+            '@marc_v s’ha apuntat a “Jazz al parc”.',
         NotificationAction.friendUnenroll:
-            'Marc Vidal s’ha desapuntat de “Jazz al parc”.',
+            '@marc_v s’ha desapuntat de “Jazz al parc”.',
         NotificationAction.eventPublished:
-            'Marc Vidal ha publicat “Jazz al parc”.',
+            '@marc_v ha publicat “Jazz al parc”.',
       },
       'es': {
         NotificationAction.reminder: '“Jazz al parc” empieza pronto.',
@@ -308,42 +310,40 @@ void main() {
         NotificationAction.recommendation: '“Jazz al parc” te puede interesar.',
         NotificationAction.eventCancelled: 'Se ha cancelado «Jazz al parc».',
         NotificationAction.friendRequest:
-            'Marc Vidal te ha enviado una solicitud de amistad.',
+            '@marc_v te ha enviado una solicitud de amistad.',
         NotificationAction.friendAccepted:
-            'Marc Vidal ha aceptado tu solicitud de amistad.',
+            '@marc_v ha aceptado tu solicitud de amistad.',
         NotificationAction.friendRejected:
-            'Marc Vidal ha rechazado tu solicitud de amistad.',
+            '@marc_v ha rechazado tu solicitud de amistad.',
         NotificationAction.friendRemoved:
-            'Marc Vidal ha eliminado la amistad contigo.',
+            '@marc_v ha eliminado la amistad contigo.',
         NotificationAction.friendSignup:
-            'Marc Vidal se ha apuntado a “Jazz al parc”.',
+            '@marc_v se ha apuntado a “Jazz al parc”.',
         NotificationAction.friendUnenroll:
-            'Marc Vidal se ha desapuntado de “Jazz al parc”.',
+            '@marc_v se ha desapuntado de “Jazz al parc”.',
         NotificationAction.eventPublished:
-            'Marc Vidal ha publicado “Jazz al parc”.',
+            '@marc_v ha publicado “Jazz al parc”.',
       },
       'en': {
         NotificationAction.reminder: '“Jazz al parc” starts soon.',
         NotificationAction.ratingReminder: 'How was “Jazz al parc”? Rate it.',
         NotificationAction.recommendation: '“Jazz al parc” might interest you.',
         NotificationAction.eventCancelled: '«Jazz al parc» has been cancelled.',
-        NotificationAction.friendRequest:
-            'Marc Vidal sent you a friend request.',
+        NotificationAction.friendRequest: '@marc_v sent you a friend request.',
         NotificationAction.friendAccepted:
-            'Marc Vidal accepted your friend request.',
+            '@marc_v accepted your friend request.',
         NotificationAction.friendRejected:
-            'Marc Vidal declined your friend request.',
+            '@marc_v declined your friend request.',
         NotificationAction.friendRemoved:
-            'Marc Vidal removed you from their friends.',
+            '@marc_v removed you from their friends.',
         NotificationAction.friendSignup:
-            'Marc Vidal signed up for “Jazz al parc”.',
-        NotificationAction.friendUnenroll: 'Marc Vidal left “Jazz al parc”.',
-        NotificationAction.eventPublished:
-            'Marc Vidal published “Jazz al parc”.',
+            '@marc_v signed up for “Jazz al parc”.',
+        NotificationAction.friendUnenroll: '@marc_v left “Jazz al parc”.',
+        NotificationAction.eventPublished: '@marc_v published “Jazz al parc”.',
       },
     }.entries) {
       test(
-        'Totes les accions es tradueixen a ${entry.key} encara que arribi text en català',
+        'Totes les accions es tradueixen a ${entry.key} amb @username encara que arribi text en català',
         () {
           final previous = LocaleController.active;
           try {
@@ -383,7 +383,7 @@ void main() {
       );
     }
 
-    test('Utilitza friendUsername si falta friendName i person, i fallbacks genèrics localitzats', () {
+    test('Mostra @username sense duplicar @ i fa fallback a friendName o person.name si falta', () {
       final previous = LocaleController.active;
       try {
         LocaleController.active = const Locale('en');
@@ -399,7 +399,57 @@ void main() {
               text: "marc_v ha rebutjat la teva sol·licitud d'amistat",
             ),
           ),
-          'marc_v declined your friend request.',
+          '@marc_v declined your friend request.',
+        );
+        expect(
+          notificationMessage(
+            AppNotification.received(
+              id: 'u1b',
+              type: NotificationType.socialUpdate,
+              receivedAt: notificationNow,
+              isRead: false,
+              action: NotificationAction.friendRejected,
+              friendUsername: '@marc_v',
+              friendName: 'Marc Vidal',
+            ),
+          ),
+          '@marc_v declined your friend request.',
+        );
+        expect(
+          notificationMessage(
+            AppNotification.received(
+              id: 'u1c',
+              type: NotificationType.socialUpdate,
+              receivedAt: notificationNow,
+              isRead: false,
+              action: NotificationAction.friendAccepted,
+              friendName: 'Marc Vidal',
+            ),
+          ),
+          'Marc Vidal accepted your friend request.',
+        );
+        expect(
+          notificationMessage(
+            AppNotification.friendRequest(
+              id: 'u1d',
+              receivedAt: notificationNow,
+              person: const NotificationPerson(id: 'marc', name: 'Marc Vidal'),
+              requestId: 'req-1',
+            ),
+          ),
+          'Marc Vidal sent you a friend request.',
+        );
+        expect(
+          notificationMessage(
+            AppNotification.friendRequest(
+              id: 'u1e',
+              receivedAt: notificationNow,
+              person: const NotificationPerson(id: 'marc', name: 'Marc Vidal'),
+              requestId: 'req-1',
+              friendUsername: 'marc_v',
+            ),
+          ),
+          '@marc_v sent you a friend request.',
         );
         expect(
           notificationMessage(

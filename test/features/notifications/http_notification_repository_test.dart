@@ -9,6 +9,7 @@ import 'package:aprop/features/notifications/data/http_notification_repository.d
 import 'package:aprop/features/notifications/models/app_notification.dart';
 import 'package:aprop/features/notifications/presentation/formatters/notification_formatter.dart';
 import 'package:aprop/features/profile/data/http_friendship_repository.dart';
+import 'package:aprop/features/profile/models/user_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -187,6 +188,46 @@ void main() {
       )).single;
       expect(notice.type, NotificationType.socialUpdate);
       expect(notice.activityUnavailable, isTrue);
+    });
+  });
+
+  group('Level-up notice (#66, DP-091)', () {
+    Future<AppNotification> notice(String text) async {
+      final notices = await repository((request) async {
+        switch (request.url.path) {
+          case '/users/me':
+            return json(backendOwnProfile());
+          case '/notifications/user/$backendUserId':
+            return json([
+              {...backendNotification(9, type: 64, event: null), 'text': text},
+            ]);
+          case '/notificationtypes':
+            return json([
+              ...backendNotificationTypes,
+              {'id': 64, 'name': 'Nivell'},
+            ]);
+          default:
+            throw StateError('Unexpected endpoint ${request.url}');
+        }
+      }).getNotifications(firebaseAccountId);
+      return notices.single;
+    }
+
+    test('reads the new level from the backend text', () async {
+      final level = await notice(
+        'Has assolit el nivell "Aventurer/a cultural". Enhorabona!',
+      );
+      expect(level.type, NotificationType.levelUp);
+      expect(level.level, ProfileLevel.adventurer);
+      expect(level.category, isNull);
+      expect(level.isRead, isFalse);
+    });
+
+    test('an unknown level keeps the backend text', () async {
+      final level = await notice('Has assolit el nivell "Mestre/a".');
+      expect(level.type, NotificationType.levelUp);
+      expect(level.level, isNull);
+      expect(level.text, 'Has assolit el nivell "Mestre/a".');
     });
   });
 
@@ -644,7 +685,7 @@ void main() {
       expect(accepted.person?.name, 'Marc Vidal');
       expect(
         notificationMessage(accepted),
-        'Marc Vidal accepted your friend request.',
+        '@marc_v accepted your friend request.',
       );
 
       final unenrolled = notices.singleWhere((n) => n.id == '41');
@@ -653,7 +694,7 @@ void main() {
       expect(unenrolled.eventTitle, 'Jazz in the Park');
       expect(
         notificationMessage(unenrolled),
-        'Marc Vidal left “Jazz in the Park”.',
+        '@marc_v left “Jazz in the Park”.',
       );
 
       final published = notices.singleWhere((n) => n.id == '42');
@@ -661,7 +702,7 @@ void main() {
       expect(published.action, NotificationAction.eventPublished);
       expect(
         notificationMessage(published),
-        'Marc Vidal published “Jazz in the Park”.',
+        '@marc_v published “Jazz in the Park”.',
       );
 
       final reminder = notices.singleWhere((n) => n.id == '43');

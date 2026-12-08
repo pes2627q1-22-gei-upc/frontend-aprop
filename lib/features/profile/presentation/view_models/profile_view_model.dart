@@ -14,6 +14,7 @@ import '../../models/received_friend_request.dart';
 import '../../models/friendship_removal.dart';
 import '../../models/profile_failure.dart';
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../../core/validation/username_validator.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
@@ -162,10 +163,10 @@ class ProfileViewModel extends ChangeNotifier {
       : utf8.encode(value!.trim()).length > 100
       ? currentL10n.profileNameTooLong
       : null;
-  static String? validateUsername(String? value) =>
-      RegExp(r'^[A-Za-z0-9_]{3,30}$').hasMatch(value?.trim() ?? '')
-      ? null
-      : currentL10n.profileUsernameInvalid;
+  static String? validateUsername(String? value) => UsernameValidator.validate(
+    value,
+    invalidMessage: currentL10n.profileUsernameInvalid,
+  );
 
   Future<bool> saveDetails({
     required String biography,
@@ -182,7 +183,9 @@ class ProfileViewModel extends ChangeNotifier {
         (capabilities.editIdentity && name != null
             ? validateName(name)
             : null) ??
-        (capabilities.editIdentity && username != null
+        (capabilities.editIdentity &&
+                username != null &&
+                username.trim() != _profile!.username
             ? validateUsername(username)
             : null);
     if (_saveError != null) {

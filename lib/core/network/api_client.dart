@@ -42,6 +42,16 @@ class ApiException extends StateError implements Exception {
       : 'ApiException: $message';
 }
 
+/// Bearer and session scope captured together for a complete operation.
+/// Only ApiClient creates contexts; callers cannot attach a token to a new owner.
+class ApiRequestContext {
+  ApiRequestContext._(Map<String, String> headers, this._scope, this._owner)
+    : headers = Map.unmodifiable(headers);
+  final Map<String, String> headers;
+  final Object? _scope;
+  final ApiClient _owner;
+}
+
 /// Client HTTP centralitzat per comunicar-se amb el backend d'AProp! a Render.
 ///
 /// Gestiona:
@@ -57,6 +67,8 @@ class ApiClient {
     http.Client? client,
     this.timeout = ApiConfig.connectTimeout,
     this.language,
+    this.sessionScope,
+    this.onAccountDeactivated,
   }) : baseUrl = baseUrl ?? Uri.parse(ApiConfig.baseUrl),
        idTokenProvider = idToken,
        _client = client ?? http.Client();
@@ -70,6 +82,11 @@ class ApiClient {
   /// `preferences/test` and `notifications` endpoints so the backend can
   /// return translated texts.
   final String Function()? language;
+
+  /// Opaque request owner, captured before asynchronous token acquisition.
+  /// Composition handles invalidation; core does not import auth features.
+  final Object? Function()? sessionScope;
+  final void Function(Object? scope)? onAccountDeactivated;
 
   static final _translatedPaths = RegExp(
     r'^(events(/|$)|users/[^/]+/(events|created-events)$|preferences/test$|notifications(/|$))',
@@ -101,11 +118,49 @@ class ApiClient {
     return uri.replace(queryParameters: query);
   }
 
+  Future<ApiRequestContext> captureContext() async {
+    final scope = sessionScope?.call();
+    final headers = await buildHeaders();
+    _checkScope(scope);
+    return ApiRequestContext._(headers, scope, this);
+  }
+
+  void _checkScope(Object? origin) {
+    if (sessionScope != null && !identical(origin, sessionScope!())) {
+      throw ApiException(currentL10n.apiSessionChanged, statusCode: 401);
+    }
+  }
+
   /// Construeix les capçaleres comunes i d'autenticació.
   Future<Map<String, String>> buildHeaders({
     bool hasJsonBody = false,
     Map<String, String>? extraHeaders,
+    ApiRequestContext? requestContext,
   }) async {
+    if (requestContext != null) {
+      if (!identical(requestContext._owner, this)) {
+        throw ArgumentError('Request context belongs to another API client');
+      }
+      _checkScope(requestContext._scope);
+      if (extraHeaders?.keys.any(
+            (key) => key.toLowerCase() == 'authorization',
+          ) ==
+          true) {
+        throw ArgumentError('A request context already owns its bearer');
+      }
+      return {
+        ...requestContext.headers,
+        if (hasJsonBody) 'Content-Type': 'application/json',
+        ...?extraHeaders,
+      };
+    }
+    if (sessionScope != null &&
+        extraHeaders?.keys.any((key) => key.toLowerCase() == 'authorization') ==
+            true) {
+      throw ArgumentError(
+        'Capture an authenticated context instead of retaining bearer headers',
+      );
+    }
     final token = await idTokenProvider?.call();
 
     return <String, String>{
@@ -120,10 +175,22 @@ class ApiClient {
     String path, {
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
+    final scope = requestContext == null
+        ? sessionScope?.call()
+        : requestContext._scope;
     final uri = resolveUri(path, queryParameters, true);
-    final resolvedHeaders = await buildHeaders(extraHeaders: headers);
-    return _send(() => _client.get(uri, headers: resolvedHeaders));
+    final resolvedHeaders = await buildHeaders(
+      extraHeaders: headers,
+      requestContext: requestContext,
+    );
+    _checkScope(scope);
+    return _send(
+      () => _client.get(uri, headers: resolvedHeaders),
+      scope: scope,
+      authenticated: resolvedHeaders.containsKey('Authorization'),
+    );
   }
 
   Future<http.Response> post(
@@ -131,16 +198,24 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
+    final scope = requestContext == null
+        ? sessionScope?.call()
+        : requestContext._scope;
     final uri = resolveUri(path, queryParameters);
     final hasBody = body != null;
     final resolvedHeaders = await buildHeaders(
       hasJsonBody: hasBody,
       extraHeaders: headers,
+      requestContext: requestContext,
     );
+    _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
     return _send(
       () => _client.post(uri, headers: resolvedHeaders, body: encodedBody),
+      scope: scope,
+      authenticated: resolvedHeaders.containsKey('Authorization'),
     );
   }
 
@@ -149,16 +224,24 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
+    final scope = requestContext == null
+        ? sessionScope?.call()
+        : requestContext._scope;
     final uri = resolveUri(path, queryParameters);
     final hasBody = body != null;
     final resolvedHeaders = await buildHeaders(
       hasJsonBody: hasBody,
       extraHeaders: headers,
+      requestContext: requestContext,
     );
+    _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
     return _send(
       () => _client.put(uri, headers: resolvedHeaders, body: encodedBody),
+      scope: scope,
+      authenticated: resolvedHeaders.containsKey('Authorization'),
     );
   }
 
@@ -167,16 +250,24 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
+    final scope = requestContext == null
+        ? sessionScope?.call()
+        : requestContext._scope;
     final uri = resolveUri(path, queryParameters);
     final hasBody = body != null;
     final resolvedHeaders = await buildHeaders(
       hasJsonBody: hasBody,
       extraHeaders: headers,
+      requestContext: requestContext,
     );
+    _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
     return _send(
       () => _client.patch(uri, headers: resolvedHeaders, body: encodedBody),
+      scope: scope,
+      authenticated: resolvedHeaders.containsKey('Authorization'),
     );
   }
 
@@ -185,16 +276,24 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
+    final scope = requestContext == null
+        ? sessionScope?.call()
+        : requestContext._scope;
     final uri = resolveUri(path, queryParameters);
     final hasBody = body != null;
     final resolvedHeaders = await buildHeaders(
       hasJsonBody: hasBody,
       extraHeaders: headers,
+      requestContext: requestContext,
     );
+    _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
     return _send(
       () => _client.delete(uri, headers: resolvedHeaders, body: encodedBody),
+      scope: scope,
+      authenticated: resolvedHeaders.containsKey('Authorization'),
     );
   }
 
@@ -202,11 +301,13 @@ class ApiClient {
     String path, {
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
     final response = await get(
       path,
       queryParameters: queryParameters,
       headers: headers,
+      requestContext: requestContext,
     );
     return decodeOrThrow(response);
   }
@@ -216,12 +317,14 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
     final response = await post(
       path,
       body: body,
       queryParameters: queryParameters,
       headers: headers,
+      requestContext: requestContext,
     );
     return decodeOrThrow(response);
   }
@@ -231,12 +334,14 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
     final response = await put(
       path,
       body: body,
       queryParameters: queryParameters,
       headers: headers,
+      requestContext: requestContext,
     );
     return decodeOrThrow(response);
   }
@@ -246,12 +351,14 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
     final response = await patch(
       path,
       body: body,
       queryParameters: queryParameters,
       headers: headers,
+      requestContext: requestContext,
     );
     return decodeOrThrow(response);
   }
@@ -261,12 +368,14 @@ class ApiClient {
     Object? body,
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
   }) async {
     final response = await delete(
       path,
       body: body,
       queryParameters: queryParameters,
       headers: headers,
+      requestContext: requestContext,
     );
     return decodeOrThrow(response);
   }
@@ -279,10 +388,18 @@ class ApiClient {
     required String filename,
     Map<String, String>? fields,
     Map<String, String>? headers,
+    ApiRequestContext? requestContext,
     int? maximumBodyBytes,
   }) async {
+    final scope = requestContext == null
+        ? sessionScope?.call()
+        : requestContext._scope;
     final uri = resolveUri(path);
-    final resolvedHeaders = await buildHeaders(extraHeaders: headers);
+    final resolvedHeaders = await buildHeaders(
+      extraHeaders: headers,
+      requestContext: requestContext,
+    );
+    _checkScope(scope);
     final request = http.MultipartRequest('POST', uri)
       ..headers.addAll(resolvedHeaders)
       ..files.add(
@@ -305,16 +422,42 @@ class ApiClient {
       throw ApiException.network();
     }
 
+    _checkScope(scope);
+    _observeAccess(
+      response,
+      scope,
+      resolvedHeaders.containsKey('Authorization'),
+    );
     return decodeOrThrow(response);
   }
 
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(
+    Future<http.Response> Function() request, {
+    Object? scope,
+    bool authenticated = false,
+  }) async {
     try {
-      return await request().timeout(timeout);
+      final response = await request().timeout(timeout);
+      _checkScope(scope);
+      _observeAccess(response, scope, authenticated);
+      return response;
     } on TimeoutException {
       throw ApiException.timeout();
     } on http.ClientException {
       throw ApiException.network();
+    }
+  }
+
+  // TODO(DP-102): use a structured backend code if the contract adds one.
+  void _observeAccess(
+    http.Response response,
+    Object? scope,
+    bool authenticated,
+  ) {
+    if (authenticated &&
+        response.statusCode == 403 &&
+        extractErrorMessage(response) == 'account deactivated') {
+      onAccountDeactivated?.call(scope);
     }
   }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/profile/data/profile_json_mapper.dart';
 import 'package:aprop/features/profile/models/profile_capabilities.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
@@ -374,6 +375,56 @@ void main() {
       await pumpScreen(tester, configuration: true, scale: 2);
       await tester.pumpAndSettle();
       await scrollTo(tester, find.text('Eliminar compte'));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Edit profile accepts dotted username pepe.garcia and rejects invalid usernames (Issue #314)',
+    (tester) async {
+      profiles.sourceCapabilities = ProfileCapabilities.backend;
+      profiles.profile = profileFromJson(
+        backend.backendProfile(withLevelProgress: true),
+        profileUser,
+      );
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Editar perfil'));
+      await tester.pumpAndSettle();
+
+      final usernameField = find.widgetWithText(TextFormField, 'Nom d’usuari');
+      final saveButton = find.text('Desar');
+
+      for (final invalid in [
+        'ab',
+        '.pepe',
+        'pepe.',
+        'pepe..garcia',
+        'pepe garcia',
+        'pepe@mail',
+      ]) {
+        await tester.enterText(usernameField, invalid);
+        await tester.ensureVisible(saveButton);
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(currentL10n.profileUsernameInvalid),
+          findsOneWidget,
+          reason: invalid,
+        );
+        expect(profiles.updates, isEmpty, reason: invalid);
+      }
+
+      await tester.enterText(usernameField, 'pepe.garcia');
+      await tester.ensureVisible(saveButton);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.text('pepe.garcia'), findsOneWidget);
+      expect(profiles.updates.single.username, 'pepe.garcia');
       expect(tester.takeException(), isNull);
     },
   );
