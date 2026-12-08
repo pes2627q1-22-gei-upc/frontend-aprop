@@ -20,6 +20,7 @@ class AdminBacklogScreen extends StatefulWidget {
     required this.onAccessRejected,
     this.isActive = true,
     this.refreshVersion = 0,
+    this.onModerationChanged,
     this.isSessionCurrent,
   });
   final AdminEventsRepository repository;
@@ -27,6 +28,7 @@ class AdminBacklogScreen extends StatefulWidget {
   final ValueChanged<AdminModerationFailure> onAccessRejected;
   final bool isActive;
   final int refreshVersion;
+  final VoidCallback? onModerationChanged;
   final bool Function()? isSessionCurrent;
 
   @override
@@ -95,7 +97,11 @@ class _AdminBacklogScreenState extends State<AdminBacklogScreen> {
                 repository: widget.repository,
                 eventId: id,
                 moderatorId: widget.moderatorId,
-                onChanged: _vm.refresh,
+                isActive: () => widget.isActive,
+                onChanged: () {
+                  _vm.refresh();
+                  widget.onModerationChanged?.call();
+                },
                 onAccessRejected: widget.onAccessRejected,
                 isSessionCurrent: widget.isSessionCurrent,
               ),

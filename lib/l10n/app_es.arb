@@ -1044,5 +1044,40 @@
   "reportNotAllowed": "No puedes denunciar este perfil o actividad.",
   "reportReasonInvalid": "Escribe un motivo de entre 1 y 1000 caracteres.",
   "reportSessionExpired": "La sesión ha cambiado. Vuelve a iniciar sesión antes de enviar la denuncia.",
-  "reportUncertain": "No hemos podido confirmar el envío. Conservamos el motivo; si vuelves a enviarlo, el servidor comprobará si ya hay una denuncia pendiente."
+  "reportUncertain": "No hemos podido confirmar el envío. Conservamos el motivo; si vuelves a enviarlo, el servidor comprobará si ya hay una denuncia pendiente.",
+  "adminReportOwn": "No puedes resolver denuncias contra ti o contra actividades creadas por ti.",
+  "adminReportMissing": "Esta denuncia ya no está disponible.",
+  "adminReportConflict": "La denuncia ya se ha resuelto o ha cambiado. Actualiza antes de continuar.",
+  "adminReportStatusFilter": "Estado de la denuncia",
+  "adminReportTypeFilter": "Tipo",
+  "adminReportAllTypes": "Todos los tipos",
+  "adminReportEvents": "Actividades",
+  "adminReportsEmpty": "No hay denuncias con estos filtros.",
+  "adminReportTotal": "Denuncias en total: {count}",
+  "adminReportNumber": "Denuncia #{id}",
+  "adminReportTargetMissing": "El contenido denunciado ya no está disponible o falta información para moderarlo.",
+  "adminReportsMore": "Cargar más denuncias",
+  "adminBackToReports": "Volver a denuncias",
+  "adminReportTarget": "Contenido denunciado",
+  "adminReportOpenTarget": "Ver ficha completa",
+  "adminReportResolved": "Resolución confirmada por el servidor.",
+  "adminReportAccept": "Aceptar denuncia",
+  "adminReportReject": "Rechazar denuncia",
+  "adminReportRejectBody": "La denuncia quedará rechazada. Esta decisión no retirará la actividad ni desactivará la cuenta.",
+  "adminReportAcceptUserBody": "Aceptar la denuncia dejará esta cuenta desactivada y sus actividades no oficiales retiradas.",
+  "adminReportAcceptEventBody": "Aceptar la denuncia dejará esta actividad retirada.",
+  "@adminReportTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@adminReportNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  }
 }

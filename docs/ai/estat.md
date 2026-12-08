@@ -2,9 +2,32 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #174 · Denunciar / US #41
+## Tasca actual #324 · Denúncies admin / US #44
 
-- Branca `feature/report-content-174`, commit funcional `2e60ec4`, publicada per l’usuari.
+- Branca `feature/admin-reports-324` des de `origin/develop@ac79218`, amb #174 integrada
+  per PR #129. Cap commit/push automàtic ni canvi de backend. Stashes previs conservats.
+- Cua paginada amb filtres d’estat/tipus, detall i resolució amb motiu/confirmació,
+  contra GET `/admin/reports`, GET del detall i POST `/resolve` reals.
+- Contracte backend `origin/develop@8a299f2` consultat en lectura; R14/R15, conseqüències
+  de retirada/desactivació, Firebase parcial i resultats incerts sense repetir POST.
+- Guards de sessió, rol, secció/ruta activa; refresc coordinat de totes les cues admin
+  i invalidació de sessió que sobreviu a la ruta del detall. Sense dades demo al producte.
+- UI ca/es/en i clar/fosc. DP-108 per a presentació sense mockup específic.
+  [Guia completa](../admin-reports.md).
+- **Verificat:** **1889 proves superades amb cobertura** (74 noves; captura addicional
+  executada amb fonts reals), format de 586 fitxers sense canvis, anàlisi neta, APK debug
+  i webs mòbil/admin (`--base-href=/admin/`) correctes. ARB originals conservats, ca/es/en coherents.
+- Revisions tècnica/de seguretat independents sense bloquejants després de corregir i provar
+  invalidació en sortir, refresc durant escriptures i confirmacions des de seccions ocultes.
+  Revisió de decisions sense contradiccions; DP-108 situada entre les obertes.
+- Sis captures reals Flutter (llista, detall i confirmació, clar/fosc) revisades a
+  `PES/output/frontend/task-324-*.png`. Cap moderació real. Pendent validació desplegada,
+  revisió humana, CI de GitHub i commit/push/PR de l’usuari.
+
+## Registre de la tasca #174 · Denunciar / US #41
+
+- Branca `feature/report-content-174`, commit funcional `2e60ec4`, resolució `f2f4c11`;
+  integrada amb PR #129 (`ac79218`) per l’equip.
   Resolució local amb `origin/develop@1ea8dc3` sense commit/push automàtics;
   incorpora les correccions de perfil, notificacions, dates, teclat i municipis.
   Backend només consultat a `8e9ab36`; cap canvi.

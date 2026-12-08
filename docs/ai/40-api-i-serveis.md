@@ -5,6 +5,18 @@
 > (`api-aprop/internal/router/router.go`) i cal actualitzar aquest fitxer.
 > **Font:** `incepcio-2.pdf` §9.5 i §11, i l'estat de `api-aprop@develop`.
 
+## Denúncies app/admin (#174 / #324)
+
+Contracte verificat a `api-aprop origin/develop@8a299f2` (no equival a desplegament validat):
+`POST /reports/users` (`user-id`, `reason`) i `POST /reports/events` (`event-id`, `reason`);
+consulta admin paginada `GET /admin/reports?state=&type=&pageNum=&pageSize=`,
+`GET /admin/reports/{id}` i `POST /admin/reports/{id}/resolve`
+(`decision: accept|reject`, `resolution`). R14/R15 al servidor. Acceptar retira
+l’activitat o desactiva el compte i les seves activitats no oficials; un error incert
+no autoritza repetir el POST sense consultar abans. El frontend aplica el límit real
+d’1–1000 punts Unicode. [Denunciar des de l’app](../report-content.md) i
+[gestió admin: DTO, guard de sessió i conseqüències](../admin-reports.md).
+
 ## Contractes admin publicats en branques (desembre 2026)
 
 No s’han de confondre amb un desplegament real ja validat. La web Flutter admin reutilitza

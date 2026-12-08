@@ -127,6 +127,7 @@ class _AdminAlertsScreenState extends State<AdminAlertsScreen> {
           repository: widget.repository,
           eventId: event.id,
           moderatorId: widget.moderatorId,
+          isActive: () => widget.isActive,
           onChanged: _changed,
           onAccessRejected: widget.onAccessRejected,
           isSessionCurrent: widget.isSessionCurrent,

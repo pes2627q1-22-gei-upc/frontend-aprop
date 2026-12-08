@@ -1,3 +1,4 @@
+import '../../features/admin/repositories/admin_reports_repository.dart';
 import '../../features/admin/repositories/admin_image_analyzer.dart';
 import '../../features/admin/repositories/admin_image_scans_repository.dart';
 
@@ -23,6 +24,7 @@ class AdminApp extends StatelessWidget {
     required this.themeModeController,
     this.eventsRepository,
     this.usersRepository,
+    this.reportsRepository,
     this.imageAnalyzer,
     this.imageScansRepository,
   });
@@ -33,6 +35,7 @@ class AdminApp extends StatelessWidget {
   final ThemeModeController themeModeController;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminReportsRepository? reportsRepository;
   final AdminImageAnalyzer? imageAnalyzer;
   final AdminImageScansRepository? imageScansRepository;
 
@@ -54,6 +57,7 @@ class AdminApp extends StatelessWidget {
           accessRepository,
           eventsRepository,
           usersRepository,
+          reportsRepository,
           imageAnalyzer,
           imageScansRepository,
         )),
@@ -61,6 +65,7 @@ class AdminApp extends StatelessWidget {
         accessRepository: accessRepository,
         eventsRepository: eventsRepository,
         usersRepository: usersRepository,
+        reportsRepository: reportsRepository,
         imageAnalyzer: imageAnalyzer,
         imageScansRepository: imageScansRepository,
       ),

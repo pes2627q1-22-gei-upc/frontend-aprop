@@ -19,6 +19,7 @@ class AdminUsersScreen extends StatefulWidget {
     required this.onModerationChanged,
     this.eventsRepository,
     this.isActive = true,
+    this.refreshVersion = 0,
     this.isSessionCurrent,
   });
   final AdminUsersRepository repository;
@@ -27,6 +28,7 @@ class AdminUsersScreen extends StatefulWidget {
   final ValueChanged<AdminModerationFailure> onAccessRejected;
   final VoidCallback onModerationChanged;
   final bool isActive;
+  final int refreshVersion;
   final bool Function()? isSessionCurrent;
   @override
   State<AdminUsersScreen> createState() => _AdminUsersScreenState();
@@ -45,6 +47,18 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     );
     _vm.addListener(_checkAccess);
     _vm.refresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminUsersScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshVersion != widget.refreshVersion) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _navigator.currentState?.popUntil((route) => route.isFirst);
+        _vm.refresh();
+      });
+    }
   }
 
   void _checkAccess() {
@@ -84,6 +98,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                 repository: widget.repository,
                 userId: id,
                 moderatorId: widget.moderatorId,
+                isActive: () => widget.isActive,
                 onChanged: _changed,
                 onAccessRejected: widget.onAccessRejected,
                 isSessionCurrent: widget.isSessionCurrent,
@@ -96,6 +111,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                               repository: widget.eventsRepository!,
                               eventId: eventId,
                               moderatorId: widget.moderatorId,
+                              isActive: () => widget.isActive,
                               onChanged: _changed,
                               onAccessRejected: widget.onAccessRejected,
                               isSessionCurrent: widget.isSessionCurrent,

@@ -20,7 +20,9 @@ class AdminModerationApi {
       if (token == null || token.trim().isEmpty) {
         throw AdminModerationFailure.sessionExpired;
       }
-      return await operation({'Authorization': 'Bearer $token'});
+      final result = await operation({'Authorization': 'Bearer $token'});
+      if (isCurrent?.call() == false) throw const AdminRequestCancelled();
+      return result;
     } on AdminRequestCancelled {
       rethrow;
     } on AdminModerationFailure {
@@ -34,9 +36,12 @@ class AdminModerationApi {
         _ => AdminModerationFailure.unexpected,
       };
     } on ApiException catch (error) {
+      if (isCurrent?.call() == false) throw const AdminRequestCancelled();
       throw switch (error.statusCode) {
         401 => AdminModerationFailure.sessionExpired,
         403 => switch (error.message) {
+          'moderators cannot resolve reports against themselves or their events' =>
+            AdminModerationFailure.ownReport,
           'moderators cannot review their own events' =>
             AdminModerationFailure.ownEvent,
           'moderators cannot deactivate nor reactivate themselves' =>

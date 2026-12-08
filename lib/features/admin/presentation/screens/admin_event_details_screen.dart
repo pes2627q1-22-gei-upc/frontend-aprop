@@ -1,3 +1,4 @@
+import '../widgets/admin_detail_refresh_binding.dart';
 import '../widgets/admin_text_moderation_notice.dart';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,8 @@ class AdminEventDetailsScreen extends StatefulWidget {
     required this.onChanged,
     required this.onAccessRejected,
     this.isSessionCurrent,
+    this.isActive,
+    this.refreshSignal,
   });
 
   final AdminEventsRepository repository;
@@ -26,6 +29,8 @@ class AdminEventDetailsScreen extends StatefulWidget {
   final VoidCallback onChanged;
   final ValueChanged<AdminModerationFailure> onAccessRejected;
   final bool Function()? isSessionCurrent;
+  final bool Function()? isActive;
+  final Listenable? refreshSignal;
 
   @override
   State<AdminEventDetailsScreen> createState() =>
@@ -34,6 +39,7 @@ class AdminEventDetailsScreen extends StatefulWidget {
 
 class _AdminEventDetailsScreenState extends State<AdminEventDetailsScreen> {
   late final AdminEventDetailsViewModel _vm;
+  late final AdminDetailRefreshBinding _refreshBinding;
   bool _accessReported = false;
 
   @override
@@ -46,6 +52,12 @@ class _AdminEventDetailsScreenState extends State<AdminEventDetailsScreen> {
       isSessionCurrent: widget.isSessionCurrent,
     );
     _vm.addListener(_checkAccess);
+    _refreshBinding = AdminDetailRefreshBinding(
+      model: _vm,
+      signal: widget.refreshSignal,
+      isBusy: () => _vm.isLoading || _vm.isSaving,
+      reload: _vm.load,
+    );
     _vm.load();
   }
 
@@ -60,12 +72,17 @@ class _AdminEventDetailsScreenState extends State<AdminEventDetailsScreen> {
 
   @override
   void dispose() {
+    _refreshBinding.dispose();
     _vm.removeListener(_checkAccess);
     _vm.dispose();
     super.dispose();
   }
 
   Future<void> _approve() async {
+    if (widget.isActive?.call() == false ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
     final success = await _vm.approve();
     if (!mounted || !success) return;
     widget.onChanged();
@@ -74,13 +91,18 @@ class _AdminEventDetailsScreenState extends State<AdminEventDetailsScreen> {
   }
 
   Future<void> _withdraw() async {
-    if (!_vm.canWithdraw) return;
+    if (!_vm.canWithdraw || widget.isActive?.call() == false) return;
     final reason = await showDialog<String>(
       context: context,
       useRootNavigator: false,
       builder: (_) => const _WithdrawalDialog(),
     );
-    if (!mounted || reason == null) return;
+    if (!mounted ||
+        reason == null ||
+        widget.isActive?.call() == false ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
     final success = await _vm.withdraw(reason);
     if (!mounted || !success) return;
     widget.onChanged();

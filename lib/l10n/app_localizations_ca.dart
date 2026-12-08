@@ -3421,4 +3421,77 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get reportUncertain =>
       'No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent.';
+
+  @override
+  String get adminReportOwn =>
+      'No pots resoldre denúncies contra tu o contra activitats creades per tu.';
+
+  @override
+  String get adminReportMissing => 'Aquesta denúncia ja no està disponible.';
+
+  @override
+  String get adminReportConflict =>
+      'La denúncia ja s’ha resolt o ha canviat. Actualitza abans de continuar.';
+
+  @override
+  String get adminReportStatusFilter => 'Estat de la denúncia';
+
+  @override
+  String get adminReportTypeFilter => 'Tipus';
+
+  @override
+  String get adminReportAllTypes => 'Tots els tipus';
+
+  @override
+  String get adminReportEvents => 'Activitats';
+
+  @override
+  String get adminReportsEmpty => 'No hi ha denúncies amb aquests filtres.';
+
+  @override
+  String adminReportTotal(int count) {
+    return 'Denúncies en total: $count';
+  }
+
+  @override
+  String adminReportNumber(int id) {
+    return 'Denúncia #$id';
+  }
+
+  @override
+  String get adminReportTargetMissing =>
+      'El contingut denunciat ja no està disponible o falta informació per moderar-lo.';
+
+  @override
+  String get adminReportsMore => 'Carregar més denúncies';
+
+  @override
+  String get adminBackToReports => 'Tornar a denúncies';
+
+  @override
+  String get adminReportTarget => 'Contingut denunciat';
+
+  @override
+  String get adminReportOpenTarget => 'Veure fitxa completa';
+
+  @override
+  String get adminReportResolved => 'Resolució confirmada pel servidor.';
+
+  @override
+  String get adminReportAccept => 'Acceptar denúncia';
+
+  @override
+  String get adminReportReject => 'Rebutjar denúncia';
+
+  @override
+  String get adminReportRejectBody =>
+      'La denúncia quedarà rebutjada. Aquesta decisió no retirarà l’activitat ni desactivarà el compte.';
+
+  @override
+  String get adminReportAcceptUserBody =>
+      'Acceptar la denúncia deixarà aquest compte desactivat i les seves activitats no oficials retirades.';
+
+  @override
+  String get adminReportAcceptEventBody =>
+      'Acceptar la denúncia deixarà aquesta activitat retirada.';
 }
