@@ -30,6 +30,14 @@ String notificationFilterLabel(NotificationCategory? category) =>
 String notificationMessage(AppNotification notice) {
   final l10n = currentL10n;
   final text = notice.text;
+  // TODO(DP-096): the backend uses Cancelacio for attendees and Administracio
+  // for the creator; the latter is omitted from /notificationtypes and maps
+  // to "other". Preserve its original reason without parsing free text or IDs.
+  // The authoritative activity state supplies the withdrawal badge (#323).
+  if (notice.activity?.isWithdrawn == true) {
+    if (notice.type == NotificationType.other && text != null) return text;
+    return l10n.notifMessageWithdrawnFor(notice.activity!.title);
+  }
   return switch (notice.type) {
     NotificationType.reminder =>
       text ?? notice.activity?.title ?? l10n.notifMessageReminder,

@@ -5176,6 +5176,30 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Motiu de la desactivació'**
   String get adminUserReason;
+
+  /// No description provided for @activityWithdrawnBadge.
+  ///
+  /// In ca, this message translates to:
+  /// **'Retirat'**
+  String get activityWithdrawnBadge;
+
+  /// No description provided for @activityWithdrawnInfo.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aquesta activitat ha estat retirada i ja no està disponible.'**
+  String get activityWithdrawnInfo;
+
+  /// No description provided for @activityWithdrawnChat.
+  ///
+  /// In ca, this message translates to:
+  /// **'El xat no està disponible perquè l’activitat ha estat retirada.'**
+  String get activityWithdrawnChat;
+
+  /// No description provided for @notifMessageWithdrawnFor.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’ha retirat «{title}».'**
+  String notifMessageWithdrawnFor(String title);
 }
 
 class _AppLocalizationsDelegate

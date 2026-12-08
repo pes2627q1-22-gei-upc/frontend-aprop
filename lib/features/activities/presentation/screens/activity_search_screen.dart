@@ -291,7 +291,7 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
                       viewModel: widget.enrollmentViewModel,
                       activityId: activity.id,
                       activityTitle: activity.title,
-                      cancelled: activity.isCancelled,
+                      state: activity.state,
                     ),
                   );
                 },

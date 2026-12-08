@@ -3124,4 +3124,20 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminUserReason => 'Motiu de la desactivació';
+
+  @override
+  String get activityWithdrawnBadge => 'Retirat';
+
+  @override
+  String get activityWithdrawnInfo =>
+      'Aquesta activitat ha estat retirada i ja no està disponible.';
+
+  @override
+  String get activityWithdrawnChat =>
+      'El xat no està disponible perquè l’activitat ha estat retirada.';
+
+  @override
+  String notifMessageWithdrawnFor(String title) {
+    return 'S’ha retirat «$title».';
+  }
 }

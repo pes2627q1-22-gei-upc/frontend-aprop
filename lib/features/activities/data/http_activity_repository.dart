@@ -215,6 +215,7 @@ class HttpActivityRepository
           : activity.imageAsset,
       imageUrl: parsed.imageUrl,
       source: ActivitySource.community,
+      state: parsed.state,
       creator: activity.creator,
       description: parsed.description ?? activity.description,
       directions: parsed.directions ?? activity.directions,

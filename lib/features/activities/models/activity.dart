@@ -2,6 +2,9 @@ import 'geo_point.dart';
 
 enum ActivitySource { culturalAgenda, community, external }
 
+/// Authoritative state of a community activity, distinct from enrollment.
+enum ActivityState { active, cancelled, withdrawn }
+
 /// Si l'activitat es fa en un lloc, en línia o de les dues maneres.
 enum ActivityModality { inPerson, online, mixed }
 
@@ -55,7 +58,7 @@ class Activity {
     this.schedule,
     this.modality,
     this.isPermanent = false,
-    this.isCancelled = false,
+    this.state = ActivityState.active,
     this.onlineUrl,
     this.website,
     Iterable<ActivityLink> links = const [],
@@ -107,9 +110,12 @@ class Activity {
   /// Activitat sense data de fi, com una exposició fixa.
   final bool isPermanent;
 
-  /// Cancel·lada per qui l'ha creada (#46): ja no s'hi pot apuntar ningú. Ho
-  /// diu el servidor (`state`, #320), no només la sessió que l'ha cancel·lat.
-  final bool isCancelled;
+  /// State returned by the backend: creator cancellation and administrative
+  /// withdrawal are distinct; neither permits further participation (#323).
+  final ActivityState state;
+  bool get isCancelled => state == ActivityState.cancelled;
+  bool get isWithdrawn => state == ActivityState.withdrawn;
+  bool get isUnavailable => state != ActivityState.active;
 
   /// On es connecta qui la segueix en línia.
   final String? onlineUrl;

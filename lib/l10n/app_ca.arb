@@ -1743,5 +1743,16 @@
   "adminUserNotFound": "Aquest usuari ja no està disponible.",
   "adminUserConflict": "L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.",
   "adminUserInvalid": "La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.",
-  "adminUserReason": "Motiu de la desactivació"
+  "adminUserReason": "Motiu de la desactivació",
+  "activityWithdrawnBadge": "Retirat",
+  "activityWithdrawnInfo": "Aquesta activitat ha estat retirada i ja no està disponible.",
+  "activityWithdrawnChat": "El xat no està disponible perquè l’activitat ha estat retirada.",
+  "notifMessageWithdrawnFor": "S’ha retirat «{title}».",
+  "@notifMessageWithdrawnFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

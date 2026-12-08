@@ -966,5 +966,9 @@
   "adminUserNotFound": "This user is no longer available.",
   "adminUserConflict": "The account state has changed. Refresh the details before continuing.",
   "adminUserInvalid": "The request is not valid for this account. Refresh the details and check the information.",
-  "adminUserReason": "Reason for deactivation"
+  "adminUserReason": "Reason for deactivation",
+  "activityWithdrawnBadge": "Withdrawn",
+  "activityWithdrawnInfo": "This activity has been withdrawn and is no longer available.",
+  "activityWithdrawnChat": "Chat is unavailable because the activity has been withdrawn.",
+  "notifMessageWithdrawnFor": "“{title}” has been withdrawn."
 }

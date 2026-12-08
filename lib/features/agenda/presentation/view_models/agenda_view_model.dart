@@ -154,7 +154,8 @@ class AgendaViewModel extends ChangeNotifier {
       {
         for (final plans in _plansByDay.values)
           for (final plan in plans)
-            if (activityHasStarted(plan, now)) plan.id: plan,
+            if (!plan.isWithdrawn && activityHasStarted(plan, now))
+              plan.id: plan,
       }.values.toList()..sort((a, b) => b.startsAt.compareTo(a.startsAt)),
     );
   }
