@@ -1,9 +1,10 @@
 import 'activity.dart';
 
-/// When [activity] really starts. The backend keeps only the day of the start
-/// (DP-029): midnight means «no hour», and the hour, if any, is in the
-/// schedule («20 h», «A les 19.30 h», «19:00 – 21:00»). Null if the hour is
-/// not known.
+/// When [activity] really starts. Midnight means the hour was not stored
+/// (official catalogue and older events, DP-029); the hour, if any, is then
+/// in the schedule («20 h», «A les 19.30 h», «19:00 – 21:00»). A non-midnight
+/// [Activity.startsAt] is already the local start and wins. Null if the hour
+/// is not known.
 DateTime? activityStartTime(Activity activity) {
   final start = activity.startsAt;
   if (start.hour != 0 || start.minute != 0) return start;

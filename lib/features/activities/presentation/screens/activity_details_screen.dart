@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/formatters/reliability_formatter.dart';
-import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/links/open_external_link.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -347,7 +346,7 @@ class _ActivityDetailsContent extends StatelessWidget {
           const SizedBox(height: 10),
           ActivityInformationRow(
             icon: Icons.event_available_outlined,
-            text: context.l10n.actUntil(dateWithYear(endsAt)),
+            text: context.l10n.actUntil(formatActivityEndLabel(endsAt)),
           ),
         ],
         if (activity.isPermanent) ...[

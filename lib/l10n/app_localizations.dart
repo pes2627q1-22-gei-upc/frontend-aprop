@@ -1780,6 +1780,12 @@ abstract class AppLocalizations {
   /// **'Tens un recordatori cultural.'**
   String get notifMessageReminder;
 
+  /// No description provided for @notifMessageReminderFor.
+  ///
+  /// In ca, this message translates to:
+  /// **'“{title}” comença aviat.'**
+  String notifMessageReminderFor(String title);
+
   /// No description provided for @notifMessageRecommendation.
   ///
   /// In ca, this message translates to:
@@ -1881,6 +1887,24 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'{name} ha acceptat la teva sol·licitud d’amistat.'**
   String notifMessageFriendAccepted(String name);
+
+  /// No description provided for @notifMessageFriendRejected.
+  ///
+  /// In ca, this message translates to:
+  /// **'{name} ha rebutjat la teva sol·licitud d’amistat.'**
+  String notifMessageFriendRejected(String name);
+
+  /// No description provided for @notifMessageFriendRemoved.
+  ///
+  /// In ca, this message translates to:
+  /// **'{name} ha eliminat l’amistat amb tu.'**
+  String notifMessageFriendRemoved(String name);
+
+  /// No description provided for @notifMessageFriendUnenrolled.
+  ///
+  /// In ca, this message translates to:
+  /// **'{name} s’ha desapuntat de “{title}”.'**
+  String notifMessageFriendUnenrolled(String name, String title);
 
   /// No description provided for @notifLoading.
   ///

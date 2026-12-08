@@ -78,8 +78,9 @@ class ApiClient {
   final http.Client _client;
   final Duration timeout;
 
-  /// Current UI language; sent as `lang` on the `events` and
-  /// `preferences/test` endpoints so the backend can return translated texts.
+  /// Current UI language; sent as `lang` on the `events`,
+  /// `preferences/test` and `notifications` endpoints so the backend can
+  /// return translated texts.
   final String Function()? language;
 
   /// Opaque request owner, captured before asynchronous token acquisition.
@@ -88,7 +89,7 @@ class ApiClient {
   final void Function(Object? scope)? onAccountDeactivated;
 
   static final _translatedPaths = RegExp(
-    r'^(events(/|$)|users/[^/]+/(events|created-events|attended)$|preferences/test$)',
+    r'^(events(/|$)|users/[^/]+/(events|created-events|attended)$|preferences/test$|notifications(/|$))',
   );
 
   /// Construeix la URI completa a partir d'un camí relatiu i paràmetres opcionals.

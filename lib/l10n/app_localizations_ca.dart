@@ -1044,6 +1044,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get notifMessageReminder => 'Tens un recordatori cultural.';
 
   @override
+  String notifMessageReminderFor(String title) {
+    return '“$title” comença aviat.';
+  }
+
+  @override
   String get notifMessageRecommendation => 'Tens una recomanació cultural.';
 
   @override
@@ -1114,6 +1119,21 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String notifMessageFriendAccepted(String name) {
     return '$name ha acceptat la teva sol·licitud d’amistat.';
+  }
+
+  @override
+  String notifMessageFriendRejected(String name) {
+    return '$name ha rebutjat la teva sol·licitud d’amistat.';
+  }
+
+  @override
+  String notifMessageFriendRemoved(String name) {
+    return '$name ha eliminat l’amistat amb tu.';
+  }
+
+  @override
+  String notifMessageFriendUnenrolled(String name, String title) {
+    return '$name s’ha desapuntat de “$title”.';
   }
 
   @override
