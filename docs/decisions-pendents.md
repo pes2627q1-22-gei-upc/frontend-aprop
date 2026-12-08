@@ -1240,3 +1240,16 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-104)` a `activity_filters.dart`, `activities_view_model.dart`, `activity_municipalities_filter_sheet.dart` i `activity_categories_filter_sheet.dart`.
 - **Qui decideix:** usuari i equip (disseny i backend).
 - **Resolució:**
+
+### DP-105 · Alertes de text admin (#329): context i vigència de l’evidència
+
+- **Estat:** oberta · 2026-12-08 · Taiga #329 / US #306.
+- **Obert per:** frontend.
+- **Contracte:** `api-aprop origin/develop@8e9ab36`, `text-warning`, `text-warning-reason`, `text-risk-score`, `text-checked-at`. El flag és autoritatiu; `ResetTextModeration` conserva l’alerta/motiu/risc anteriors i invalida la data en editar el text.
+- **Presentació provisional:** component compartit a Alertes/Backlog/detall, sense mockup admin aprovat. A la llista només es desplega per a alertes de text; al detall diferencia alerta vigent, pendent, sense alerta i desconegut. Una alerta sense data no exposa motiu/risc antics com a vigents. `TODO(DP-105)` a `admin_text_moderation_notice.dart`.
+- **Dades:** motiu com a text pla seleccionable, en l’idioma original (actualment català al filtre de backend); etiquetes ca/es/en. Puntuació 0–1 amb com a màxim dos decimals localitzats i data local del panell. No és una probabilitat de legalitat ni un llindar del frontend.
+- **Cua comuna:** preserva el filtre de pendents amb text o imatge i l’ordre/paginació de backend, sense inventar un filtre només de text ni duplicar la llista prioritària de #331.
+- **Pendent de l’equip:** validar presentació/precisió i prova amb el desplegament. Si cal traduir el motiu, acordar categories/fragments estructurats o localització amb backend; no s’envien textos a traducció externa. No hi ha endpoint per forçar reanàlisi de text.
+- **Qui decideix:** equip frontend/PO per a presentació; backend per al contracte/localització de motius.
+- **Guia:** `docs/admin-text-alerts.md`.
+- **Resolució:**
