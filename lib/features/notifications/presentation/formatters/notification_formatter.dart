@@ -60,9 +60,10 @@ String notificationMessage(AppNotification notice) {
       notice.activity == null
           ? text ?? l10n.notifMessageRateReminderGeneric
           : l10n.notifMessageRateReminder(notice.activity!.title),
-    NotificationType.levelUp => l10n.notifMessageLevelUp(
-      notice.level!.fullLabel,
-    ),
+    NotificationType.levelUp =>
+      notice.level == null
+          ? text ?? l10n.notifMessageOther
+          : l10n.notifMessageLevelUp(notice.level!.fullLabel),
     NotificationType.other => text ?? l10n.notifMessageOther,
     NotificationType.activityPublished => l10n.notifMessagePublished(
       notice.person!.name,
