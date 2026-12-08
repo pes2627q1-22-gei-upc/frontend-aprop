@@ -1783,5 +1783,29 @@
   "adminImageScanInvalid": "El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.",
   "adminImageScanConflict": "La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.",
   "adminImageSaveError": "No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.",
-  "adminAlertsEmpty": "No hi ha activitats en aquesta cua."
+  "adminAlertsEmpty": "No hi ha activitats en aquesta cua.",
+  "adminTextReviewTitle": "Revisió automàtica del text",
+  "adminTextReasonTitle": "Motiu de l’alerta",
+  "adminTextReasonMissing": "El servidor no ha proporcionat el motiu de l’alerta.",
+  "adminTextReviewHint": "És un avís automàtic. Revisa el context abans de moderar l’activitat.",
+  "adminTextCheckPending": "Text pendent d’anàlisi.",
+  "adminTextCheckUnknown": "L’estat d’anàlisi del text no està disponible.",
+  "adminTextWarningStale": "Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.",
+  "adminTextNoAlert": "Text analitzat sense alerta.",
+  "adminTextRiskScore": "Puntuació de risc: {score} / 1",
+  "adminTextCheckedAt": "Analitzat: {date}",
+  "@adminTextRiskScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "@adminTextCheckedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

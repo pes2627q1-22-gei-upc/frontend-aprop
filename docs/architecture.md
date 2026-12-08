@@ -2,6 +2,15 @@
 
 ## Objectiu i estat
 
+### Alertes de text (#329)
+
+`AdminEvent` transporta motiu, puntuació i data del backend; el mapper en valida el
+protocol i preserva la diferència entre anàlisi vigent i alerta retinguda sense data.
+`AdminTextModerationNotice` només presenta aquestes dades i es reutilitza a la cua
+prioritària, Backlog i detall. Els repositoris/ViewModels existents conserven paginació,
+ordre i sessió; no es duplica l’estat ni s’analitzen textos al frontend.
+[Estats, proves i límits](admin-text-alerts.md), DP-104.
+
 ### Alertes d’imatges (#331)
 
 `AdminImageAnalyzer` exposa una tasca cancel·lable local; `AdminImageScanViewModel`

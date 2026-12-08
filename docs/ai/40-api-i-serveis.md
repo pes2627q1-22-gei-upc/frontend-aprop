@@ -89,3 +89,13 @@ Contracte publicat a `feature/content-moderation-328-330@d02d504`:
 (`class-name`, `probability`). Retorna `UnofficialEvent` complet amb estat/data/risc.
 Backend verifica R14, tipus no oficial, URL actual i calcula el flag.
 [Guia i error 409](../admin-image-alerts.md), DP-103; backend només consultat.
+
+
+## Context d’alertes de text admin — #329
+
+A `origin/develop@8e9ab36` de backend, llista/detall/retorns de moderació inclouen
+`text-warning-reason`, `text-risk-score` (0–1/null) i `text-checked-at` (UTC/null).
+El flag `text-warning` és autoritatiu. En editar, `ResetTextModeration` invalida la
+data però pot conservar flag/motiu/risc antics: el frontend els marca com a pendents,
+sense exposar-los com a vigents. La cua `status=Pending&flagged=true` combina text i
+imatge, ordenada/paginada al servidor. [Guia](../admin-text-alerts.md), DP-104.
