@@ -951,6 +951,7 @@
   "actLoadingZone": "Carregant les activitats de la zona",
   "actFilterDates": "Dates",
   "actFilterCategories": "Categories",
+  "actFilterMunicipalities": "Municipis",
   "actClearAllFilters": "Netejar tots els filtres",
   "actCreate": "Crear activitat",
   "actDetailsTitle": "Activitat",
@@ -1084,6 +1085,38 @@
   },
   "actCategoriesLoading": "Carregant categories",
   "actCategoriesEmpty": "No hi ha categories disponibles. Pots consultar totes les activitats.",
+  "actCategoriesSearch": "Cerca una categoria",
+  "actCategoriesNoMatch": "Cap categoria coincideix amb la cerca.",
+  "actMunicipalitiesTitle": "Municipis",
+  "actMunicipalitiesSubtitle": "Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.",
+  "actMunicipalitiesSearch": "Cerca un municipi",
+  "actMunicipalitiesEmpty": "No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.",
+  "actMunicipalitiesNoMatch": "Cap municipi coincideix amb la cerca.",
+  "actMunicipalitiesShowMore": "Mostra'n {count} més",
+  "actMunicipalityActivityCount": "{count, plural, =0{cap activitat} one{1 activitat} other{{count} activitats}}",
+  "@actMunicipalitiesShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actMunicipalityActivityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "municipalitiesAll": "Tots els municipis",
+  "municipalitiesSelected": "{count, plural, one{1 municipi seleccionat} other{{count} municipis seleccionats}}",
+  "@municipalitiesSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "actDatesTitle": "Dates",
   "actDatesSubtitle": "Tria un dia o un interval",
   "actPresetToday": "Avui",
