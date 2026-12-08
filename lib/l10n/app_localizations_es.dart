@@ -1492,6 +1492,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actFilterCategories => 'Categorías';
 
   @override
+  String get actFilterMunicipalities => 'Municipios';
+
+  @override
   String get actClearAllFilters => 'Limpiar todos los filtros';
 
   @override
@@ -1774,6 +1777,62 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get actCategoriesEmpty =>
       'No hay categorías disponibles. Puedes consultar todas las actividades.';
+
+  @override
+  String get actCategoriesSearch => 'Busca una categoría';
+
+  @override
+  String get actCategoriesNoMatch =>
+      'Ninguna categoría coincide con la búsqueda.';
+
+  @override
+  String get actMunicipalitiesTitle => 'Municipios';
+
+  @override
+  String get actMunicipalitiesSubtitle =>
+      'Primero, los que tienen más actividades en la zona del mapa. Puedes elegir más de uno.';
+
+  @override
+  String get actMunicipalitiesSearch => 'Busca un municipio';
+
+  @override
+  String get actMunicipalitiesEmpty =>
+      'No hay municipios en la zona del mapa. Muévelo o aléjalo para ver más.';
+
+  @override
+  String get actMunicipalitiesNoMatch =>
+      'Ningún municipio coincide con la búsqueda.';
+
+  @override
+  String actMunicipalitiesShowMore(int count) {
+    return 'Mostrar $count más';
+  }
+
+  @override
+  String actMunicipalityActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actividades',
+      one: '1 actividad',
+      zero: 'ninguna actividad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get municipalitiesAll => 'Todos los municipios';
+
+  @override
+  String municipalitiesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count municipios seleccionados',
+      one: '1 municipio seleccionado',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get actDatesTitle => 'Fechas';
@@ -3175,4 +3234,79 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiSessionChanged =>
       'La sesión ha cambiado. Vuelve a cargar los datos.';
+
+  @override
+  String get adminPriorityAlerts => 'Alertas prioritarias';
+
+  @override
+  String get adminPriorityHelp =>
+      'Eventos pendientes con alerta automática, ordenados por el servidor. La alerta orienta la revisión; no retira ninguna actividad.';
+
+  @override
+  String get adminPendingImages => 'Imágenes pendientes';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Analiza las imágenes pendientes para detectar nuevas alertas. El proceso se realiza en este navegador.';
+
+  @override
+  String get adminImageScan => 'Analizar imagen';
+
+  @override
+  String get adminImageRescan => 'Volver a analizar';
+
+  @override
+  String get adminImageAnalyzing => 'Analizando en el navegador…';
+
+  @override
+  String get adminImageSaving => 'Guardando resultado…';
+
+  @override
+  String get adminImageScanSaved => 'Resultado confirmado por el servidor.';
+
+  @override
+  String get adminImageNotScanned => 'Imagen sin analizar';
+
+  @override
+  String get adminImageNoWarning => 'Imagen analizada sin alerta';
+
+  @override
+  String get adminRevealImage => 'Mostrar imagen';
+
+  @override
+  String get adminHideImage => 'Ocultar imagen';
+
+  @override
+  String get adminImageHidden => 'Imagen oculta durante la revisión';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'No se ha podido leer la imagen. Comprueba que sea accesible e inténtalo de nuevo. No se ha guardado ningún resultado.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'No se ha podido cargar o ejecutar el modelo local. Vuelve a intentarlo.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'El análisis ha tardado demasiado. No se ha guardado ningún resultado.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'El análisis requiere el panel web con los recursos del clasificador instalados.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'El modelo no ha devuelto un resultado válido. No se ha guardado ningún resultado.';
+
+  @override
+  String get adminImageScanConflict =>
+      'La imagen o el estado han cambiado. Actualiza la lista antes de volver a analizarla.';
+
+  @override
+  String get adminImageSaveError =>
+      'No se ha podido confirmar el guardado. Actualiza para comprobar el resultado antes de repetir el análisis.';
+
+  @override
+  String get adminAlertsEmpty => 'No hay actividades en esta cola.';
 }

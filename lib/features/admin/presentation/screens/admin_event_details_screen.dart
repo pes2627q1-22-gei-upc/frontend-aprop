@@ -150,7 +150,18 @@ class _AdminEventDetailsScreenState extends State<AdminEventDetailsScreen> {
                       const SizedBox(height: 12),
                       AdminEventBadges(event: detail.event),
                       const SizedBox(height: 16),
-                      AdminEventImage(url: detail.event.image, height: 240),
+                      AdminEventImage(
+                        url: detail.event.image,
+                        version: (
+                          detail.event.imageScanned,
+                          detail.event.imageWarning,
+                          detail.event.imageScannedAt,
+                        ),
+                        height: 240,
+                        concealed:
+                            detail.event.imageScanned != true ||
+                            detail.event.imageWarning != false,
+                      ),
                       const SizedBox(height: 24),
                       _section(l10n.adminDescription, [
                         SelectableText(

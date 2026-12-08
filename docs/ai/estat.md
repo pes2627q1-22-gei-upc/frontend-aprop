@@ -2,7 +2,35 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #322 · Compte desactivat / US #42
+## Tasca actual #331 · Alertes d’imatges admin / US #307
+
+- Branca `feature/admin-image-alerts-331`, des de `origin/feature/admin-users-340@e55d24a`.
+  Reutilitza #337/#340; la resolució de PR #124 incorpora `origin/develop@6df81f4`,
+  amb #337, #323, #340 i #322 ja integrades. No es modifica backend ni els stashes.
+- Cua prioritària paginada d’alertes i cua d’imatges pendents; anàlisi local explícita
+  amb NSFWJS/MobileNetV2 en worker. Backend confirma el flag per a la mateixa URL.
+- Model i runtime locals només al paquet admin; sense servei de classificació extern,
+  tokens a imatges ni persistència local. Blur reversible al llistat i fitxa, amb
+  restabliment davant portada/resultat nou; cancel·lació, R14 i guards de sessió.
+- Contracte consultat de `content-moderation-328-330@d02d504`: `/image-scan` i
+  `image-scanned=false`. No es canvien llindars ni es retira automàticament cap activitat.
+- **Verificat:** **1564 proves Flutter** (40 noves), 7 proves JS, model real i adaptador
+  Dart compilat provats a Chrome amb imatge geomètrica i sense peticions externes.
+  Format/anàlisi nets, APK debug, web mòbil i admin amb `--base-href=/admin/` correctes.
+- Revisió tècnica i de seguretat independents sense bloquejants després de corregir
+  i provar el cas d’error de paginació que podia ocultar un rebuig de sessió del POST.
+- DP-103: model/límits 8 MiB/30 s/presentació provisionals; validació conjunta amb
+  backend desplegat i imatges amb CORS pendent. [Guia completa](../admin-image-alerts.md).
+- CI ampliada: JS, bundles reproduïbles i smoke real amb el pont Dart–JS.
+  Captures Flutter de fixtures a `PES/output/frontend/task-331-alerts-{light,dark}.png`.
+- Commit funcional `325c79c`, PR #124 oberta. Resolució amb `develop@6df81f4` i
+  correcció dels tres avisos de Sonar preparades localment. Verificació: **1657 proves
+  Flutter amb cobertura**, 7 proves JS i smoke Chrome amb model/adaptador Dart reals;
+  format de 551 fitxers sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes.
+  Revisions tècnica i de seguretat independents sense bloquejants. No es canvien regles
+  ni exclusions de Sonar. Pendent commit/push, nova CI/Quality Gate i validació real.
+
+## Registre de la tasca #322 · Compte desactivat / US #42
 
 - Branca `feature/deactivated-account-322` creada des de `origin/develop@dc56ff9`.
   La PR #123 incorpora ara `origin/develop@bb8cdd1`, amb #337, #323 i #340 ja integrades.
@@ -24,11 +52,11 @@
 - Captures del propi avís, mode fosc i error de tancament revisades a
   `PES/output/frontend/task-322-{ca-light,en-dark,ca-error}.png` (fixtures).
 - Backend només consultat i stashes preservats. Pendent validació real desplegada.
-  Commit funcional `3d0c842`, PR #123 oberta. Resolució amb `develop@bb8cdd1` preparada
+  Commit funcional `3d0c842`. Resolució amb `develop@bb8cdd1` preparada
   localment i verificada: **1617 proves superades amb cobertura**, format de 537 fitxers
   sense canvis, anàlisi neta, APK debug i webs mòbil/admin correctes. Revisions tècnica i de
-  seguretat independents sense bloquejants; traduccions dels dos pares íntegres. Pendent
-  commit/push de la resolució; sense canvis de backend.
+  seguretat independents sense bloquejants; traduccions dels dos pares íntegres.
+  Resolució publicada amb `52b6231` i integrada amb PR #123 (`6df81f4`); sense canvis de backend.
 
 ## Registre de la tasca #340 · Moderació d’usuaris admin / US #338
 
@@ -170,14 +198,15 @@
 
 ## Sprint
 
-- Frontend mòbil + web admin. Tasca activa #322 (US #42): avís i tancament de compte desactivat a l’app.
+- Frontend mòbil + web admin. Tasca activa #331 (US #307): alertes d’imatges al panell admin.
 - #130, #111 i #220 ja estan integrades a `develop`.
 
 ## En curs
 
 | Taiga | Tasca | Branca | Estat |
 |---|---|---|---|
-| #322 | [FE] Avís de compte desactivat i tancament de sessió (US #42) | `feature/deactivated-account-322` | PR #123 oberta; conflictes amb `develop@bb8cdd1` resolts; 1617 proves amb cobertura, anàlisi/APK/webs correctes; DP-102; pendent publicar resolució i validació real |
+| #331 | [Web] Alertes d’imatges locals, persistència i blur (US #307) | `feature/admin-image-alerts-331` | PR #124 oberta; conflictes amb `develop@6df81f4` i avisos Sonar corregits; 1657 proves Flutter + 7 JS, Chrome/anàlisi/APK/webs correctes; pendent publicar resolució, nova CI i validació real (DP-103) |
+| #322 | [FE] Avís de compte desactivat i tancament de sessió (US #42) | `feature/deactivated-account-322` | Integrada a develop amb PR #123 (`6df81f4`); 1617 proves amb cobertura, anàlisi/APK/webs correctes; DP-102 i validació real pendents |
 | #340 | [Web] Moderació d’usuaris, fitxa i Desactivar/Reactivar (US #338) | `feature/admin-users-340` | Integrada a develop amb PR #122 (`bb8cdd1`); 1562 proves, anàlisi/APK/webs correctes; DP-101 i validació real pendents |
 | #337 | [Web] Backlog no oficials, filtres, detall i Aprovar/Retirar (US #335) | `feature/admin-backlog-337` | Integrada a develop amb PR #120 (`7ca098e`); backlog DP-100 |
 | #323 | [FE/Web] Retirada de NoOficial i estat Retirat (US #43) | `feature/withdrawn-events-323` | Integrada a develop amb PR #121 (`33b8991`); DP-096 i validació real pendents |

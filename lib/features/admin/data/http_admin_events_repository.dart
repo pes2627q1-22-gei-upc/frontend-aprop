@@ -30,6 +30,8 @@ class HttpAdminEventsRepository implements AdminEventsRepository {
         queryParameters: {
           'pageNum': '$page',
           'pageSize': '$pageSize',
+          if (filter.imageScanned != null)
+            'image-scanned': '${filter.imageScanned}',
           'status': switch (filter.status) {
             null => 'all',
             AdminReviewStatus.pending => 'Pending',
@@ -45,6 +47,12 @@ class HttpAdminEventsRepository implements AdminEventsRepository {
         page: page,
         pageSize: pageSize,
       );
+      if (filter.imageScanned != null &&
+          result.events.any(
+            (event) => event.imageScanned != filter.imageScanned,
+          )) {
+        throw AdminModerationFailure.alertsUnavailable;
+      }
       if (filter.alerts == AdminAlertFilter.all) return result;
       if (result.events.any((event) => !event.alertsKnown)) {
         throw AdminModerationFailure.alertsUnavailable;

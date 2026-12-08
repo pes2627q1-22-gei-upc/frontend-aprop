@@ -1477,6 +1477,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actFilterCategories => 'Categories';
 
   @override
+  String get actFilterMunicipalities => 'Towns';
+
+  @override
   String get actClearAllFilters => 'Clear all filters';
 
   @override
@@ -1752,6 +1755,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actCategoriesEmpty =>
       'No categories available. You can browse all activities.';
+
+  @override
+  String get actCategoriesSearch => 'Search for a category';
+
+  @override
+  String get actCategoriesNoMatch => 'No category matches your search.';
+
+  @override
+  String get actMunicipalitiesTitle => 'Towns';
+
+  @override
+  String get actMunicipalitiesSubtitle =>
+      'Those with the most activities in the map area come first. You can choose more than one.';
+
+  @override
+  String get actMunicipalitiesSearch => 'Search for a town';
+
+  @override
+  String get actMunicipalitiesEmpty =>
+      'There are no towns in the map area. Move or zoom out the map to see more.';
+
+  @override
+  String get actMunicipalitiesNoMatch => 'No town matches your search.';
+
+  @override
+  String actMunicipalitiesShowMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String actMunicipalityActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+      zero: 'no activities',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get municipalitiesAll => 'All towns';
+
+  @override
+  String municipalitiesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count towns selected',
+      one: '1 town selected',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get actDatesTitle => 'Dates';
@@ -3134,4 +3191,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiSessionChanged =>
       'The session has changed. Reload the information.';
+
+  @override
+  String get adminPriorityAlerts => 'Priority alerts';
+
+  @override
+  String get adminPriorityHelp =>
+      'Pending events with automated alerts, ordered by the server. Alerts assist review; they never withdraw an activity.';
+
+  @override
+  String get adminPendingImages => 'Unscanned images';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Scan pending images to detect new alerts. Analysis runs in this browser.';
+
+  @override
+  String get adminImageScan => 'Scan image';
+
+  @override
+  String get adminImageRescan => 'Rescan image';
+
+  @override
+  String get adminImageAnalyzing => 'Analyzing in the browser…';
+
+  @override
+  String get adminImageSaving => 'Saving result…';
+
+  @override
+  String get adminImageScanSaved => 'Result confirmed by the server.';
+
+  @override
+  String get adminImageNotScanned => 'Image not analyzed';
+
+  @override
+  String get adminImageNoWarning => 'Image analyzed without an alert';
+
+  @override
+  String get adminRevealImage => 'Show image';
+
+  @override
+  String get adminHideImage => 'Hide image';
+
+  @override
+  String get adminImageHidden => 'Image concealed during review';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'The image could not be read. Check that it is accessible and try again. No result was saved.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'The local model could not load or run. Try again.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'Analysis timed out. No result was saved.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'Analysis requires the web admin with the classifier assets installed.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'The model returned an invalid result. No result was saved.';
+
+  @override
+  String get adminImageScanConflict =>
+      'The image or event state changed. Refresh the list before analyzing it again.';
+
+  @override
+  String get adminImageSaveError =>
+      'Saving could not be confirmed. Refresh to check the result before repeating the analysis.';
+
+  @override
+  String get adminAlertsEmpty => 'There are no activities in this queue.';
 }

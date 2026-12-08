@@ -73,6 +73,24 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       recommendationAvailability: recommended.availability,
       featuredUnavailable:
           featured.availability == RecommendationAvailability.failed,
+      recommendedNextPage: recommended.nextPage,
+      featuredNextPage: featured.nextPage,
+    );
+  }
+
+  @override
+  Future<DiscoverySectionPage> getSectionPage(
+    DiscoverySection section, {
+    required int page,
+  }) async {
+    if (page < 0) throw ArgumentError.value(page, 'page');
+    return _page(
+      switch (section) {
+        DiscoverySection.recommended => 'events/recommended',
+        DiscoverySection.featured => 'events/popular',
+      },
+      await _headers(),
+      page,
     );
   }
 
@@ -105,7 +123,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       }
       // TODO(DP-041): Backend ranks within a catalogue page and currently returns
       // 500 for missing category weights. Keep its order; expose a real error.
-      return _SectionResult(await _selection('events/recommended', context));
+      return _SectionResult.of(await _page('events/recommended', context, 0));
     } catch (error) {
       if (error is ApiException && {401, 403}.contains(error.statusCode)) {
         rethrow;
@@ -116,7 +134,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
 
   Future<_SectionResult> _featured(ApiRequestContext context) async {
     try {
-      return _SectionResult(await _selection('events/popular', context));
+      return _SectionResult.of(await _page('events/popular', context, 0));
     } catch (error) {
       if (error is ApiException && {401, 403}.contains(error.statusCode)) {
         rethrow;
@@ -125,16 +143,36 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     }
   }
 
-  Future<List<Activity>> _selection(
+  /// The server pages the selections, but the activities that already ended
+  /// are dropped here (#342). When that leaves a page short, the next ones are
+  /// asked for too (at most [_requestsPerPage]), so a section does not look
+  /// finished while the catalogue still has more.
+  Future<DiscoverySectionPage> _page(
     String path,
     ApiRequestContext context,
-  ) async => _activities(
-    await apiClient.getJson(
-      path,
-      requestContext: context,
-      queryParameters: {'pageNum': '0', 'pageSize': '$feedPageSize'},
-    ),
-  );
+    int page,
+  ) async {
+    final activities = <String, Activity>{};
+    var next = page;
+    for (var request = 0; request < _requestsPerPage; request++) {
+      final decoded = await apiClient.getJson(
+        path,
+        requestContext: context,
+        queryParameters: {'pageNum': '$next', 'pageSize': '$feedPageSize'},
+      );
+      next++;
+      for (final activity in _activities(decoded)) {
+        activities.putIfAbsent(activity.id, () => activity);
+      }
+      if ((decoded as List<Object?>).length < feedPageSize) {
+        return DiscoverySectionPage(activities: activities.values);
+      }
+      if (activities.length >= feedPageSize) break;
+    }
+    return DiscoverySectionPage(activities: activities.values, nextPage: next);
+  }
+
+  static const _requestsPerPage = 3;
 
   List<Activity> _activities(Object? decoded) {
     if (decoded is! List<Object?>) {
@@ -200,7 +238,12 @@ class _SectionResult {
   const _SectionResult(
     this.activities, [
     this.availability = RecommendationAvailability.available,
-  ]);
+  ]) : nextPage = null;
+  _SectionResult.of(DiscoverySectionPage page)
+    : activities = page.activities,
+      availability = RecommendationAvailability.available,
+      nextPage = page.nextPage;
   final List<Activity> activities;
   final RecommendationAvailability availability;
+  final int? nextPage;
 }

@@ -1200,6 +1200,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Guia:** `docs/admin-users.md`.
 - **Resolució:**
 
+### DP-103 · Alertes d’imatges admin (#331): model local, límits i desplegament
+
+- **Estat:** oberta · 2026-12-08 · Taiga #331 / US #307.
+- **Obert per:** 2026-12-08 · frontend.
+- **Contracte:** `origin/feature/content-moderation-328-330@d02d504`, `POST /admin/events/{id}/image-scan` i filtre `image-scanned=false`. Difereix del nom inicial `/moderation-flag`; s’usa el contracte publicat, sense modificar backend.
+- **Decisió provisional:** NSFWJS 4.4.0 amb MobileNetV2 incorporat i TensorFlow.js 4.22.0; CPU en worker local, sense servei de classificació extern. Versions i llicències fixes; esbuild 0.28.2 i Playwright 1.65.2 per construir/provar; recursos només a l’host admin. `TODO(DP-103)` a `tool/admin_image_scan/src/scanner.js`.
+- **Límits deduïts:** imatges ≤8 MiB i ≤30 s per operació. Un únic escaneig explícit alhora, cancel·lable; errors no es desen com a resultat segur. La probabilitat i el llindar de decisió els interpreta backend.
+- **Presentació:** cua prioritària d’alertes i cua d’imatges pendents (necessària per descobrir imatges encara sense flag). Blur reversible per a imatges pendents/amb alerta, també al detall. Sense mockup admin aprovat; tema, ARB ca/es/en i Material existents.
+- **Pendent de l’equip:** validar presentació/model/límits i desplegar el contracte amb permisos CORS anònims de les imatges i worker del mateix origen. Fer prova amb un moderador real; les proves locals no envien flags al servidor.
+- **Qui decideix:** equip frontend/PO per a presentació i model; backend/infra per al contracte, CORS i desplegament.
+- **Guia:** `docs/admin-image-alerts.md`.
+- **Resolució:**
+
 ### DP-096 · Retirada de NoOficial (#323): contracte admin i avisos
 
 - **Estat:** oberta · creada 2026-12-05, actualitzada 2026-12-07 · només frontend.
@@ -1213,3 +1226,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Pendent de l'equip:** desplegament conjunt del backend, configuració/compte moderador i validació amb comptes reals. El frontend implementa el contracte publicat; el text lliure del motiu conserva l'idioma del servidor (DP-092).
 - **Qui decideix:** equip backend/admin per al contracte definitiu i frontend/PO per a la presentació.
 - **Resolució:** contracte i part administrativa disponibles en branques publicades; pendent validació conjunta, sense tancar aquesta decisió automàticament.
+
+### DP-104 · Filtre «Municipis» i cerca de categories al mapa: sense mockup ni filtre al backend
+- **Estat:** oberta · 2026-12-08 · frontend · issue #325.
+- **Context:** el mapa tenia els filtres «Dates» i «Categories». S’hi afegeix «Municipis», que no és als mockups. `GET /events/map` només filtra per la zona visible i `GET /events` no té paràmetre de municipi.
+- **Provisionalment:**
+  1. El xip «Municipis» va després de «Categories». En un mòbil estret, cal desplaçar la fila per veure’l. El botó per treure tots els filtres queda fix a la dreta, fora de la fila que es desplaça, perquè no quedi amagat.
+  2. Les opcions són els municipis de les activitats ja carregades (la zona del mapa, o el catàleg si no hi ha mapa del backend) que passen els altres filtres. Primer, els que tenen més activitats (amb el nombre al costat); se’n mostren 8 i la resta amb «Mostra’n més» o amb la cerca. Els triats es conserven, i es veuen, encara que es mogui el mapa.
+  3. El filtre s’aplica a l’app, sense majúscules ni accents (`activityMunicipalityKey`). Canviar només els municipis no torna a demanar res al servidor.
+  4. Les activitats sense municipi no surten quan hi ha municipis triats.
+  5. Els panells de «Categories» i «Municipis» tenen un camp de cerca, que tampoc no és al mockup. Les categories triades que no coincideixen amb la cerca continuen triades.
+- **Opcions:** afegir `municipality` a `/events/map` i `/events`; posar el xip als mockups; o treure’l.
+- **Codi:** `TODO(DP-104)` a `activity_filters.dart`, `activities_view_model.dart`, `activity_municipalities_filter_sheet.dart` i `activity_categories_filter_sheet.dart`.
+- **Qui decideix:** usuari i equip (disseny i backend).
+- **Resolució:**

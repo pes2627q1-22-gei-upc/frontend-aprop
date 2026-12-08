@@ -171,6 +171,13 @@ contracte existent amb paginació local (DP-100). Requereix desplegar les depend
 de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
 [Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
 
+### Alertes d’imatges — Taiga #331
+
+Alertes prioritàries i cua d’imatges pendents al panell admin, amb NSFWJS local,
+resultat confirmat pel servidor i blur reversible. El model es distribueix només
+amb el panell. [Construcció, proves i requisits de desplegament](docs/admin-image-alerts.md).
+DP-103: model/límits provisionals i validació conjunta amb #328/#330 pendent.
+
 ### Moderació d’usuaris — Taiga #340
 
 La secció Usuaris del panell admin permet cercar per usuari/nom/correu, filtrar per estat

@@ -1485,6 +1485,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get actFilterCategories => 'Categories';
 
   @override
+  String get actFilterMunicipalities => 'Municipis';
+
+  @override
   String get actClearAllFilters => 'Netejar tots els filtres';
 
   @override
@@ -1767,6 +1770,61 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get actCategoriesEmpty =>
       'No hi ha categories disponibles. Pots consultar totes les activitats.';
+
+  @override
+  String get actCategoriesSearch => 'Cerca una categoria';
+
+  @override
+  String get actCategoriesNoMatch => 'Cap categoria coincideix amb la cerca.';
+
+  @override
+  String get actMunicipalitiesTitle => 'Municipis';
+
+  @override
+  String get actMunicipalitiesSubtitle =>
+      'Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.';
+
+  @override
+  String get actMunicipalitiesSearch => 'Cerca un municipi';
+
+  @override
+  String get actMunicipalitiesEmpty =>
+      'No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.';
+
+  @override
+  String get actMunicipalitiesNoMatch =>
+      'Cap municipi coincideix amb la cerca.';
+
+  @override
+  String actMunicipalitiesShowMore(int count) {
+    return 'Mostra\'n $count més';
+  }
+
+  @override
+  String actMunicipalityActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activitats',
+      one: '1 activitat',
+      zero: 'cap activitat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get municipalitiesAll => 'Tots els municipis';
+
+  @override
+  String municipalitiesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count municipis seleccionats',
+      one: '1 municipi seleccionat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get actDatesTitle => 'Dates';
@@ -3164,4 +3222,79 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get apiSessionChanged =>
       'La sessió ha canviat. Torna a carregar les dades.';
+
+  @override
+  String get adminPriorityAlerts => 'Alertes prioritàries';
+
+  @override
+  String get adminPriorityHelp =>
+      'Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.';
+
+  @override
+  String get adminPendingImages => 'Imatges pendents';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.';
+
+  @override
+  String get adminImageScan => 'Analitzar imatge';
+
+  @override
+  String get adminImageRescan => 'Tornar a analitzar';
+
+  @override
+  String get adminImageAnalyzing => 'Analitzant al navegador…';
+
+  @override
+  String get adminImageSaving => 'Desant resultat…';
+
+  @override
+  String get adminImageScanSaved => 'Resultat confirmat pel servidor.';
+
+  @override
+  String get adminImageNotScanned => 'Imatge sense analitzar';
+
+  @override
+  String get adminImageNoWarning => 'Imatge analitzada sense alerta';
+
+  @override
+  String get adminRevealImage => 'Mostrar imatge';
+
+  @override
+  String get adminHideImage => 'Ocultar imatge';
+
+  @override
+  String get adminImageHidden => 'Imatge oculta durant la revisió';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'No s’ha pogut carregar o executar el model local. Torna-ho a provar.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'L’anàlisi ha trigat massa. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageScanConflict =>
+      'La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.';
+
+  @override
+  String get adminImageSaveError =>
+      'No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.';
+
+  @override
+  String get adminAlertsEmpty => 'No hi ha activitats en aquesta cua.';
 }
