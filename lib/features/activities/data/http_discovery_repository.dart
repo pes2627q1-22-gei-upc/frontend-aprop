@@ -22,23 +22,25 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
   final int feedPageSize;
   final DateTime Function() _clock;
 
-  Future<Map<String, String>> _headers() async {
-    final headers = Map<String, String>.unmodifiable(
-      await apiClient.buildHeaders(),
-    );
+  Future<ApiRequestContext> _headers() async {
+    final context = await apiClient.captureContext();
+    final headers = context.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
       throw ApiException(
         'Cal iniciar sessió per descobrir activitats.',
         statusCode: 401,
       );
     }
-    return headers;
+    return context;
   }
 
   @override
   Future<DiscoveryFeed> getFeed({required String userId}) async {
-    final headers = await _headers();
-    final profile = await apiClient.getJson('users/me', headers: headers);
+    final context = await _headers();
+    final profile = await apiClient.getJson(
+      'users/me',
+      requestContext: context,
+    );
     if (profile is! Map<String, Object?>) {
       throw const FormatException('Expected the authenticated profile');
     }
@@ -58,8 +60,8 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       );
     }
     final sections = await Future.wait([
-      _recommendations(headers),
-      _featured(headers),
+      _recommendations(context),
+      _featured(context),
     ]);
     final recommended = sections[0];
     final featured = sections[1];
@@ -92,11 +94,11 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     );
   }
 
-  Future<_SectionResult> _recommendations(Map<String, String> headers) async {
+  Future<_SectionResult> _recommendations(ApiRequestContext context) async {
     try {
       final preferences = await apiClient.getJson(
         'preferences',
-        headers: headers,
+        requestContext: context,
       );
       if (preferences is! List<Object?>) {
         throw const FormatException('Expected preferences');
@@ -121,7 +123,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
       }
       // TODO(DP-041): Backend ranks within a catalogue page and currently returns
       // 500 for missing category weights. Keep its order; expose a real error.
-      return _SectionResult.of(await _page('events/recommended', headers, 0));
+      return _SectionResult.of(await _page('events/recommended', context, 0));
     } catch (error) {
       if (error is ApiException && {401, 403}.contains(error.statusCode)) {
         rethrow;
@@ -130,9 +132,9 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     }
   }
 
-  Future<_SectionResult> _featured(Map<String, String> headers) async {
+  Future<_SectionResult> _featured(ApiRequestContext context) async {
     try {
-      return _SectionResult.of(await _page('events/popular', headers, 0));
+      return _SectionResult.of(await _page('events/popular', context, 0));
     } catch (error) {
       if (error is ApiException && {401, 403}.contains(error.statusCode)) {
         rethrow;
@@ -147,7 +149,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
   /// finished while the catalogue still has more.
   Future<DiscoverySectionPage> _page(
     String path,
-    Map<String, String> headers,
+    ApiRequestContext context,
     int page,
   ) async {
     final activities = <String, Activity>{};
@@ -155,7 +157,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     for (var request = 0; request < _requestsPerPage; request++) {
       final decoded = await apiClient.getJson(
         path,
-        headers: headers,
+        requestContext: context,
         queryParameters: {'pageNum': '$next', 'pageSize': '$feedPageSize'},
       );
       next++;
@@ -199,10 +201,10 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
     if (trimmed.isEmpty) {
       return ActivitySearchPage(activities: [], totalCount: 0);
     }
-    final headers = await _headers();
+    final context = await _headers();
     final decoded = await apiClient.getJson(
       'events/search',
-      headers: headers,
+      requestContext: context,
       queryParameters: {
         'q': trimmed,
         'pageNum': '$page',

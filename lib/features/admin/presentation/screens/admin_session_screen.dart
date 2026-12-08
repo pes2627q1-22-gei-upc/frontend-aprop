@@ -1,3 +1,6 @@
+import '../../repositories/admin_image_analyzer.dart';
+import '../../repositories/admin_image_scans_repository.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
@@ -19,12 +22,16 @@ class AdminSessionScreen extends StatefulWidget {
     required this.accessRepository,
     this.eventsRepository,
     this.usersRepository,
+    this.imageAnalyzer,
+    this.imageScansRepository,
   });
 
   final AdminAuthRepository authRepository;
   final AdminAccessRepository accessRepository;
   final AdminEventsRepository? eventsRepository;
   final AdminUsersRepository? usersRepository;
+  final AdminImageAnalyzer? imageAnalyzer;
+  final AdminImageScansRepository? imageScansRepository;
 
   @override
   State<AdminSessionScreen> createState() => _AdminSessionScreenState();
@@ -76,6 +83,8 @@ class _AdminSessionScreenState extends State<AdminSessionScreen>
           moderator: moderator,
           eventsRepository: widget.eventsRepository,
           usersRepository: widget.usersRepository,
+          imageAnalyzer: widget.imageAnalyzer,
+          imageScansRepository: widget.imageScansRepository,
           isSessionCurrent: () =>
               _vm.state == AdminSessionState.authorized &&
               _vm.sessionVersion == sessionVersion &&

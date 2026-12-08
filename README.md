@@ -4,6 +4,10 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+La tasca #322 gestiona comptes desactivats: el rebuig explícit del backend o Firebase bloqueja
+l’accés, tanca la sessió i mostra un avís ca/es/en. Els errors normals de permisos o xarxa
+no impliquen desactivació. [Flux, arquitectura i comprovacions](docs/deactivated-account.md).
+
 Talaia (**Taiga #111, història #100**): els esdeveniments importats mostren «Extern» i «Font: Talaia»
 a llista, previsualització del mapa, fitxa i Agenda, amb pin d'estrella i llegenda. Utilitzen el catàleg
 i les inscripcions existents, sense accés directe al servei extern.
@@ -166,6 +170,13 @@ servidor i per R14; la UI no simula cap operació. El filtre sense alertes usa e
 contracte existent amb paginació local (DP-100). Requereix desplegar les dependències
 de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
 [Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
+
+### Alertes d’imatges — Taiga #331
+
+Alertes prioritàries i cua d’imatges pendents al panell admin, amb NSFWJS local,
+resultat confirmat pel servidor i blur reversible. El model es distribueix només
+amb el panell. [Construcció, proves i requisits de desplegament](docs/admin-image-alerts.md).
+DP-103: model/límits provisionals i validació conjunta amb #328/#330 pendent.
 
 ### Moderació d’usuaris — Taiga #340
 

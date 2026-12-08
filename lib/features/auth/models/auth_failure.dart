@@ -4,6 +4,7 @@
 /// backend...) a aquests valors.
 enum AuthFailure implements Exception {
   invalidCredentials,
+  accountDeactivated,
   emailAlreadyInUse,
   usernameAlreadyInUse,
   network,

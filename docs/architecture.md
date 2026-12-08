@@ -2,6 +2,31 @@
 
 ## Objectiu i estat
 
+### Alertes d’imatges (#331)
+
+`AdminImageAnalyzer` exposa una tasca cancel·lable local; `AdminImageScanViewModel`
+valida el resultat i només confirma el flag retornat per `AdminImageScansRepository`.
+L’adaptador HTTP comparteix els guards admin. La pantalla reutilitza la cua paginada
+i la fitxa de #337. Un worker NSFWJS amb model incorporat es construeix a
+`tool/admin_image_scan/` i només s’inclou al panell; Dart l’aïlla amb import condicional.
+Sense imports web al client natiu, ni inferència remota, ni canvis al backend.
+[Flux, contracte, reproducció i límits](admin-image-alerts.md), DP-103.
+
+### Compte desactivat (#322)
+
+`AuthSessionViewModel`, a `features/auth`, és propietat d’`AuthGate`: observa el repositori,
+exposa l’estat de sessió/avís i tanca Firebase sense permetre tornar al contingut privat si
+el tancament falla. `AuthSessionAccess` proporciona un scope opac per sessió real i
+`AuthSessionFailure` l’associa al rebuig; una resposta antiga no invalida un altre inici de sessió.
+`ApiClient` conserva bearer i scope en un `ApiRequestContext` immutable per a les peticions
+HTTP que reutilitzen un token; els repositoris delegats capturen el seu propi context vigent.
+Observa el contracte HTTP i crida un callback injectat,
+sense importar features. Els repositoris que retenien headers comparteixen aquest context.
+`main.dart` connecta aquest callback amb l’adaptador Firebase. El repositori també propaga
+els rebutjos de sincronització i impedeix repoblar la memòria cau des d’una sessió antiga.
+La vista mostra l’avís i els controls, i la composició elimina les rutes privades de l’antic
+compte, inclòs el xat del navegador arrel. [Guia i límits](deactivated-account.md), DP-102.
+
 ### Moderació d’usuaris (#340)
 
 `AdminUsersRepository` i els models de compte/moderació són Dart pur dins `features/admin/`.
