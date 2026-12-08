@@ -10,6 +10,21 @@ AdminEvent adminEventFromJson(Object? value) {
       throw FormatException('Expected $key flag');
     }
   }
+  final textReason = json['text-warning-reason'];
+  final textScore = json['text-risk-score'];
+  final textCheckedAt = json['text-checked-at'] == null
+      ? null
+      : adminTimestamp(json['text-checked-at']);
+  if ((textReason != null && textReason is! String) ||
+      (textScore != null &&
+          (textScore is! num ||
+              !textScore.isFinite ||
+              textScore < 0 ||
+              textScore > 1)) ||
+      (textCheckedAt != null &&
+          (json['text-warning'] is! bool || textScore == null))) {
+    throw const FormatException('Invalid text analysis metadata');
+  }
   final scanned = json['image-scanned'] as bool?;
   final score = json['image-risk-score'];
   final label = json['image-warning-label'];
@@ -56,6 +71,9 @@ AdminEvent adminEventFromJson(Object? value) {
         ? null
         : adminTimestamp(json['reviewed-at']),
     textWarning: json['text-warning'] as bool?,
+    textWarningReason: textReason as String?,
+    textRiskScore: (textScore as num?)?.toDouble(),
+    textCheckedAt: textCheckedAt,
     imageWarning: json['image-warning'] as bool?,
     imageScanned: scanned,
     imageWarningLabel: label as String?,
