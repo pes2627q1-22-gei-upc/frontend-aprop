@@ -171,6 +171,13 @@ contracte existent amb paginació local (DP-100). Requereix desplegar les depend
 de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
 [Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
 
+### Alertes de text — Taiga #329
+
+Context de les alertes automàtiques de text a la cua prioritària, Backlog i fitxa:
+motiu, puntuació i data del servidor. Diferencia anàlisi vigent/pendent/desconeguda
+i preserva revisió humana, permisos i paginació. Sense classificador ni llindar al
+frontend. [Contracte, arquitectura i estats](docs/admin-text-alerts.md) · DP-105.
+
 ### Alertes d’imatges — Taiga #331
 
 Alertes prioritàries i cua d’imatges pendents al panell admin, amb NSFWJS local,
