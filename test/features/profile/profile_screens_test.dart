@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/profile/data/profile_json_mapper.dart';
 import 'package:aprop/features/profile/models/profile_capabilities.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
@@ -156,11 +157,11 @@ void main() {
       await scrollTo(tester, find.text('Plans fets'));
       await tester.tap(find.text('Plans fets'));
       await tester.pumpAndSettle();
-      await scrollTo(
-        tester,
+      await scrollTo(tester, find.text('Encara no tens plans fets'));
+      expect(
         find.text('Historial d’assistència disponible properament'),
+        findsNothing,
       );
-      expect(find.text('Encara no tens plans fets'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -234,6 +235,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tornar-ho a provar'), findsOneWidget);
       profiles.onGet = (_) async => sampleProfile(empty: true);
+      profiles.onCompletedPlans = (_) async => [];
       profiles.onCreated = (_) async => [];
       await tester.tap(find.text('Tornar-ho a provar'));
       await tester.pumpAndSettle();
@@ -374,6 +376,108 @@ void main() {
       await pumpScreen(tester, configuration: true, scale: 2);
       await tester.pumpAndSettle();
       await scrollTo(tester, find.text('Eliminar compte'));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Edit profile accepts dotted username pepe.garcia and rejects invalid usernames (Issue #314)',
+    (tester) async {
+      profiles.sourceCapabilities = ProfileCapabilities.backend;
+      profiles.profile = profileFromJson(
+        backend.backendProfile(withLevelProgress: true),
+        profileUser,
+      );
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Editar perfil'));
+      await tester.pumpAndSettle();
+
+      final usernameField = find.widgetWithText(TextFormField, 'Nom d’usuari');
+      final saveButton = find.text('Desar');
+
+      for (final invalid in [
+        'ab',
+        '.pepe',
+        'pepe.',
+        'pepe..garcia',
+        'pepe garcia',
+        'pepe@mail',
+      ]) {
+        await tester.enterText(usernameField, invalid);
+        await tester.ensureVisible(saveButton);
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(currentL10n.profileUsernameInvalid),
+          findsOneWidget,
+          reason: invalid,
+        );
+        expect(profiles.updates, isEmpty, reason: invalid);
+      }
+
+      await tester.enterText(usernameField, 'pepe.garcia');
+      await tester.ensureVisible(saveButton);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.text('pepe.garcia'), findsOneWidget);
+      expect(profiles.updates.single.username, 'pepe.garcia');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Plans fets shows loading, error with retry and survives profile edits (#357)',
+    (tester) async {
+      profiles.sourceCapabilities = ProfileCapabilities.backend;
+      profiles.profile = profileFromJson(
+        backend.backendProfile(withLevelProgress: true),
+        profileUser,
+      );
+      final pending = Completer<List<CompletedPlan>>();
+      profiles.onCompletedPlans = (_) => pending.future;
+      await pumpScreen(tester);
+      await tester.pump();
+      await tester.drag(verticalScroll(), const Offset(0, -350));
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('Encara no tens plans fets'), findsNothing);
+
+      pending.completeError(StateError('Offline'));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text(currentL10n.profileCompletedLoadError));
+      expect(find.text(currentL10n.profileCompletedLoadError), findsOneWidget);
+      expect(find.text('Encara no tens plans fets'), findsNothing);
+
+      profiles.onCompletedPlans = (_) async => sampleProfile().completedPlans;
+      await tester.tap(find.text(currentL10n.retry));
+      await tester.pumpAndSettle();
+      final tile = find.byKey(const ValueKey('profile-activity-profile-event'));
+      await scrollTo(tester, tile);
+      expect(tile, findsOneWidget);
+
+      profiles.onUpdate = (_, biography, _) async => profileFromJson({
+        ...backend.backendProfile(withLevelProgress: true),
+        'biography': biography,
+      }, profileUser);
+      await scrollTo(tester, find.text('Editar perfil'));
+      await tester.tap(find.text('Editar perfil'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Biografia'),
+        'Nova bio',
+      );
+      await tester.ensureVisible(find.text('Desar'));
+      await tester.tap(find.text('Desar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nova bio'), findsOneWidget);
+      await scrollTo(tester, tile);
+      expect(tile, findsOneWidget);
+      expect(find.text('Encara no tens plans fets'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

@@ -6,6 +6,39 @@ export '../../profile/models/received_friend_request.dart'
 
 enum NotificationCategory { social, reminders, recommendations }
 
+/// Structured action reported by the backend (`action` JSON field, #355).
+enum NotificationAction {
+  reminder,
+  ratingReminder,
+  recommendation,
+  eventCancelled,
+  friendRequest,
+  friendAccepted,
+  friendRejected,
+  friendRemoved,
+  friendSignup,
+  friendUnenroll,
+  eventPublished;
+
+  static NotificationAction? fromWire(Object? value) {
+    if (value is! String) return null;
+    return switch (value.trim().toLowerCase()) {
+      'reminder' => reminder,
+      'rating-reminder' => ratingReminder,
+      'recommendation' => recommendation,
+      'event-cancelled' => eventCancelled,
+      'friend-request' => friendRequest,
+      'friend-accepted' => friendAccepted,
+      'friend-rejected' => friendRejected,
+      'friend-removed' => friendRemoved,
+      'friend-signup' => friendSignup,
+      'friend-unenroll' => friendUnenroll,
+      'event-published' => eventPublished,
+      _ => null,
+    };
+  }
+}
+
 /// Client inbox projection, not a declaration of backend/UML enum values.
 enum NotificationType {
   activityPublished,
@@ -66,6 +99,11 @@ class AppNotification {
     this.activityUnavailable = false,
     this.text,
     this.level,
+    this.typeName,
+    this.action,
+    this.friendUsername,
+    this.friendName,
+    this.eventTitle,
   });
 
   factory AppNotification.activity({
@@ -75,6 +113,12 @@ class AppNotification {
     required Activity activity,
     NotificationPerson? person,
     bool isRead = false,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? eventTitle,
+    String? text,
   }) {
     if (type == NotificationType.friendRequest ||
         type == NotificationType.friendRequestAccepted ||
@@ -95,6 +139,12 @@ class AppNotification {
       activity: activity,
       person: person,
       isRead: isRead,
+      typeName: _trimOrNull(typeName),
+      action: action,
+      friendUsername: _trimOrNull(friendUsername),
+      friendName: _trimOrNull(friendName),
+      eventTitle: _trimOrNull(eventTitle),
+      text: _trimOrNull(text),
     );
   }
 
@@ -105,6 +155,11 @@ class AppNotification {
     required String requestId,
     FriendRequestStatus status = FriendRequestStatus.pending,
     bool isRead = false,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? text,
   }) => AppNotification._(
     id: id,
     type: NotificationType.friendRequest,
@@ -113,6 +168,11 @@ class AppNotification {
     requestId: requestId,
     requestStatus: status,
     isRead: isRead,
+    typeName: _trimOrNull(typeName),
+    action: action,
+    friendUsername: _trimOrNull(friendUsername),
+    friendName: _trimOrNull(friendName),
+    text: _trimOrNull(text),
   );
 
   factory AppNotification.friendRequestAccepted({
@@ -120,12 +180,22 @@ class AppNotification {
     required DateTime receivedAt,
     required NotificationPerson person,
     bool isRead = false,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? text,
   }) => AppNotification._(
     id: id,
     type: NotificationType.friendRequestAccepted,
     receivedAt: receivedAt,
     person: person,
     isRead: isRead,
+    typeName: _trimOrNull(typeName),
+    action: action,
+    friendUsername: _trimOrNull(friendUsername),
+    friendName: _trimOrNull(friendName),
+    text: _trimOrNull(text),
   );
 
   /// The person reached [level]; opening it shows their own profile.
@@ -154,6 +224,11 @@ class AppNotification {
     NotificationPerson? person,
     bool activityUnavailable = false,
     String? text,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? eventTitle,
   }) {
     if (!{
       NotificationType.reminder,
@@ -197,12 +272,19 @@ class AppNotification {
       relatedActivityId: activityId,
       activityUnavailable: activityUnavailable,
       person: person,
-      text: switch (text?.trim()) {
-        final value? when value.isNotEmpty => value,
-        _ => null,
-      },
+      text: _trimOrNull(text),
+      typeName: _trimOrNull(typeName),
+      action: action,
+      friendUsername: _trimOrNull(friendUsername),
+      friendName: _trimOrNull(friendName),
+      eventTitle: _trimOrNull(eventTitle),
     );
   }
+
+  static String? _trimOrNull(String? value) => switch (value?.trim()) {
+    final trimmed? when trimmed.isNotEmpty => trimmed,
+    _ => null,
+  };
 
   final String id;
   final NotificationType type;
@@ -224,10 +306,16 @@ class AppNotification {
   final String? requestId;
   final FriendRequestStatus? requestStatus;
 
-  /// Text the backend wrote for a received notice («pepe ha acceptat la teva
-  /// sol·licitud d'amistat», «… comença aviat. No hi faltis!»). Null when it
-  /// sent none (#311).
+  /// Legacy free text written by the backend (in Catalan). Used only as a
+  /// fallback when neither [action] nor structured context is available (#355).
   final String? text;
+
+  /// Optional structured fields returned by the backend (#355).
+  final String? typeName;
+  final NotificationAction? action;
+  final String? friendUsername;
+  final String? friendName;
+  final String? eventTitle;
 
   NotificationCategory? get category => type.category;
 
@@ -258,5 +346,10 @@ class AppNotification {
         activityUnavailable: activityUnavailable,
         text: text,
         level: level,
+        typeName: typeName,
+        action: action,
+        friendUsername: friendUsername,
+        friendName: friendName,
+        eventTitle: eventTitle,
       );
 }

@@ -211,4 +211,67 @@ void main() {
     expect(find.text('Resultat accessible'), findsOneWidget);
     expect(find.text('Teatre sota les estrelles'), findsOneWidget);
   });
+
+  testWidgets(
+    'Keyboard action is done when empty and send when the field has text',
+    (tester) async {
+      await tester.pumpWidget(buildSubject());
+      final field = find.byKey(const ValueKey('assistant-query-field'));
+
+      TextField textField() => tester.widget<TextField>(field);
+      EditableTextState editable() => tester.state<EditableTextState>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      );
+
+      expect(textField().textInputAction, TextInputAction.done);
+
+      await tester.showKeyboard(field);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(editable().widget.focusNode.hasFocus, isFalse);
+      expect(repository.receivedQueries, isEmpty);
+
+      await tester.enterText(field, '   ');
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.done);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(repository.receivedQueries, isEmpty);
+      expect(editable().widget.focusNode.hasFocus, isFalse);
+
+      await tester.showKeyboard(field);
+      textField().controller!.value = const TextEditingValue(
+        text: 'Hola',
+        selection: TextSelection(baseOffset: 1, extentOffset: 3),
+      );
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.send);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+      expect(
+        textField().controller!.selection,
+        const TextSelection(baseOffset: 1, extentOffset: 3),
+      );
+
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(repository.receivedQueries, ['Hola']);
+      expect(textField().textInputAction, TextInputAction.done);
+
+      await tester.showKeyboard(field);
+      await tester.enterText(field, 'A');
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.send);
+      textField().controller!.value = const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.done);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+      expect(repository.receivedQueries, ['Hola']);
+    },
+  );
 }

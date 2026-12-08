@@ -1083,14 +1083,13 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** frontend + backend.
 
 ### DP-092 · Text dels avisos (#311): el backend l'escriu només en català
-- **Estat:** oberta · 2026-12-05 · issue #311 · frontend.
+- **Estat:** resolta 2026-12-07 · obert 2026-12-05 · issue #311 / #355 · frontend + backend.
 - **Context:** la #311 demana mostrar el text que envia el backend en lloc dels genèrics («Tens un nou avís social.»). Ara la targeta mostra el `text` de l'avís quan l'app no té una frase pròpia: recordatoris, avisos socials (amistat acceptada, rebutjada o eliminada; un amic que s'apunta), recomanacions i cancel·lacions sense activitat, i «altres». Quan l'app sap què ha passat i té l'activitat (cancel·lació, recomanació), es queda la seva frase traduïda.
 - **Dubte:** el backend escriu el text en català en crear l'avís (`notifications.sql`, `user_service.go`), així que en castellà o anglès aquests avisos barregen idiomes.
 - **Opcions:** A) mostrar el text del backend tal com arriba · B) que el backend desi l'avís amb un subtipus i les dades (persona, activitat) i l'app el tradueixi · C) que el backend escrigui el text en l'idioma de la persona (`language`).
 - **Provisionalment:** A (`TODO(DP-092)` a `notification_formatter.dart`). Sense text o amb text buit, es manté el missatge de l'app.
 - **Qui decideix:** equip (backend: Lluc).
-
-- **Resolució:**
+- **Resolució:** 2026-12-07 · Issue #355 (opció B). El backend retorna camps estructurats opcionals (`type-name`, `action`, `friend-username`, `friend-name`, `event-title`) i accepta `?lang=` als endpoints de `/notifications` per traduir `event-title`. El frontend afegeix `/notifications` a `ApiClient._translatedPaths`, parseja els camps estructurats a `NotificationRecord`/`AppNotification` i `notificationMessage()` sempre construeix el missatge traduït (`ca`/`es`/`en` via ARB: `notifMessageReminderFor`, `notifMessageFriendRejected`, `notifMessageFriendRemoved`, `notifMessageFriendUnenrolled`, etc.) quan hi ha `action` o context estructurat, reservant el `text` llegat en català només com a fallback quan no hi ha dades estructurades. Eliminat `TODO(DP-092)` de `notification_formatter.dart`.
 
 ### DP-093 · Historial d'experiència: accés des de Perfil i dia de concessió (#220)
 - **Estat:** oberta · 2026-12-05 · Taiga #220, història #68 · només frontend.
@@ -1125,6 +1124,16 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend (disseny) i backend (si introdueix un camp explícit de font).
 - **Codi:** `TODO(DP-094)` a `activity_json_mapper.dart` i `activity_source_label.dart`.
 - **Resolució:** pendent validar el distintiu amb l'equip; el contracte actual permet la integració.
+
+### DP-095 · La tecla del teclat no canvia en viu al xat i a l'assistent (#326)
+- **Estat:** oberta
+- **Obert per:** 2026-12-07 · frontend (issue #326, revisió Opus 5.5)
+- **Dubte:** Flutter no reenvia `textInputAction` mentre el camp té el focus, i
+  `TextInput.updateConfig` no ho resol ni a Android (`MissingPluginException`) ni a iOS (l'ignora).
+- **Provisionalment:** la tecla mostra l'acció que tocava en agafar el focus. En prémer-la, amb el
+  camp buit amaga el teclat i amb text envia.
+- **Opcions:** acceptar-ho; fixar sempre «enviar»; o reobrir la connexió (treure i tornar el focus,
+  amb parpelleig del teclat).
 
 ### DP-097 · Base Flutter Web admin (#334): contracte publicat i validació conjunta pendent
 - **Estat:** oberta · 2026-12-06 · Taiga #334 / US #332.
@@ -1241,7 +1250,29 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** usuari i equip (disseny i backend).
 - **Resolució:**
 
-### DP-106 · Formulari de denúncia (#174) sense mockup específic aprovat
+### DP-105 · Alertes de text admin (#329): context i vigència de l’evidència
+
+- **Estat:** oberta · 2026-12-08 · Taiga #329 / US #306.
+- **Obert per:** frontend.
+- **Contracte:** `api-aprop origin/develop@8e9ab36`, `text-warning`, `text-warning-reason`, `text-risk-score`, `text-checked-at`. El flag és autoritatiu; `ResetTextModeration` conserva l’alerta/motiu/risc anteriors i invalida la data en editar el text.
+- **Presentació provisional:** component compartit a Alertes/Backlog/detall, sense mockup admin aprovat. A la llista només es desplega per a alertes de text; al detall diferencia alerta vigent, pendent, sense alerta i desconegut. Una alerta sense data no exposa motiu/risc antics com a vigents. `TODO(DP-105)` a `admin_text_moderation_notice.dart`.
+- **Dades:** motiu com a text pla seleccionable, en l’idioma original (actualment català al filtre de backend); etiquetes ca/es/en. Puntuació 0–1 amb com a màxim dos decimals localitzats i data local del panell. No és una probabilitat de legalitat ni un llindar del frontend.
+- **Cua comuna:** preserva el filtre de pendents amb text o imatge i l’ordre/paginació de backend, sense inventar un filtre només de text ni duplicar la llista prioritària de #331.
+- **Pendent de l’equip:** validar presentació/precisió i prova amb el desplegament. Si cal traduir el motiu, acordar categories/fragments estructurats o localització amb backend; no s’envien textos a traducció externa. No hi ha endpoint per forçar reanàlisi de text.
+- **Qui decideix:** equip frontend/PO per a presentació; backend per al contracte/localització de motius.
+- **Guia:** `docs/admin-text-alerts.md`.
+
+### DP-106 · Taula de municipis i comarques de Catalunya: verificació contra la llista oficial d’Idescat / Generalitat
+- **Estat:** oberta · 2026-12-08 · frontend · Issue #356.
+- **Obert per:** 2026-12-08 · frontend · Issue #356.
+- **Context:** `lib/features/activities/data/catalan_municipality_labels.dart` (`_catalanLocations`). La taula restaura els accents, apòstrofs i guionets dels slugs ASCII de l’Agenda Cultural de la Generalitat.
+- **Dubte:** la taula no s’ha contrastat automàticament entrada per entrada contra el nomenclàtor oficial vigent d’Idescat / Generalitat de Catalunya i pot contenir noms anteriors a canvis oficials recents (com ja passava amb «Sant Carles de la Ràpita», oficialment «La Ràpita» des del 2023) o discrepàncies puntuals de grafia.
+- **Opcions:** A) verificar i regenerar la taula a partir del conjunt oficial d’Idescat / Generalitat (conservant àlies per als slugs antics) · B) obtenir els noms normalitzats directament del backend o d’un catàleg oficial versionat.
+- **Provisionalment:** s’indica la font (Idescat / llista oficial de municipis de la Generalitat) a la capçalera de `catalan_municipality_labels.dart`, s’actualitza el cas conegut (`sant-carles-de-la-rapita` → `La Ràpita`) conservant l’slug antic i queda pendent la verificació completa contra la llista oficial. `TODO(DP-106)` a `catalan_municipality_labels.dart`.
+- **Qui decideix:** equip (frontend / backend).
+- **Resolució:**
+
+### DP-107 · Formulari de denúncia (#174) sense mockup específic aprovat
 
 - **Estat:** oberta.
 - **Obert per:** 2026-12-08, implementació frontend de la tasca #174.
@@ -1252,5 +1283,5 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Contracte confirmat:** els endpoints, les exclusions R7/R14, el límit d’1–1000 punts
   Unicode, el 201 i el 409 estan verificats al backend; no són supòsits de presentació.
 - **Qui decideix:** equip frontend/PO, en revisar la interfície. Validació conjunta desplegada pendent.
-- **Codi:** `TODO(DP-106)` a `reports/presentation/screens/report_screen.dart`.
+- **Codi:** `TODO(DP-107)` a `reports/presentation/screens/report_screen.dart`.
 - **Resolució:** pendent.

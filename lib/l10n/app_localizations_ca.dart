@@ -41,6 +41,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get profileCreatedLoading => 'Carregant les activitats creades';
 
   @override
+  String get profileCompletedLoading => 'Carregant els plans fets';
+
+  @override
   String get profileNoCompletedPlans => 'Encara no tens plans fets';
 
   @override
@@ -68,6 +71,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get profileCreatedLoadError =>
       'No hem pogut carregar les activitats creades.';
+
+  @override
+  String get profileCompletedLoadError =>
+      'No hem pogut carregar els plans fets.';
 
   @override
   String get publicProfileLoadError => 'No hem pogut carregar el perfil.';
@@ -175,7 +182,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get profileUsernameInvalid =>
-      'Fes servir entre 3 i 30 lletres, números o guions baixos.';
+      'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.';
 
   @override
   String get profileUsernameTaken =>
@@ -553,7 +560,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get authUsernameHelper =>
-      'Minúscules, números, punt o guió baix (3-20).';
+      'Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.';
 
   @override
   String get authContinue => 'Continua';
@@ -711,7 +718,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get authUsernameRules =>
-      'Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.';
+      'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.';
 
   @override
   String get authPasswordRequired => 'Introdueix una contrasenya.';
@@ -1037,6 +1044,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get notifMessageReminder => 'Tens un recordatori cultural.';
 
   @override
+  String notifMessageReminderFor(String title) {
+    return '“$title” comença aviat.';
+  }
+
+  @override
   String get notifMessageRecommendation => 'Tens una recomanació cultural.';
 
   @override
@@ -1107,6 +1119,21 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String notifMessageFriendAccepted(String name) {
     return '$name ha acceptat la teva sol·licitud d’amistat.';
+  }
+
+  @override
+  String notifMessageFriendRejected(String name) {
+    return '$name ha rebutjat la teva sol·licitud d’amistat.';
+  }
+
+  @override
+  String notifMessageFriendRemoved(String name) {
+    return '$name ha eliminat l’amistat amb tu.';
+  }
+
+  @override
+  String notifMessageFriendUnenrolled(String name, String title) {
+    return '$name s’ha desapuntat de “$title”.';
   }
 
   @override
@@ -3297,6 +3324,44 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminAlertsEmpty => 'No hi ha activitats en aquesta cua.';
+
+  @override
+  String get adminTextReviewTitle => 'Revisió automàtica del text';
+
+  @override
+  String get adminTextReasonTitle => 'Motiu de l’alerta';
+
+  @override
+  String get adminTextReasonMissing =>
+      'El servidor no ha proporcionat el motiu de l’alerta.';
+
+  @override
+  String get adminTextReviewHint =>
+      'És un avís automàtic. Revisa el context abans de moderar l’activitat.';
+
+  @override
+  String get adminTextCheckPending => 'Text pendent d’anàlisi.';
+
+  @override
+  String get adminTextCheckUnknown =>
+      'L’estat d’anàlisi del text no està disponible.';
+
+  @override
+  String get adminTextWarningStale =>
+      'Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.';
+
+  @override
+  String get adminTextNoAlert => 'Text analitzat sense alerta.';
+
+  @override
+  String adminTextRiskScore(String score) {
+    return 'Puntuació de risc: $score / 1';
+  }
+
+  @override
+  String adminTextCheckedAt(String date) {
+    return 'Analitzat: $date';
+  }
 
   @override
   String get reportUser => 'Denunciar usuari';

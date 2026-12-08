@@ -11,7 +11,16 @@ estat ni repositoris de Perfil. `ReportViewModel` gestiona motiu, enviament úni
 sense `BuildContext`; `ReportScreen` crea/allibera el ViewModel i l’esborrany.
 La composició injecta el repositori real i connecta callbacks del perfil i la fitxa
 al navegador de la secció. No es duplica l’estat d’inscripcions ni es modera contingut
-al client. [Contracte i proves](report-content.md), DP-106.
+al client. [Contracte i proves](report-content.md), DP-107.
+
+### Alertes de text (#329)
+
+`AdminEvent` transporta motiu, puntuació i data del backend; el mapper en valida el
+protocol i preserva la diferència entre anàlisi vigent i alerta retinguda sense data.
+`AdminTextModerationNotice` només presenta aquestes dades i es reutilitza a la cua
+prioritària, Backlog i detall. Els repositoris/ViewModels existents conserven paginació,
+ordre i sessió; no es duplica l’estat ni s’analitzen textos al frontend.
+[Estats, proves i límits](admin-text-alerts.md), DP-105.
 
 ### Alertes d’imatges (#331)
 

@@ -160,6 +160,12 @@ abstract class AppLocalizations {
   /// **'Carregant les activitats creades'**
   String get profileCreatedLoading;
 
+  /// No description provided for @profileCompletedLoading.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregant els plans fets'**
+  String get profileCompletedLoading;
+
   /// No description provided for @profileNoCompletedPlans.
   ///
   /// In ca, this message translates to:
@@ -207,6 +213,12 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut carregar les activitats creades.'**
   String get profileCreatedLoadError;
+
+  /// No description provided for @profileCompletedLoadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut carregar els plans fets.'**
+  String get profileCompletedLoadError;
 
   /// No description provided for @publicProfileLoadError.
   ///
@@ -385,7 +397,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileUsernameInvalid.
   ///
   /// In ca, this message translates to:
-  /// **'Fes servir entre 3 i 30 lletres, números o guions baixos.'**
+  /// **'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.'**
   String get profileUsernameInvalid;
 
   /// No description provided for @profileUsernameTaken.
@@ -1039,7 +1051,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUsernameHelper.
   ///
   /// In ca, this message translates to:
-  /// **'Minúscules, números, punt o guió baix (3-20).'**
+  /// **'Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.'**
   String get authUsernameHelper;
 
   /// No description provided for @authContinue.
@@ -1321,7 +1333,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUsernameRules.
   ///
   /// In ca, this message translates to:
-  /// **'Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.'**
+  /// **'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.'**
   String get authUsernameRules;
 
   /// No description provided for @authPasswordRequired.
@@ -1768,6 +1780,12 @@ abstract class AppLocalizations {
   /// **'Tens un recordatori cultural.'**
   String get notifMessageReminder;
 
+  /// No description provided for @notifMessageReminderFor.
+  ///
+  /// In ca, this message translates to:
+  /// **'“{title}” comença aviat.'**
+  String notifMessageReminderFor(String title);
+
   /// No description provided for @notifMessageRecommendation.
   ///
   /// In ca, this message translates to:
@@ -1869,6 +1887,24 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'{name} ha acceptat la teva sol·licitud d’amistat.'**
   String notifMessageFriendAccepted(String name);
+
+  /// No description provided for @notifMessageFriendRejected.
+  ///
+  /// In ca, this message translates to:
+  /// **'{name} ha rebutjat la teva sol·licitud d’amistat.'**
+  String notifMessageFriendRejected(String name);
+
+  /// No description provided for @notifMessageFriendRemoved.
+  ///
+  /// In ca, this message translates to:
+  /// **'{name} ha eliminat l’amistat amb tu.'**
+  String notifMessageFriendRemoved(String name);
+
+  /// No description provided for @notifMessageFriendUnenrolled.
+  ///
+  /// In ca, this message translates to:
+  /// **'{name} s’ha desapuntat de “{title}”.'**
+  String notifMessageFriendUnenrolled(String name, String title);
 
   /// No description provided for @notifLoading.
   ///
@@ -5446,6 +5482,66 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hi ha activitats en aquesta cua.'**
   String get adminAlertsEmpty;
+
+  /// No description provided for @adminTextReviewTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Revisió automàtica del text'**
+  String get adminTextReviewTitle;
+
+  /// No description provided for @adminTextReasonTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Motiu de l’alerta'**
+  String get adminTextReasonTitle;
+
+  /// No description provided for @adminTextReasonMissing.
+  ///
+  /// In ca, this message translates to:
+  /// **'El servidor no ha proporcionat el motiu de l’alerta.'**
+  String get adminTextReasonMissing;
+
+  /// No description provided for @adminTextReviewHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'És un avís automàtic. Revisa el context abans de moderar l’activitat.'**
+  String get adminTextReviewHint;
+
+  /// No description provided for @adminTextCheckPending.
+  ///
+  /// In ca, this message translates to:
+  /// **'Text pendent d’anàlisi.'**
+  String get adminTextCheckPending;
+
+  /// No description provided for @adminTextCheckUnknown.
+  ///
+  /// In ca, this message translates to:
+  /// **'L’estat d’anàlisi del text no està disponible.'**
+  String get adminTextCheckUnknown;
+
+  /// No description provided for @adminTextWarningStale.
+  ///
+  /// In ca, this message translates to:
+  /// **'Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.'**
+  String get adminTextWarningStale;
+
+  /// No description provided for @adminTextNoAlert.
+  ///
+  /// In ca, this message translates to:
+  /// **'Text analitzat sense alerta.'**
+  String get adminTextNoAlert;
+
+  /// No description provided for @adminTextRiskScore.
+  ///
+  /// In ca, this message translates to:
+  /// **'Puntuació de risc: {score} / 1'**
+  String adminTextRiskScore(String score);
+
+  /// No description provided for @adminTextCheckedAt.
+  ///
+  /// In ca, this message translates to:
+  /// **'Analitzat: {date}'**
+  String adminTextCheckedAt(String date);
 
   /// No description provided for @reportUser.
   ///

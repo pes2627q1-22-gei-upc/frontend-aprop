@@ -154,6 +154,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Extern'), findsOneWidget);
     expect(find.text('Font: Talaia'), findsOneWidget);
+    expect(find.text('Barcelona'), findsOneWidget);
     expect(find.textContaining('Generalitat'), findsNothing);
     await tester.tap(find.byTooltip('Tancar'));
     await tester.pumpAndSettle();

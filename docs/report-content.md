@@ -11,7 +11,7 @@ El servei real s’injecta a `main.dart`; sense repositori no hi ha cap enviamen
 El formulari identifica la destinació i demana un motiu obligatori. Es retallen els
 espais exteriors i es valida el límit real de **1000 punts de codi Unicode** (no unitats
 UTF-16 ni grafemes). No es trunca el text. Textos ca/es/en, tema clar/fosc i contingut
-desplaçable amb teclat i text ampliat. La presentació sense mockup específic és DP-106.
+desplaçable amb teclat i text ampliat. La presentació sense mockup específic és DP-107.
 
 Enviar inhabilita edició, repeticions i retorn fins a acabar la petició. La confirmació
 retorna a la fitxa/perfil i mostra un avís; es conserva la pila de la secció. Denunciar
@@ -75,3 +75,14 @@ La bústia de denúncies de la web admin correspon a **#324**, fora d’aquesta 
 - Captures Flutter amb fonts reals en clar/fosc revisades a
   `PES/output/frontend/task-174-form-{light,dark}.png`.
 - No s’ha fet commit, push ni PR; aquests passos i la revisió humana corresponen a l’equip.
+
+### Resolució amb develop (2026-12-08)
+
+El commit funcional `2e60ec4` es combina amb `origin/develop@1ea8dc3` sense perdre les
+correccions de perfil, notificacions, dates, teclat i municipis. Es conserven les
+traduccions dels dos pares i es regeneren les localitzacions. La DP del formulari passa
+de DP-106 a **DP-107**, perquè DP-106 ja correspon a la taula de municipis.
+
+Verificació: **1815 proves amb cobertura**, format de 572 fitxers sense canvis,
+anàlisi neta, APK debug i webs mòbil/admin correctes. Revisió tècnica independent
+sense bloquejants. Resolució local preparada; commit/push a càrrec de l’usuari.

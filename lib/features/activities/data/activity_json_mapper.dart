@@ -2,6 +2,7 @@ import '../models/activity.dart';
 import '../models/activity_category_labels.dart';
 import '../models/geo_point.dart';
 import '../models/new_activity.dart';
+import 'catalan_municipality_labels.dart';
 
 /// Converteix un objecte JSON d'esdeveniment del backend (en `kebab-case`)
 /// al model de domini [Activity] (en `camelCase`).
@@ -16,26 +17,9 @@ Activity activityFromJson(Map<String, Object?> json) {
       rawDate == null) {
     throw const FormatException('An event needs an ID, title and start date');
   }
-  final date = DateTime.tryParse(rawDate);
-  if (date == null) throw const FormatException('Invalid event start date');
-  final startsAt = DateTime(
-    date.year,
-    date.month,
-    date.day,
-    date.hour,
-    date.minute,
-  );
+  final startsAt = _parseEventInstant(rawDate);
   // Sense data de fi, el backend hi desa la d'inici: aleshores no n'hi ha.
-  final rawEnd = DateTime.tryParse(_text(json['end-date']) ?? '');
-  final endsAt = rawEnd == null
-      ? null
-      : DateTime(
-          rawEnd.year,
-          rawEnd.month,
-          rawEnd.day,
-          rawEnd.hour,
-          rawEnd.minute,
-        );
+  final endsAt = _tryEventInstant(_text(json['end-date']));
   final image =
       parseActivityCover(json['image-url']) ??
       parseActivityCover(json['images']);
@@ -84,8 +68,8 @@ Activity activityFromJson(Map<String, Object?> json) {
     title: title,
     category: categories.firstOrNull ?? 'Activitat',
     categories: categories,
-    municipality: _municipality(json['municipality']) ?? place ?? '',
-    // The backend stores civil dates; preserve its calendar fields (DP-029).
+    municipality: formatActivityMunicipality(json['municipality']) ?? '',
+    // Local civil time. Midnight UTC stays the calendar day (hour unknown).
     startsAt: startsAt,
     endsAt: endsAt != null && endsAt.isAfter(startsAt) ? endsAt : null,
     imageAsset: image?.asset ?? '',
@@ -179,9 +163,9 @@ List<ActivityLink> _links(Object? rawUrls, Object? rawNames) {
 }
 
 /// Converteix un [NewActivity] al cos JSON en `kebab-case` que espera `POST /events`.
-// TODO(DP-017): el preu, la imatge i l'hora no es desen al backend.
+// TODO(DP-017): el preu i la imatge no es desen en aquest cos.
 Map<String, Object?> newActivityToJson(NewActivity activity) {
-  final startDate = _wallClockAsUtc(activity.startsAt).toIso8601String();
+  final startDate = _eventInstantToJson(activity.startsAt);
   return <String, Object?>{
     'title': activity.title,
     'description': activity.description,
@@ -195,7 +179,7 @@ Map<String, Object?> newActivityToJson(NewActivity activity) {
     'start-date': startDate,
     // Sense data de fi, l'activitat acaba el mateix dia que comença.
     'end-date': switch (activity.endsAt) {
-      final endsAt? => _wallClockAsUtc(endsAt).toIso8601String(),
+      final endsAt? => _eventInstantToJson(endsAt),
       null => startDate,
     },
     // (0, 0) vol dir sense ubicació.
@@ -203,7 +187,8 @@ Map<String, Object?> newActivityToJson(NewActivity activity) {
     'longitude': activity.location?.longitude ?? 0.0,
     // Sense preu no se sap si és gratuïta.
     if (activity.price case final price?) 'free': price == 0,
-    // El backend només desa el dia: l'hora es llegeix de l'«Horari».
+    // L'hora també va a start-date. L'«Horari» és la nota i el text de
+    // l'agenda oficial, que no té hora a la data.
     'schedule': activity.schedule ?? '',
     'modality': _modalityToJson[activity.modality],
     'permanent': activity.isPermanent,
@@ -212,12 +197,44 @@ Map<String, Object?> newActivityToJson(NewActivity activity) {
   };
 }
 
-/// El backend desa només el dia, en UTC: passar l'hora d'aquí a UTC podria
-/// canviar-lo (les 00.30 h d'aquí són el dia anterior en UTC). Es llegeix igual
-/// a `_parseDate`, sense canviar de zona.
-// TODO(DP-029): sobrarà quan el backend desi també l'hora.
-DateTime _wallClockAsUtc(DateTime date) =>
-    DateTime.utc(date.year, date.month, date.day, date.hour, date.minute);
+/// Instant que es desa: l'hora triada, en UTC, sense perdre els minuts.
+String _eventInstantToJson(DateTime date) => date.toUtc().toIso8601String();
+
+DateTime _parseEventInstant(String raw) {
+  final parsed = _tryEventInstant(raw);
+  if (parsed == null) {
+    throw const FormatException('Invalid event start date');
+  }
+  return parsed;
+}
+
+/// Un RFC3339 amb hora passa a l'hora local. Una data sense rellotge, o
+/// exactament mitjanit UTC, es queda en aquell dia civil a les 00.00 locals:
+/// l'agenda oficial i les activitats antigues arriben com a `T00:00:00Z`
+/// quan l'hora no es coneix.
+DateTime? _tryEventInstant(String? raw) {
+  if (raw == null) return null;
+  final parsed = DateTime.tryParse(raw.trim());
+  if (parsed == null) return null;
+  if (_isDateOnly(raw) || _isUtcMidnight(parsed)) {
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+  final local = parsed.toLocal();
+  return DateTime(local.year, local.month, local.day, local.hour, local.minute);
+}
+
+bool _isDateOnly(String raw) {
+  final value = raw.trim();
+  return !value.contains('T') && !value.contains(':');
+}
+
+bool _isUtcMidnight(DateTime parsed) =>
+    parsed.isUtc &&
+    parsed.hour == 0 &&
+    parsed.minute == 0 &&
+    parsed.second == 0 &&
+    parsed.millisecond == 0 &&
+    parsed.microsecond == 0;
 
 String? _text(Object? value) {
   if (value is! String) return null;
@@ -267,32 +284,6 @@ List<String> parseActivityCategories(Object? rawCategories) {
 
 String activityCategoryLabel(String tag, {String languageCode = 'ca'}) =>
     localizeActivityCategory(tag, languageCode: languageCode);
-
-const _lowercaseWords = {'de', 'del', 'dels', 'la', 'les', 'el', 'els', 'i'};
-
-String? _municipality(Object? tag) {
-  final raw = _text(tag);
-  if (raw == null) return null;
-  if (!raw.contains('/') && !raw.contains('-')) {
-    return raw;
-  }
-  final slug = raw.split('/').last;
-  if (slug.isEmpty) return null;
-
-  final words = slug.split('-').where((w) => w.isNotEmpty).toList();
-  final name = StringBuffer();
-  for (var i = 0; i < words.length; i++) {
-    final word = words[i];
-    final elided = (word == 'l' || word == 'd') && i + 1 < words.length;
-    final keepLowercase = i > 0 && (elided || _lowercaseWords.contains(word));
-    name.write(keepLowercase ? word : _capitalize(word));
-    if (i + 1 < words.length) name.write(elided ? '’' : ' ');
-  }
-  return name.toString();
-}
-
-String _capitalize(String text) =>
-    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
 // The published moderation contract (#176/#337) preserves Withdrawn in detail
 // and agenda DTOs. Only community activities participate in this state machine.

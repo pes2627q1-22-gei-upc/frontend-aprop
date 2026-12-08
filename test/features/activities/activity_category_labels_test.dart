@@ -138,6 +138,11 @@ void main() {
         es: 'Otros ámbitos',
         en: 'Other fields',
       ),
+      'talaia:ambits/astronomic': (
+        ca: 'Astronomia',
+        es: 'Astronomía',
+        en: 'Astronomy',
+      ),
     };
 
     test('covers all 34 Gencat categories and ambits in ca, es and en', () {

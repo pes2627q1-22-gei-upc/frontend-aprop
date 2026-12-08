@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../formatters/activity_date_formatter.dart';
+import '../formatters/activity_location_formatter.dart';
 import 'activity_badges.dart';
 import 'activity_image.dart';
 import 'activity_information_row.dart';
@@ -29,6 +30,7 @@ class ActivityCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final creator = activity.creator;
+    final location = activityLocationLabel(activity);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -133,10 +135,10 @@ class ActivityCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        if (activity.municipality.isNotEmpty) ...[
+                        if (location.isNotEmpty) ...[
                           ActivityInformationRow(
                             icon: Icons.location_on_outlined,
-                            text: activity.municipality,
+                            text: location,
                           ),
                           const SizedBox(height: 6),
                         ],

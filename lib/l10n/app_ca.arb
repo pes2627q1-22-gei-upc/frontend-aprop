@@ -10,6 +10,7 @@
   "profileTabCompletedPlans": "Plans fets",
   "profileTabCreatedByMe": "Creats per mi",
   "profileCreatedLoading": "Carregant les activitats creades",
+  "profileCompletedLoading": "Carregant els plans fets",
   "profileNoCompletedPlans": "Encara no tens plans fets",
   "profileCompletedHistorySoon": "Historial d’assistència disponible properament",
   "profileNoCreated": "Encara no has creat cap activitat",
@@ -18,6 +19,7 @@
   "profileCreateHint": "Pots crear-ne una des d’Inici.",
   "profileLoadError": "No hem pogut carregar el perfil. Torna-ho a provar.",
   "profileCreatedLoadError": "No hem pogut carregar les activitats creades.",
+  "profileCompletedLoadError": "No hem pogut carregar els plans fets.",
   "publicProfileLoadError": "No hem pogut carregar el perfil.",
   "publicProfileNotFound": "Aquest perfil no existeix o ja no està disponible.",
   "publicProfileTabCreated": "Creats",
@@ -82,7 +84,7 @@
   "profileMunicipalityTooLong": "Escriu com a màxim 80 caràcters.",
   "profileNameRequired": "Escriu el teu nom.",
   "profileNameTooLong": "El nom és massa llarg.",
-  "profileUsernameInvalid": "Fes servir entre 3 i 30 lletres, números o guions baixos.",
+  "profileUsernameInvalid": "Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.",
   "profileUsernameTaken": "El nom d’usuari ja està ocupat. Tria’n un altre.",
   "profileSaveError": "No hem pogut desar el perfil. Torna-ho a provar.",
   "profileAvatarError": "No hem pogut canviar la foto. Torna-ho a provar.",
@@ -305,7 +307,7 @@
     }
   },
   "authUsernameLabel": "Nom d'usuari",
-  "authUsernameHelper": "Minúscules, números, punt o guió baix (3-20).",
+  "authUsernameHelper": "Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.",
   "authContinue": "Continua",
   "authNotYourAccount": "No és el teu compte?",
   "authSignOutLink": "Tanca la sessió",
@@ -366,7 +368,7 @@
   "forgotBackToLogin": "Torna a l’inici de sessió",
   "forgotSent": "Si hi ha un compte amb aquest correu, t’hi hem enviat un enllaç per triar una contrasenya nova. Si no el trobes, mira el correu brossa.",
   "authUsernameRequired": "Introdueix un nom d'usuari.",
-  "authUsernameRules": "Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.",
+  "authUsernameRules": "Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.",
   "authPasswordRequired": "Introdueix una contrasenya.",
   "authPasswordMissingLength": "almenys {min} caràcters",
   "@authPasswordMissingLength": {
@@ -650,6 +652,14 @@
   "notifFilterReminders": "Recordatoris",
   "notifFilterRecommendations": "Recomanacions",
   "notifMessageReminder": "Tens un recordatori cultural.",
+  "notifMessageReminderFor": "“{title}” comença aviat.",
+  "@notifMessageReminderFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notifMessageRecommendation": "Tens una recomanació cultural.",
   "notifMessageRecommendationFor": "“{title}” et pot interessar.",
   "@notifMessageRecommendationFor": {
@@ -739,6 +749,33 @@
   "@notifMessageFriendAccepted": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendRejected": "{name} ha rebutjat la teva sol·licitud d’amistat.",
+  "@notifMessageFriendRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendRemoved": "{name} ha eliminat l’amistat amb tu.",
+  "@notifMessageFriendRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendUnenrolled": "{name} s’ha desapuntat de “{title}”.",
+  "@notifMessageFriendUnenrolled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
         "type": "String"
       }
     }
@@ -1817,6 +1854,30 @@
   "adminImageScanConflict": "La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.",
   "adminImageSaveError": "No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.",
   "adminAlertsEmpty": "No hi ha activitats en aquesta cua.",
+  "adminTextReviewTitle": "Revisió automàtica del text",
+  "adminTextReasonTitle": "Motiu de l’alerta",
+  "adminTextReasonMissing": "El servidor no ha proporcionat el motiu de l’alerta.",
+  "adminTextReviewHint": "És un avís automàtic. Revisa el context abans de moderar l’activitat.",
+  "adminTextCheckPending": "Text pendent d’anàlisi.",
+  "adminTextCheckUnknown": "L’estat d’anàlisi del text no està disponible.",
+  "adminTextWarningStale": "Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.",
+  "adminTextNoAlert": "Text analitzat sense alerta.",
+  "adminTextRiskScore": "Puntuació de risc: {score} / 1",
+  "adminTextCheckedAt": "Analitzat: {date}",
+  "@adminTextRiskScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "@adminTextCheckedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "reportUser": "Denunciar usuari",
   "reportActivity": "Denunciar activitat",
   "reportOptions": "Més opcions",

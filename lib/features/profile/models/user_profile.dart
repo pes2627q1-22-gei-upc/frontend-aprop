@@ -179,6 +179,22 @@ class UserProfile {
     createdActivities: createdActivities,
   );
 
+  UserProfile withCompletedPlans(Iterable<CompletedPlan> plans) => UserProfile(
+    userId: userId,
+    displayName: displayName,
+    progress: progress,
+    username: username,
+    biography: biography,
+    municipality: municipality,
+    avatarAsset: avatarAsset,
+    avatarUrl: avatarUrl,
+    planCount: planCount,
+    friendCount: friendCount,
+    organizerRating: organizerRating,
+    completedPlans: plans,
+    createdActivities: createdActivities,
+  );
+
   UserProfile withCreatedActivities(Iterable<Activity> activities) =>
       UserProfile(
         userId: userId,

@@ -7,7 +7,7 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 Denúncies (**Taiga #174, història #41**): menú al perfil aliè i a activitats no oficials
 alienes, motiu obligatori i enviament autenticat als endpoints reals. Inclou validació
 Unicode, confirmació, duplicats i errors sense retirar ni bloquejar contingut.
-[Contracte, arquitectura i comprovacions](docs/report-content.md) · DP-106.
+[Contracte, arquitectura i comprovacions](docs/report-content.md) · DP-107.
 
 La tasca #322 gestiona comptes desactivats: el rebuig explícit del backend o Firebase bloqueja
 l’accés, tanca la sessió i mostra un avís ca/es/en. Els errors normals de permisos o xarxa
@@ -175,6 +175,13 @@ servidor i per R14; la UI no simula cap operació. El filtre sense alertes usa e
 contracte existent amb paginació local (DP-100). Requereix desplegar les dependències
 de backend #333, #336/#176, #328/#330 i denúncies #173/#177.
 [Flux, arquitectura, contracte i proves](docs/admin-backlog.md).
+
+### Alertes de text — Taiga #329
+
+Context de les alertes automàtiques de text a la cua prioritària, Backlog i fitxa:
+motiu, puntuació i data del servidor. Diferencia anàlisi vigent/pendent/desconeguda
+i preserva revisió humana, permisos i paginació. Sense classificador ni llindar al
+frontend. [Contracte, arquitectura i estats](docs/admin-text-alerts.md) · DP-105.
 
 ### Alertes d’imatges — Taiga #331
 

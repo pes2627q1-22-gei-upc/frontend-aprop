@@ -1,3 +1,5 @@
+import '../widgets/admin_text_moderation_notice.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
@@ -247,6 +249,7 @@ class _AdminAlertsScreenState extends State<AdminAlertsScreen> {
                               ),
                               const SizedBox(height: 8),
                               AdminEventBadges(event: event),
+                              AdminTextModerationNotice(event: event),
                               Text(
                                 '${event.creator.displayName} · @${event.creator.username}',
                               ),

@@ -24,6 +24,7 @@ Map<String, Object?> ownProfile() => {
 };
 void main() {
   for (final operation in [
+    'profile-completed',
     'profile-created',
     'notifications',
     'discovery',
@@ -53,6 +54,9 @@ void main() {
         );
         addTearDown(api.close);
         final future = switch (operation) {
+          'profile-completed' => HttpProfileRepository(
+            apiClient: api,
+          ).getCompletedPlans(sessionUser),
           'profile-created' => HttpProfileRepository(
             apiClient: api,
           ).getCreatedActivities(sessionUser),

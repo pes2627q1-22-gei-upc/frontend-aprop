@@ -10,6 +10,7 @@ import '../../models/activity.dart';
 import '../../models/geo_bounds.dart';
 import '../../models/geo_point.dart';
 import '../formatters/activity_date_formatter.dart';
+import '../formatters/activity_location_formatter.dart';
 import '../view_models/user_location_view_model.dart';
 import 'activity_badges.dart';
 import 'activity_image.dart';
@@ -994,11 +995,12 @@ class _SamePlaceSheet extends StatelessWidget {
                 ),
               ),
             ),
-            if (activities.first.municipality.isNotEmpty)
+            if (activityLocationLabel(activities.first) case final location
+                when location.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                 child: Text(
-                  activities.first.municipality,
+                  location,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1135,10 +1137,11 @@ class _MapActivityCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (activity.municipality.isNotEmpty) ...[
+                        if (activityLocationLabel(activity) case final location
+                            when location.isNotEmpty) ...[
                           ActivityInformationRow(
                             icon: Icons.location_on_outlined,
-                            text: activity.municipality,
+                            text: location,
                           ),
                           const SizedBox(height: 4),
                         ],
