@@ -100,3 +100,27 @@ Verificació local de #331: 1564 proves Flutter (40 noves), 7 proves JS, adaptad
 Dart compilat i model real a Chrome, format/anàlisi nets i compilacions APK/webs
 correctes. Revisió tècnica independent i de seguretat sense bloquejants; la validació
 real del desplegament i la revisió humana continuen pendents.
+
+
+## Resolució de PR #124 i correcció de CI
+
+La combinació amb `develop@6df81f4` conserva #322 (protecció de sessió), #323
+(retirada), #337 i #340, amb els textos i decisions dels dos pares.
+
+Els tres avisos del Quality Gate original es corregeixen sense desactivar regles:
+
+- La instal·lació del navegador a CI usa `node node_modules/playwright/cli.js install
+  --with-deps chromium`. Executa Playwright 1.65.2 instal·lat per `npm ci --ignore-scripts`
+  i fixat al lockfile, sense resolució ni instal·lació implícita de paquets amb `npx`.
+- `pump` marca `void run(job)` com a tasca en segon pla intencionada. `run` ja captura
+  els errors i completa la tasca amb `job.finish`; no es canvia la gestió de fallades,
+  cancel·lació o temps límit ni se suprimeix cap avís del classificador.
+
+El resultat del Quality Gate de GitHub s’ha de tornar a comprovar després de publicar
+la resolució. Les comprovacions locals no substitueixen aquesta nova execució remota.
+
+
+Verificació local de la resolució: **1657 proves Flutter amb cobertura**, 7 proves JS,
+smoke Chrome amb model i adaptador Dart compilat reals, format/anàlisi nets i
+compilacions APK/webs correctes. Revisió tècnica i de seguretat independents sense
+bloquejants. Publicació de la resolució i nova execució de CI/Sonar pendents.

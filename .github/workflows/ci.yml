@@ -295,7 +295,7 @@ jobs:
         working-directory: tool/admin_image_scan
       - name: Check reproducible browser assets
         run: git diff --exit-code -- tool/admin_image_scan/dist
-      - run: npx playwright install --with-deps chromium
+      - run: node node_modules/playwright/cli.js install --with-deps chromium
         working-directory: tool/admin_image_scan
       - run: npm run smoke
         working-directory: tool/admin_image_scan

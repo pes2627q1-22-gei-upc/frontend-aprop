@@ -4,6 +4,10 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+La tasca #322 gestiona comptes desactivats: el rebuig explícit del backend o Firebase bloqueja
+l’accés, tanca la sessió i mostra un avís ca/es/en. Els errors normals de permisos o xarxa
+no impliquen desactivació. [Flux, arquitectura i comprovacions](docs/deactivated-account.md).
+
 Talaia (**Taiga #111, història #100**): els esdeveniments importats mostren «Extern» i «Font: Talaia»
 a llista, previsualització del mapa, fitxa i Agenda, amb pin d'estrella i llegenda. Utilitzen el catàleg
 i les inscripcions existents, sense accés directe al servei extern.
@@ -189,3 +193,11 @@ Avisos › Recomanacions reutilitza la bústia HTTP i la fitxa compartida. Les c
 amb el formatador comú; consultar una recomanació només confirma la lectura i conserva l'estat
 d'inscripció. La generació automàtica d'aquests avisos continua pendent de #129 al backend.
 [Flux, contracte i proves](docs/recommendation-notifications.md).
+
+### Activitats retirades — Taiga #323
+
+`Withdrawn` es mostra com «Retirat» a la fitxa, l'Agenda i els avisos amb context, diferenciat de la
+cancel·lació. Es conserva el pla i es bloquegen les accions de participació. La retirada administrativa
+reutilitza #337 i el contracte publicat `POST /admin/events/{id}/withdraw`, amb confirmació i motiu.
+L'avís al creador conserva el motiu; la prova contra el desplegament requereix integrar backend.
+[Contracte, flux i proves](docs/withdrawn-activities.md) · DP-096.

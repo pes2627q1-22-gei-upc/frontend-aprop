@@ -1,3 +1,5 @@
+import '../../../activities/presentation/widgets/enrollment_badge.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
@@ -122,6 +124,10 @@ class NotificationCard extends StatelessWidget {
                                   : FontWeight.w600,
                             ),
                           ),
+                          if (activity?.isWithdrawn == true) ...[
+                            const SizedBox(height: 8),
+                            const WithdrawnBadge(),
+                          ],
                           if (activity != null) ...[
                             const SizedBox(height: 8),
                             if (notice.type ==
@@ -227,7 +233,8 @@ class NotificationCard extends StatelessWidget {
               ),
             ),
           if (notice.type == NotificationType.ratingReminder &&
-              notice.canOpenActivity)
+              notice.canOpenActivity &&
+              activity?.isWithdrawn != true)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Align(

@@ -12,7 +12,8 @@ export function createScanner({fetchImage = fetch, decode = decodeImage,
     current = queue.shift();
     const job = current;
     job.timer = setTimeout(() => job.finish({ok:false, error:'timeout'}, true), timeoutMs);
-    run(job);
+    // run settles every failure through job.finish; queue pumping stays synchronous.
+    void run(job);
   }
   async function run(job) {
     try {

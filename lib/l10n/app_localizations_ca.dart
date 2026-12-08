@@ -3126,6 +3126,46 @@ class AppLocalizationsCa extends AppLocalizations {
   String get adminUserReason => 'Motiu de la desactivació';
 
   @override
+  String get activityWithdrawnBadge => 'Retirat';
+
+  @override
+  String get activityWithdrawnInfo =>
+      'Aquesta activitat ha estat retirada i ja no està disponible.';
+
+  @override
+  String get activityWithdrawnChat =>
+      'El xat no està disponible perquè l’activitat ha estat retirada.';
+
+  @override
+  String notifMessageWithdrawnFor(String title) {
+    return 'S’ha retirat «$title».';
+  }
+
+  @override
+  String get authAccountDeactivatedTitle => 'Compte desactivat';
+
+  @override
+  String get authAccountDeactivatedBody =>
+      'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.';
+
+  @override
+  String get authClosingSession => 'Tancant la sessió…';
+
+  @override
+  String get authDeactivatedSignOutFailed =>
+      'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.';
+
+  @override
+  String get authRetrySignOut => 'Tornar a tancar la sessió';
+
+  @override
+  String get authReturnToLogin => 'Tornar a iniciar sessió';
+
+  @override
+  String get apiSessionChanged =>
+      'La sessió ha canviat. Torna a carregar les dades.';
+
+  @override
   String get adminPriorityAlerts => 'Alertes prioritàries';
 
   @override

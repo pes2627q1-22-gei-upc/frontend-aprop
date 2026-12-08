@@ -12,6 +12,21 @@ i la fitxa de #337. Un worker NSFWJS amb model incorporat es construeix a
 Sense imports web al client natiu, ni inferència remota, ni canvis al backend.
 [Flux, contracte, reproducció i límits](admin-image-alerts.md), DP-103.
 
+### Compte desactivat (#322)
+
+`AuthSessionViewModel`, a `features/auth`, és propietat d’`AuthGate`: observa el repositori,
+exposa l’estat de sessió/avís i tanca Firebase sense permetre tornar al contingut privat si
+el tancament falla. `AuthSessionAccess` proporciona un scope opac per sessió real i
+`AuthSessionFailure` l’associa al rebuig; una resposta antiga no invalida un altre inici de sessió.
+`ApiClient` conserva bearer i scope en un `ApiRequestContext` immutable per a les peticions
+HTTP que reutilitzen un token; els repositoris delegats capturen el seu propi context vigent.
+Observa el contracte HTTP i crida un callback injectat,
+sense importar features. Els repositoris que retenien headers comparteixen aquest context.
+`main.dart` connecta aquest callback amb l’adaptador Firebase. El repositori també propaga
+els rebutjos de sincronització i impedeix repoblar la memòria cau des d’una sessió antiga.
+La vista mostra l’avís i els controls, i la composició elimina les rutes privades de l’antic
+compte, inclòs el xat del navegador arrel. [Guia i límits](deactivated-account.md), DP-102.
+
 ### Moderació d’usuaris (#340)
 
 `AdminUsersRepository` i els models de compte/moderació són Dart pur dins `features/admin/`.
@@ -96,6 +111,17 @@ El xat d’una activitat s’obre des de la fitxa: `MainShell._openActivityChat`
 `ActivityDetailsScreen` receives an activity ID and repository contract, creates and disposes `ActivityDetailsViewModel`, and renders its loading, error, not-found or loaded state. It reloads if its ID or repository changes. `ActivityRepository.getActivityById` returns null for a missing event and throws on a data-access failure. Detail loading does not depend on a previously loaded catalogue. The same entry point can be wired to Agenda, map, search or notifications through callbacks. See [the integration guide](activity-details.md).
 
 ## Flux de dades
+
+### Activitats retirades — #323
+
+`ActivityState` representa l'estat rebut del servidor; retirada, cancel·lació i inscripció són
+conceptes separats. El mapper compartit descodifica `state`. `EnrollmentViewModel` propaga els
+estats terminals confirmats sense eliminar la inscripció, i `EnrollmentAction` en presenta l'efecte.
+La composició refresca l'Agenda/mapa quan coneix una retirada nova. Els avisos reutilitzen l'estat
+del context sense inventar un tipus de notificació; conserven el text original amb el motiu
+quan el tipus intern de moderació no és al catàleg configurable. La part administrativa reutilitza
+`AdminEventDetailsViewModel` i `HttpAdminEventsRepository.withdraw` de #337, sense duplicar el diàleg.
+Vegeu [contracte i proves](withdrawn-activities.md), DP-096.
 
 ### Talaia — Taiga #111
 

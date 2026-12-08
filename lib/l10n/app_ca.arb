@@ -1744,6 +1744,24 @@
   "adminUserConflict": "L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.",
   "adminUserInvalid": "La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.",
   "adminUserReason": "Motiu de la desactivació",
+  "activityWithdrawnBadge": "Retirat",
+  "activityWithdrawnInfo": "Aquesta activitat ha estat retirada i ja no està disponible.",
+  "activityWithdrawnChat": "El xat no està disponible perquè l’activitat ha estat retirada.",
+  "notifMessageWithdrawnFor": "S’ha retirat «{title}».",
+  "@notifMessageWithdrawnFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "authAccountDeactivatedTitle": "Compte desactivat",
+  "authAccountDeactivatedBody": "El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.",
+  "authClosingSession": "Tancant la sessió…",
+  "authDeactivatedSignOutFailed": "No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.",
+  "authRetrySignOut": "Tornar a tancar la sessió",
+  "authReturnToLogin": "Tornar a iniciar sessió",
+  "apiSessionChanged": "La sessió ha canviat. Torna a carregar les dades.",
   "adminPriorityAlerts": "Alertes prioritàries",
   "adminPriorityHelp": "Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.",
   "adminPendingImages": "Imatges pendents",
