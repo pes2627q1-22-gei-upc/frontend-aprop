@@ -1013,5 +1013,15 @@
   "adminImageScanInvalid": "The model returned an invalid result. No result was saved.",
   "adminImageScanConflict": "The image or event state changed. Refresh the list before analyzing it again.",
   "adminImageSaveError": "Saving could not be confirmed. Refresh to check the result before repeating the analysis.",
-  "adminAlertsEmpty": "There are no activities in this queue."
+  "adminAlertsEmpty": "There are no activities in this queue.",
+  "adminTextReviewTitle": "Automated text review",
+  "adminTextReasonTitle": "Alert reason",
+  "adminTextReasonMissing": "The server has not provided the alert reason.",
+  "adminTextReviewHint": "This is an automated alert. Review the context before moderating the activity.",
+  "adminTextCheckPending": "Text analysis pending.",
+  "adminTextCheckUnknown": "The text analysis status is unavailable.",
+  "adminTextWarningStale": "There is a text alert, but a current analysis is missing. Refresh the information before assessing its reason.",
+  "adminTextNoAlert": "Text analyzed without an alert.",
+  "adminTextRiskScore": "Risk score: {score} / 1",
+  "adminTextCheckedAt": "Analyzed: {date}"
 }

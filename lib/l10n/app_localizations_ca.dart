@@ -3304,4 +3304,42 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get adminAlertsEmpty => 'No hi ha activitats en aquesta cua.';
+
+  @override
+  String get adminTextReviewTitle => 'Revisió automàtica del text';
+
+  @override
+  String get adminTextReasonTitle => 'Motiu de l’alerta';
+
+  @override
+  String get adminTextReasonMissing =>
+      'El servidor no ha proporcionat el motiu de l’alerta.';
+
+  @override
+  String get adminTextReviewHint =>
+      'És un avís automàtic. Revisa el context abans de moderar l’activitat.';
+
+  @override
+  String get adminTextCheckPending => 'Text pendent d’anàlisi.';
+
+  @override
+  String get adminTextCheckUnknown =>
+      'L’estat d’anàlisi del text no està disponible.';
+
+  @override
+  String get adminTextWarningStale =>
+      'Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.';
+
+  @override
+  String get adminTextNoAlert => 'Text analitzat sense alerta.';
+
+  @override
+  String adminTextRiskScore(String score) {
+    return 'Puntuació de risc: $score / 1';
+  }
+
+  @override
+  String adminTextCheckedAt(String date) {
+    return 'Analitzat: $date';
+  }
 }

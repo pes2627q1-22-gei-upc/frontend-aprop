@@ -57,6 +57,9 @@ class AdminEvent {
     this.reviewedAt,
     this.reviewedBy,
     this.textWarning,
+    this.textWarningReason,
+    this.textRiskScore,
+    this.textCheckedAt,
     this.imageWarning,
     this.imageScanned,
     this.imageWarningLabel,
@@ -82,6 +85,14 @@ class AdminEvent {
   final int pendingReports;
   // Null means the backend has not deployed the alert fields, not "no alert".
   final bool? textWarning;
+  final String? textWarningReason;
+  final double? textRiskScore;
+  final DateTime? textCheckedAt;
+
+  /// Editing title/description invalidates the date but may retain the old flag.
+  bool get hasCurrentTextAnalysis =>
+      textWarning != null && textCheckedAt != null;
+
   final bool? imageWarning;
   final bool? imageScanned;
   final String? imageWarningLabel;

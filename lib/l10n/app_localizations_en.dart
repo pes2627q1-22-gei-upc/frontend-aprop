@@ -3272,4 +3272,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminAlertsEmpty => 'There are no activities in this queue.';
+
+  @override
+  String get adminTextReviewTitle => 'Automated text review';
+
+  @override
+  String get adminTextReasonTitle => 'Alert reason';
+
+  @override
+  String get adminTextReasonMissing =>
+      'The server has not provided the alert reason.';
+
+  @override
+  String get adminTextReviewHint =>
+      'This is an automated alert. Review the context before moderating the activity.';
+
+  @override
+  String get adminTextCheckPending => 'Text analysis pending.';
+
+  @override
+  String get adminTextCheckUnknown =>
+      'The text analysis status is unavailable.';
+
+  @override
+  String get adminTextWarningStale =>
+      'There is a text alert, but a current analysis is missing. Refresh the information before assessing its reason.';
+
+  @override
+  String get adminTextNoAlert => 'Text analyzed without an alert.';
+
+  @override
+  String adminTextRiskScore(String score) {
+    return 'Risk score: $score / 1';
+  }
+
+  @override
+  String adminTextCheckedAt(String date) {
+    return 'Analyzed: $date';
+  }
 }

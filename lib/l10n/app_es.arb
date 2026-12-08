@@ -1013,5 +1013,15 @@
   "adminImageScanInvalid": "El modelo no ha devuelto un resultado válido. No se ha guardado ningún resultado.",
   "adminImageScanConflict": "La imagen o el estado han cambiado. Actualiza la lista antes de volver a analizarla.",
   "adminImageSaveError": "No se ha podido confirmar el guardado. Actualiza para comprobar el resultado antes de repetir el análisis.",
-  "adminAlertsEmpty": "No hay actividades en esta cola."
+  "adminAlertsEmpty": "No hay actividades en esta cola.",
+  "adminTextReviewTitle": "Revisión automática del texto",
+  "adminTextReasonTitle": "Motivo de la alerta",
+  "adminTextReasonMissing": "El servidor no ha proporcionado el motivo de la alerta.",
+  "adminTextReviewHint": "Es un aviso automático. Revisa el contexto antes de moderar la actividad.",
+  "adminTextCheckPending": "Texto pendiente de análisis.",
+  "adminTextCheckUnknown": "El estado del análisis del texto no está disponible.",
+  "adminTextWarningStale": "Hay una alerta de texto, pero falta un análisis vigente. Actualiza la información antes de valorar su motivo.",
+  "adminTextNoAlert": "Texto analizado sin alerta.",
+  "adminTextRiskScore": "Puntuación de riesgo: {score} / 1",
+  "adminTextCheckedAt": "Analizado: {date}"
 }

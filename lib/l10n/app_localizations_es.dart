@@ -3316,4 +3316,42 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminAlertsEmpty => 'No hay actividades en esta cola.';
+
+  @override
+  String get adminTextReviewTitle => 'Revisión automática del texto';
+
+  @override
+  String get adminTextReasonTitle => 'Motivo de la alerta';
+
+  @override
+  String get adminTextReasonMissing =>
+      'El servidor no ha proporcionado el motivo de la alerta.';
+
+  @override
+  String get adminTextReviewHint =>
+      'Es un aviso automático. Revisa el contexto antes de moderar la actividad.';
+
+  @override
+  String get adminTextCheckPending => 'Texto pendiente de análisis.';
+
+  @override
+  String get adminTextCheckUnknown =>
+      'El estado del análisis del texto no está disponible.';
+
+  @override
+  String get adminTextWarningStale =>
+      'Hay una alerta de texto, pero falta un análisis vigente. Actualiza la información antes de valorar su motivo.';
+
+  @override
+  String get adminTextNoAlert => 'Texto analizado sin alerta.';
+
+  @override
+  String adminTextRiskScore(String score) {
+    return 'Puntuación de riesgo: $score / 1';
+  }
+
+  @override
+  String adminTextCheckedAt(String date) {
+    return 'Analizado: $date';
+  }
 }
