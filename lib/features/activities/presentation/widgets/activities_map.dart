@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -49,6 +50,17 @@ final _worldBounds = LatLngBounds(
   southwest: const LatLng(-85.0511, -179.9999),
   northeast: const LatLng(85.0511, 179.9999),
 );
+
+/// Fins on es pot moure la càmera. A iOS, sense límit: el plugin crea el
+/// requadre a partir de dues cantonades i Google en tria el costat més estret,
+/// que per al món sencer és la franja de 0,0002° de la línia de canvi de data,
+/// al mig del Pacífic. La càmera hi quedava tancada (mapa de mar, sense poder
+/// desplaçar-se i la ubicació portant a l'oceà).
+// TODO(DP-109): comprovar-ho en un iPhone.
+CameraTargetBounds cameraLimitsFor(TargetPlatform platform) =>
+    platform == TargetPlatform.iOS
+    ? CameraTargetBounds.unbounded
+    : CameraTargetBounds(_worldBounds);
 
 /// Mida, en píxels lògics, de la imatge del món sencer a zoom 0.
 const _worldSize = 256.0;
@@ -688,7 +700,9 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
                       ),
                       // Ni més enllà dels pols: a la web, Google deixaria passar i
                       // es veuria gris a dalt o a baix.
-                      cameraTargetBounds: CameraTargetBounds(_worldBounds),
+                      cameraTargetBounds: cameraLimitsFor(
+                        defaultTargetPlatform,
+                      ),
                       onMapCreated: (controller) {
                         _controller = controller;
                         if (_pendingFocus case final point?) {

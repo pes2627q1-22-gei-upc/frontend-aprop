@@ -1,9 +1,12 @@
 import 'package:aprop/features/activities/models/geo_bounds.dart';
 import 'package:aprop/features/activities/models/geo_point.dart';
 import 'package:aprop/features/activities/presentation/widgets/activities_map.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-/// DP-109: el mapa no ha de demanar al backend zones que rebutja (400).
+/// DP-109: el mapa no ha de demanar al backend zones que rebutja (400) ni
+/// quedar tancat al Pacífic a iOS.
 void main() {
   GeoPoint point(double latitude, double longitude) =>
       GeoPoint(latitude: latitude, longitude: longitude);
@@ -43,5 +46,25 @@ void main() {
       requestableArea(point(-95, -200), point(95, 200)),
       GeoBounds(southWest: point(-90, -180), northEast: point(90, 180)),
     );
+  });
+
+  group('Límits de la càmera (DP-109)', () {
+    test(
+      'A iOS la càmera no té límit: el món sencer la tancaria al Pacífic',
+      () {
+        expect(
+          cameraLimitsFor(TargetPlatform.iOS),
+          CameraTargetBounds.unbounded,
+        );
+      },
+    );
+
+    test('A Android i a la web, el límit és el món sencer', () {
+      for (final platform in [TargetPlatform.android, TargetPlatform.windows]) {
+        final bounds = cameraLimitsFor(platform).bounds!;
+        expect(bounds.southwest.longitude, lessThan(-179));
+        expect(bounds.northeast.longitude, greaterThan(179));
+      }
+    });
   });
 }
