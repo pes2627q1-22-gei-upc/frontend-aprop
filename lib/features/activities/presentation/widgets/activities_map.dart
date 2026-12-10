@@ -61,6 +61,36 @@ double minimumZoomFor(Size size) {
   return math.log(side / _worldSize) / math.ln2;
 }
 
+/// Zona que es pot demanar al backend a partir de les cantonades que dona el
+/// mapa, o null si no n'hi ha cap de vàlida. El backend rebutja (400) les
+/// coordenades que no són números, fora de rang o amb el mínim per sobre del
+/// màxim. Abans que el mapa tingui mida, la zona és un sol punt; si travessa
+/// la longitud 180°, es demanen totes les longituds.
+// TODO(DP-109): a iOS el mapa donava zones invàlides i l'avís d'error.
+GeoBounds? requestableArea(GeoPoint southWest, GeoPoint northEast) {
+  final values = [
+    southWest.latitude,
+    southWest.longitude,
+    northEast.latitude,
+    northEast.longitude,
+  ];
+  if (values.any((value) => !value.isFinite)) return null;
+  final south = southWest.latitude.clamp(-90.0, 90.0);
+  final north = northEast.latitude.clamp(-90.0, 90.0);
+  if (south >= north) return null;
+  var west = southWest.longitude.clamp(-180.0, 180.0);
+  var east = northEast.longitude.clamp(-180.0, 180.0);
+  if (west == east) return null;
+  if (west > east) {
+    west = -180.0;
+    east = 180.0;
+  }
+  return GeoBounds(
+    southWest: GeoPoint(latitude: south, longitude: west),
+    northEast: GeoPoint(latitude: north, longitude: east),
+  );
+}
+
 /// Requadre que conté un cercle de [radiusMeters] al voltant de [center].
 GeoBounds boundsAround(GeoPoint center, double radiusMeters) {
   const metersPerDegree = 111320.0;
@@ -178,6 +208,12 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
   /// s'acaba de moure, no a cada pas, perquè els grups no parpellegin.
   double _zoom = _initialZoom;
   double _cameraZoom = _initialZoom;
+
+  /// Cert des que el mapa s'ha vist per primer cop. Les pestanyes es
+  /// construeixen totes en obrir l'app, i a iOS el mapa de Google creat amagat
+  /// quedava al mar, sense rebre gestos.
+  // TODO(DP-109): comprovar-ho a iOS; a Android no hi canvia res de visible.
+  bool _hasBeenVisible = false;
 
   /// Cercles dels grups ja dibuixats. Es guarden pel text («5», «2019»...),
   /// els colors i la densitat de píxels: si canvia el tema o la pantalla, es
@@ -599,14 +635,12 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
     final controller = _controller;
     if (widget.onVisibleAreaChanged == null || controller == null) return;
     final region = await controller.getVisibleRegion();
-    // Abans que el mapa tingui mida, la zona visible és un sol punt.
-    if (!mounted || region.southwest == region.northeast) return;
-    widget.onVisibleAreaChanged?.call(
-      GeoBounds(
-        southWest: _toGeoPoint(region.southwest),
-        northEast: _toGeoPoint(region.northeast),
-      ),
+    final area = requestableArea(
+      _toGeoPoint(region.southwest),
+      _toGeoPoint(region.northeast),
     );
+    if (!mounted || area == null) return;
+    widget.onVisibleAreaChanged?.call(area);
   }
 
   @override
@@ -628,118 +662,125 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
         ? null
         : _userLocationIconFor(userDot, colors.surface);
 
+    // Una pestanya amagada té els tickers aturats (MainShell).
+    if (TickerMode.valuesOf(context).enabled) _hasBeenVisible = true;
+
     return Stack(
       children: [
         Positioned.fill(
           child: Semantics(
             label: context.l10n.actMapLabel,
             child: LayoutBuilder(
-              builder: (context, constraints) => GoogleMap(
-                // Fosc amb el tema fosc (#347); amb el clar, el de Google.
-                style: Theme.of(context).extension<MapStyleTheme>()?.json,
-                initialCameraPosition: CameraPosition(
-                  target: _toLatLng(cataloniaCenter),
-                  zoom: _initialZoom,
-                ),
-                // Es pot allunyar fins a veure el món sencer, però no més: el
-                // món no es repeteix ni queden franges grises.
-                minMaxZoomPreference: MinMaxZoomPreference(
-                  minimumZoomFor(constraints.biggest),
-                  null,
-                ),
-                // Ni més enllà dels pols: a la web, Google deixaria passar i
-                // es veuria gris a dalt o a baix.
-                cameraTargetBounds: CameraTargetBounds(_worldBounds),
-                onMapCreated: (controller) {
-                  _controller = controller;
-                  if (_pendingFocus case final point?) {
-                    _pendingFocus = null;
-                    _focusAround(point);
-                  }
-                  _reportVisibleArea();
-                },
-                onCameraMove: (position) => _cameraZoom = position.zoom,
-                onCameraIdle: () {
-                  if (_cameraZoom != _zoom) {
-                    setState(() => _zoom = _cameraZoom);
-                  }
-                  _reportVisibleArea();
-                },
-                onTap: (_) {
-                  _onMapTap();
-                },
-                // Amb un panell a sobre, el mapa no es mou: a la web, si no,
-                // la roda i els arrossegaments hi arribarien igualment.
-                scrollGesturesEnabled: _isInteractive,
-                zoomGesturesEnabled: _isInteractive,
-                rotateGesturesEnabled: _isInteractive,
-                tiltGesturesEnabled: _isInteractive,
-                // Els grups els fa l'app (activity_map_groups.dart) i no Google,
-                // perquè siguin iguals a la web i al mòbil i amb els colors de
-                // l'app.
-                markers: {
-                  for (final group in groups)
-                    if (group.isSingle)
-                      Marker(
-                        markerId: MarkerId(group.id),
-                        position: _toLatLng(group.center),
-                        consumeTapEvents: true,
-                        icon: AssetMapBitmap(
-                          activityMarkerAssets[activityMarkerKind(
-                            group.activities.single,
-                          )]!,
-                          width: 36,
-                        ),
-                        onTap: () => _onMarkerTap(group.activities.single),
-                      )
-                    else
-                      Marker(
-                        markerId: MarkerId(group.id),
-                        position: _toLatLng(group.center),
-                        anchor: const Offset(0.5, 0.5),
-                        // Per sobre dels marcadors sols que hi pugui haver a prop.
-                        zIndexInt: 1,
-                        consumeTapEvents: true,
-                        icon: _groupIcon(
-                          mapGroupLabel(group.activities.length),
-                          colors,
-                        ),
-                        onTap: () => _onGroupTap(group),
+              builder: (context, constraints) => !_hasBeenVisible
+                  ? const SizedBox.expand()
+                  : GoogleMap(
+                      // Fosc amb el tema fosc (#347); amb el clar, el de Google.
+                      style: Theme.of(context).extension<MapStyleTheme>()?.json,
+                      initialCameraPosition: CameraPosition(
+                        target: _toLatLng(cataloniaCenter),
+                        zoom: _initialZoom,
                       ),
-                  // L'app dibuixa on és la persona en lloc de Google, perquè a
-                  // la web Google no ho fa.
-                  if (userPosition != null && userIcon != null)
-                    Marker(
-                      markerId: const MarkerId(userLocationMarkerId),
-                      position: _toLatLng(userPosition.point),
-                      anchor: const Offset(0.5, 0.5),
-                      // Per sota dels marcadors i dels grups (#313): el
-                      // marcador de sobre és el que rep el toc, i el punt
-                      // no ha de deixar sense resposta el grup on és la
-                      // persona.
-                      zIndexInt: -1,
-                      consumeTapEvents: true,
-                      icon: userIcon,
+                      // Es pot allunyar fins a veure el món sencer, però no més: el
+                      // món no es repeteix ni queden franges grises.
+                      minMaxZoomPreference: MinMaxZoomPreference(
+                        minimumZoomFor(constraints.biggest),
+                        null,
+                      ),
+                      // Ni més enllà dels pols: a la web, Google deixaria passar i
+                      // es veuria gris a dalt o a baix.
+                      cameraTargetBounds: CameraTargetBounds(_worldBounds),
+                      onMapCreated: (controller) {
+                        _controller = controller;
+                        if (_pendingFocus case final point?) {
+                          _pendingFocus = null;
+                          _focusAround(point);
+                        }
+                        _reportVisibleArea();
+                      },
+                      onCameraMove: (position) => _cameraZoom = position.zoom,
+                      onCameraIdle: () {
+                        if (_cameraZoom != _zoom) {
+                          setState(() => _zoom = _cameraZoom);
+                        }
+                        _reportVisibleArea();
+                      },
+                      onTap: (_) {
+                        _onMapTap();
+                      },
+                      // Amb un panell a sobre, el mapa no es mou: a la web, si no,
+                      // la roda i els arrossegaments hi arribarien igualment.
+                      scrollGesturesEnabled: _isInteractive,
+                      zoomGesturesEnabled: _isInteractive,
+                      rotateGesturesEnabled: _isInteractive,
+                      tiltGesturesEnabled: _isInteractive,
+                      // Els grups els fa l'app (activity_map_groups.dart) i no Google,
+                      // perquè siguin iguals a la web i al mòbil i amb els colors de
+                      // l'app.
+                      markers: {
+                        for (final group in groups)
+                          if (group.isSingle)
+                            Marker(
+                              markerId: MarkerId(group.id),
+                              position: _toLatLng(group.center),
+                              consumeTapEvents: true,
+                              icon: AssetMapBitmap(
+                                activityMarkerAssets[activityMarkerKind(
+                                  group.activities.single,
+                                )]!,
+                                width: 36,
+                              ),
+                              onTap: () =>
+                                  _onMarkerTap(group.activities.single),
+                            )
+                          else
+                            Marker(
+                              markerId: MarkerId(group.id),
+                              position: _toLatLng(group.center),
+                              anchor: const Offset(0.5, 0.5),
+                              // Per sobre dels marcadors sols que hi pugui haver a prop.
+                              zIndexInt: 1,
+                              consumeTapEvents: true,
+                              icon: _groupIcon(
+                                mapGroupLabel(group.activities.length),
+                                colors,
+                              ),
+                              onTap: () => _onGroupTap(group),
+                            ),
+                        // L'app dibuixa on és la persona en lloc de Google, perquè a
+                        // la web Google no ho fa.
+                        if (userPosition != null && userIcon != null)
+                          Marker(
+                            markerId: const MarkerId(userLocationMarkerId),
+                            position: _toLatLng(userPosition.point),
+                            anchor: const Offset(0.5, 0.5),
+                            // Per sota dels marcadors i dels grups (#313): el
+                            // marcador de sobre és el que rep el toc, i el punt
+                            // no ha de deixar sense resposta el grup on és la
+                            // persona.
+                            zIndexInt: -1,
+                            consumeTapEvents: true,
+                            icon: userIcon,
+                          ),
+                      },
+                      circles: {
+                        if (userPosition != null)
+                          Circle(
+                            circleId: const CircleId(userLocationMarkerId),
+                            center: _toLatLng(userPosition.point),
+                            radius: userPosition.accuracyMeters,
+                            fillColor: userDot.withValues(alpha: 0.15),
+                            strokeColor: userDot.withValues(alpha: 0.4),
+                            strokeWidth: 1,
+                          ),
+                      },
+                      myLocationButtonEnabled: false,
+                      mapToolbarEnabled: false,
+                      zoomControlsEnabled: false,
+                      // A la web, Google posa el control de càmera (fletxes i +/−) a
+                      // baix a la dreta, sota «Crear activitat»: el pugem a dalt.
+                      webCameraControlPosition:
+                          WebCameraControlPosition.rightTop,
                     ),
-                },
-                circles: {
-                  if (userPosition != null)
-                    Circle(
-                      circleId: const CircleId(userLocationMarkerId),
-                      center: _toLatLng(userPosition.point),
-                      radius: userPosition.accuracyMeters,
-                      fillColor: userDot.withValues(alpha: 0.15),
-                      strokeColor: userDot.withValues(alpha: 0.4),
-                      strokeWidth: 1,
-                    ),
-                },
-                myLocationButtonEnabled: false,
-                mapToolbarEnabled: false,
-                zoomControlsEnabled: false,
-                // A la web, Google posa el control de càmera (fletxes i +/−) a
-                // baix a la dreta, sota «Crear activitat»: el pugem a dalt.
-                webCameraControlPosition: WebCameraControlPosition.rightTop,
-              ),
             ),
           ),
         ),

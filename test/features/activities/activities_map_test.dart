@@ -37,6 +37,7 @@ void main() {
     UserLocationViewModel? userLocation,
     Set<String> enrolled = const {},
     bool googleMapsAvailable = true,
+    ValueNotifier<bool>? tabVisible,
     ThemeData? theme,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -62,15 +63,21 @@ void main() {
       MaterialApp(
         theme: theme ?? AppTheme.light,
         home: Scaffold(
-          body: ActivitiesScreen(
-            viewModel: viewModel,
-            enrollmentViewModel: enrollments,
-            onActivitySelected: opened.add,
-            onMapOverlayChanged: overlays.add,
-            mapViewModel: mapViewModel,
-            onMapActivitySelected: openedFromMap.add,
-            userLocationViewModel: userLocation,
-            googleMapsAvailable: googleMapsAvailable,
+          // Com una pestanya de MainShell: amagada, té els tickers aturats.
+          body: ValueListenableBuilder<bool>(
+            valueListenable: tabVisible ?? ValueNotifier(true),
+            builder: (context, visible, child) =>
+                TickerMode(enabled: visible, child: child!),
+            child: ActivitiesScreen(
+              viewModel: viewModel,
+              enrollmentViewModel: enrollments,
+              onActivitySelected: opened.add,
+              onMapOverlayChanged: overlays.add,
+              mapViewModel: mapViewModel,
+              onMapActivitySelected: openedFromMap.add,
+              userLocationViewModel: userLocation,
+              googleMapsAvailable: googleMapsAvailable,
+            ),
           ),
         ),
       ),
@@ -99,6 +106,26 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'Amb la pestanya amagada no es crea el mapa de Google fins que es veu (DP-109)',
+    (tester) async {
+      final visible = ValueNotifier(false);
+      addTearDown(visible.dispose);
+      await pumpInici(tester, tabVisible: visible);
+
+      expect(find.byType(GoogleMap), findsNothing);
+
+      visible.value = true;
+      await tester.pumpAndSettle();
+      expect(find.byType(GoogleMap), findsOneWidget);
+
+      // Tornar a amagar la pestanya no el destrueix: conserva on era.
+      visible.value = false;
+      await tester.pumpAndSettle();
+      expect(find.byType(GoogleMap), findsOneWidget);
+    },
+  );
 
   testWidgets('Sense Google Maps, en lloc del mapa surt la llista (CA3)', (
     tester,

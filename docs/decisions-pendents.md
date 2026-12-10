@@ -1300,3 +1300,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend/PO, en revisar la interfície. Validació conjunta desplegada pendent.
 - **Codi:** `TODO(DP-107)` a `reports/presentation/screens/report_screen.dart`.
 - **Resolució:** pendent.
+
+### DP-109 · Mapa d'Inici a iOS: es crea quan es veu i només es demanen zones vàlides
+- **Estat:** oberta · 2026-12-10 · frontend · Tasca #79.
+- **Context:** a iOS el mapa d'Inici sortia sobre el mar, no es podia desplaçar i mostrava l'avís que no s'havien pogut carregar les activitats. La clau de Maps funciona (mètriques 2xx) i a Android no passa. `MainShell` construeix totes les pestanyes en arrencar (`IndexedStack`), així que el `GoogleMap` es creava amagat.
+- **Dubte:** la causa a iOS no s'ha pogut comprovar en un dispositiu; és la hipòtesi més probable.
+- **Provisionalment:** `ActivitiesMap` no crea el `GoogleMap` fins que la pestanya es veu per primer cop (tickers actius) i, un cop creat, no el destrueix. A més, `requestableArea` descarta zones no finites o buides i retalla les que surten de ±90/±180 abans de demanar `/event/map`, perquè el backend no respongui 400. A Android no canvia res visible, tret que la primera càrrega del mapa es fa en obrir la pestanya.
+- **Qui decideix:** equip frontend, quan es provi a iOS.
+- **Codi:** `TODO(DP-109)` a `activities_map.dart`.
+- **Resolució:** pendent.
