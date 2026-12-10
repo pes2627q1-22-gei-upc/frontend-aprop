@@ -31,6 +31,10 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test integration_test
 
+      # Tooling guards only; these tests do not compile or sign the iOS app.
+      - name: iOS packaging guard tests
+        run: python3 -m unittest discover -s tool -p 'test_build_ios.py' -v
+
       - name: Comprova sincronització de traduccions (ARB i gen-l10n)
         run: |
           flutter gen-l10n

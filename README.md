@@ -4,6 +4,11 @@ Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. P
 
 ## Estat actual
 
+iOS / IPA (**Taiga #289, història #222**): preparació del flux de compilació a
+`tool/build_ios.sh`. **IPA de desenvolupament generada, signada, instal·lada i arrencada
+al dispositiu autoritzat. Firebase/OAuth i Maps configurats localment; perfil vàlid fins
+al 16/12/2026. Pendent validació funcional manual; no és distribució App Store/TestFlight.** [Requisits i procediment](docs/ios-build.md).
+
 Denúncies admin (**Taiga #324, història #44**): cua paginada amb filtres d’estat/tipus,
 fitxa completa i resolució amb motiu/confirmació. Acceptar retira l’activitat o desactiva
 el compte a través del backend; els resultats incerts requereixen consultar abans de repetir.
@@ -48,7 +53,7 @@ Detalls i comprovacions a [la guia de marca](docs/branding.md).
 
 Base Flutter amb tema compartit, accés amb compte i navegació inferior entre Inici, Agenda, Descobreix, Avisos i Perfil. L'aplicació s'obre amb l'inici de sessió, que permet entrar o crear un compte (a Firebase, amb correu o Google; al mode demo, també amb nom d'usuari). Fins que no es verifica el correu, l'aplicació mostra la pantalla de verificació en lloc del contingut. Un cop dins, Inici mostra una capçalera fixa amb el logotip, els controls i la vista «Llista» seleccionada, seguida d'una llista paginada d'activitats del backend, o del repositori de demostració quan s'injecta. Inclou estats de càrrega, error amb reintent i llista buida. Perfil mostra el perfil propi i dona accés a Configuració.
 
-A Android i web l'accés utilitza Firebase Auth, amb correu i Google; cal generar els fitxers locals de configuració abans de compilar (vegeu [la guia de Firebase](docs/firebase-auth.md)). El primer accés amb Google demana un nom d'usuari. A iOS i a les proves injectades amb `DemoAuthRepository`, l'accés és de demostració en memòria: `laiasoler` o `laia@aprop.cat`, contrasenya `Aprop2026!`. Aquest compte és fictici i no és una credencial de Firebase. La sincronització amb el backend necessita `API_BASE_URL`; sense URL es fa servir l'adaptador local descrit a la guia.
+A Android i web l'accés utilitza Firebase Auth, amb correu i Google; cal generar els fitxers locals de configuració abans de compilar (vegeu [la guia de Firebase](docs/firebase-auth.md)). El primer accés amb Google demana un nom d'usuari. A iOS també s'utilitza Firebase amb la configuració local de la [guia iOS](docs/ios-build.md). A les proves injectades amb `DemoAuthRepository`, l'accés és de demostració en memòria: `laiasoler` o `laia@aprop.cat`, contrasenya `Aprop2026!`. Aquest compte és fictici i no és una credencial de Firebase. La sincronització amb el backend necessita `API_BASE_URL`; sense URL es fa servir l'adaptador local descrit a la guia.
 
 La llista d'Inici consumeix pàgines del backend des de la pàgina 0, amb «Carregar més activitats», actualització arrossegant, reintents sense perdre targetes i fotos remotes a llista/fitxa/previsualització del mapa. Dates i Categories es passen al servidor abans de paginar; la selecció múltiple combina consultes amb IDs de `/categories`. L'ordre estable, les dates desconegudes i la verificació en producció tenen límits explícits a DP-037/DP-038. Vegeu [la guia d'integració de la llista](docs/inici-list-backend.md) i [la dels filtres al servidor](docs/inici-server-filters.md).
 
