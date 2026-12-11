@@ -37,12 +37,16 @@ def configure(root: Path, *, require_maps: bool = False) -> None:
     )
 
 
-if __name__ == "__main__":
+def main(root: Path) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-maps", action="store_true")
     args = parser.parse_args()
     try:
-        configure(Path(__file__).resolve().parent.parent, require_maps=args.require_maps)
+        configure(root, require_maps=args.require_maps)
     except (OSError, ValueError, plistlib.InvalidFileException) as error:
         raise SystemExit(f"iOS Firebase setup failed: {error}") from error
     print("Local iOS OAuth settings generated. No credentials were printed.")
+
+
+if __name__ == "__main__":
+    main(Path(__file__).resolve().parent.parent)

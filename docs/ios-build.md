@@ -210,3 +210,24 @@ artefacte antic, ZIP invàlid i propagació d'errors. **No són una compilació 
 Fonts oficials: [Flutter iOS setup](https://docs.flutter.dev/platform-integration/ios/setup),
 [Flutter iOS release](https://docs.flutter.dev/deployment/ios),
 [Apple membership](https://developer.apple.com/support/compare-memberships/).
+
+## Cobertura del tooling a CI (PR #131)
+
+Les proves de shell/CLI continuen executant-se al job de qualitat amb unittest.
+S'afegeixen proves directes del configurador i dels errors del CLI: 24 proves en
+conjunt. El job Sonar crea un entorn temporal, instal·la
+`tool/requirements-test.txt` i genera `coverage/python.xml` amb `tool/coverage.ini`.
+Sonar importa l'informe Python a més de LCOV; només les proves `tool/test_*.py`
+s'exclouen de cobertura, com les proves Dart. No s'exclou el configurador ni
+s'abaixa el llindar del Quality Gate. DP-110.
+
+Reproducció (amb el Python del venv de desenvolupament):
+
+```sh
+python -m pip install -r tool/requirements-test.txt
+python -m coverage run --rcfile=tool/coverage.ini -m unittest discover -s tool -p 'test_build_ios.py' -v
+python -m coverage xml --rcfile=tool/coverage.ini
+python -m coverage report --rcfile=tool/coverage.ini
+```
+
+Això mesura el tooling Python, no la compilació ni la firma iOS.

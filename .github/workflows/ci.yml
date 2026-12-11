@@ -185,6 +185,14 @@ jobs:
       - name: Comprova informe LCOV
         run: test -s coverage/lcov.info
 
+      - name: Cobertura del configurador iOS
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ios-coverage"
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m pip install --disable-pip-version-check -r tool/requirements-test.txt
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m coverage run --rcfile=tool/coverage.ini -m unittest discover -s tool -p 'test_build_ios.py' -v
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m coverage xml --rcfile=tool/coverage.ini
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m coverage report --rcfile=tool/coverage.ini
+
       - name: SonarQube Cloud Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
         env:

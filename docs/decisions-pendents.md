@@ -704,6 +704,28 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip/PO i titular del compte Apple.
 - **Resolució:** pendent.
 
+
+### DP-110 · Cobertura Python del tooling iOS a SonarCloud (#289 / PR #131)
+
+- **Estat:** oberta · 2026-12-11 · seguiment de CI de la tasca #289.
+- **Context:** GitHub CI passa, però SonarCloud informa 15,7% de cobertura nova:
+  `tool/test_build_ios.py` compta com a producció i no s'importa cap informe Python.
+  El mapa ja presenta 85,7% de cobertura nova; el llindar és 80%.
+- **Decisió provisional:** excloure només `tool/test_*.py` de la mètrica de cobertura,
+  igual que les proves Dart existents. Conservar el configurador Python, Dart i Swift
+  productius dins l'anàlisi. Afegir proves directes del configurador i mesurar línies
+  i branques amb coverage.py 7.10.7, fixat només com a dependència de desenvolupament.
+  El job Sonar crea un venv temporal i genera `coverage/python.xml` abans del scan;
+  `sonar.python.coverage.reportPaths` importa aquest informe. No es canvien llindars.
+- **Verificat:** 24 proves Python correctes, configurador amb 33/34 línies i 11/12
+  branques cobertes. Revisió independent sense bloquejants. L'extracció `main(root)`
+  permet provar el CLI sense llegir la configuració privada; la seva invocació real
+  es conserva i continua coberta per les proves de subprocessos.
+- **Codi:** `TODO(DP-110)` a `tool/requirements-test.txt`; configuració a
+  `tool/coverage.ini`, `sonar-project.properties` i `.github/workflows/ci.yml`.
+- **Qui decideix:** equip en revisar la PR. No hi ha cap paquet nou a Flutter/iOS.
+- **Resolució:** pendent importació i Quality Gate del següent push, revisió humana.
+
 ## Resoltes
 
 ### DP-058 · Enllaços de la fitxa: obrir-los amb `url_launcher`

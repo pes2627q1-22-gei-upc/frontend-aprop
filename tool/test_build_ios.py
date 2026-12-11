@@ -1,6 +1,7 @@
 """Packaging guard tests; not a substitute for an actual Xcode build."""
 
 import json
+import io
 import os
 from pathlib import Path
 import plistlib
@@ -8,6 +9,109 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+
+from configure_ios_firebase import configure, main
+
+
+class IosFirebaseSettingsTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.source = self.root / "ios/Runner/GoogleService-Info.plist"
+        self.source.parent.mkdir(parents=True)
+        self.target = self.root / "ios/Flutter/Firebase.xcconfig"
+        self.settings = {
+            "BUNDLE_ID": "cat.fiveguys.aprop",
+            "CLIENT_ID": "123-test.apps.googleusercontent.com",
+            "REVERSED_CLIENT_ID": "com.googleusercontent.apps.123-test",
+        }
+        self.write_settings()
+
+    def write_settings(self):
+        self.source.write_bytes(plistlib.dumps(self.settings))
+
+    def write_maps(self, content):
+        maps = self.root / "ios/Flutter/Maps.xcconfig"
+        maps.parent.mkdir(parents=True, exist_ok=True)
+        maps.write_text(content)
+
+    def test_derives_oauth_settings_and_replaces_outdated_values(self):
+        configure(self.root)
+        content = self.target.read_text()
+        self.assertIn("GOOGLE_IOS_CLIENT_ID = " + self.settings["CLIENT_ID"], content)
+        self.assertIn("GOOGLE_REVERSED_CLIENT_ID = " + self.settings["REVERSED_CLIENT_ID"], content)
+        self.target.write_text("outdated")
+        configure(self.root)
+        self.assertEqual(self.target.read_text(), content)
+
+    def test_rejects_another_bundle_without_writing_settings(self):
+        self.settings["BUNDLE_ID"] = "other.app"
+        self.write_settings()
+        with self.assertRaisesRegex(ValueError, "bundle"):
+            configure(self.root)
+        self.assertFalse(self.target.exists())
+
+    def test_rejects_invalid_clients_without_writing_settings(self):
+        for value in (42, "", "bad-client", "id.apps.googleusercontent.com\nINJECTED = value"):
+            with self.subTest(value=value):
+                self.settings["CLIENT_ID"] = value
+                self.write_settings()
+                with self.assertRaisesRegex(ValueError, "OAuth client"):
+                    configure(self.root)
+                self.assertFalse(self.target.exists())
+
+    def test_rejects_a_mismatched_callback_scheme(self):
+        self.settings["REVERSED_CLIENT_ID"] = "com.googleusercontent.apps.other"
+        self.write_settings()
+        with self.assertRaisesRegex(ValueError, "reversed OAuth"):
+            configure(self.root)
+        self.assertFalse(self.target.exists())
+
+    def test_requires_a_maps_file_when_exporting(self):
+        with self.assertRaisesRegex(ValueError, "Maps key"):
+            configure(self.root, require_maps=True)
+        self.assertFalse(self.target.exists())
+
+    def test_rejects_blank_quoted_and_injected_maps_values(self):
+        for content in ("", "GOOGLE_MAPS_API_KEY =\n", 'GOOGLE_MAPS_API_KEY = "quoted"\n',
+                        "GOOGLE_MAPS_API_KEY = key // unexpected suffix\n"):
+            with self.subTest(content=content):
+                self.write_maps(content)
+                with self.assertRaisesRegex(ValueError, "Maps key"):
+                    configure(self.root, require_maps=True)
+                self.assertFalse(self.target.exists())
+
+    def test_cli_writes_settings_without_printing_credentials(self):
+        self.write_maps("GOOGLE_MAPS_API_KEY = test-only\n")
+        output = io.StringIO()
+        with patch("sys.argv", ["configure_ios_firebase.py", "--require-maps"]), redirect_stdout(output):
+            main(self.root)
+        self.assertTrue(self.target.exists())
+        self.assertIn("settings generated", output.getvalue())
+        self.assertNotIn(self.settings["CLIENT_ID"], output.getvalue())
+        self.assertNotIn("test-only", output.getvalue())
+
+    def test_cli_reports_missing_file_as_a_setup_failure(self):
+        self.source.unlink()
+        with patch("sys.argv", ["configure_ios_firebase.py"]):
+            with self.assertRaisesRegex(SystemExit, "iOS Firebase setup failed"):
+                main(self.root)
+
+    def test_cli_reports_malformed_plist_as_a_setup_failure(self):
+        self.source.write_text("not a plist")
+        with patch("sys.argv", ["configure_ios_firebase.py"]):
+            with self.assertRaisesRegex(SystemExit, "iOS Firebase setup failed"):
+                main(self.root)
+
+    def test_cli_reports_invalid_configuration_as_a_setup_failure(self):
+        self.settings["BUNDLE_ID"] = "other.app"
+        self.write_settings()
+        with patch("sys.argv", ["configure_ios_firebase.py"]):
+            with self.assertRaisesRegex(SystemExit, "iOS Firebase setup failed"):
+                main(self.root)
 
 
 class IosBuildTest(unittest.TestCase):

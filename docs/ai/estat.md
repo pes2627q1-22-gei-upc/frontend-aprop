@@ -2,6 +2,21 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Seguiment CI PR #131 · Tasca #289 (2026-12-11)
+
+- Branca `feature/ios-ipa-289`, commit de l'usuari `865021e` ja pujat.
+- Actions passa format/l10n/anàlisi, tests/cobertura, APK, web/admin i classifier.
+  Únic check fallit: SonarCloud Code Analysis, cobertura nova 15,7% (mínim 80%).
+- Causa: 120 línies de proves Python classificades com a producció i configurador
+  Python sense informe de cobertura. El mapa té 85,7% de cobertura nova.
+- Correcció local: proves directes del configurador i CLI, cobertura Python en
+  venv temporal al job Sonar, informe XML importat i exclusió només de tests Python.
+  Es mantenen llindars i anàlisi del codi productiu; cap canvi a Dart, Swift o IPA.
+- 24 proves Python correctes; 33/34 línies i 11/12 branques del configurador cobertes.
+  YAML i diff comprovats, revisió independent sense bloquejants. DP-110.
+- Sense commit/push automàtics. Cal pujar la correcció a la mateixa branca i comprovar
+  el nou Quality Gate; no es declara que el check remot ja passi.
+
 ## Tasca actual #289 · Generació IPA iOS / US #222
 
 - Branca `feature/ios-ipa-289` des de `origin/develop@0834570`, amb PR #130 integrada.
