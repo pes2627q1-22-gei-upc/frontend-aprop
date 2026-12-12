@@ -249,6 +249,15 @@ void main() {
     },
   );
 
+  testWidgets('Announces the voice status as a live region', (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+
+    final semantics = tester.getSemantics(find.text("T'estic escoltant…"));
+    expect(semantics.flagsCollection.isLiveRegion, isTrue);
+  });
+
   testWidgets('Cancels dictation when the app is backgrounded', (tester) async {
     await tester.pumpWidget(buildSubject());
     await tester.tap(find.byTooltip('Dictar consulta'));

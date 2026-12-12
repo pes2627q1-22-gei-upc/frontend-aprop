@@ -24,9 +24,8 @@ class DeviceSpeechRecognizer implements SpeechRecognizer {
   }) async {
     _onStatus = onStatus;
     _onError = onError;
-    // Android 12+ otherwise requests BLUETOOTH_CONNECT together with the
-    // microphone. That permission is not declared, so the whole request
-    // fails and dictation never starts. The assistant only needs the mic.
+    // Skips an unneeded BLUETOOTH_CONNECT request; the plugin only checks the
+    // microphone grant, so this is harmless hardening, not the bug's cause.
     final initialized = await _speech.initialize(
       onStatus: _handleStatus,
       onError: _handleError,

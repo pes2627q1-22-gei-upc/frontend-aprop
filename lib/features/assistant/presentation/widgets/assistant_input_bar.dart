@@ -223,14 +223,18 @@ class _AssistantInputBarState extends State<AssistantInputBar> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        widget.isListening
-                            ? context.l10n.assistantVoiceListening
-                            : voiceErrorMessage,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: widget.voiceError == null
-                              ? colors.primary
-                              : colors.error,
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          widget.isListening
+                              ? context.l10n.assistantVoiceListening
+                              : voiceErrorMessage,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: widget.voiceError == null
+                                    ? colors.primary
+                                    : colors.error,
+                              ),
                         ),
                       ),
                     ),
