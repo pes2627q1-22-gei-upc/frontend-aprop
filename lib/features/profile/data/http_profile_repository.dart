@@ -20,8 +20,10 @@ class HttpProfileRepository implements ProfileRepository {
   ProfileCapabilities get capabilities => ProfileCapabilities.backend;
 
   @override
-  Future<UserProfile> getProfile(AppUser user) async =>
-      profileFromJson((await _profiles.own(user.id)).profile, user);
+  Future<UserProfile> getProfile(AppUser user) async => profileFromJson(
+    (await _profiles.own(user.id, forceRefresh: true)).profile,
+    user,
+  );
 
   @override
   Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async {

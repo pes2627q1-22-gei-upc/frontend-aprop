@@ -7,16 +7,57 @@ import 'activity_json_mapper.dart';
 
 /// Implementació d'[EnrollmentRepository] connectada al backend de Render
 /// (`/events/{id}/signup` i `/users/{userId}/events`).
-class HttpEnrollmentRepository implements EnrollmentRepository {
-  HttpEnrollmentRepository({required this.apiClient});
+class HttpEnrollmentRepository
+    implements EnrollmentRepository, EnrolledActivitiesCache {
+  HttpEnrollmentRepository({
+    required this.apiClient,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  static const Duration _syncFreshness = Duration(seconds: 30);
 
   final ApiClient apiClient;
+  final DateTime Function() _clock;
   final Map<String, Set<String>> _enrolledByUser = {};
+  final Map<String, Map<String, Activity>> _activitiesByUser = {};
+  final Map<String, DateTime> _syncedAtByUser = {};
+  final Map<String, String?> _syncedLanguageByUser = {};
+  final Map<String, Object?> _syncedScopeByUser = {};
+  final Map<String, _UserEventsFlight> _inFlightUserEvents = {};
   final StreamController<String> _changes = StreamController.broadcast();
   bool _isDisposed = false;
 
   Set<String> _snapshot(String userId) =>
       Set.unmodifiable(_enrolledByUser[userId] ?? const <String>{});
+
+  bool _isFresh(String userId) {
+    final syncedAt = _syncedAtByUser[userId];
+    if (syncedAt == null || !_enrolledByUser.containsKey(userId)) return false;
+    if (_syncedLanguageByUser[userId] != apiClient.language?.call()) {
+      return false;
+    }
+    if (!identical(
+      _syncedScopeByUser[userId],
+      apiClient.sessionScope?.call(),
+    )) {
+      return false;
+    }
+    return _clock().difference(syncedAt) < _syncFreshness;
+  }
+
+  @override
+  Activity? cachedEnrolledActivity(String userId, String activityId) {
+    if (_syncedLanguageByUser[userId] != apiClient.language?.call()) {
+      return null;
+    }
+    if (!identical(
+      _syncedScopeByUser[userId],
+      apiClient.sessionScope?.call(),
+    )) {
+      return null;
+    }
+    return _activitiesByUser[userId]?[activityId];
+  }
 
   @override
   Stream<Set<String>> watchEnrolledActivityIds(String userId) {
@@ -49,7 +90,15 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
           onDone: controller.close,
         );
 
-        if (_enrolledByUser.containsKey(userId)) deliver();
+        final fresh = _isFresh(userId);
+        if (_enrolledByUser.containsKey(userId) &&
+            identical(
+              _syncedScopeByUser[userId],
+              apiClient.sessionScope?.call(),
+            )) {
+          deliver();
+        }
+        if (fresh) return;
 
         unawaited(
           _fetchInitialEnrollments(
@@ -69,18 +118,45 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
 
   /// Si la resposta canvia les inscripcions conegudes, avisa totes les
   /// subscripcions; si no, només la que encara no n'ha rebut cap
-  /// ([deliverIfPending]).
+  /// ([deliverIfPending]). Deduplica peticions concurrents per al mateix usuari.
   Future<void> _fetchInitialEnrollments(
     String userId,
     StreamController<Set<String>> controller, {
     required void Function() deliverIfPending,
   }) async {
+    final language = apiClient.language?.call();
+    final scope = apiClient.sessionScope?.call();
+    final inFlight = _inFlightUserEvents[userId];
+    final Future<List<Activity>> future;
+    if (inFlight != null &&
+        inFlight.language == language &&
+        identical(inFlight.scope, scope)) {
+      future = inFlight.future;
+    } else {
+      future = getUserEvents(userId);
+      _inFlightUserEvents[userId] = _UserEventsFlight(
+        language: language,
+        scope: scope,
+        future: future,
+      );
+    }
     try {
-      final events = await getUserEvents(userId);
+      final events = await future;
       if (_isDisposed || controller.isClosed) return;
+      if (!identical(scope, apiClient.sessionScope?.call())) return;
+      // A newer request (for example after a language change) owns the cache.
+      final currentFlight = _inFlightUserEvents[userId];
+      if (currentFlight != null && !identical(currentFlight.future, future)) {
+        deliverIfPending();
+        return;
+      }
       final fetchedIds = <String>{for (final e in events) e.id};
       final existing = _enrolledByUser[userId];
       _enrolledByUser[userId] = fetchedIds;
+      _activitiesByUser[userId] = {for (final e in events) e.id: e};
+      _syncedAtByUser[userId] = _clock();
+      _syncedLanguageByUser[userId] = language;
+      _syncedScopeByUser[userId] = scope;
       if (existing == null || !_sameSet(existing, fetchedIds)) {
         _changes.add(userId);
       } else {
@@ -90,6 +166,10 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
       if (_isDisposed || controller.isClosed) return;
       if (!_enrolledByUser.containsKey(userId)) {
         controller.addError(error, stackTrace);
+      }
+    } finally {
+      if (identical(_inFlightUserEvents[userId]?.future, future)) {
+        _inFlightUserEvents.remove(userId);
       }
     }
   }
@@ -156,6 +236,7 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
     if (_isDisposed) throw StateError('Enrollment repository is closed.');
 
     final removed = _enrolledByUser[userId]?.remove(activityId) ?? false;
+    _activitiesByUser[userId]?.remove(activityId);
     if (removed) {
       _changes.add(userId);
     }
@@ -202,4 +283,16 @@ class HttpEnrollmentRepository implements EnrollmentRepository {
     _isDisposed = true;
     await _changes.close();
   }
+}
+
+class _UserEventsFlight {
+  const _UserEventsFlight({
+    required this.language,
+    required this.scope,
+    required this.future,
+  });
+
+  final String? language;
+  final Object? scope;
+  final Future<List<Activity>> future;
 }

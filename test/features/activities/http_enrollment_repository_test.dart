@@ -44,8 +44,50 @@ void main() {
         );
       }
 
+      expect(responses, hasLength(1));
       expect(await home.timeout(const Duration(seconds: 1)), {'2'});
       expect(await agenda.timeout(const Duration(seconds: 1)), {'2'});
+      expect(
+        repository.cachedEnrolledActivity(userId, '2')?.title,
+        'Activitat 2',
+      );
     },
   );
+
+  test('A later subscription reuses a fresh list and refetches after the language changes', () async {
+    var now = DateTime(2026, 12, 12);
+    var language = 'ca';
+    var gets = 0;
+    final repository = HttpEnrollmentRepository(
+      clock: () => now,
+      apiClient: ApiClient(
+        language: () => language,
+        client: MockClient((request) async {
+          gets++;
+          return http.Response.bytes(
+            utf8.encode(jsonEncode([event(2)])),
+            200,
+            headers: {'content-language': language},
+          );
+        }),
+      ),
+    );
+    addTearDown(repository.dispose);
+
+    expect(await repository.watchEnrolledActivityIds(userId).first, {'2'});
+    expect(gets, 1);
+    expect(await repository.watchEnrolledActivityIds(userId).first, {'2'});
+    expect(gets, 1);
+
+    now = now.add(const Duration(seconds: 31));
+    expect(await repository.watchEnrolledActivityIds(userId).first, {'2'});
+    await pumpEventQueue();
+    expect(gets, 2);
+
+    language = 'es';
+    await repository.watchEnrolledActivityIds(userId).first;
+    await pumpEventQueue();
+    expect(gets, 3);
+    expect(repository.cachedEnrolledActivity(userId, '2'), isNotNull);
+  });
 }

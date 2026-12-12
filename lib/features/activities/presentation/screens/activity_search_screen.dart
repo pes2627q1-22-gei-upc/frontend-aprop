@@ -41,16 +41,24 @@ class ActivitySearchScreen extends StatefulWidget {
 class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
   late ActivitySearchViewModel _viewModel;
   UserSearchViewModel? _userViewModel;
-  late Listenable _searchState;
   bool _searchPeople = false;
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
+  final _hasQueryText = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_syncHasQueryText);
     _createViewModels();
     _searchPeople = widget.startWithPeople && _canSearchPeople;
+  }
+
+  void _syncHasQueryText() {
+    final hasText = _controller.text.isNotEmpty;
+    if (_hasQueryText.value != hasText) {
+      _hasQueryText.value = hasText;
+    }
   }
 
   bool get _canSearchPeople =>
@@ -62,7 +70,6 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
     _userViewModel = users == null
         ? null
         : UserSearchViewModel(repository: users);
-    _searchState = Listenable.merge([_viewModel, _userViewModel]);
   }
 
   void _updateQuery(String value) {
@@ -98,6 +105,8 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
 
   @override
   void dispose() {
+    _controller.removeListener(_syncHasQueryText);
+    _hasQueryText.dispose();
     _viewModel.dispose();
     _userViewModel?.dispose();
     _controller.dispose();
@@ -116,31 +125,31 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
           icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: ListenableBuilder(
-        listenable: _searchState,
-        builder: (context, child) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: TextField(
-                key: const ValueKey('activity-search-input'),
-                controller: _controller,
-                focusNode: _focusNode,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                onChanged: _updateQuery,
-                onSubmitted: (_) => _submitQuery(),
-                decoration: InputDecoration(
-                  hintText: _searchPeople
-                      ? context.l10n.userSearchHint
-                      : context.l10n.actSearchHint,
-                  labelText: _searchPeople
-                      ? context.l10n.userSearchLabel
-                      : context.l10n.actSearchLabel,
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _controller.text.isEmpty
-                      ? null
-                      : IconButton(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: TextField(
+              key: const ValueKey('activity-search-input'),
+              controller: _controller,
+              focusNode: _focusNode,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              onChanged: _updateQuery,
+              onSubmitted: (_) => _submitQuery(),
+              decoration: InputDecoration(
+                hintText: _searchPeople
+                    ? context.l10n.userSearchHint
+                    : context.l10n.actSearchHint,
+                labelText: _searchPeople
+                    ? context.l10n.userSearchLabel
+                    : context.l10n.actSearchLabel,
+                prefixIcon: const Icon(Icons.search),
+                suffixIconConstraints: const BoxConstraints(),
+                suffixIcon: ValueListenableBuilder<bool>(
+                  valueListenable: _hasQueryText,
+                  builder: (context, hasText, _) => hasText
+                      ? IconButton(
                           tooltip: context.l10n.actClearSearch,
                           constraints: const BoxConstraints(
                             minWidth: 48,
@@ -153,46 +162,50 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
                             _focusNode.requestFocus();
                           },
                           icon: const Icon(Icons.close),
-                        ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(
-                      value: true,
-                      label: Text(context.l10n.actSegActivities),
-                    ),
-                    ButtonSegment(
-                      value: false,
-                      enabled: _canSearchPeople,
-                      label: Tooltip(
-                        message: _canSearchPeople
-                            ? ''
-                            : context.l10n.profilePeopleSearchSoon,
-                        child: Text(context.l10n.actSegPeople),
-                      ),
-                    ),
-                  ],
-                  selected: {!_searchPeople},
-                  showSelectedIcon: false,
-                  style: const ButtonStyle(
-                    minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(
+                    value: true,
+                    label: Text(context.l10n.actSegActivities),
                   ),
-                  onSelectionChanged: (values) {
-                    setState(() => _searchPeople = !values.single);
-                    _updateQuery(_controller.text);
-                  },
+                  ButtonSegment(
+                    value: false,
+                    enabled: _canSearchPeople,
+                    label: Tooltip(
+                      message: _canSearchPeople
+                          ? ''
+                          : context.l10n.profilePeopleSearchSoon,
+                      child: Text(context.l10n.actSegPeople),
+                    ),
+                  ),
+                ],
+                selected: {!_searchPeople},
+                showSelectedIcon: false,
+                style: const ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(Size(48, 48)),
                 ),
+                onSelectionChanged: (values) {
+                  setState(() => _searchPeople = !values.single);
+                  _updateQuery(_controller.text);
+                },
               ),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: _searchPeople
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _searchPeople ? _userViewModel! : _viewModel,
+              builder: (context, child) => _searchPeople
                   ? UserSearchResults(
                       viewModel: _userViewModel!,
                       onUserSelected: (id) {
@@ -202,8 +215,8 @@ class _ActivitySearchScreenState extends State<ActivitySearchScreen> {
                     )
                   : _buildResults(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

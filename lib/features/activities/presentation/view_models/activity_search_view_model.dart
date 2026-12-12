@@ -42,6 +42,17 @@ class ActivitySearchViewModel extends ChangeNotifier {
     _debounce?.cancel();
     // Invalidate a pending response immediately, not after the debounce.
     _revision++;
+    final wasEmpty = _query.trim().isEmpty;
+    final isEmpty = value.trim().isEmpty;
+    final hadVisibleState =
+        _isSearching ||
+        _isLoadingMore ||
+        _hasSearched ||
+        _errorMessage != null ||
+        _pageError != null ||
+        _results.isNotEmpty ||
+        _nextPage != null ||
+        _totalCount != 0;
     _query = value;
     _isSearching = false;
     _isLoadingMore = false;
@@ -51,10 +62,14 @@ class ActivitySearchViewModel extends ChangeNotifier {
     _hasSearched = false;
     _errorMessage = null;
     _results = const [];
-    if (value.trim().isNotEmpty) {
+    if (!isEmpty) {
       _debounce = Timer(debounceDuration, searchNow);
     }
-    notifyListeners();
+    // The first characters of a new query only schedule the request. Notifying
+    // here would replace the prompt with a spinner on every key.
+    if (hadVisibleState || (isEmpty && !wasEmpty)) {
+      notifyListeners();
+    }
   }
 
   Future<void> searchNow() async {

@@ -1,3 +1,5 @@
+import '../models/activity.dart';
+
 /// Shared enrollment data. Implementations must keep users isolated.
 abstract interface class EnrollmentRepository {
   /// Emits an immutable snapshot immediately on subscription and after changes.
@@ -13,6 +15,13 @@ abstract interface class EnrollmentRepository {
   /// Completes only after the enrollment is removed; throws on failure.
   /// Unenrolling from an activity without an enrollment changes nothing.
   Future<void> unenroll({required String userId, required String activityId});
+}
+
+/// Optional snapshot of already-fetched enrolled activities so consumers such
+/// as Agenda can avoid N+1 `GET /events/{id}` requests when the enrollment
+/// endpoint already returned full activity payloads.
+abstract interface class EnrolledActivitiesCache {
+  Activity? cachedEnrolledActivity(String userId, String activityId);
 }
 
 /// The activity was cancelled by its creator: nobody can join it any more
