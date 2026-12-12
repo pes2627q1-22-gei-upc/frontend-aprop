@@ -1454,7 +1454,18 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String attendancePending(int count) {
+    return '$count pendents';
+  }
+
+  @override
   String get attendanceShowLess => 'Veure’n menys';
+
+  @override
+  String get attendanceCollapse => 'Plegar «Com va anar?»';
+
+  @override
+  String get attendanceExpand => 'Desplegar «Com va anar?»';
 
   @override
   String attendanceThanksYes(String title) {

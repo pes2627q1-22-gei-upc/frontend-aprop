@@ -652,6 +652,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend/PO.
 - **Resolució:** pendent.
 
+### DP-111 · «Com va anar?» compacte/plegable i activitats de llarga durada al final (#367)
+
+- **Estat:** oberta.
+- **Obert per:** 2026-12-12 · frontend · Taiga #367.
+- **Context:** `lib/features/attendance/presentation/widgets/how_did_it_go_card.dart`, `lib/features/activities/models/activity_start.dart`, `lib/features/agenda/presentation/view_models/agenda_view_model.dart`.
+- **Dubte:**
+  1. El mockup (fig. 13) no especifica la versió compacta ni el plegat de la targeta «Com va anar?» quan hi ha diverses activitats pendents.
+  2. Les exposicions de llarga durada (i les activitats permanents) comencen abans d’acabar i continuen obertes a «Propers plans»: no és invasiu preguntar-ne mentre són vigents? («o mostrar-ho dins de la fitxa / de manera més discreta»).
+- **Opcions:** A) mostrar 1 activitat per defecte amb capçalera plegable i comptador, preguntant per totes les iniciades però ordenant les de llarga durada (diversos dies en curs i permanents) al final · B) excloure-les fins que acabin (impedeix valorar les permanents i les exposicions mentre duren) · C) afegir un control d’assistència dins la fitxa.
+- **Provisionalment:** A. `HowDidItGoCard` mostra 1 activitat compacta per defecte (`collapsedCount = 1`) amb capçalera plegable i comptador. `activityCanAskAttendance` continua demanant qualsevol activitat iniciada (la targeta és l’únic lloc on respondre assistència/valoració, així que excloure-les les faria impossibles de valorar); `startedPlans` ordena les d’un dia/acabades primer i les de llarga durada (`activityIsLongRunning`) al final. Contrapartida: una exposició en curs només es veu si és l’única pendent o en desplegar «Veure’n N més». Un esdeveniment nocturn (22:00 → 01:00) no compta com de diversos dies. `TODO(DP-111)` a `how_did_it_go_card.dart` i `activity_start.dart`.
+- **Qui decideix:** equip frontend / PO.
+- **Resolució:** pendent.
+
 ## Resoltes
 
 ### DP-058 · Enllaços de la fitxa: obrir-los amb `url_launcher`
