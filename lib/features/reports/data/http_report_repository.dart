@@ -20,7 +20,8 @@ class HttpReportRepository implements ReportRepository {
     try {
       // Resolve the authenticated UUID with the same bearer and session scope.
       // A stale form cannot submit for a different account after sign-in changes.
-      final session = await ProfileApi(apiClient).own(accountId);
+      final session = await ProfileApi(apiClient)
+          .own(accountId, forceRefresh: true);
       final ownIds = {session.profile['id'], session.profile['firebase-uid']};
       if (target.kind == ReportTargetKind.user && ownIds.contains(target.id)) {
         throw const ReportFailure(ReportFailureKind.notAllowed);

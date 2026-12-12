@@ -42,6 +42,18 @@ class UserSearchViewModel extends ChangeNotifier {
     if (_isDisposed || query == _query) return;
     _debounce?.cancel();
     _revision++;
+    final wasEmpty = _query.trim().isEmpty;
+    final trimmed = query.trim();
+    final isEmpty = trimmed.isEmpty;
+    final previousError = _errorMessage;
+    final hadVisibleState =
+        _isSearching ||
+        _isLoadingMore ||
+        _hasSearched ||
+        _pageError != null ||
+        _results.isNotEmpty ||
+        _nextPage != null ||
+        _totalCount != 0;
     _query = query;
     _results = const [];
     _totalCount = 0;
@@ -51,12 +63,18 @@ class UserSearchViewModel extends ChangeNotifier {
     _isLoadingMore = false;
     _errorMessage = null;
     _pageError = null;
-    if (query.trim().runes.length > userSearchQueryLimit) {
+    if (trimmed.runes.length > userSearchQueryLimit) {
       _errorMessage = currentL10n.userSearchTooLong(userSearchQueryLimit);
-    } else if (query.trim().isNotEmpty) {
+    } else if (!isEmpty) {
       _debounce = Timer(debounceDuration, searchNow);
     }
-    notifyListeners();
+    // Keep the prompt while a new query is only debouncing. Still refresh when
+    // the field is cleared, previous results go stale, or the error changes.
+    if (hadVisibleState ||
+        (isEmpty && !wasEmpty) ||
+        previousError != _errorMessage) {
+      notifyListeners();
+    }
   }
 
   Future<void> searchNow() async {

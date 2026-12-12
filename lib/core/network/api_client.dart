@@ -69,14 +69,31 @@ class ApiClient {
     this.language,
     this.sessionScope,
     this.onAccountDeactivated,
+    DateTime Function()? clock,
   }) : baseUrl = baseUrl ?? Uri.parse(ApiConfig.baseUrl),
        idTokenProvider = idToken,
-       _client = client ?? http.Client();
+       _client = client ?? http.Client(),
+       _clock = clock ?? DateTime.now;
+
+  static const Duration ownProfileCacheTtl = Duration(seconds: 30);
 
   final Uri baseUrl;
   final Future<String?> Function()? idTokenProvider;
   final http.Client _client;
   final Duration timeout;
+  final DateTime Function() _clock;
+
+  int _ownProfileGeneration = 0;
+  int _ownProfileFetchId = 0;
+  ({
+    Object? scope,
+    String bearer,
+    Map<String, Object?> profile,
+    DateTime fetchedAt,
+  })?
+  _ownProfileCache;
+  ({Object? scope, String bearer, int generation, Future<Object?> future})?
+  _ownProfileInFlight;
 
   /// Current UI language; sent as `lang` on the `events`,
   /// `preferences/test` and `notifications` endpoints so the backend can
@@ -193,6 +210,99 @@ class ApiClient {
     );
   }
 
+  void _invalidateOwnProfileCache() {
+    _ownProfileGeneration++;
+    _ownProfileFetchId++;
+    _ownProfileCache = null;
+    _ownProfileInFlight = null;
+  }
+
+  /// Profile writes (`PATCH /users/me`, avatar) drop the shared snapshot.
+  /// Other writes, such as joining an activity, do not.
+  static bool _writesOwnProfile(String path) {
+    final normalized = path.split('?').first.replaceAll(RegExp(r'^/+'), '');
+    return normalized == 'users/me' || normalized == 'users/me/avatar';
+  }
+
+  /// `jsonDecode` yields `Map<String, dynamic>`, which is not a
+  /// `Map<String, Object?>`. Copy it so callers and the cache share one type.
+  static Map<String, Object?>? _ownProfileSnapshot(Object? decoded) {
+    if (decoded is! Map) return null;
+    final id = decoded['id'];
+    if (id is! String || id.isEmpty) return null;
+    return Map<String, Object?>.unmodifiable(
+      Map<String, Object?>.from(decoded),
+    );
+  }
+
+  /// Reads `GET /users/me` using [requestContext], coalescing concurrent
+  /// requests and reusing a recent response for the same session scope and
+  /// bearer token. Profile mutations clear the cached response.
+  Future<Object?> getOwnProfile({
+    required ApiRequestContext requestContext,
+    bool forceRefresh = false,
+  }) async {
+    if (!identical(requestContext._owner, this)) {
+      throw ArgumentError('Request context belongs to another API client');
+    }
+    final scope = requestContext._scope;
+    _checkScope(scope);
+    final bearer = requestContext.headers['Authorization'];
+    if (bearer == null || bearer.isEmpty) {
+      return getJson('users/me', requestContext: requestContext);
+    }
+    final cached = _ownProfileCache;
+    if (!forceRefresh &&
+        cached != null &&
+        identical(cached.scope, scope) &&
+        cached.bearer == bearer &&
+        _clock().difference(cached.fetchedAt) < ownProfileCacheTtl) {
+      return cached.profile;
+    }
+    final inFlight = _ownProfileInFlight;
+    if (!forceRefresh &&
+        inFlight != null &&
+        identical(inFlight.scope, scope) &&
+        inFlight.bearer == bearer) {
+      final decoded = await inFlight.future;
+      _checkScope(scope);
+      return decoded;
+    }
+    final generation = _ownProfileGeneration;
+    final fetchId = ++_ownProfileFetchId;
+    final future = getJson(
+      'users/me',
+      requestContext: requestContext,
+    ).then((decoded) => _ownProfileSnapshot(decoded) ?? decoded);
+    final entry = (
+      scope: scope,
+      bearer: bearer,
+      generation: generation,
+      future: future,
+    );
+    _ownProfileInFlight = entry;
+    try {
+      final decoded = await future;
+      _checkScope(scope);
+      final snapshot = decoded is Map<String, Object?> ? decoded : null;
+      if (snapshot != null &&
+          generation == _ownProfileGeneration &&
+          fetchId == _ownProfileFetchId) {
+        _ownProfileCache = (
+          scope: scope,
+          bearer: bearer,
+          profile: snapshot,
+          fetchedAt: _clock(),
+        );
+      }
+      return decoded;
+    } finally {
+      if (identical(_ownProfileInFlight, entry)) {
+        _ownProfileInFlight = null;
+      }
+    }
+  }
+
   Future<http.Response> post(
     String path, {
     Object? body,
@@ -212,11 +322,17 @@ class ApiClient {
     );
     _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
-    return _send(
-      () => _client.post(uri, headers: resolvedHeaders, body: encodedBody),
-      scope: scope,
-      authenticated: resolvedHeaders.containsKey('Authorization'),
-    );
+    final dropsProfile = _writesOwnProfile(path);
+    if (dropsProfile) _invalidateOwnProfileCache();
+    try {
+      return await _send(
+        () => _client.post(uri, headers: resolvedHeaders, body: encodedBody),
+        scope: scope,
+        authenticated: resolvedHeaders.containsKey('Authorization'),
+      );
+    } finally {
+      if (dropsProfile) _invalidateOwnProfileCache();
+    }
   }
 
   Future<http.Response> put(
@@ -238,11 +354,17 @@ class ApiClient {
     );
     _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
-    return _send(
-      () => _client.put(uri, headers: resolvedHeaders, body: encodedBody),
-      scope: scope,
-      authenticated: resolvedHeaders.containsKey('Authorization'),
-    );
+    final dropsProfile = _writesOwnProfile(path);
+    if (dropsProfile) _invalidateOwnProfileCache();
+    try {
+      return await _send(
+        () => _client.put(uri, headers: resolvedHeaders, body: encodedBody),
+        scope: scope,
+        authenticated: resolvedHeaders.containsKey('Authorization'),
+      );
+    } finally {
+      if (dropsProfile) _invalidateOwnProfileCache();
+    }
   }
 
   Future<http.Response> patch(
@@ -264,11 +386,17 @@ class ApiClient {
     );
     _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
-    return _send(
-      () => _client.patch(uri, headers: resolvedHeaders, body: encodedBody),
-      scope: scope,
-      authenticated: resolvedHeaders.containsKey('Authorization'),
-    );
+    final dropsProfile = _writesOwnProfile(path);
+    if (dropsProfile) _invalidateOwnProfileCache();
+    try {
+      return await _send(
+        () => _client.patch(uri, headers: resolvedHeaders, body: encodedBody),
+        scope: scope,
+        authenticated: resolvedHeaders.containsKey('Authorization'),
+      );
+    } finally {
+      if (dropsProfile) _invalidateOwnProfileCache();
+    }
   }
 
   Future<http.Response> delete(
@@ -290,11 +418,17 @@ class ApiClient {
     );
     _checkScope(scope);
     final encodedBody = hasBody ? jsonEncode(body) : null;
-    return _send(
-      () => _client.delete(uri, headers: resolvedHeaders, body: encodedBody),
-      scope: scope,
-      authenticated: resolvedHeaders.containsKey('Authorization'),
-    );
+    final dropsProfile = _writesOwnProfile(path);
+    if (dropsProfile) _invalidateOwnProfileCache();
+    try {
+      return await _send(
+        () => _client.delete(uri, headers: resolvedHeaders, body: encodedBody),
+        scope: scope,
+        authenticated: resolvedHeaders.containsKey('Authorization'),
+      );
+    } finally {
+      if (dropsProfile) _invalidateOwnProfileCache();
+    }
   }
 
   Future<Object?> getJson(
@@ -413,6 +547,8 @@ class ApiClient {
     }
 
     final http.Response response;
+    final dropsProfile = _writesOwnProfile(path);
+    if (dropsProfile) _invalidateOwnProfileCache();
     try {
       final streamed = await _client.send(request).timeout(timeout);
       response = await http.Response.fromStream(streamed);
@@ -420,6 +556,8 @@ class ApiClient {
       throw ApiException.timeout();
     } on http.ClientException {
       throw ApiException.network();
+    } finally {
+      if (dropsProfile) _invalidateOwnProfileCache();
     }
 
     _checkScope(scope);
