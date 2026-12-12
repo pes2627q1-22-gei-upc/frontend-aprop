@@ -3462,4 +3462,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminReportAcceptEventBody =>
       'Accepting this report will leave this event withdrawn.';
+
+  @override
+  String get agendaChooseDay => 'Choose day';
+
+  @override
+  String get agendaChangeDay => 'Change day';
+
+  @override
+  String get agendaChooseDayHelp => 'Choose the day you plan to go';
+
+  @override
+  String agendaChooseDayTooltip(String title) {
+    return 'Choose the planned day for $title';
+  }
 }

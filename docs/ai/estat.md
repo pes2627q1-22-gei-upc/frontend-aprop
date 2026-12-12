@@ -2,7 +2,16 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #324 · Denúncies admin / US #44
+## Tasca actual #368 · Dia previst a l'Agenda
+
+- Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.
+- Les activitats de més de 14 dies i les permanents vigents es col·loquen al dia d'avui
+  (o al dia d'inici si encara no han començat) i es pot triar o canviar el dia des de la targeta.
+- El dia triat es desa localment per compte. El backend encara no el guarda (DP-109).
+- El calendari marca els dies amb plans amb un cercle suau i un punt de 7×7 px.
+- Format i anàlisi nets. PR cap a `develop`. Sense prova a l'emulador en aquest canvi.
+
+## Tasca anterior #324 · Denúncies admin / US #44
 
 - Branca `feature/admin-reports-324` des de `origin/develop@ac79218`, amb #174 integrada
   per PR #129. Cap commit/push automàtic ni canvi de backend. Stashes previs conservats.

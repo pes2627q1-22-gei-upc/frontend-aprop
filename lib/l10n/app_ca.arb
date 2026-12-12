@@ -1929,5 +1929,16 @@
         "type": "int"
       }
     }
+  },
+  "agendaChooseDay": "Triar dia",
+  "agendaChangeDay": "Canviar dia",
+  "agendaChooseDayHelp": "Tria quin dia hi vols anar",
+  "agendaChooseDayTooltip": "Triar el dia previst per a {title}",
+  "@agendaChooseDayTooltip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

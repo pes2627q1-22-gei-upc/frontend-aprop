@@ -3494,4 +3494,18 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get adminReportAcceptEventBody =>
       'Acceptar la denúncia deixarà aquesta activitat retirada.';
+
+  @override
+  String get agendaChooseDay => 'Triar dia';
+
+  @override
+  String get agendaChangeDay => 'Canviar dia';
+
+  @override
+  String get agendaChooseDayHelp => 'Tria quin dia hi vols anar';
+
+  @override
+  String agendaChooseDayTooltip(String title) {
+    return 'Triar el dia previst per a $title';
+  }
 }

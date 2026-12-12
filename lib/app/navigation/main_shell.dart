@@ -27,7 +27,9 @@ import '../../features/activities/repositories/user_location_repository.dart';
 import '../../features/activity_chat/data/demo_activity_chat_repository.dart';
 import '../../features/activity_chat/presentation/screens/activity_chat_screen.dart';
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
+import '../../features/agenda/data/shared_preferences_planned_day_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
+import '../../features/agenda/repositories/planned_day_repository.dart';
 import '../../core/calendar_export/google_calendar_export_repository.dart';
 import '../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../features/assistant/models/assistant_message.dart';
@@ -97,11 +99,13 @@ class MainShell extends StatefulWidget {
     this.userLocationRepository,
     this.activityChatRepository,
     this.googleCalendarExportRepository,
+    this.plannedDayRepository,
     this.reportRepository,
     this.now,
   });
 
   final AppUser user;
+  final PlannedDayRepository? plannedDayRepository;
   final ReportRepository? reportRepository;
 
   /// Xat de les activitats. Si no hi és, se'n fa servir un de demostració.
@@ -1198,6 +1202,9 @@ class _MainShellState extends State<MainShell> {
                   userId: _enrollmentUserId,
                   enrollmentRepository: widget.enrollmentRepository,
                   activityRepository: _activityRepository,
+                  plannedDayRepository:
+                      widget.plannedDayRepository ??
+                      const SharedPreferencesPlannedDayRepository(),
                   googleCalendarExport: _googleCalendarExport,
                   onActivitySelected: _openActivityDetails,
                   activitiesChanged: _activitiesChanged,

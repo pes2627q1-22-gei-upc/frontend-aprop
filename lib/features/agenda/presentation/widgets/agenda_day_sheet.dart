@@ -20,12 +20,16 @@ class AgendaDaySheet extends StatelessWidget {
     required this.viewModel,
     this.attendanceViewModel,
     this.ratingBuilder,
+    this.isActivityWithdrawn,
+    this.onChooseDay,
   });
 
   final DateTime day;
   final AgendaViewModel viewModel;
   final AttendanceViewModel? attendanceViewModel;
   final Widget Function(Activity activity)? ratingBuilder;
+  final bool Function(String activityId)? isActivityWithdrawn;
+  final void Function(BuildContext context, Activity activity)? onChooseDay;
 
   void _selectActivity(BuildContext context, String activityId) {
     if (ModalRoute.of(context)?.isCurrent ?? false) {
@@ -150,12 +154,24 @@ class AgendaDaySheet extends StatelessWidget {
       ];
     }
 
+    final today = viewModel.today;
+    final chooseDay = onChooseDay;
     return [
       for (var i = 0; i < plans.length; i++) ...[
         AgendaPlanCard(
           key: ValueKey('agenda-day-sheet-plan-${plans[i].id}'),
           activity: plans[i],
           dayPosition: viewModel.dayPosition(plans[i], day),
+          validityLabel: AgendaViewModel.isLongDuration(plans[i])
+              ? formatAgendaLongDurationHint(plans[i], today: today)
+              : null,
+          hasChosenDay: viewModel.hasChosenPlannedDay(plans[i]),
+          onChooseDay:
+              chooseDay != null &&
+                  isActivityWithdrawn?.call(plans[i].id) != true &&
+                  viewModel.canChoosePlannedDay(plans[i])
+              ? () => chooseDay(context, plans[i])
+              : null,
           onTap: () => _selectActivity(context, plans[i].id),
           rating: ratingBuilder?.call(plans[i]),
         ),

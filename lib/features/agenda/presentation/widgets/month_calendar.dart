@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../formatters/agenda_date_formatter.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
-/// Monday-first month grid. Days with plans show a dot, today is outlined and
-/// the selected day is filled.
+/// Monday-first month grid. Days with plans show a soft highlight and a dot,
+/// today is outlined and the selected day is filled.
 class MonthCalendar extends StatelessWidget {
   const MonthCalendar({
     super.key,
@@ -145,6 +145,21 @@ class _DayCell extends StatelessWidget {
           : context.l10n.agendaDayWithoutPlans,
     ].join(', ');
 
+    final hasPlanFill = hasPlans && !isSelected;
+    // TODO(DP-109): Soft fill + larger dot to make planned days clearly
+    // visible in both light and dark themes without a specific mockup (#368).
+    final backgroundColor = isSelected
+        ? colors.primary
+        : hasPlanFill
+        ? colors.secondaryContainer
+        : null;
+    final textColor = isSelected
+        ? colors.onPrimary
+        : hasPlanFill
+        ? colors.onSecondaryContainer
+        : colors.onSurface;
+    final dotColor = isSelected ? colors.onPrimary : colors.primary;
+
     return Semantics(
       button: true,
       selected: isSelected,
@@ -158,11 +173,12 @@ class _DayCell extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           child: Center(
             child: Container(
+              key: hasPlanFill ? const ValueKey('agenda-plan-highlight') : null,
               width: 40,
               height: 40,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isSelected ? colors.primary : null,
+                color: backgroundColor,
                 border: isToday && !isSelected
                     ? Border.all(color: colors.primary, width: 1.5)
                     : null,
@@ -176,27 +192,26 @@ class _DayCell extends StatelessWidget {
                       child: Text(
                         '${day.day}',
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: isSelected
-                              ? colors.onPrimary
-                              : colors.onSurface,
-                          fontWeight: isSelected || isToday
+                          color: textColor,
+                          fontWeight: isSelected || isToday || hasPlans
                               ? FontWeight.bold
                               : FontWeight.normal,
                         ),
                       ),
                     ),
                   ),
-                  if (hasPlans)
+                  if (hasPlans) ...[
+                    const SizedBox(height: 2),
                     Container(
                       key: const ValueKey('agenda-plan-dot'),
-                      width: 5,
-                      height: 5,
-                      margin: const EdgeInsets.only(top: 2),
+                      width: 7,
+                      height: 7,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isSelected ? colors.onPrimary : colors.primary,
+                        color: dotColor,
                       ),
                     ),
+                  ],
                 ],
               ),
             ),

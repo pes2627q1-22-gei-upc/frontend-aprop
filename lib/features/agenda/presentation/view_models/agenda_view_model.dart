@@ -7,6 +7,7 @@ import '../../../activities/models/activity.dart';
 import '../../../activities/models/activity_start.dart';
 import '../../../activities/repositories/activity_repository.dart';
 import '../../../activities/repositories/enrollment_repository.dart';
+import '../../repositories/planned_day_repository.dart';
 
 /// Signed-up plans happening on a single calendar [day], ordered by start time.
 class AgendaDayGroup {
@@ -23,6 +24,7 @@ class AgendaViewModel extends ChangeNotifier {
     required this.userId,
     required this._enrollmentRepository,
     required this._activityRepository,
+    this._plannedDayRepository,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
     _selectedDay = today;
@@ -32,10 +34,12 @@ class AgendaViewModel extends ChangeNotifier {
   final String userId;
   final EnrollmentRepository _enrollmentRepository;
   final ActivityRepository _activityRepository;
+  final PlannedDayRepository? _plannedDayRepository;
   final DateTime Function() _now;
 
   StreamSubscription<Set<String>>? _subscription;
   final Map<String, Activity> _activityCache = {};
+  final Map<String, DateTime> _plannedDays = {};
 
   /// Last enrolled IDs received, to read their activities again.
   Set<String> _enrolledIds = const {};
@@ -59,17 +63,125 @@ class AgendaViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   /// Longest range, in days, that is expanded day by day.
-  // TODO(DP-081): 14 is an assumption; exhibitions longer than this stay on their start day.
+  // TODO(DP-081): 14 is an assumption; longer ranges and permanent activities
+  // use a single visit day that defaults to today while ongoing and can be
+  // chosen by the user (#368, DP-109).
   static const maxExpandedDays = 14;
 
   /// Number of days of a short multi-day [activity], or null when it is a
   /// single-day plan or too long to be expanded.
   static int? spanDays(Activity activity) {
+    if (activity.isPermanent) return null;
     final end = activity.endsAt;
-    if (end == null) return null;
+    if (end == null ||
+        _isUnknownDate(activity.startsAt) ||
+        _isUnknownDate(end)) {
+      return null;
+    }
     final start = _dateOnly(activity.startsAt);
     final days = _dateOnly(end).difference(start).inDays + 1;
     return days > 1 && days <= maxExpandedDays ? days : null;
+  }
+
+  /// Whether [activity] spans more than [maxExpandedDays] days or is permanent,
+  /// so it is placed on a single visit day instead of expanded across every day.
+  static bool isLongDuration(Activity activity) {
+    if (activity.isPermanent) return true;
+    final end = activity.endsAt;
+    if (end == null ||
+        _isUnknownDate(activity.startsAt) ||
+        _isUnknownDate(end)) {
+      return false;
+    }
+    final days =
+        _dateOnly(end).difference(_dateOnly(activity.startsAt)).inDays + 1;
+    return days > maxExpandedDays;
+  }
+
+  /// Selectable date range for picking a visit day for [activity], or null
+  /// when the activity is not an active, ongoing/upcoming long-duration plan.
+  // TODO(DP-109): Permanent activities offer a two-year picker horizon.
+  ({DateTime firstDate, DateTime lastDate})? selectableDateRange(
+    Activity activity,
+  ) {
+    if (!isLongDuration(activity) ||
+        activity.isUnavailable ||
+        activityHasEnded(activity, _now())) {
+      return null;
+    }
+    final currentDay = today;
+    final start = _isUnknownDate(activity.startsAt)
+        ? currentDay
+        : _dateOnly(activity.startsAt);
+    final firstDate = start.isAfter(currentDay) ? start : currentDay;
+    final end =
+        !activity.isPermanent &&
+            activity.endsAt != null &&
+            !_isUnknownDate(activity.endsAt!)
+        ? _dateOnly(activity.endsAt!)
+        : null;
+    final lastDate =
+        end ?? DateTime(firstDate.year + 2, firstDate.month, firstDate.day);
+    if (lastDate.isBefore(firstDate)) return null;
+    return (firstDate: firstDate, lastDate: lastDate);
+  }
+
+  /// Whether the user can pick or change the planned visit day for [activity].
+  bool canChoosePlannedDay(Activity activity) =>
+      selectableDateRange(activity) != null;
+
+  /// Valid user-chosen visit day for [activity], or null when none is stored or
+  /// the stored date falls outside the activity's range.
+  DateTime? plannedDayFor(Activity activity) {
+    if (!isLongDuration(activity)) return null;
+    final chosen = _plannedDays[activity.id];
+    if (chosen == null) return null;
+    return _isWithinActivityBounds(activity, chosen) ? chosen : null;
+  }
+
+  /// Whether the user has chosen a valid visit day for [activity].
+  bool hasChosenPlannedDay(Activity activity) =>
+      plannedDayFor(activity) != null;
+
+  /// Initial highlighted date when opening the visit-day picker for [activity].
+  DateTime initialPickerDateFor(Activity activity) {
+    final range = selectableDateRange(activity);
+    final candidate =
+        plannedDayFor(activity) ?? _defaultLongDurationDay(activity, today);
+    if (range == null) return candidate;
+    if (candidate.isBefore(range.firstDate)) return range.firstDate;
+    if (candidate.isAfter(range.lastDate)) return range.lastDate;
+    return candidate;
+  }
+
+  /// Stores [day] as the user's planned visit day for a long-duration
+  /// [activityId], moves the plan on the calendar and lists, and persists it
+  /// locally when a [PlannedDayRepository] is configured.
+  Future<void> setPlannedDay(String activityId, DateTime day) async {
+    if (_isDisposed) return;
+    final date = _dateOnly(day);
+    final activity = _activityCache[activityId];
+    if (activity != null &&
+        (!isLongDuration(activity) ||
+            !_isWithinActivityBounds(activity, date))) {
+      return;
+    }
+    _plannedDays[activityId] = date;
+    _selectedDay = date;
+    _visibleMonth = DateTime(date.year, date.month);
+    if (_hasLoaded) {
+      _rebuildPlansByDay();
+    }
+    notifyListeners();
+    try {
+      await _plannedDayRepository?.savePlannedDay(
+        userId: userId,
+        activityId: activityId,
+        day: date,
+      );
+    } catch (_) {
+      // Keep the in-session choice even if local persistence fails.
+    }
   }
 
   /// «Dia X de N» position of [activity] on [day], or null for one-day plans.
@@ -101,12 +213,14 @@ class AgendaViewModel extends ChangeNotifier {
   List<AgendaDayGroup> get upcomingPlanGroups =>
       _groups(upcoming: true, newestFirst: false);
 
-  /// A plan is still "upcoming" if it starts today or later, or it started
-  /// earlier but has not ended yet (exhibitions, festivals).
+  /// A plan is still "upcoming" if its placed day is today or later, or it
+  /// started earlier without an explicit past visit day and has not ended yet.
   bool _isUpcoming(Activity plan, DateTime day, DateTime currentDay) {
     if (!day.isBefore(currentDay)) return true;
-    // Expanded plans: each day counts by itself.
-    if (spanDays(plan) != null) return false;
+    // Expanded plans and explicitly scheduled long-duration plans count on
+    // their placed day.
+    if (spanDays(plan) != null || hasChosenPlannedDay(plan)) return false;
+    if (plan.isPermanent) return true;
     final end = plan.endsAt;
     return end != null && !_dateOnly(end).isBefore(currentDay);
   }
@@ -187,6 +301,8 @@ class AgendaViewModel extends ChangeNotifier {
     try {
       await _subscription?.cancel();
       if (_isDisposed || version != _subscriptionVersion) return;
+      // Not awaited: local storage must never delay loading enrollments.
+      unawaited(_restorePlannedDays(version));
       _subscription = _enrollmentRepository
           .watchEnrolledActivityIds(userId)
           .listen(
@@ -196,6 +312,24 @@ class AgendaViewModel extends ChangeNotifier {
           );
     } catch (_) {
       _fail(version);
+    }
+  }
+
+  Future<void> _restorePlannedDays(int version) async {
+    final repository = _plannedDayRepository;
+    if (repository == null) return;
+    try {
+      final loaded = await repository.loadPlannedDays(userId);
+      if (_isDisposed || version != _subscriptionVersion) return;
+      for (final entry in loaded.entries) {
+        _plannedDays.putIfAbsent(entry.key, () => _dateOnly(entry.value));
+      }
+      if (_hasLoaded) {
+        _rebuildPlansByDay();
+        notifyListeners();
+      }
+    } catch (_) {
+      // Keep the plans on their default day if local storage fails.
     }
   }
 
@@ -226,12 +360,30 @@ class AgendaViewModel extends ChangeNotifier {
       return;
     }
 
+    _rebuildPlansByDay();
+    _isLoading = false;
+    _hasLoaded = true;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void _rebuildPlansByDay() {
+    final currentDay = today;
     final plansByDay = <DateTime, List<Activity>>{};
-    for (final id in ids) {
+    for (final id in _enrolledIds) {
       final activity = _activityCache[id];
       if (activity == null) continue;
-      // Short multi-day plans (festivals) show on every day of their range;
-      // long ones (exhibitions) stay on their start day to keep lists short.
+      if (isLongDuration(activity)) {
+        // Long-duration and permanent plans sit on the user's chosen day, or on
+        // today while ongoing (start day when upcoming/ended), so they remain
+        // visible in the current month instead of stranded on an old start date.
+        final day =
+            plannedDayFor(activity) ??
+            _defaultLongDurationDay(activity, currentDay);
+        plansByDay.putIfAbsent(day, () => []).add(activity);
+        continue;
+      }
+      // Short multi-day plans (festivals) show on every day of their range.
       final start = _dateOnly(activity.startsAt);
       for (var i = 0; i < (spanDays(activity) ?? 1); i++) {
         plansByDay
@@ -249,11 +401,44 @@ class AgendaViewModel extends ChangeNotifier {
       for (final entry in plansByDay.entries)
         entry.key: List.unmodifiable(entry.value),
     };
-    _isLoading = false;
-    _hasLoaded = true;
-    _errorMessage = null;
-    notifyListeners();
   }
+
+  static bool _isWithinActivityBounds(Activity activity, DateTime date) {
+    if (!_isUnknownDate(activity.startsAt) &&
+        date.isBefore(_dateOnly(activity.startsAt))) {
+      return false;
+    }
+    if (!activity.isPermanent) {
+      final end = activity.endsAt;
+      if (end != null && !_isUnknownDate(end) && date.isAfter(_dateOnly(end))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static DateTime _defaultLongDurationDay(
+    Activity activity,
+    DateTime currentDay,
+  ) {
+    final start = _isUnknownDate(activity.startsAt)
+        ? currentDay
+        : _dateOnly(activity.startsAt);
+    if (activity.isPermanent) {
+      return start.isAfter(currentDay) ? start : currentDay;
+    }
+    final end = activity.endsAt;
+    if (end != null && !_isUnknownDate(end)) {
+      final endDay = _dateOnly(end);
+      if (!start.isAfter(currentDay) && !endDay.isBefore(currentDay)) {
+        return currentDay;
+      }
+    }
+    return start;
+  }
+
+  static bool _isUnknownDate(DateTime date) =>
+      date.year == 1 && date.month == 1 && date.day == 1;
 
   bool _isStale(int version, int request) =>
       _isDisposed ||
