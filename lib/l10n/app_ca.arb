@@ -957,6 +957,8 @@
     }
   },
   "attendanceShowLess": "Veure’n menys",
+  "attendanceCollapse": "Plegar «Com va anar?»",
+  "attendanceExpand": "Desplegar «Com va anar?»",
   "attendanceThanksYes": "Gràcies! Ja pots valorar «{title}».",
   "@attendanceThanksYes": {
     "placeholders": {

@@ -1457,6 +1457,12 @@ class AppLocalizationsCa extends AppLocalizations {
   String get attendanceShowLess => 'Veure’n menys';
 
   @override
+  String get attendanceCollapse => 'Plegar «Com va anar?»';
+
+  @override
+  String get attendanceExpand => 'Desplegar «Com va anar?»';
+
+  @override
   String attendanceThanksYes(String title) {
     return 'Gràcies! Ja pots valorar «$title».';
   }

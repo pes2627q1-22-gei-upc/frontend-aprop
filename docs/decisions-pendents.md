@@ -652,6 +652,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend/PO.
 - **Resolució:** pendent.
 
+### DP-109 · «Com va anar?» compacte/plegable i exclusió d’activitats de diversos dies en curs (#367)
+
+- **Estat:** oberta.
+- **Obert per:** 2026-12-12 · frontend · Taiga #367.
+- **Context:** `lib/features/attendance/presentation/widgets/how_did_it_go_card.dart`, `lib/features/activities/models/activity_start.dart`, `lib/features/agenda/presentation/view_models/agenda_view_model.dart`.
+- **Dubte:**
+  1. El mockup (fig. 13) no especifica la versió compacta ni el plegat de la targeta «Com va anar?» quan hi ha diverses activitats pendents.
+  2. Les exposicions de llarga durada (i les activitats permanents) comencen abans d’acabar i continuen obertes a «Propers plans»: falta confirmar si s’han d’esperar fins a acabar per preguntar a l’Agenda o si cal oferir també la confirmació d’assistència dins la fitxa mentre són vigents.
+- **Opcions:** A) mostrar 1 activitat per defecte amb capçalera plegable i comptador, i excloure de «Com va anar?» les activitats de diversos dies encara en curs (esperant `activityHasEnded`) i les permanents · B) mostrar la targeta completament plegada per defecte o afegir un control d’assistència dins la fitxa per a exposicions obertes.
+- **Provisionalment:** A. `HowDidItGoCard` mostra 1 activitat compacta per defecte (`collapsedCount = 1`, «Més tard» al costat del títol en amplades estàndard) amb capçalera plegable i comptador quan n’hi ha més d’una, deixant el calendari mensual visible a primera vista en `390×844`. `activityCanAskAttendance` exigeix `activityHasEnded` per a activitats de diversos dies i exclou les permanents; les d’un sol dia mantenen `activityHasStarted`. `TODO(DP-109)` a `how_did_it_go_card.dart` i `activity_start.dart`.
+- **Qui decideix:** equip frontend / PO.
+- **Resolució:** pendent.
+
 ## Resoltes
 
 ### DP-058 · Enllaços de la fitxa: obrir-los amb `url_launcher`

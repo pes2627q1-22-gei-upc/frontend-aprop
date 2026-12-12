@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aprop/app/aprop_app.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
+import 'package:aprop/features/agenda/presentation/widgets/agenda_plan_card.dart';
 import 'package:aprop/features/activities/data/demo_discovery_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/models/discovery_feed.dart';
@@ -126,7 +127,14 @@ void main() {
     );
     await tester.tap(destination('Agenda'));
     await tester.pumpAndSettle();
-    expect(find.text('Mirades de Catalunya'), findsOneWidget);
+    // The title also appears in «Com va anar?» once the plan has started.
+    expect(
+      find.descendant(
+        of: find.byType(AgendaPlanCard),
+        matching: find.text('Mirades de Catalunya'),
+      ),
+      findsOneWidget,
+    );
     expect(enrollments.enrolledRequests, hasLength(1));
   });
 

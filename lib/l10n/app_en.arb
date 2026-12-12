@@ -411,6 +411,8 @@
   "attendanceSaveError": "We couldn’t save your answer. Please try again.",
   "attendanceShowMore": "Show {count} more",
   "attendanceShowLess": "Show less",
+  "attendanceCollapse": "Collapse “How did it go?”",
+  "attendanceExpand": "Expand “How did it go?”",
   "attendanceThanksYes": "Thanks! You can now rate «{title}».",
   "attendanceThanksNo": "OK, we won’t ask you again.",
   "attendanceNotStarted": "This activity hasn’t started yet.",

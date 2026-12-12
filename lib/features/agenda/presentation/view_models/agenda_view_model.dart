@@ -146,15 +146,16 @@ class AgendaViewModel extends ChangeNotifier {
   List<Activity> get pastPlans =>
       List.unmodifiable([for (final group in pastPlanGroups) ...group.plans]);
 
-  /// Plans that have already started, newest first, whatever day is
-  /// selected: the ones «Com va anar?» asks about (#64, R8).
+  /// Plans that «Com va anar?» can ask about, newest first, whatever day is
+  /// selected (#64, R8, #367): single-day plans that have started and
+  /// multi-day plans that have already ended.
   List<Activity> get startedPlans {
     final now = _now();
     return List.unmodifiable(
       {
         for (final plans in _plansByDay.values)
           for (final plan in plans)
-            if (!plan.isWithdrawn && activityHasStarted(plan, now))
+            if (!plan.isWithdrawn && activityCanAskAttendance(plan, now))
               plan.id: plan,
       }.values.toList()..sort((a, b) => b.startsAt.compareTo(a.startsAt)),
     );

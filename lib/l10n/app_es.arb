@@ -411,6 +411,8 @@
   "attendanceSaveError": "No hemos podido guardar la respuesta. Vuelve a intentarlo.",
   "attendanceShowMore": "Ver {count} más",
   "attendanceShowLess": "Ver menos",
+  "attendanceCollapse": "Plegar «¿Qué tal fue?»",
+  "attendanceExpand": "Desplegar «¿Qué tal fue?»",
   "attendanceThanksYes": "¡Gracias! Ya puedes valorar «{title}».",
   "attendanceThanksNo": "De acuerdo, no te lo volveremos a preguntar.",
   "attendanceNotStarted": "Esta actividad todavía no ha empezado.",

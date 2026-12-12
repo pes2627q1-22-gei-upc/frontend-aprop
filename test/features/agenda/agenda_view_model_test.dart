@@ -305,4 +305,49 @@ void main() {
     expect(viewModel.upcomingPlans.length, 2);
     expect(viewModel.startedPlans.length, lessThanOrEqualTo(1));
   });
+
+  test('Ongoing exhibitions and permanent plans stay out of startedPlans until ended', () async {
+    final ongoingExpo = Activity(
+      id: 'ongoing-expo',
+      title: 'Exposició en curs',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 9, 1),
+      endsAt: DateTime(2026, 10, 15),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    final endedExpo = Activity(
+      id: 'ended-expo',
+      title: 'Exposició acabada',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 8, 1),
+      endsAt: DateTime(2026, 9, 25),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    final permanent = Activity(
+      id: 'permanent',
+      title: 'Museu permanent',
+      category: 'Museus',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2020, 1, 1),
+      isPermanent: true,
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    final map = {
+      ongoingExpo.id: ongoingExpo,
+      endedExpo.id: endedExpo,
+      permanent.id: permanent,
+    };
+    activities.findActivity = (id) async => map[id];
+    enrollments.emit(agendaUserId, map.keys.toSet());
+    await viewModel.load();
+    await pumpEventQueue();
+
+    expect(viewModel.upcomingPlans.map((a) => a.id), contains('ongoing-expo'));
+    expect(viewModel.startedPlans.map((a) => a.id), ['ended-expo']);
+  });
 }

@@ -95,4 +95,75 @@ void main() {
       expect(activityHasEnded(permanent, now), isFalse);
     });
   });
+
+  group('activityCanAskAttendance', () {
+    test('Single-day plans ask once they have started', () {
+      final evening = _activity(DateTime(2026, 11, 21), schedule: '20 h');
+      expect(
+        activityCanAskAttendance(evening, DateTime(2026, 11, 21, 19)),
+        isFalse,
+      );
+      expect(
+        activityCanAskAttendance(evening, DateTime(2026, 11, 21, 20)),
+        isTrue,
+      );
+
+      final sameDayRange = Activity(
+        id: 'same-day',
+        title: 'Taller',
+        category: 'Tallers',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2026, 11, 21, 18),
+        endsAt: DateTime(2026, 11, 21, 20),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      expect(
+        activityCanAskAttendance(sameDayRange, DateTime(2026, 11, 21, 19)),
+        isTrue,
+      );
+    });
+
+    test('Multi-day plans wait until their end day has passed', () {
+      final exhibition = Activity(
+        id: 'expo',
+        title: 'Exposició',
+        category: 'Exposicions',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2026, 10, 1),
+        endsAt: DateTime(2026, 12, 15),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      expect(
+        activityCanAskAttendance(exhibition, DateTime(2026, 12, 12, 12)),
+        isFalse,
+      );
+      expect(
+        activityCanAskAttendance(exhibition, DateTime(2026, 12, 15, 23, 59)),
+        isFalse,
+      );
+      expect(
+        activityCanAskAttendance(exhibition, DateTime(2026, 12, 16)),
+        isTrue,
+      );
+    });
+
+    test('Permanent plans never ask in the Agenda prompt', () {
+      final permanent = Activity(
+        id: 'perm',
+        title: 'Col·lecció permanent',
+        category: 'Museus',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2020, 1, 1),
+        isPermanent: true,
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      expect(
+        activityCanAskAttendance(permanent, DateTime(2026, 12, 12, 12)),
+        isFalse,
+      );
+    });
+  });
 }

@@ -2440,6 +2440,18 @@ abstract class AppLocalizations {
   /// **'Veure’n menys'**
   String get attendanceShowLess;
 
+  /// No description provided for @attendanceCollapse.
+  ///
+  /// In ca, this message translates to:
+  /// **'Plegar «Com va anar?»'**
+  String get attendanceCollapse;
+
+  /// No description provided for @attendanceExpand.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desplegar «Com va anar?»'**
+  String get attendanceExpand;
+
   /// No description provided for @attendanceThanksYes.
   ///
   /// In ca, this message translates to:

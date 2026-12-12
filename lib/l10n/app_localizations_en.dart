@@ -1448,6 +1448,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceShowLess => 'Show less';
 
   @override
+  String get attendanceCollapse => 'Collapse “How did it go?”';
+
+  @override
+  String get attendanceExpand => 'Expand “How did it go?”';
+
+  @override
   String attendanceThanksYes(String title) {
     return 'Thanks! You can now rate «$title».';
   }
