@@ -5,18 +5,25 @@ import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/assistant/models/assistant_message.dart';
 import 'package:aprop/features/assistant/presentation/screens/assistant_screen.dart';
 import 'package:aprop/features/assistant/presentation/view_models/assistant_view_model.dart';
+import 'package:aprop/features/assistant/repositories/speech_recognizer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_assistant_repository.dart';
+import 'fake_speech_recognizer.dart';
 
 void main() {
   late FakeAssistantRepository repository;
   late AssistantViewModel viewModel;
+  late FakeSpeechRecognizer speechRecognizer;
 
   setUp(() {
     repository = FakeAssistantRepository();
-    viewModel = AssistantViewModel(repository: repository);
+    speechRecognizer = FakeSpeechRecognizer();
+    viewModel = AssistantViewModel(
+      repository: repository,
+      speechRecognizer: speechRecognizer,
+    );
   });
 
   tearDown(() {
@@ -39,10 +46,7 @@ void main() {
       await tester.pumpWidget(buildSubject());
 
       expect(find.text(AssistantViewModel.welcomeText), findsOneWidget);
-      expect(
-        find.byTooltip('Entrada per veu disponible properament'),
-        findsOneWidget,
-      );
+      expect(find.byTooltip('Dictar consulta'), findsOneWidget);
 
       final sendButtonFinder = find.widgetWithText(FilledButton, 'Enviar');
       expect(tester.widget<FilledButton>(sendButtonFinder).onPressed, isNull);
@@ -72,6 +76,244 @@ void main() {
       expect(tester.widget<FilledButton>(sendButtonFinder).onPressed, isNull);
     },
   );
+
+  testWidgets('A dictated query that is rewritten is sent as typed text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    expect(find.text("T'estic escoltant…"), findsOneWidget);
+
+    speechRecognizer.recognize('Concerts a Girona');
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('assistant-query-field')),
+          )
+          .controller!
+          .text,
+      'Concerts a Girona',
+    );
+    await tester.tap(find.byTooltip('Aturar dictat'));
+    await tester.pump();
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('assistant-query-field')),
+          )
+          .controller!
+          .text,
+      'Concerts a Girona',
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assistant-query-field')),
+      'Teatre a Girona',
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Enviar'));
+    await tester.pumpAndSettle();
+    expect(repository.receivedQueries, ['Teatre a Girona']);
+    expect(repository.receivedByVoice, [false]);
+  });
+
+  testWidgets('Dictates, reviews, and sends a voice query', (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    speechRecognizer.recognize('Concerts a Girona');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Aturar dictat'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Enviar'));
+    await tester.pumpAndSettle();
+
+    expect(repository.receivedQueries, ['Concerts a Girona']);
+    expect(repository.receivedByVoice, [true]);
+  });
+
+  testWidgets('Cancel dictation clears the partial transcript', (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    speechRecognizer.recognize('consulta incompleta');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Cancel·lar dictat'));
+    await tester.pump();
+
+    expect(viewModel.voiceTranscript, isEmpty);
+    expect(viewModel.isListening, isFalse);
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('assistant-query-field')),
+          )
+          .controller!
+          .text,
+      isEmpty,
+    );
+    expect(repository.receivedQueries, isEmpty);
+  });
+
+  testWidgets('Preserves typed text when dictation ends with no-match error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject());
+    final field = find.byKey(const ValueKey('assistant-query-field'));
+    await tester.enterText(field, 'Text previ');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    speechRecognizer.fail(SpeechRecognitionFailure.noMatch);
+    await tester.pump();
+
+    expect(tester.widget<TextField>(field).controller!.text, 'Text previ');
+    expect(find.text("No t'hem entès. Torna-ho a provar."), findsOneWidget);
+  });
+
+  testWidgets('Shows a localized microphone permission message', (
+    tester,
+  ) async {
+    speechRecognizer
+      ..available = false
+      ..permissionGranted = false;
+    await tester.pumpWidget(buildSubject());
+
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+
+    expect(
+      find.text("Cal permetre l'accés al micròfon per dictar."),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Permís de micròfon denegat'), findsOneWidget);
+  });
+
+  testWidgets('Shows no-match and permanent-permission guidance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    speechRecognizer.fail(SpeechRecognitionFailure.noMatch);
+    await tester.pump();
+    expect(find.text("No t'hem entès. Torna-ho a provar."), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    speechRecognizer.fail(SpeechRecognitionFailure.permanentlyDenied);
+    await tester.pump();
+
+    expect(
+      find.text(
+        "El permís del micròfon està bloquejat. Activa'l a la configuració de l'app.",
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'Preserves manually typed text after dictation and sends it as typed',
+    (tester) async {
+      await tester.pumpWidget(buildSubject());
+      await tester.tap(find.byTooltip('Dictar consulta'));
+      await tester.pump();
+      speechRecognizer.recognize('Concerts a Girona');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Aturar dictat'));
+      await tester.pump();
+
+      final field = find.byKey(const ValueKey('assistant-query-field'));
+      await tester.enterText(field, 'Text escrit després del dictat');
+      await viewModel.cancelListening();
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'Text escrit després del dictat',
+      );
+
+      // Clearing the voice draft resets its source before a new typed query.
+      await tester.enterText(field, '');
+      await tester.enterText(field, 'Consulta escrita');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Enviar'));
+      await tester.pumpAndSettle();
+
+      expect(repository.receivedQueries, ['Consulta escrita']);
+      expect(repository.receivedByVoice, [false]);
+    },
+  );
+
+  testWidgets('Announces the voice status as a live region', (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+
+    final semantics = tester.getSemantics(find.text("T'estic escoltant…"));
+    expect(semantics.flagsCollection.isLiveRegion, isTrue);
+  });
+
+  testWidgets('Cancels dictation when the app is backgrounded', (tester) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    expect(viewModel.isListening, isTrue);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+
+    expect(speechRecognizer.cancelled, isTrue);
+    expect(viewModel.isListening, isFalse);
+  });
+
+  testWidgets('Cancels dictation when its tab becomes hidden', (tester) async {
+    var visible = true;
+    late StateSetter updateVisibility;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            updateVisibility = setState;
+            return TickerMode(
+              enabled: visible,
+              child: AssistantScreen(
+                viewModel: viewModel,
+                onActivitySelected: (_) {},
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    expect(viewModel.isListening, isTrue);
+
+    updateVisibility(() => visible = false);
+    await tester.pump();
+
+    expect(speechRecognizer.cancelled, isTrue);
+    expect(viewModel.isListening, isFalse);
+  });
+
+  testWidgets('Cancels dictation when the assistant screen is disposed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSubject());
+    await tester.tap(find.byTooltip('Dictar consulta'));
+    await tester.pump();
+    expect(viewModel.isListening, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    expect(speechRecognizer.cancelled, isTrue);
+    expect(viewModel.isListening, isFalse);
+  });
 
   testWidgets(
     'Shows loading state, interpreted criteria chips, and standard ActivityCard',

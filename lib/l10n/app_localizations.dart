@@ -1522,11 +1522,65 @@ abstract class AppLocalizations {
   /// **'Veure activitat: {title}'**
   String assistantViewActivity(String title);
 
-  /// No description provided for @assistantVoiceSoon.
+  /// No description provided for @assistantVoiceStart.
   ///
   /// In ca, this message translates to:
-  /// **'Entrada per veu disponible properament'**
-  String get assistantVoiceSoon;
+  /// **'Dictar consulta'**
+  String get assistantVoiceStart;
+
+  /// No description provided for @assistantVoiceStop.
+  ///
+  /// In ca, this message translates to:
+  /// **'Aturar dictat'**
+  String get assistantVoiceStop;
+
+  /// No description provided for @assistantVoiceCancel.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cancel·lar dictat'**
+  String get assistantVoiceCancel;
+
+  /// No description provided for @assistantVoiceDenied.
+  ///
+  /// In ca, this message translates to:
+  /// **'Permís de micròfon denegat'**
+  String get assistantVoiceDenied;
+
+  /// No description provided for @assistantVoicePermissionDenied.
+  ///
+  /// In ca, this message translates to:
+  /// **'Cal permetre l\'accés al micròfon per dictar.'**
+  String get assistantVoicePermissionDenied;
+
+  /// No description provided for @assistantVoicePermanentPermissionDenied.
+  ///
+  /// In ca, this message translates to:
+  /// **'El permís del micròfon està bloquejat. Activa\'l a la configuració de l\'app.'**
+  String get assistantVoicePermanentPermissionDenied;
+
+  /// No description provided for @assistantVoiceNoMatch.
+  ///
+  /// In ca, this message translates to:
+  /// **'No t\'hem entès. Torna-ho a provar.'**
+  String get assistantVoiceNoMatch;
+
+  /// No description provided for @assistantVoiceUnavailable.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut iniciar el dictat. Torna-ho a provar.'**
+  String get assistantVoiceUnavailable;
+
+  /// No description provided for @assistantVoiceListening.
+  ///
+  /// In ca, this message translates to:
+  /// **'T\'estic escoltant…'**
+  String get assistantVoiceListening;
+
+  /// No description provided for @assistantVoiceRecognized.
+  ///
+  /// In ca, this message translates to:
+  /// **'Revisa la transcripció abans d\'enviar-la.'**
+  String get assistantVoiceRecognized;
 
   /// No description provided for @assistantInputHint.
   ///

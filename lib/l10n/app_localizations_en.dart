@@ -820,7 +820,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get assistantVoiceSoon => 'Voice input coming soon';
+  String get assistantVoiceStart => 'Dictate a query';
+
+  @override
+  String get assistantVoiceStop => 'Stop dictation';
+
+  @override
+  String get assistantVoiceCancel => 'Cancel dictation';
+
+  @override
+  String get assistantVoiceDenied => 'Microphone permission denied';
+
+  @override
+  String get assistantVoicePermissionDenied =>
+      'Allow microphone access to dictate.';
+
+  @override
+  String get assistantVoicePermanentPermissionDenied =>
+      'Microphone access is blocked. Enable it in this app\'s system settings.';
+
+  @override
+  String get assistantVoiceNoMatch => 'We didn\'t catch that. Try again.';
+
+  @override
+  String get assistantVoiceUnavailable =>
+      'We couldn\'t start dictation. Try again.';
+
+  @override
+  String get assistantVoiceListening => 'Listening…';
+
+  @override
+  String get assistantVoiceRecognized =>
+      'Review the transcript before sending.';
 
   @override
   String get assistantInputHint => 'Type a query…';
