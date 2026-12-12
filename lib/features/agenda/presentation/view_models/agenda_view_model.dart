@@ -148,7 +148,7 @@ class AgendaViewModel extends ChangeNotifier {
 
   /// Plans that «Com va anar?» can ask about, whatever day is selected (#64,
   /// R8, #367): every started plan, newest first, but ongoing multi-day and
-  /// permanent ones last so the collapsed card stays discreet (DP-110).
+  /// permanent ones last so the collapsed card stays discreet (DP-111).
   List<Activity> get startedPlans {
     final now = _now();
     return List.unmodifiable(

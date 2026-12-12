@@ -59,10 +59,10 @@ bool activityIsLongRunning(Activity activity, DateTime now) =>
 /// activity that has started (R8), permanent and multi-day ones included, as
 /// the card is the only place to answer attendance and rating.
 ///
-/// Trade-off (DP-110): long-running activities are asked too, but the Agenda
+/// Trade-off (DP-111): long-running activities are asked too, but the Agenda
 /// sorts them last ([activityIsLongRunning]), so with a collapsed card an open
 /// exhibition shows only when it is the only pending plan or once expanded.
-// TODO(DP-110): confirm whether in-progress attendance should instead live in
+// TODO(DP-111): confirm whether in-progress attendance should instead live in
 // the activity detail screen.
 bool activityCanAskAttendance(Activity activity, DateTime now) =>
     activityHasStarted(activity, now);

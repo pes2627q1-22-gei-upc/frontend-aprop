@@ -19,7 +19,7 @@ class HowDidItGoCard extends StatefulWidget {
 
   /// Questions shown before «Veure'n més»: showing one keeps the month
   /// calendar visible on initial load on mobile (#367).
-  // TODO(DP-110): compact 1-item collapsible layout without a dedicated mockup.
+  // TODO(DP-111): compact 1-item collapsible layout without a dedicated mockup.
   static const collapsedCount = 1;
 
   @override
