@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../repositories/planned_day_repository.dart';
 
 /// Persists per-account planned Agenda visit days in [SharedPreferences].
-// TODO(DP-109): Local per-user storage until the backend enrollment contract
+// TODO(DP-112): Local per-user storage until the backend enrollment contract
 // persists a chosen visit date for long-duration activities.
 class SharedPreferencesPlannedDayRepository implements PlannedDayRepository {
   const SharedPreferencesPlannedDayRepository();

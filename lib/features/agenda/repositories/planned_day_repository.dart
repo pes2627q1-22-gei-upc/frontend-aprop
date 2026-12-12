@@ -1,7 +1,7 @@
 /// Local persistence for the calendar day a user plans to attend a
 /// long-duration or permanent activity in the Agenda. Users are isolated by
 /// [userId].
-// TODO(DP-109): The backend enrollment contract does not persist a planned
+// TODO(DP-112): The backend enrollment contract does not persist a planned
 // visit day yet; store per-user choices locally until synced.
 abstract interface class PlannedDayRepository {
   /// Reads the stored planned days (`activityId -> date-only`) for [userId].

@@ -65,7 +65,7 @@ class AgendaViewModel extends ChangeNotifier {
   /// Longest range, in days, that is expanded day by day.
   // TODO(DP-081): 14 is an assumption; longer ranges and permanent activities
   // use a single visit day that defaults to today while ongoing and can be
-  // chosen by the user (#368, DP-109).
+  // chosen by the user (#368, DP-112).
   static const maxExpandedDays = 14;
 
   /// Number of days of a short multi-day [activity], or null when it is a
@@ -100,7 +100,7 @@ class AgendaViewModel extends ChangeNotifier {
 
   /// Selectable date range for picking a visit day for [activity], or null
   /// when the activity is not an active, ongoing/upcoming long-duration plan.
-  // TODO(DP-109): Permanent activities offer a two-year picker horizon.
+  // TODO(DP-112): Permanent activities offer a two-year picker horizon.
   ({DateTime firstDate, DateTime lastDate})? selectableDateRange(
     Activity activity,
   ) {
@@ -325,6 +325,7 @@ class AgendaViewModel extends ChangeNotifier {
         _plannedDays.putIfAbsent(entry.key, () => _dateOnly(entry.value));
       }
       if (_hasLoaded) {
+        _pruneUnenrolledPlannedDays();
         _rebuildPlansByDay();
         notifyListeners();
       }
@@ -360,11 +361,29 @@ class AgendaViewModel extends ChangeNotifier {
       return;
     }
 
+    _pruneUnenrolledPlannedDays();
     _rebuildPlansByDay();
     _isLoading = false;
     _hasLoaded = true;
     _errorMessage = null;
     notifyListeners();
+  }
+
+  /// Forgets stored days of activities no longer enrolled, so a later
+  /// re-enrollment does not resurrect an old day. Storage is not awaited.
+  void _pruneUnenrolledPlannedDays() {
+    final stale = _plannedDays.keys.where((id) => !_enrolledIds.contains(id));
+    for (final id in stale.toList()) {
+      _plannedDays.remove(id);
+      unawaited(
+        (_plannedDayRepository?.clearPlannedDay(
+                  userId: userId,
+                  activityId: id,
+                ) ??
+                Future<void>.value())
+            .catchError((Object _) {}),
+      );
+    }
   }
 
   void _rebuildPlansByDay() {

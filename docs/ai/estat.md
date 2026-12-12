@@ -7,7 +7,7 @@
 - Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.
 - Les activitats de més de 14 dies i les permanents vigents es col·loquen al dia d'avui
   (o al dia d'inici si encara no han començat) i es pot triar o canviar el dia des de la targeta.
-- El dia triat es desa localment per compte. El backend encara no el guarda (DP-109).
+- El dia triat es desa localment per compte. El backend encara no el guarda (DP-112).
 - El calendari marca els dies amb plans amb un cercle suau i un punt de 7×7 px.
 - Format i anàlisi nets. PR cap a `develop`. Sense prova a l'emulador en aquest canvi.
 

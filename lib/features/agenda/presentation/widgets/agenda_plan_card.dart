@@ -157,11 +157,12 @@ class AgendaPlanCard extends StatelessWidget {
                     ActivitySourceLabel(activity: activity),
                     if (onChooseDay case final chooseDay?) ...[
                       const SizedBox(height: 8),
-                      // TODO(DP-109): Inline day picker button for
+                      // TODO(DP-112): Inline day picker button for
                       // long-duration / permanent plans without a mockup (#368).
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         excludeFromSemantics: true,
+                        // Empty onTap only swallows the tap so it does not open the card.
                         onTap: () {},
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,

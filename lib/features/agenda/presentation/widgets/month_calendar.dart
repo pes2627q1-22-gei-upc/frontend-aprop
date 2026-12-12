@@ -146,7 +146,7 @@ class _DayCell extends StatelessWidget {
     ].join(', ');
 
     final hasPlanFill = hasPlans && !isSelected;
-    // TODO(DP-109): Soft fill + larger dot to make planned days clearly
+    // TODO(DP-112): Soft fill + larger dot to make planned days clearly
     // visible in both light and dark themes without a specific mockup (#368).
     final backgroundColor = isSelected
         ? colors.primary

@@ -38,6 +38,16 @@ class _FakePlannedDayRepository implements PlannedDayRepository {
   }
 }
 
+class _SlowPlannedDayRepository extends _FakePlannedDayRepository {
+  final _loaded = Completer<Map<String, DateTime>>();
+
+  void complete(Map<String, DateTime> days) => _loaded.complete(days);
+
+  @override
+  Future<Map<String, DateTime>> loadPlannedDays(String userId) =>
+      _loaded.future;
+}
+
 void main() {
   late FakeEnrollmentRepository enrollments;
   late FakeActivityRepository activities;
@@ -403,6 +413,93 @@ void main() {
     expect(restored.hasChosenPlannedDay(expo), isTrue);
     expect(restored.hasPlansOn(DateTime(2026, 10, 12)), isTrue);
     expect(restored.hasPlansOn(DateTime(2026, 9, 26)), isFalse);
+  });
+
+  group('planned day lifecycle', () {
+    final expo = Activity(
+      id: 'expo',
+      title: 'Exposició de tardor',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2025, 11, 25),
+      endsAt: DateTime(2026, 12, 31),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+
+    AgendaViewModel build(
+      PlannedDayRepository repository, {
+      DateTime Function()? now,
+    }) {
+      activities.findActivity = (id) async => id == 'expo' ? expo : null;
+      final vm = AgendaViewModel(
+        userId: agendaUserId,
+        enrollmentRepository: enrollments,
+        activityRepository: activities,
+        plannedDayRepository: repository,
+        now: now ?? agendaToday,
+      );
+      addTearDown(vm.dispose);
+      return vm;
+    }
+
+    test(
+      'unenrolling clears the stored day so re-enrolling starts fresh',
+      () async {
+        final plannedDays = _FakePlannedDayRepository();
+        enrollments.emit(agendaUserId, {'expo'});
+        final vm = build(plannedDays);
+        await vm.load();
+        await pumpEventQueue();
+        await vm.setPlannedDay('expo', DateTime(2026, 10, 12));
+        expect(await plannedDays.loadPlannedDays(agendaUserId), isNotEmpty);
+
+        enrollments.emit(agendaUserId, {});
+        await pumpEventQueue();
+        expect(await plannedDays.loadPlannedDays(agendaUserId), isEmpty);
+
+        enrollments.emit(agendaUserId, {'expo'});
+        await pumpEventQueue();
+        expect(vm.hasChosenPlannedDay(expo), isFalse);
+        expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 10, 12)), isFalse);
+      },
+    );
+
+    test('a chosen day that has passed moves the plan to past plans', () async {
+      final plannedDays = _FakePlannedDayRepository();
+      var clock = agendaToday();
+      enrollments.emit(agendaUserId, {'expo'});
+      final vm = build(plannedDays, now: () => clock);
+      await vm.load();
+      await pumpEventQueue();
+      await vm.setPlannedDay('expo', DateTime(2026, 10, 12));
+      expect(vm.upcomingPlanGroups.map((g) => g.day), [DateTime(2026, 10, 12)]);
+
+      // The exhibition is still on, but the chosen visit day is over.
+      clock = DateTime(2026, 10, 20, 10);
+      expect(vm.upcomingPlanGroups, isEmpty);
+      expect(vm.pastPlanGroups.map((g) => g.day), [DateTime(2026, 10, 12)]);
+    });
+
+    test(
+      'stored days loading after the plans are shown re-place them',
+      () async {
+        final slow = _SlowPlannedDayRepository();
+        enrollments.emit(agendaUserId, {'expo'});
+        final vm = build(slow);
+        await vm.load();
+        await pumpEventQueue();
+        expect(vm.hasLoaded, isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isTrue);
+
+        slow.complete({'expo': DateTime(2026, 10, 12)});
+        await pumpEventQueue();
+        expect(vm.hasChosenPlannedDay(expo), isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 10, 12)), isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isFalse);
+      },
+    );
   });
 
   test('Permanent activities default to today when ongoing and allow picking a future day', () async {
