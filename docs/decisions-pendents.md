@@ -693,11 +693,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:** A, al backend. `fix/resolve-user-id` (PR #36 d'api-aprop, Tasca #237, Wen) i `feature/esdeveniment-no-ofi` (PR #35, Tasca #236, Arnau) tradueixen l'UID de Firebase del token a l'UUID de `users` (`requester.ID`, `EventService.ResolveUserID` amb `GetByFirebaseUID`) a inscripcions, crear esdeveniments, xatbot i preferències. `X-User-ID` només es llegeix quan el backend funciona sense Firebase. Al frontend (2026-10-26, Taiga #82) ja no s'envia `X-User-ID`: l'usuari surt només del token. `AppUser.serverId` (l'`id` de `POST /auth/sync`) es continua fent servir per a `GET /users/{id}/events` i com a clau de les inscripcions.
 
 ### DP-043 · Xatbot: botó `interest-test` i entrada de veu
-- **Estat:** parcialment resolta 2026-11-08 (`interest-test` integrat amb `InterestTestScreen` de la PR #35; entrada de veu pendent de paquet de dictat).
+- **Estat:** resolta 2026-12-12 (`interest-test` integrat amb `InterestTestScreen` de la PR #35; entrada de veu restaurada i resolta a #124 / #369).
 - **Context:** `AssistantScreenTarget.fromApi` (`assistant_message.dart`), `_openAssistantTarget` (`main_shell.dart`); contracte `api-aprop/api/openapi.yaml` (`AssistantAction`).
 - **Dubte:** el backend pot enviar `screen: interest-test`. A `develop` ja hi ha la pantalla del test d'interessos (PR #35). Entrada de veu: cal triar paquet de dictat.
-- **Provisionalment:** `interest-test` obre la pantalla de test d'interessos (`InterestTestScreen`) des de la secció de Perfil (`_openInterestTest`). La veu continua desactivada.
+- **Provisionalment:** `interest-test` obre la pantalla de test d'interessos (`InterestTestScreen`) des de la secció de Perfil (`_openInterestTest`).
 - **Qui decideix:** equip frontend i l'usuari (paquet de veu).
+- **Resolució:** per #124 i #369 s'adopta `speech_to_text` 7.5.0, amb permisos natius Android/iOS i locale en l'idioma actiu de l'app, després català i finalment el locale del dispositiu. La pantalla permet revisar, cancel·lar i enviar la transcripció marcada `by-voice` (o `false` si s'edita). A Android la inicialització desactiva el Bluetooth del connector (`androidNoBluetooth`): només cal el micròfon, i demanar `BLUETOOTH_CONNECT` sense declarar-lo fa fallar el permís a Android 12+. Validació en dispositiu físic amb micròfon real pendent de prova manual.
 
 ### DP-044 · Assistent: recomanacions amb fila compacta
 - **Estat:** oberta 2026-11-07

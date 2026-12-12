@@ -28,6 +28,10 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Per mostrar-te al mapa on ets i les activitats del teu voltant.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Per dictar consultes de veu a l’assistent d’AProp!.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Per transcriure les consultes que dictis a l’assistent d’AProp!.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Tria una foto per al teu perfil d’AProp!.</string>
 	<key>UIApplicationSceneManifest</key>
