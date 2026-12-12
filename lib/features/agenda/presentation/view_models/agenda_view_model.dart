@@ -146,9 +146,9 @@ class AgendaViewModel extends ChangeNotifier {
   List<Activity> get pastPlans =>
       List.unmodifiable([for (final group in pastPlanGroups) ...group.plans]);
 
-  /// Plans that «Com va anar?» can ask about, newest first, whatever day is
-  /// selected (#64, R8, #367): single-day plans that have started and
-  /// multi-day plans that have already ended.
+  /// Plans that «Com va anar?» can ask about, whatever day is selected (#64,
+  /// R8, #367): every started plan, newest first, but ongoing multi-day and
+  /// permanent ones last so the collapsed card stays discreet (DP-110).
   List<Activity> get startedPlans {
     final now = _now();
     return List.unmodifiable(
@@ -157,7 +157,11 @@ class AgendaViewModel extends ChangeNotifier {
           for (final plan in plans)
             if (!plan.isWithdrawn && activityCanAskAttendance(plan, now))
               plan.id: plan,
-      }.values.toList()..sort((a, b) => b.startsAt.compareTo(a.startsAt)),
+      }.values.toList()..sort((a, b) {
+        final longA = activityIsLongRunning(a, now);
+        if (longA != activityIsLongRunning(b, now)) return longA ? 1 : -1;
+        return b.startsAt.compareTo(a.startsAt);
+      }),
     );
   }
 

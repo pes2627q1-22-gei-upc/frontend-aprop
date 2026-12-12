@@ -247,28 +247,23 @@ void main() {
   });
 
   testWidgets(
-    'No pregunta per exposicions encara en curs ni permanents, però sí quan acaben',
+    'Les exposicions en curs i permanents van al final: només surten soles o en desplegar',
     (tester) async {
+      final ongoing = _plan(
+        'ongoing-expo',
+        DateTime(2026, 9, 1),
+        title: 'Exposició oberta',
+        endsAt: DateTime(2026, 10, 15),
+      );
+      final permanent = _plan(
+        'permanent-museum',
+        DateTime(2020, 1, 1),
+        title: 'Museu permanent',
+        isPermanent: true,
+      );
       await pumpAgenda(tester, [
-        _plan(
-          'ongoing-expo',
-          DateTime(2026, 9, 1),
-          title: 'Exposició oberta',
-          endsAt: DateTime(2026, 10, 15),
-        ),
-        _plan(
-          'permanent-museum',
-          DateTime(2020, 1, 1),
-          title: 'Museu permanent',
-          isPermanent: true,
-        ),
-      ]);
-
-      expect(find.byKey(const ValueKey('how-did-it-go')), findsNothing);
-      await tester.scrollUntilVisible(find.text('Exposició oberta'), 200);
-      expect(find.text('Exposició oberta'), findsOneWidget);
-
-      await pumpAgenda(tester, [
+        ongoing,
+        permanent,
         _plan(
           'ended-expo',
           DateTime(2026, 8, 1),
@@ -278,6 +273,15 @@ void main() {
       ]);
 
       expect(question('ended-expo'), findsOneWidget);
+      expect(question('ongoing-expo'), findsNothing);
+      expect(question('permanent-museum'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('how-did-it-go-more')));
+      await tester.pumpAndSettle();
+      expect(question('ongoing-expo'), findsOneWidget);
+      expect(question('permanent-museum'), findsOneWidget);
+
+      await pumpAgenda(tester, [ongoing]);
+      expect(question('ongoing-expo'), findsOneWidget);
     },
   );
 

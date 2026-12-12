@@ -36,33 +36,36 @@ bool activityHasEnded(Activity activity, DateTime now) {
   return !DateTime(last.year, last.month, last.day + 1).isAfter(now);
 }
 
-/// Whether [activity] spans more than one calendar day.
+/// Whether [activity] spans 2+ civil days apart (exhibitions, festivals). An
+/// overnight event (22:00 → 01:00 next day) is a single outing, not multi-day.
 bool _isMultiDay(Activity activity) {
   final end = activity.endsAt;
   if (end == null) return false;
-  final startDay = DateTime(
-    activity.startsAt.year,
-    activity.startsAt.month,
-    activity.startsAt.day,
-  );
-  final endDay = DateTime(end.year, end.month, end.day);
-  return endDay.isAfter(startDay);
+  final start = activity.startsAt;
+  return DateTime(
+    end.year,
+    end.month,
+    end.day,
+  ).isAfter(DateTime(start.year, start.month, start.day + 1));
 }
 
-/// Whether the Agenda should ask «Com va anar?» about [activity] at [now].
+/// Whether [activity] is long-running at [now]: permanent, or multi-day and
+/// still open. The Agenda asks about these last so they stay discreet (#367).
+bool activityIsLongRunning(Activity activity, DateTime now) =>
+    activity.isPermanent ||
+    (_isMultiDay(activity) && !activityHasEnded(activity, now));
+
+/// Whether the Agenda may ask «Com va anar?» about [activity] at [now]: any
+/// activity that has started (R8), permanent and multi-day ones included, as
+/// the card is the only place to answer attendance and rating.
 ///
-/// Single-day plans are asked once they have started (R8). Multi-day plans
-/// (such as exhibitions or festivals) wait until their last day has ended so
-/// they do not appear in «Com va anar?» while still open in upcoming plans;
-/// permanent activities never trigger the Agenda prompt.
-// TODO(DP-109): ongoing multi-day and permanent activities are excluded from
-// the Agenda «Com va anar?» card until they end; confirm whether in-progress
-// attendance should be offered inside the activity detail screen.
-bool activityCanAskAttendance(Activity activity, DateTime now) {
-  if (activity.isPermanent) return false;
-  if (_isMultiDay(activity)) return activityHasEnded(activity, now);
-  return activityHasStarted(activity, now);
-}
+/// Trade-off (DP-110): long-running activities are asked too, but the Agenda
+/// sorts them last ([activityIsLongRunning]), so with a collapsed card an open
+/// exhibition shows only when it is the only pending plan or once expanded.
+// TODO(DP-110): confirm whether in-progress attendance should instead live in
+// the activity detail screen.
+bool activityCanAskAttendance(Activity activity, DateTime now) =>
+    activityHasStarted(activity, now);
 
 /// The first hour written in [schedule]: «20 h», «19.30 h», «19:30».
 ({int hour, int minute})? scheduleStartHour(String? schedule) {

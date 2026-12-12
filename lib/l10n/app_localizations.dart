@@ -2434,6 +2434,12 @@ abstract class AppLocalizations {
   /// **'Veure’n {count} més'**
   String attendanceShowMore(int count);
 
+  /// No description provided for @attendancePending.
+  ///
+  /// In ca, this message translates to:
+  /// **'{count} pendents'**
+  String attendancePending(int count);
+
   /// No description provided for @attendanceShowLess.
   ///
   /// In ca, this message translates to:

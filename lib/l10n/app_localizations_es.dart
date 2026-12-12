@@ -1460,6 +1460,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String attendancePending(int count) {
+    return '$count pendientes';
+  }
+
+  @override
   String get attendanceShowLess => 'Ver menos';
 
   @override

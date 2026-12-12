@@ -652,16 +652,16 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend/PO.
 - **Resolució:** pendent.
 
-### DP-109 · «Com va anar?» compacte/plegable i exclusió d’activitats de diversos dies en curs (#367)
+### DP-110 · «Com va anar?» compacte/plegable i activitats de llarga durada al final (#367)
 
 - **Estat:** oberta.
 - **Obert per:** 2026-12-12 · frontend · Taiga #367.
 - **Context:** `lib/features/attendance/presentation/widgets/how_did_it_go_card.dart`, `lib/features/activities/models/activity_start.dart`, `lib/features/agenda/presentation/view_models/agenda_view_model.dart`.
 - **Dubte:**
   1. El mockup (fig. 13) no especifica la versió compacta ni el plegat de la targeta «Com va anar?» quan hi ha diverses activitats pendents.
-  2. Les exposicions de llarga durada (i les activitats permanents) comencen abans d’acabar i continuen obertes a «Propers plans»: falta confirmar si s’han d’esperar fins a acabar per preguntar a l’Agenda o si cal oferir també la confirmació d’assistència dins la fitxa mentre són vigents.
-- **Opcions:** A) mostrar 1 activitat per defecte amb capçalera plegable i comptador, i excloure de «Com va anar?» les activitats de diversos dies encara en curs (esperant `activityHasEnded`) i les permanents · B) mostrar la targeta completament plegada per defecte o afegir un control d’assistència dins la fitxa per a exposicions obertes.
-- **Provisionalment:** A. `HowDidItGoCard` mostra 1 activitat compacta per defecte (`collapsedCount = 1`, «Més tard» al costat del títol en amplades estàndard) amb capçalera plegable i comptador quan n’hi ha més d’una, deixant el calendari mensual visible a primera vista en `390×844`. `activityCanAskAttendance` exigeix `activityHasEnded` per a activitats de diversos dies i exclou les permanents; les d’un sol dia mantenen `activityHasStarted`. `TODO(DP-109)` a `how_did_it_go_card.dart` i `activity_start.dart`.
+  2. Les exposicions de llarga durada (i les activitats permanents) comencen abans d’acabar i continuen obertes a «Propers plans»: no és invasiu preguntar-ne mentre són vigents? («o mostrar-ho dins de la fitxa / de manera més discreta»).
+- **Opcions:** A) mostrar 1 activitat per defecte amb capçalera plegable i comptador, preguntant per totes les iniciades però ordenant les de llarga durada (diversos dies en curs i permanents) al final · B) excloure-les fins que acabin (impedeix valorar les permanents i les exposicions mentre duren) · C) afegir un control d’assistència dins la fitxa.
+- **Provisionalment:** A. `HowDidItGoCard` mostra 1 activitat compacta per defecte (`collapsedCount = 1`) amb capçalera plegable i comptador. `activityCanAskAttendance` continua demanant qualsevol activitat iniciada (la targeta és l’únic lloc on respondre assistència/valoració, així que excloure-les les faria impossibles de valorar); `startedPlans` ordena les d’un dia/acabades primer i les de llarga durada (`activityIsLongRunning`) al final. Contrapartida: una exposició en curs només es veu si és l’única pendent o en desplegar «Veure’n N més». Un esdeveniment nocturn (22:00 → 01:00) no compta com de diversos dies. `TODO(DP-110)` a `how_did_it_go_card.dart` i `activity_start.dart`.
 - **Qui decideix:** equip frontend / PO.
 - **Resolució:** pendent.
 

@@ -124,7 +124,7 @@ void main() {
       );
     });
 
-    test('Multi-day plans wait until their end day has passed', () {
+    test('Ongoing multi-day and permanent plans can still be answered', () {
       final exhibition = Activity(
         id: 'expo',
         title: 'Exposició',
@@ -135,21 +135,14 @@ void main() {
         imageAsset: 'assets/images/jazz_al_parc.jpg',
         source: ActivitySource.culturalAgenda,
       );
+      final now = DateTime(2026, 12, 12, 12);
+      expect(activityCanAskAttendance(exhibition, now), isTrue);
+      expect(activityIsLongRunning(exhibition, now), isTrue);
       expect(
-        activityCanAskAttendance(exhibition, DateTime(2026, 12, 12, 12)),
+        activityIsLongRunning(exhibition, DateTime(2026, 12, 16)),
         isFalse,
       );
-      expect(
-        activityCanAskAttendance(exhibition, DateTime(2026, 12, 15, 23, 59)),
-        isFalse,
-      );
-      expect(
-        activityCanAskAttendance(exhibition, DateTime(2026, 12, 16)),
-        isTrue,
-      );
-    });
 
-    test('Permanent plans never ask in the Agenda prompt', () {
       final permanent = Activity(
         id: 'perm',
         title: 'Col·lecció permanent',
@@ -160,10 +153,24 @@ void main() {
         imageAsset: 'assets/images/jazz_al_parc.jpg',
         source: ActivitySource.culturalAgenda,
       );
-      expect(
-        activityCanAskAttendance(permanent, DateTime(2026, 12, 12, 12)),
-        isFalse,
+      expect(activityCanAskAttendance(permanent, now), isTrue);
+      expect(activityIsLongRunning(permanent, now), isTrue);
+    });
+
+    test('An overnight event is not multi-day', () {
+      final overnight = Activity(
+        id: 'night',
+        title: 'Festa',
+        category: 'Música',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2026, 11, 21, 22),
+        endsAt: DateTime(2026, 11, 22, 1),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
       );
+      final now = DateTime(2026, 11, 21, 23);
+      expect(activityCanAskAttendance(overnight, now), isTrue);
+      expect(activityIsLongRunning(overnight, now), isFalse);
     });
   });
 }

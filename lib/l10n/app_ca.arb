@@ -956,6 +956,14 @@
       }
     }
   },
+  "attendancePending": "{count} pendents",
+  "@attendancePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "attendanceShowLess": "Veure’n menys",
   "attendanceCollapse": "Plegar «Com va anar?»",
   "attendanceExpand": "Desplegar «Com va anar?»",

@@ -19,7 +19,7 @@ class HowDidItGoCard extends StatefulWidget {
 
   /// Questions shown before «Veure'n més»: showing one keeps the month
   /// calendar visible on initial load on mobile (#367).
-  // TODO(DP-109): compact 1-item collapsible layout without a dedicated mockup.
+  // TODO(DP-110): compact 1-item collapsible layout without a dedicated mockup.
   static const collapsedCount = 1;
 
   @override
@@ -55,52 +55,55 @@ class _HowDidItGoCardState extends State<HowDidItGoCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InkWell(
-              key: const ValueKey('how-did-it-go-toggle'),
+            Semantics(
+              button: true,
+              expanded: !_minimized,
+              label: toggleLabel,
+              excludeSemantics: true,
               onTap: () => setState(() => _minimized = !_minimized),
-              borderRadius: BorderRadius.circular(12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: Semantics(
-                                header: true,
-                                child: Text(
-                                  context.l10n.attendanceQuestion,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: colors.onSecondaryContainer,
+              child: InkWell(
+                key: const ValueKey('how-did-it-go-toggle'),
+                onTap: () => setState(() => _minimized = !_minimized),
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Semantics(
+                                  header: true,
+                                  child: Text(
+                                    context.l10n.attendanceQuestion,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: colors.onSecondaryContainer,
+                                        ),
                                   ),
                                 ),
                               ),
-                            ),
-                            if (activities.length > 1) ...[
-                              const SizedBox(width: 8),
-                              _PendingCountBadge(count: activities.length),
+                              if (activities.length > 1) ...[
+                                const SizedBox(width: 8),
+                                _PendingCountBadge(count: activities.length),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Semantics(
-                        button: true,
-                        expanded: !_minimized,
-                        label: toggleLabel,
-                        child: Tooltip(
+                        const SizedBox(width: 8),
+                        Tooltip(
                           message: toggleLabel,
                           child: Icon(
                             _minimized ? Icons.expand_more : Icons.expand_less,
                             color: colors.onSecondaryContainer,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -166,11 +169,15 @@ class _PendingCountBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        child: Text(
-          '$count',
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colors.onPrimary,
-            fontWeight: FontWeight.bold,
+        child: Semantics(
+          label: context.l10n.attendancePending(count),
+          excludeSemantics: true,
+          child: Text(
+            '$count',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onPrimary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),

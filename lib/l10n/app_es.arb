@@ -410,6 +410,7 @@
   "attendanceLater": "Más tarde",
   "attendanceSaveError": "No hemos podido guardar la respuesta. Vuelve a intentarlo.",
   "attendanceShowMore": "Ver {count} más",
+  "attendancePending": "{count} pendientes",
   "attendanceShowLess": "Ver menos",
   "attendanceCollapse": "Plegar «¿Qué tal fue?»",
   "attendanceExpand": "Desplegar «¿Qué tal fue?»",

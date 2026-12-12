@@ -410,6 +410,7 @@
   "attendanceLater": "Later",
   "attendanceSaveError": "We couldn’t save your answer. Please try again.",
   "attendanceShowMore": "Show {count} more",
+  "attendancePending": "{count} pending",
   "attendanceShowLess": "Show less",
   "attendanceCollapse": "Collapse “How did it go?”",
   "attendanceExpand": "Expand “How did it go?”",
