@@ -319,7 +319,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Context:** `FirebaseAuthRepository`, `firebase_auth_failure.dart`, `main.dart`, `pubspec.yaml`; backend `api-aprop` branca `feature/auth` (`POST /auth/sync`, sense fusionar).
 - **Dubte:** el backend encara no desa el perfil, no comprova que el nom d'usuari sigui únic, guarda nom i cognoms en un sol camp `name` i no permet entrar amb el nom d'usuari (Firebase només accepta correu).
 - **Opcions:** entrar amb nom d'usuari: A) només correu · B) endpoint públic usuari → correu · C) login fet pel backend. Nom i cognoms: A) columnes al backend · B) treure'ls del registre.
-- **Provisionalment:** paquets nous `firebase_core` 5, `firebase_auth` 7, `google_sign_in` 7 i `shared_preferences` 2. Nom i cognoms al backend amb `PATCH /users/me` (`{"name"}`, un sol camp de 100 caràcters com a màxim) i també al `displayName` de Firebase; es tornen a separar pel primer espai. Si el backend encara no té el nom (p. ex. comptes de Google o un error en registrar-se), l'app hi desa el `displayName` en entrar. Sense URL del backend, es desa al dispositiu. Nom d'usuari amb `POST /auth/sync` (DP-028; sense servidor, al dispositiu); si s'escriu un nom d'usuari en lloc del correu, l'app demana el correu (`AuthFailure.emailRequired`). Android i web (Google amb `signInWithPopup` de Firebase a la web); a iOS es continuen fent servir els comptes de demostració. `TODO(DP-026)` al repositori i a `main.dart`.
+- **Provisionalment:** paquets nous `firebase_core` 5, `firebase_auth` 7, `google_sign_in` 7 i `shared_preferences` 2. Nom i cognoms al backend amb `PATCH /users/me` (`{"name"}`, un sol camp de 100 caràcters com a màxim) i també al `displayName` de Firebase; es tornen a separar pel primer espai. Si el backend encara no té el nom (p. ex. comptes de Google o un error en registrar-se), l'app hi desa el `displayName` en entrar. Sense URL del backend, es desa al dispositiu. Nom d'usuari amb `POST /auth/sync` (DP-028; sense servidor, al dispositiu); si s'escriu un nom d'usuari en lloc del correu, l'app demana el correu (`AuthFailure.emailRequired`). Android i web (Google amb `signInWithPopup` de Firebase a la web). Actualització #289 (2026-12-09): iOS activa també `FirebaseAuthRepository`, amb app Firebase registrada i configuració/OAuth locals; la configuració nativa queda resolta per a iOS i la IPA arrenca al telèfon; la prova funcional d'accés encara és pendent. El TODO de `main.dart` s'ha retirat; es mantenen els límits de contracte de la decisió.
 - **Qui decideix:** equip + backend (contracte) · PO (criteri «usuari o correu» de #7)
 - **Resolució:**
 
@@ -502,6 +502,13 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Dubte:** a la web, el mapa de Google queda per sota de Flutter i rep també els clics fets sobre la targeta, els panells i els calendaris. En prémer «M’hi apunto» a la targeta del marcador, el mapa ho prenia com un toc al mapa i la tancava. A Android no passa.
 - **Opcions:** A) ignorar el toc al mapa que arriba just després d'un clic sobre qualsevol cosa de Flutter que el tapi: targeta, avís de «Desfer», diàlegs (fet) · B) el paquet oficial `pointer_interceptor`, que talla els clics damunt del mapa; serviria també per als panells i calendaris (#255), però és una dependència nova.
 - **Provisionalment:** A, amb un marge de 500 ms (`_cardClickEcho`). Sense paquets nous (`TODO(DP-045)`). El mapa encara pot rebre l'arrossegament fet sobre la targeta.
+- **Correcció iOS (2026-12-11, #289):** el hit test del mapa iOS és
+  `RenderUiKitView`, no `PlatformViewRenderBox`. El guard anterior marcava cada
+  pointer-up sobre el mapa com un toc d'overlay i descartava el callback natiu
+  del marcador durant 500 ms. Es reconeixen les dues superfícies; es conserva
+  la protecció de les superposicions Flutter. Prova de regressió amb el
+  RenderUiKitView real: reproducció abans del canvi, targeta i navegació correctes
+  després. Pendent acceptació a l'iPhone amb la IPA actualitzada.
 - **Qui decideix:** equip (paquet nou)
 - **Resolució:**
 
@@ -651,6 +658,73 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** `TODO(DP-108)` a `admin_reports_screen.dart`. Guia: `docs/admin-reports.md`.
 - **Qui decideix:** equip frontend/PO.
 - **Resolució:** pendent.
+
+### DP-109 · IPA iOS (#289): signatura, distribució i serveis natius
+
+- **Estat:** oberta.
+- **Obert per:** 2026-12-09, preparació de la tasca #289 / US #222.
+- **Confirmat:** es demana generar una IPA, no publicar a l'App Store. El Mac ja té
+  Xcode 27.2, SDK iOS i CocoaPods. Firebase iOS s'ha registrat al projecte existent
+  i `main.dart` activa l'accés real. OAuth es deriva del plist local, sense claus
+  versionades. Queden validació física (DP-026/085), prova de Maps iOS (DP-020) i push
+  només Android (DP-072).
+- **Confirmat també:** Personal Team i iPhone de prova de l'usuari, emparejat.
+  Certificat/perfil creats amb autorització explícita. Build natiu signat i verificat;
+  el perfil autoritza el telèfon i caduca 2026-12-16. Team ID en Signing.xcconfig
+  ignorat, no a la configuració compartida.
+- **Pendent:** validació funcional i decisió de distribució fora de proves personals. L'equip confirma Google Cloud configurat i aporta la clau iOS el 2026-12-09;
+  es desa només a Maps.xcconfig ignorat. El client OAuth coincideix amb Firebase.
+  No es modifica facturació ni es fa cap compra. La consulta anterior del servei
+  és anterior a la configuració comunicada, no una comprovació actual.
+- **Preparat:** comprovació d'eines, archive explícitament sense signar i export
+  amb un ExportOptions.plist local. S'ha generat un archive release amb Xcode
+  sense firma i una app release signada amb perfil de desenvolupament vàlid.
+  Després de rebre la clau Maps s'ha exportat una IPA real amb `method=debugging`,
+  verificada (ZIP, firma estricta, bundle, dispositiu al perfil), instal·lada i
+  arrencada a l'iPhone. El perfil caduca el 2026-12-16. La generació queda verificada;
+  resta validació funcional humana (login, mapa, permisos, foto i Calendar). S'utilitza CocoaPods per compatibilitat
+  amb el plugin Maps actual, amb configuració del projecte i lockfile.
+- **Mapa (#79):** el responsable confirma que Maps és al projecte
+  `natural-client-512213-k8` (aprop-fiveguys), separat de Firebase aprop-919ec.
+  Les consultes al projecte Firebase no proven cap error de la clau Maps.
+  La branca `feature/fix-mapa-ios` (ba2c64b, 4812468) corregeix el límit mundial
+  que el plugin iOS interpretava com una franja al Pacífic, fent servir càmera
+  sense límit només a iOS. També difereix la creació fins a primera visibilitat
+  i valida les zones demanades al backend. S'incorporen localment els fitxers
+  de codi/proves per validar la IPA, sense canviar claus ni serveis.
+- **Validació de mapa:** l'usuari confirma que el mapa corregit ja funciona.
+  Quedava el toc del marcador: DP-045 reconeix ara també RenderUiKitView;
+  regressió reproduïda/corregida, 47 proves mapa i 3 de navegació passen.
+  IPA actualitzada instal·lada i arrencada; pendent confirmació física
+  de targeta → fitxa, a més de la resta de serveis natius acordats.
+- **Identificador:** la branca de #79 també aportava una DP-109; en aquesta
+  integració local es recull aquí la seva informació sense crear una DP duplicada.
+- **Codi:** `TODO(DP-109)` a `tool/build_ios.sh`, `activities_map.dart` i proves.
+  Guia: `docs/ios-build.md`.
+- **Qui decideix:** equip/PO i titular del compte Apple.
+- **Resolució:** pendent.
+
+
+### DP-110 · Cobertura Python del tooling iOS a SonarCloud (#289 / PR #131)
+
+- **Estat:** oberta · 2026-12-11 · seguiment de CI de la tasca #289.
+- **Context:** GitHub CI passa, però SonarCloud informa 15,7% de cobertura nova:
+  `tool/test_build_ios.py` compta com a producció i no s'importa cap informe Python.
+  El mapa ja presenta 85,7% de cobertura nova; el llindar és 80%.
+- **Decisió provisional:** excloure només `tool/test_*.py` de la mètrica de cobertura,
+  igual que les proves Dart existents. Conservar el configurador Python, Dart i Swift
+  productius dins l'anàlisi. Afegir proves directes del configurador i mesurar línies
+  i branques amb coverage.py 7.10.7, fixat només com a dependència de desenvolupament.
+  El job Sonar crea un venv temporal i genera `coverage/python.xml` abans del scan;
+  `sonar.python.coverage.reportPaths` importa aquest informe. No es canvien llindars.
+- **Verificat:** 24 proves Python correctes, configurador amb 33/34 línies i 11/12
+  branques cobertes. Revisió independent sense bloquejants. L'extracció `main(root)`
+  permet provar el CLI sense llegir la configuració privada; la seva invocació real
+  es conserva i continua coberta per les proves de subprocessos.
+- **Codi:** `TODO(DP-110)` a `tool/requirements-test.txt`; configuració a
+  `tool/coverage.ini`, `sonar-project.properties` i `.github/workflows/ci.yml`.
+- **Qui decideix:** equip en revisar la PR. No hi ha cap paquet nou a Flutter/iOS.
+- **Resolució:** pendent importació i Quality Gate del següent push, revisió humana.
 
 ## Resoltes
 
@@ -1037,7 +1111,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Dubte:**
   1. **Configuració OAuth nativa per plataforma (no s’han inventat secrets ni client IDs):**
      - **Android:** cal activar la *Google Calendar API* al projecte de Google Cloud (`aprop-919ec`), afegir el scope `https://www.googleapis.com/auth/calendar.events` a la pantalla de consentiment OAuth (amb usuaris de prova si continua en mode *Testing*) i assegurar que l’SHA-1 del keystore coincideix amb el client OAuth d’`android/app/google-services.json`.
-     - **iOS:** continua sense `GoogleService-Info.plist`, `GIDClientID` ni esquema URL invertit (`CFBundleURLTypes`) a `ios/Runner/Info.plist` (coherent amb DP-026). Sense aquesta configuració nativa, l’autoritzador retorna `GoogleCalendarExportErrorCode.unavailable`.
+     - **iOS:** actualització #289 (2026-12-09): `GoogleService-Info.plist` local generat amb FlutterFire, `GIDClientID` i esquema URL invertit (`CFBundleURLTypes`) derivats a través de `Firebase.xcconfig` ignorat. Resta validar consentiment/scopes i retorn OAuth en dispositiu; la preparació no es presenta com una prova real superada.
      - **Web:** no hi ha `<meta name="google-signin-client_id">` a `web/index.html`. S’admet `--dart-define=GOOGLE_WEB_CLIENT_ID=...` per a `google_sign_in_web`; sense aquest paràmetre, es fa servir el fallback de `FirebaseAuth.currentUser.reauthenticateWithPopup(GoogleAuthProvider()..addScope(...))`, que només aplica a comptes vinculats amb Google. Els codis `user-mismatch` i `no-such-provider` d’aquest popup es tracten com a `unavailable` (compte no vinculat a Google o usuari diferent), no com a error d’autorització recuperable. `ensureGoogleSignInInitialized` recorda el primer `clientId` i afirma que les crides següents fan servir el mateix.
   2. **Ubicació a l’Agenda i estat a Configuració:** al mockup (fig. 11) no hi ha el botó d’exportació a l’Agenda; s’ha situat un botó `OutlinedButton` («Exportar a Google Calendar») sota `MonthCalendar`. A Configuració (fig. 19), com que l’exportació és una acció puntual amb token OAuth de curta durada sense estat persistent al servidor, el `ListTile` «Google Calendar» mostra «Exportar a Google Calendar» i dispara el flux amb feedback per `SnackBar` (sense fingir un estat «Connectat» persistent).
 - **Opcions:** A) mantenir exportació sota demanda amb `google_sign_in` (`authorizeScopes`) i configurar Google Cloud/Android/iOS per entorn · B) desar refresh tokens al backend per mostrar estat «Connectat» persistent.

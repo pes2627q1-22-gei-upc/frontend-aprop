@@ -33,6 +33,9 @@ dev_dependencies:
   shared_preferences_platform_interface: ^2.4.2
 
 flutter:
+  # Google Maps iOS currently requires CocoaPods; avoid a partial SPM fallback.
+  config:
+    enable-swift-package-manager: false
   generate: true
   uses-material-design: true
 

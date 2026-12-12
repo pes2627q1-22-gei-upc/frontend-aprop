@@ -65,6 +65,16 @@ __pycache__/
 # `flutterfire configure` (vegeu docs/firebase-auth.md i DP-004).
 /lib/firebase_options.dart
 /android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+/ios/Flutter/Firebase.xcconfig
+/ios/Flutter/Maps.xcconfig
+/ios/Flutter/Secrets.xcconfig
+/ios/Flutter/Signing.xcconfig
+
+# Local Apple signing and distribution material (#289).
+*.p12
+*.mobileprovision
+**/ExportOptions.plist
 
 # Reproducible, admin-only browser classifier.
 /tool/admin_image_scan/node_modules/

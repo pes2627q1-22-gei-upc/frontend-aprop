@@ -130,12 +130,11 @@ Future<APropApp> createConfiguredApp() async {
   );
 }
 
-/// Firebase està configurat per a Android i per a la web (que només fem servir
-/// per desenvolupar). A iOS es continuen fent servir els comptes de
-/// demostració.
-// TODO(DP-026): configurar iOS quan hi hagi qui ho pugui provar.
+/// Firebase uses each supported platform's locally generated configuration.
 Future<AuthRepository> _createAuthRepository() async {
-  if (!kIsWeb && defaultTargetPlatform != TargetPlatform.android) {
+  if (!kIsWeb &&
+      defaultTargetPlatform != TargetPlatform.android &&
+      defaultTargetPlatform != TargetPlatform.iOS) {
     return DemoAuthRepository();
   }
 
