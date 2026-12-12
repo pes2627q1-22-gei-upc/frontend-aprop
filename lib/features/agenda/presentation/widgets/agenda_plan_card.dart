@@ -18,6 +18,9 @@ class AgendaPlanCard extends StatelessWidget {
     this.participationAction,
     this.rating,
     this.dayPosition,
+    this.validityLabel,
+    this.onChooseDay,
+    this.hasChosenDay = false,
   });
 
   final Activity activity;
@@ -32,6 +35,16 @@ class AgendaPlanCard extends StatelessWidget {
 
   /// «Dia X de N» of a short multi-day plan on the day shown.
   final ({int day, int of})? dayPosition;
+
+  /// Validity range hint for long-duration or permanent plans (e.g. «Fins al
+  /// 31 de desembre» or «Activitat permanent»).
+  final String? validityLabel;
+
+  /// Opens the visit-day picker for long-duration or permanent plans (#368).
+  final VoidCallback? onChooseDay;
+
+  /// Whether the user has already picked a visit day for this plan.
+  final bool hasChosenDay;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +130,14 @@ class AgendaPlanCard extends StatelessWidget {
                           color: colors.primary,
                           fontWeight: FontWeight.w600,
                         ),
+                      )
+                    else if (validityLabel case final validity?)
+                      Text(
+                        validity,
+                        style: secondaryStyle?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     if (location.isNotEmpty)
                       Row(
@@ -134,6 +155,56 @@ class AgendaPlanCard extends StatelessWidget {
                       ),
                     const SizedBox(height: 4),
                     ActivitySourceLabel(activity: activity),
+                    if (onChooseDay case final chooseDay?) ...[
+                      const SizedBox(height: 8),
+                      // TODO(DP-112): Inline day picker button for
+                      // long-duration / permanent plans without a mockup (#368).
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        // Empty onTap only swallows the tap so it does not open the card.
+                        onTap: () {},
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Semantics(
+                            tooltip: context.l10n.agendaChooseDayTooltip(
+                              activity.title,
+                            ),
+                            child: FilledButton.tonal(
+                              key: ValueKey('agenda-choose-day-${activity.id}'),
+                              onPressed: chooseDay,
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(0, 48),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.edit_calendar_outlined,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      hasChosenDay
+                                          ? context.l10n.agendaChangeDay
+                                          : context.l10n.agendaChooseDay,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     participationAction ??
                         switch (activity.state) {

@@ -6,6 +6,7 @@ import '../../../activities/repositories/activity_repository.dart';
 import '../../../activities/repositories/enrollment_repository.dart';
 import '../../../attendance/presentation/view_models/attendance_view_model.dart';
 import '../../../attendance/presentation/widgets/how_did_it_go_card.dart';
+import '../../repositories/planned_day_repository.dart';
 import '../formatters/agenda_date_formatter.dart';
 import '../view_models/agenda_view_model.dart';
 import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
@@ -20,6 +21,7 @@ class AgendaScreen extends StatefulWidget {
     required this.enrollmentRepository,
     required this.activityRepository,
     required this.onActivitySelected,
+    this.plannedDayRepository,
     this.googleCalendarExport,
     this.activitiesChanged,
     this.activityStateChanges,
@@ -34,6 +36,10 @@ class AgendaScreen extends StatefulWidget {
   final EnrollmentRepository enrollmentRepository;
   final ActivityRepository activityRepository;
   final ValueChanged<String> onActivitySelected;
+
+  /// Optional per-user local storage for chosen visit days of long-duration
+  /// and permanent plans (#368).
+  final PlannedDayRepository? plannedDayRepository;
 
   /// Optional Google Calendar exporter (#201). When null, the export action is
   /// hidden.
@@ -87,7 +93,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
     }
     if (oldWidget.userId != widget.userId ||
         oldWidget.enrollmentRepository != widget.enrollmentRepository ||
-        oldWidget.activityRepository != widget.activityRepository) {
+        oldWidget.activityRepository != widget.activityRepository ||
+        oldWidget.plannedDayRepository != widget.plannedDayRepository) {
       _closeDaySheet();
       _showPastPlans = false;
       _viewModel.dispose();
@@ -100,6 +107,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
       userId: widget.userId,
       enrollmentRepository: widget.enrollmentRepository,
       activityRepository: widget.activityRepository,
+      plannedDayRepository: widget.plannedDayRepository,
       now: widget.now,
     );
     // Reads whether the started plans were attended («Com va anar?»).
@@ -138,6 +146,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
         viewModel: owner,
         attendanceViewModel: widget.attendanceViewModel,
         ratingBuilder: widget.ratingBuilder,
+        isActivityWithdrawn: widget.isActivityWithdrawn,
+        onChooseDay: _choosePlannedDay,
       ),
       capturedThemes: InheritedTheme.capture(
         from: context,
@@ -170,6 +180,28 @@ class _AgendaScreenState extends State<AgendaScreen> {
     widget.activitiesChanged?.removeListener(_reload);
     _viewModel.dispose();
     super.dispose();
+  }
+
+  Future<void> _choosePlannedDay(
+    BuildContext pickerContext,
+    Activity activity,
+  ) async {
+    final owner = _viewModel;
+    final range = owner.selectableDateRange(activity);
+    if (range == null) return;
+    final picked = await showDatePicker(
+      context: pickerContext,
+      initialDate: owner.initialPickerDateFor(activity),
+      firstDate: range.firstDate,
+      lastDate: range.lastDate,
+      currentDate: owner.today,
+      helpText: pickerContext.l10n.agendaChooseDayHelp,
+    );
+    if (picked == null || !mounted || !identical(owner, _viewModel)) return;
+    await owner.setPlannedDay(activity.id, picked);
+    if (!mounted || !identical(owner, _viewModel)) return;
+    // The visit day moved; a sheet still open on the previous day would be empty.
+    _closeDaySheet();
   }
 
   Future<void> _exportToGoogleCalendar() async {
@@ -346,6 +378,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 : ValueKey('${activity.id}-${groups[i].day}'),
             activity: activity,
             dayPosition: _viewModel.dayPosition(activity, groups[i].day),
+            validityLabel: AgendaViewModel.isLongDuration(activity)
+                ? formatAgendaLongDurationHint(activity, today: today)
+                : null,
+            hasChosenDay: _viewModel.hasChosenPlannedDay(activity),
+            onChooseDay:
+                widget.isActivityWithdrawn?.call(activity.id) != true &&
+                    _viewModel.canChoosePlannedDay(activity)
+                ? () => _choosePlannedDay(context, activity)
+                : null,
             onTap: () => widget.onActivitySelected(activity.id),
             participationAction: widget.participationActionBuilder?.call(
               activity,

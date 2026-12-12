@@ -2,11 +2,51 @@ import 'dart:async';
 
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/agenda/presentation/view_models/agenda_view_model.dart';
+import 'package:aprop/features/agenda/repositories/planned_day_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../activities/fake_activity_repository.dart';
 import '../activities/fake_enrollment_repository.dart';
 import 'agenda_test_data.dart';
+
+class _FakePlannedDayRepository implements PlannedDayRepository {
+  final Map<String, Map<String, DateTime>> _store = {};
+
+  @override
+  Future<Map<String, DateTime>> loadPlannedDays(String userId) async =>
+      Map.unmodifiable(_store[userId] ?? const {});
+
+  @override
+  Future<void> savePlannedDay({
+    required String userId,
+    required String activityId,
+    required DateTime day,
+  }) async {
+    _store.putIfAbsent(userId, () => {})[activityId] = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    );
+  }
+
+  @override
+  Future<void> clearPlannedDay({
+    required String userId,
+    required String activityId,
+  }) async {
+    _store[userId]?.remove(activityId);
+  }
+}
+
+class _SlowPlannedDayRepository extends _FakePlannedDayRepository {
+  final _loaded = Completer<Map<String, DateTime>>();
+
+  void complete(Map<String, DateTime> days) => _loaded.complete(days);
+
+  @override
+  Future<Map<String, DateTime>> loadPlannedDays(String userId) =>
+      _loaded.future;
+}
 
 void main() {
   late FakeEnrollmentRepository enrollments;
@@ -304,5 +344,258 @@ void main() {
     ));
     expect(viewModel.upcomingPlans.length, 2);
     expect(viewModel.startedPlans.length, lessThanOrEqualTo(1));
+    expect(AgendaViewModel.isLongDuration(festival), isFalse);
+    expect(viewModel.canChoosePlannedDay(festival), isFalse);
+  });
+
+  test('Ongoing long-duration exhibition defaults to today and can be moved to a chosen day', () async {
+    final plannedDays = _FakePlannedDayRepository();
+    final expo = Activity(
+      id: 'expo',
+      title: 'Exposició de tardor',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2025, 11, 25),
+      endsAt: DateTime(2026, 12, 31),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    activities.findActivity = (id) async => id == 'expo' ? expo : null;
+    enrollments.emit(agendaUserId, {'expo'});
+
+    final vm = AgendaViewModel(
+      userId: agendaUserId,
+      enrollmentRepository: enrollments,
+      activityRepository: activities,
+      plannedDayRepository: plannedDays,
+      now: agendaToday,
+    );
+    addTearDown(vm.dispose);
+
+    await vm.load();
+    await pumpEventQueue();
+
+    expect(AgendaViewModel.isLongDuration(expo), isTrue);
+    expect(vm.canChoosePlannedDay(expo), isTrue);
+    expect(vm.hasChosenPlannedDay(expo), isFalse);
+    expect(vm.selectableDateRange(expo), (
+      firstDate: DateTime(2026, 9, 26),
+      lastDate: DateTime(2026, 12, 31),
+    ));
+    // Defaults to today so the current month has a plan indicator instead of
+    // stranding the exhibition on 25 Nov 2025.
+    expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isTrue);
+    expect(vm.hasPlansOn(DateTime(2025, 11, 25)), isFalse);
+    expect(vm.upcomingPlanGroups.map((g) => g.day), [DateTime(2026, 9, 26)]);
+
+    await vm.setPlannedDay('expo', DateTime(2026, 10, 12));
+
+    expect(vm.hasChosenPlannedDay(expo), isTrue);
+    expect(vm.plannedDayFor(expo), DateTime(2026, 10, 12));
+    expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isFalse);
+    expect(vm.hasPlansOn(DateTime(2026, 10, 12)), isTrue);
+    expect(vm.selectedDay, DateTime(2026, 10, 12));
+    expect(vm.visibleMonth, DateTime(2026, 10));
+    expect(vm.upcomingPlanGroups.map((g) => g.day), [DateTime(2026, 10, 12)]);
+
+    // A new AgendaViewModel restores the persisted visit day.
+    final restored = AgendaViewModel(
+      userId: agendaUserId,
+      enrollmentRepository: enrollments,
+      activityRepository: activities,
+      plannedDayRepository: plannedDays,
+      now: agendaToday,
+    );
+    addTearDown(restored.dispose);
+    await restored.load();
+    await pumpEventQueue();
+
+    expect(restored.hasChosenPlannedDay(expo), isTrue);
+    expect(restored.hasPlansOn(DateTime(2026, 10, 12)), isTrue);
+    expect(restored.hasPlansOn(DateTime(2026, 9, 26)), isFalse);
+  });
+
+  group('planned day lifecycle', () {
+    final expo = Activity(
+      id: 'expo',
+      title: 'Exposició de tardor',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2025, 11, 25),
+      endsAt: DateTime(2026, 12, 31),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+
+    AgendaViewModel build(
+      PlannedDayRepository repository, {
+      DateTime Function()? now,
+    }) {
+      activities.findActivity = (id) async => id == 'expo' ? expo : null;
+      final vm = AgendaViewModel(
+        userId: agendaUserId,
+        enrollmentRepository: enrollments,
+        activityRepository: activities,
+        plannedDayRepository: repository,
+        now: now ?? agendaToday,
+      );
+      addTearDown(vm.dispose);
+      return vm;
+    }
+
+    test(
+      'unenrolling clears the stored day so re-enrolling starts fresh',
+      () async {
+        final plannedDays = _FakePlannedDayRepository();
+        enrollments.emit(agendaUserId, {'expo'});
+        final vm = build(plannedDays);
+        await vm.load();
+        await pumpEventQueue();
+        await vm.setPlannedDay('expo', DateTime(2026, 10, 12));
+        expect(await plannedDays.loadPlannedDays(agendaUserId), isNotEmpty);
+
+        enrollments.emit(agendaUserId, {});
+        await pumpEventQueue();
+        expect(await plannedDays.loadPlannedDays(agendaUserId), isEmpty);
+
+        enrollments.emit(agendaUserId, {'expo'});
+        await pumpEventQueue();
+        expect(vm.hasChosenPlannedDay(expo), isFalse);
+        expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 10, 12)), isFalse);
+      },
+    );
+
+    test('a chosen day that has passed moves the plan to past plans', () async {
+      final plannedDays = _FakePlannedDayRepository();
+      var clock = agendaToday();
+      enrollments.emit(agendaUserId, {'expo'});
+      final vm = build(plannedDays, now: () => clock);
+      await vm.load();
+      await pumpEventQueue();
+      await vm.setPlannedDay('expo', DateTime(2026, 10, 12));
+      expect(vm.upcomingPlanGroups.map((g) => g.day), [DateTime(2026, 10, 12)]);
+
+      // The exhibition is still on, but the chosen visit day is over.
+      clock = DateTime(2026, 10, 20, 10);
+      expect(vm.upcomingPlanGroups, isEmpty);
+      expect(vm.pastPlanGroups.map((g) => g.day), [DateTime(2026, 10, 12)]);
+    });
+
+    test(
+      'stored days loading after the plans are shown re-place them',
+      () async {
+        final slow = _SlowPlannedDayRepository();
+        enrollments.emit(agendaUserId, {'expo'});
+        final vm = build(slow);
+        await vm.load();
+        await pumpEventQueue();
+        expect(vm.hasLoaded, isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isTrue);
+
+        slow.complete({'expo': DateTime(2026, 10, 12)});
+        await pumpEventQueue();
+        expect(vm.hasChosenPlannedDay(expo), isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 10, 12)), isTrue);
+        expect(vm.hasPlansOn(DateTime(2026, 9, 26)), isFalse);
+      },
+    );
+  });
+
+  test('Permanent activities default to today when ongoing and allow picking a future day', () async {
+    final permanent = Activity(
+      id: 'perm',
+      title: 'Col·lecció permanent',
+      category: 'Exposicions',
+      municipality: 'Girona',
+      startsAt: DateTime(2025, 1, 10),
+      isPermanent: true,
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    activities.findActivity = (id) async => id == 'perm' ? permanent : null;
+    enrollments.emit(agendaUserId, {'perm'});
+
+    await viewModel.load();
+    await pumpEventQueue();
+
+    expect(AgendaViewModel.isLongDuration(permanent), isTrue);
+    expect(viewModel.canChoosePlannedDay(permanent), isTrue);
+    expect(viewModel.hasPlansOn(DateTime(2026, 9, 26)), isTrue);
+    expect(viewModel.upcomingPlans.map((a) => a.id), ['perm']);
+    expect(viewModel.pastPlans, isEmpty);
+
+    await viewModel.setPlannedDay('perm', DateTime(2026, 11, 4));
+    expect(viewModel.hasPlansOn(DateTime(2026, 11, 4)), isTrue);
+    expect(viewModel.hasPlansOn(DateTime(2026, 9, 26)), isFalse);
+  });
+
+  test('Future long-duration activity defaults to its start day and ignores out-of-range days', () async {
+    final futureExpo = Activity(
+      id: 'future-expo',
+      title: 'Mostra de tardor',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 10, 10),
+      endsAt: DateTime(2026, 11, 30),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    activities.findActivity = (id) async =>
+        id == 'future-expo' ? futureExpo : null;
+    enrollments.emit(agendaUserId, {'future-expo'});
+
+    await viewModel.load();
+    await pumpEventQueue();
+
+    expect(viewModel.hasPlansOn(DateTime(2026, 10, 10)), isTrue);
+    expect(viewModel.selectableDateRange(futureExpo), (
+      firstDate: DateTime(2026, 10, 10),
+      lastDate: DateTime(2026, 11, 30),
+    ));
+
+    // Out-of-bounds day is rejected.
+    await viewModel.setPlannedDay('future-expo', DateTime(2026, 12, 5));
+    expect(viewModel.hasChosenPlannedDay(futureExpo), isFalse);
+    expect(viewModel.hasPlansOn(DateTime(2026, 10, 10)), isTrue);
+  });
+
+  test('Ended, cancelled and withdrawn long-duration activities cannot choose a day', () async {
+    final ended = Activity(
+      id: 'ended',
+      title: 'Antiga',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 6, 1),
+      endsAt: DateTime(2026, 8, 31),
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.culturalAgenda,
+    );
+    final cancelled = Activity(
+      id: 'cancelled',
+      title: 'Cancel·lada',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 9, 1),
+      endsAt: DateTime(2026, 12, 1),
+      state: ActivityState.cancelled,
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.community,
+    );
+    final withdrawn = Activity(
+      id: 'withdrawn',
+      title: 'Retirada',
+      category: 'Exposicions',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 9, 1),
+      endsAt: DateTime(2026, 12, 1),
+      state: ActivityState.withdrawn,
+      imageAsset: 'assets/images/jazz_al_parc.jpg',
+      source: ActivitySource.community,
+    );
+
+    expect(viewModel.canChoosePlannedDay(ended), isFalse);
+    expect(viewModel.canChoosePlannedDay(cancelled), isFalse);
+    expect(viewModel.canChoosePlannedDay(withdrawn), isFalse);
   });
 }

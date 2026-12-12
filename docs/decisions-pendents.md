@@ -652,6 +652,17 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip frontend/PO.
 - **Resolució:** pendent.
 
+### DP-112 · Dia previst per a activitats de llarga durada i indicador del calendari (#368)
+
+- **Estat:** oberta · 2026-12-12 · frontend · Taiga #368.
+- **Obert per:** 2026-12-12 · frontend · Taiga #368.
+- **Context:** `AgendaViewModel`, `AgendaScreen`, `AgendaDaySheet`, `AgendaPlanCard`, `MonthCalendar`, `PlannedDayRepository`, `SharedPreferencesPlannedDayRepository`.
+- **Dubte:** el contracte actual d’inscripció del backend (`POST /events/{id}/signup`, `GET /users/{userId}/events`) no guarda cap dia previst d’assistència; tampoc hi ha mockup aprovat per al selector de dia ni per al nou destacat del calendari mensual.
+- **Opcions:** A) desar el dia triat localment per compte a `SharedPreferences`, col·locar per defecte les activitats de llarga durada (>14 dies) o permanents vigents al dia d’avui, oferir «Triar dia» / «Canviar dia» dins la targeta de l’Agenda i destacar els dies amb plans amb fons `secondaryContainer` + punt de 7×7 px · B) afegir un camp de data prevista a la taula d’inscripcions del backend i demanar el dia també en prémer «M’hi apunto».
+- **Provisionalment:** opció A. Les activitats vigents de >14 dies o permanents es col·loquen per defecte a `today` (o `startsAt` si comencen en el futur) fins que la persona tria un dia dins del rang vigent (horitzó de 2 anys per a les permanents), desat localment per `userId`. Les activitats curtes (2–14 dies) mantenen l’expansió dia a dia. El calendari destaca els dies amb plans amb cercle `secondaryContainer` i punt de 7×7 px (contrast WCAG AA en clar i fosc). Si el dia triat ja ha passat però l’activitat segueix vigent, el pla passa als plans passats. En desinscriure’s s’esborra el dia desat. Quan es fusioni #134 («Com va anar?»), `startedPlans` haurà d’ometre els plans de llarga durada amb dia previst posterior a avui (seguiment pendent). `TODO(DP-112)` a `planned_day_repository.dart`, `shared_preferences_planned_day_repository.dart`, `agenda_view_model.dart`, `month_calendar.dart` i `agenda_plan_card.dart`.
+- **Qui decideix:** equip (frontend / backend / disseny).
+- **Resolució:**
+
 ## Resoltes
 
 ### DP-058 · Enllaços de la fitxa: obrir-los amb `url_launcher`

@@ -5770,6 +5770,30 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Acceptar la denúncia deixarà aquesta activitat retirada.'**
   String get adminReportAcceptEventBody;
+
+  /// No description provided for @agendaChooseDay.
+  ///
+  /// In ca, this message translates to:
+  /// **'Triar dia'**
+  String get agendaChooseDay;
+
+  /// No description provided for @agendaChangeDay.
+  ///
+  /// In ca, this message translates to:
+  /// **'Canviar dia'**
+  String get agendaChangeDay;
+
+  /// No description provided for @agendaChooseDayHelp.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tria quin dia hi vols anar'**
+  String get agendaChooseDayHelp;
+
+  /// No description provided for @agendaChooseDayTooltip.
+  ///
+  /// In ca, this message translates to:
+  /// **'Triar el dia previst per a {title}'**
+  String agendaChooseDayTooltip(String title);
 }
 
 class _AppLocalizationsDelegate
