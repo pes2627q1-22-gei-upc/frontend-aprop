@@ -249,7 +249,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
           children: [
             if (pending.isNotEmpty && attendance != null) ...[
               HowDidItGoCard(activities: pending, viewModel: attendance),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
             ],
             MonthCalendar(
               month: _viewModel.visibleMonth,

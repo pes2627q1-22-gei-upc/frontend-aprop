@@ -95,4 +95,82 @@ void main() {
       expect(activityHasEnded(permanent, now), isFalse);
     });
   });
+
+  group('activityCanAskAttendance', () {
+    test('Single-day plans ask once they have started', () {
+      final evening = _activity(DateTime(2026, 11, 21), schedule: '20 h');
+      expect(
+        activityCanAskAttendance(evening, DateTime(2026, 11, 21, 19)),
+        isFalse,
+      );
+      expect(
+        activityCanAskAttendance(evening, DateTime(2026, 11, 21, 20)),
+        isTrue,
+      );
+
+      final sameDayRange = Activity(
+        id: 'same-day',
+        title: 'Taller',
+        category: 'Tallers',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2026, 11, 21, 18),
+        endsAt: DateTime(2026, 11, 21, 20),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      expect(
+        activityCanAskAttendance(sameDayRange, DateTime(2026, 11, 21, 19)),
+        isTrue,
+      );
+    });
+
+    test('Ongoing multi-day and permanent plans can still be answered', () {
+      final exhibition = Activity(
+        id: 'expo',
+        title: 'Exposició',
+        category: 'Exposicions',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2026, 10, 1),
+        endsAt: DateTime(2026, 12, 15),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      final now = DateTime(2026, 12, 12, 12);
+      expect(activityCanAskAttendance(exhibition, now), isTrue);
+      expect(activityIsLongRunning(exhibition, now), isTrue);
+      expect(
+        activityIsLongRunning(exhibition, DateTime(2026, 12, 16)),
+        isFalse,
+      );
+
+      final permanent = Activity(
+        id: 'perm',
+        title: 'Col·lecció permanent',
+        category: 'Museus',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2020, 1, 1),
+        isPermanent: true,
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      expect(activityCanAskAttendance(permanent, now), isTrue);
+      expect(activityIsLongRunning(permanent, now), isTrue);
+    });
+
+    test('An overnight event is not multi-day', () {
+      final overnight = Activity(
+        id: 'night',
+        title: 'Festa',
+        category: 'Música',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2026, 11, 21, 22),
+        endsAt: DateTime(2026, 11, 22, 1),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      final now = DateTime(2026, 11, 21, 23);
+      expect(activityCanAskAttendance(overnight, now), isTrue);
+      expect(activityIsLongRunning(overnight, now), isFalse);
+    });
+  });
 }
