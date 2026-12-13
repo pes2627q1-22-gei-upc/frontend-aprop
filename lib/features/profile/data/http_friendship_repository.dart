@@ -23,7 +23,7 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
   Future<({String target, String owner, ApiRequestContext requestContext})>
   _blockingSession(String userId, String targetId) async {
     final target = _uuid(targetId);
-    final session = await ProfileApi(apiClient).own(userId);
+    final session = await ProfileApi(apiClient).own(userId, forceRefresh: true);
     final owner = _uuid(session.profile['id']);
     if (target == owner) throw ArgumentError('Cannot block yourself');
     return (
@@ -136,7 +136,7 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
   @override
   Future<void> sendRemoval(String userId, String friendId) async {
     final target = _uuid(friendId);
-    final session = await ProfileApi(apiClient).own(userId);
+    final session = await ProfileApi(apiClient).own(userId, forceRefresh: true);
     if (target == (session.profile['id']! as String).toLowerCase()) {
       throw ArgumentError('Cannot remove yourself');
     }
@@ -173,7 +173,7 @@ class HttpFriendshipRepository extends CachedFriendshipRepository {
     ReceivedFriendRequest request,
     bool accept,
   ) async {
-    final session = await ProfileApi(apiClient).own(userId);
+    final session = await ProfileApi(apiClient).own(userId, forceRefresh: true);
     final owner = (session.profile['id']! as String).toLowerCase();
     if (request.receiverId != owner) {
       throw const FormatException('Request recipient changed');

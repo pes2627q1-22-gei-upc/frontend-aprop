@@ -68,9 +68,28 @@ d'aplicació, i la de la web es restringeix per adreça.
 Sense `web/maps_key.js` la web funciona igual, però el mapa no es pot dibuixar. Una clau de web sempre
 acaba visible al navegador: per això la restricció d'adreça és imprescindible.
 
+## iOS
+
+Firebase/Auth és al projecte `aprop-919ec`; Maps és al projecte `aprop-fiveguys`
+(`natural-client-512213-k8`), segons el responsable de Cloud. No s'han de buscar
+les claus de Maps ni comprovar el seu SDK al projecte Firebase.
+
+El projecte conserva la mateixa configuració nativa de la tasca #289:
+
+1. L'equip configura Maps SDK for iOS a Google Cloud i proporciona una clau
+   restringida al bundle `cat.fiveguys.aprop`.
+2. Copiar `ios/Flutter/Maps.example.xcconfig` a `ios/Flutter/Maps.xcconfig`
+   i completar `GOOGLE_MAPS_API_KEY` localment. El fitxer està ignorat per Git.
+3. Debug/Release/Profile inclouen aquesta configuració; Info.plist passa el valor
+   a `AppDelegate`, que inicialitza `GMSServices` abans de crear el mapa.
+
+No cal afegir un segon `Secrets.xcconfig`, un altre camp a Info.plist ni posar
+la clau al codi. També s'ignora `Secrets.xcconfig` per compatibilitat amb les
+instruccions de l'equip. La configuració de facturació/restriccions és de Google
+Cloud; no es modifica des del repositori. Push iOS no s'activa amb Personal Team.
+Vegeu [compilació i validació iOS](ios-build.md).
+
 ## Pendent
 
-- **iOS** encara no està configurat: caldrà activar *Maps SDK for iOS* i donar la clau a `AppDelegate`
-  sense versionar-la.
 - Si les claus han d'anar al client o al backend és la decisió DP-004; el paquet de mapes i la ubicació
   exacta, la DP-020.

@@ -31,6 +31,10 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test integration_test
 
+      # Tooling guards only; these tests do not compile or sign the iOS app.
+      - name: iOS packaging guard tests
+        run: python3 -m unittest discover -s tool -p 'test_build_ios.py' -v
+
       - name: Comprova sincronització de traduccions (ARB i gen-l10n)
         run: |
           flutter gen-l10n
@@ -180,6 +184,14 @@ jobs:
 
       - name: Comprova informe LCOV
         run: test -s coverage/lcov.info
+
+      - name: Cobertura del configurador iOS
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ios-coverage"
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m pip install --disable-pip-version-check -r tool/requirements-test.txt
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m coverage run --rcfile=tool/coverage.ini -m unittest discover -s tool -p 'test_build_ios.py' -v
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m coverage xml --rcfile=tool/coverage.ini
+          "$RUNNER_TEMP/ios-coverage/bin/python" -m coverage report --rcfile=tool/coverage.ini
 
       - name: SonarQube Cloud Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8

@@ -204,7 +204,7 @@ flutter run -d ID_DEL_DISPOSITIU        # Android o iOS
 flutter run -d chrome                   # només per revisar la UI ràpidament
 ```
 
-Android i iOS són els objectius mòbils; la web és una eina de desenvolupament i no substitueix la comprovació en mòbil. A iOS, i a les proves injectades amb `DemoAuthRepository`, l'accés és de demostració en memòria (`laiasoler` o `laia@aprop.cat`, contrasenya `Aprop2026!`; compte fictici, no és una credencial de Firebase).
+Android i iOS són els objectius mòbils; la web és una eina de desenvolupament i no substitueix la comprovació en mòbil. A iOS també s'utilitza Firebase, amb la configuració local de la [guia iOS](docs/ios-build.md). A les proves injectades amb `DemoAuthRepository`, l'accés és de demostració en memòria (`laiasoler` o `laia@aprop.cat`, contrasenya `Aprop2026!`; compte fictici, no és una credencial de Firebase).
 
 ### 4. Compila
 

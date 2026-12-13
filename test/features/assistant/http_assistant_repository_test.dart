@@ -11,6 +11,10 @@ void main() {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/assistant/messages');
+      expect(
+        (jsonDecode(request.body) as Map<String, dynamic>)['by-voice'],
+        isTrue,
+      );
       return http.Response(
         jsonEncode({
           'conversation-started-at': '2026-11-21T10:00:00Z',
@@ -66,7 +70,10 @@ void main() {
       ),
     );
 
-    final reply = await repo.sendMessage('exposicions a Barcelona');
+    final reply = await repo.sendMessage(
+      'exposicions a Barcelona',
+      isVoice: true,
+    );
     expect(reply.recommendedActivities.map((a) => a.id).toList(), [
       '20',
       '40',

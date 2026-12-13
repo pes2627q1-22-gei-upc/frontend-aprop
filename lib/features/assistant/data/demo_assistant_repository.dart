@@ -41,7 +41,10 @@ class DemoAssistantRepository implements AssistantRepository {
   }) async {}
 
   @override
-  Future<AssistantMessage> sendMessage(String query) async {
+  Future<AssistantMessage> sendMessage(
+    String query, {
+    bool isVoice = false,
+  }) async {
     final catalogue = await _activityRepository.getActivities();
     final normalized = _normalize(query);
 

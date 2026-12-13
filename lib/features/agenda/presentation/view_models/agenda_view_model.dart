@@ -204,20 +204,43 @@ class AgendaViewModel extends ChangeNotifier {
   Future<void> refreshActivities() async {
     if (_isDisposed || !_hasLoaded) return;
     _activityCache.clear();
-    await _resolvePlans(_enrolledIds, _subscriptionVersion);
+    await _resolvePlans(
+      _enrolledIds,
+      _subscriptionVersion,
+      useEnrollmentCache: false,
+    );
   }
 
-  Future<void> _resolvePlans(Set<String> ids, int version) async {
+  Future<void> _resolvePlans(
+    Set<String> ids,
+    int version, {
+    bool useEnrollmentCache = true,
+  }) async {
     if (_isDisposed || version != _subscriptionVersion) return;
     _enrolledIds = ids;
     final request = ++_resolveRequest;
     try {
-      final missing = ids.where((id) => !_activityCache.containsKey(id));
-      final fetched = await Future.wait(
-        missing.map(_activityRepository.getActivityById),
-      );
-      for (final activity in fetched) {
-        if (activity != null) _activityCache[activity.id] = activity;
+      final enrollmentCache =
+          useEnrollmentCache && _enrollmentRepository is EnrolledActivitiesCache
+          ? _enrollmentRepository as EnrolledActivitiesCache
+          : null;
+      final missing = <String>[];
+      for (final id in ids) {
+        if (_activityCache.containsKey(id)) continue;
+        final cached = enrollmentCache?.cachedEnrolledActivity(userId, id);
+        if (cached != null) {
+          _activityCache[id] = cached;
+        } else {
+          missing.add(id);
+        }
+      }
+      if (missing.isNotEmpty) {
+        final fetched = await Future.wait(
+          missing.map(_activityRepository.getActivityById),
+        );
+        for (final activity in fetched) {
+          if (activity != null) _activityCache[activity.id] = activity;
+        }
       }
       if (_isStale(version, request)) return;
     } catch (_) {

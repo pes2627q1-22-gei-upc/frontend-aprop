@@ -159,6 +159,28 @@ void main() {
   });
 
   testWidgets(
+    'Typing keeps the same field and does not replace the prompt on each character',
+    (tester) async {
+      await pumpScreen(tester, search: true);
+      await tester.pumpAndSettle();
+      final field = tester.state(find.byType(EditableText));
+      expect(find.text('Quina activitat busques?'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 't');
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'te');
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'tea');
+      await tester.pump();
+
+      expect(tester.state(find.byType(EditableText)), same(field));
+      expect(find.text('Quina activitat busques?'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(repository.queries, isEmpty);
+    },
+  );
+
+  testWidgets(
     'Search submits, counts results and clears back to the initial state',
     (tester) async {
       await pumpScreen(tester, search: true);

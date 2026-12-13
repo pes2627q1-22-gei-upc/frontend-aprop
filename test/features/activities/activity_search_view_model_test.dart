@@ -237,4 +237,19 @@ void main() {
     expect(viewModel.errorMessage, isNotNull);
     expect(viewModel.hasSearched, isTrue);
   });
+
+  test('Typing does not notify on each character of a new query', () {
+    var notifications = 0;
+    viewModel.addListener(() => notifications++);
+
+    viewModel.updateQuery('t');
+    viewModel.updateQuery('te');
+    viewModel.updateQuery('tea');
+    expect(notifications, 0);
+    expect(viewModel.query, 'tea');
+
+    viewModel.updateQuery('');
+    expect(notifications, 1);
+    expect(viewModel.query, '');
+  });
 }

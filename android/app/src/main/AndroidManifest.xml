@@ -2,6 +2,7 @@
     <!-- Firebase, el backend i els mapes necessiten internet també a la versió
          de llançament (abans només arribava a través de google_sign_in). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Ubicació per mostrar on és la persona al mapa d'Inici, només mentre
          l'app és oberta. Amb les dues, Android deixa triar entre la ubicació
          exacta i l'aproximada. -->
@@ -67,6 +68,9 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
