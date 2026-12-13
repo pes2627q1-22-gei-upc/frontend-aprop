@@ -37,10 +37,7 @@ class HttpDiscoveryRepository implements DiscoveryRepository {
   @override
   Future<DiscoveryFeed> getFeed({required String userId}) async {
     final context = await _headers();
-    final profile = await apiClient.getJson(
-      'users/me',
-      requestContext: context,
-    );
+    final profile = await apiClient.getOwnProfile(requestContext: context);
     if (profile is! Map<String, Object?>) {
       throw const FormatException('Expected the authenticated profile');
     }
