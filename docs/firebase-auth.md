@@ -1,9 +1,9 @@
 # Firebase Auth: inici de sessió real
 
-A **Android** i a la **web** (que només fem servir per desenvolupar), l'app fa servir Firebase Auth
+A **Android**, **iOS** i a la **web** (que només fem servir per desenvolupar), l'app fa servir Firebase Auth
 (projecte `aprop-919ec`) per al registre amb correu i contrasenya, la verificació del correu i l'accés amb
-Google. A iOS continua amb els comptes de demostració (`DemoAuthRepository`), perquè encara no està
-configurat.
+Google. La configuració nativa iOS i la validació pendent al dispositiu es documenten a
+[Compilació iOS](ios-build.md) (#289).
 
 - **Android:** l'accés amb Google obre el selector de comptes del sistema (paquet `google_sign_in`).
 - **Web:** Firebase obre una finestra emergent de Google (`signInWithPopup`). `localhost` ja és un domini
@@ -14,10 +14,13 @@ El codi és a `lib/features/auth/data/firebase_auth_repository.dart` i es tria a
 
 ## Fitxers de configuració
 
-`flutterfire configure` genera dos fitxers. **Sense ells l'app no compila**:
+`flutterfire configure` genera la configuració Dart i els fitxers de les plataformes
+seleccionades. Cada build necessita la seva configuració local:
 
 - `lib/firebase_options.dart`
 - `android/app/google-services.json`
+- `ios/Runner/GoogleService-Info.plist` per compilar iOS; després executar
+  `python3 tool/configure_ios_firebase.py` per generar l'OAuth local de Xcode.
 
 Contenen la clau d'API de Firebase, així que **no es versionen** (són al `.gitignore`, DP-004). Cada persona
 els ha de generar al seu ordinador la primera vegada (i si canvia la configuració de Firebase o es renova
@@ -34,7 +37,7 @@ i el build de depuració no es connecten a Firebase.
 5. Des de l'arrel del repo:
 
    ```bash
-   dart pub global run flutterfire_cli:flutterfire configure --project=aprop-919ec --platforms=android,web --android-package-name=cat.fiveguys.aprop
+   dart pub global run flutterfire_cli:flutterfire configure --project=aprop-919ec --platforms=android,ios,web --android-package-name=cat.fiveguys.aprop --ios-bundle-id=cat.fiveguys.aprop
    ```
 
 ## Accés amb Google a Android: empremta SHA-1 de cada ordinador

@@ -81,6 +81,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // The catalogue loads lazily, when the Mapa tab is first opened (#365).
+    await tester.tap(find.text('Mapa'));
+    await tester.pumpAndSettle();
     final before = catalogue.pageLoads;
     expect(before, greaterThan(0));
 

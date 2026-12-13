@@ -2,7 +2,71 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
-## Tasca actual #324 · Denúncies admin / US #44
+## Seguiment CI PR #131 · Tasca #289 (2026-12-11)
+
+- Branca `feature/ios-ipa-289`, commit de l'usuari `865021e` ja pujat.
+- Actions passa format/l10n/anàlisi, tests/cobertura, APK, web/admin i classifier.
+  Únic check fallit: SonarCloud Code Analysis, cobertura nova 15,7% (mínim 80%).
+- Causa: 120 línies de proves Python classificades com a producció i configurador
+  Python sense informe de cobertura. El mapa té 85,7% de cobertura nova.
+- Correcció local: proves directes del configurador i CLI, cobertura Python en
+  venv temporal al job Sonar, informe XML importat i exclusió només de tests Python.
+  Es mantenen llindars i anàlisi del codi productiu; cap canvi a Dart, Swift o IPA.
+- 24 proves Python correctes; 33/34 línies i 11/12 branques del configurador cobertes.
+  YAML i diff comprovats, revisió independent sense bloquejants. DP-110.
+- Sense commit/push automàtics. Cal pujar la correcció a la mateixa branca i comprovar
+  el nou Quality Gate; no es declara que el check remot ja passi.
+
+## Tasca actual #289 · Generació IPA iOS / US #222
+
+- Branca `feature/ios-ipa-289` des de `origin/develop@0834570`, amb PR #130 integrada.
+- Xcode 27.2/SDK iOS i CocoaPods 1.17 instal·lats. Es fa servir `DEVELOPER_DIR`
+  sense canviar el selector global. Archive release sense firma i després archive signat correctes.
+- Firebase iOS registrat al projecte existent sense canviar els IDs Android/web;
+  fitxers locals ignorats, OAuth derivat i accés real activat a `main.dart`.
+- Es conserven totes les versions originals de paquets i pubspec.lock: l'actualització
+  Auth 7.1.0 es descarta perquè falla Android. Google Maps necessita CocoaPods;
+  es fixa aquesta opció al pubspec amb locks natius, eliminant el lock SPM residual.
+  Cap patch a la pub cache. APK debug final correcte amb Auth original.
+- Maps inicialitza amb clau iOS local aportada pel responsable; pendent de prova funcional. Push continua
+  només Android. Firma Personal Team i perfil de dispositiu verificats; sense prova
+  funcional al telèfon encara. Certificat creat amb autorització de l'usuari.
+- Script check/archive/ipa, export local (mai upload), rebutja artefactes antics,
+  configuració absent i OAuth invàlid. DP-109/026/020/085/072 relacionades.
+- Verificat final: 1889 proves Flutter (una captura opcional omesa), 14 proves Python,
+  anàlisi neta, APK debug i archive release iOS (67,9 s, sense firma) correctes.
+  Revisió independent sense bloquejants de codi. Versions Dart originals conservades.
+- iPhone físic emparejat i disponible. Build natiu signat correcte i validat amb
+  codesign; perfil inclou el dispositiu i caduca 2026-12-16. Equip de firma a
+  Signing.xcconfig ignorat; no es fixa el compte personal al projecte compartit.
+- El responsable confirma Google Cloud configurat i aporta la clau iOS. Es desa
+  només a Maps.xcconfig ignorat; OAuth coincideix amb Firebase. Build release
+  amb Maps correcte i instal·lat a l'iPhone. IPA `build/ios/ipa/aprop.ipa` exportada amb mètode debugging (18,8 MB), firma
+  estricta i perfil verificats; payload instal·lat i arrencada confirmada per devicectl.
+  Perfil vàlid fins al 16/12/2026; només desenvolupament al dispositiu autoritzat.
+  Login/Maps/permisos/foto/Calendar amb compte real pendents de prova manual.
+- El responsable aclareix dos projectes: Firebase `aprop-919ec`; Maps
+  `aprop-fiveguys` (`natural-client-512213-k8`). Les consultes prèvies a Firebase
+  no diagnostiquen l'autorització Maps. No es canvien claus ni serveis.
+- Correcció local del mapa des de `origin/feature/fix-mapa-ios@4812468`
+  (també ba2c64b): càmera iOS sense límit mundial, creació en primera visibilitat
+  i zones vàlides per al backend. S'importen només codi/proves del mapa sense
+  commits/merge ni canvi de branca; es preserva la preparació iOS de #289.
+- 46 proves focalitzades correctes i revisió independent sense bloquejants.
+  Suite completa: 1898 proves correctes (una captura opcional omesa), anàlisi neta.
+  Nova IPA amb la correcció exportada i signatura/clau/bundle/perfil verificats.
+  Després de reconnectar per cable, la instal·lació i l'arrencada de la IPA
+  corregida són correctes. Pendent verificació física del mapa per l'usuari.
+- L'usuari confirma que el mapa ja funciona; falta obrir activitats tocant pins.
+  2026-12-11: guard DP-045 només reconeixia PlatformViewRenderBox i rebutjava
+  RenderUiKitView com a overlay. Regressió reproduïda, corregida i 47 proves mapa
+  correctes; també 3 de navegació i anàlisi neta. Revisió independent sense
+  bloquejants. IPA actualitzada exportada, verificada, instal·lada i arrencada;
+  pendent confirmació física de targeta → fitxa.
+- [Requisits, ordres i criteris de tancament](../ios-build.md). Sense commit, push ni
+  PR automàtics. Generació/installació/arrencada completades; resta acceptació funcional humana.
+
+## Registre de la tasca #324 · Denúncies admin / US #44
 
 - Branca `feature/admin-reports-324` des de `origin/develop@ac79218`, amb #174 integrada
   per PR #129. Cap commit/push automàtic ni canvi de backend. Stashes previs conservats.

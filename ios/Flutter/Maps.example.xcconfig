@@ -1,0 +1,2 @@
+// Copy to Maps.xcconfig (ignored), then set an iOS-restricted Maps SDK key.
+GOOGLE_MAPS_API_KEY =
