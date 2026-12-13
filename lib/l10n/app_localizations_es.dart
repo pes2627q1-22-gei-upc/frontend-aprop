@@ -836,7 +836,39 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get assistantVoiceSoon => 'Entrada por voz disponible próximamente';
+  String get assistantVoiceStart => 'Dictar consulta';
+
+  @override
+  String get assistantVoiceStop => 'Detener dictado';
+
+  @override
+  String get assistantVoiceCancel => 'Cancelar dictado';
+
+  @override
+  String get assistantVoiceDenied => 'Permiso de micrófono denegado';
+
+  @override
+  String get assistantVoicePermissionDenied =>
+      'Debes permitir el acceso al micrófono para dictar.';
+
+  @override
+  String get assistantVoicePermanentPermissionDenied =>
+      'El permiso del micrófono está bloqueado. Actívalo en los ajustes de esta app.';
+
+  @override
+  String get assistantVoiceNoMatch =>
+      'No te hemos entendido. Inténtalo de nuevo.';
+
+  @override
+  String get assistantVoiceUnavailable =>
+      'No hemos podido iniciar el dictado. Inténtalo de nuevo.';
+
+  @override
+  String get assistantVoiceListening => 'Te estoy escuchando…';
+
+  @override
+  String get assistantVoiceRecognized =>
+      'Revisa la transcripción antes de enviarla.';
 
   @override
   String get assistantInputHint => 'Escribe una consulta…';

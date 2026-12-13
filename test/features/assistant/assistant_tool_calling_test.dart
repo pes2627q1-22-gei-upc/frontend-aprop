@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_assistant_repository.dart';
+import 'fake_speech_recognizer.dart';
 
 AssistantMessage _reply(
   String text, {
@@ -31,7 +32,10 @@ void main() {
 
   setUp(() {
     repository = FakeAssistantRepository()..suggestions = ['Concerts a Girona'];
-    viewModel = AssistantViewModel(repository: repository);
+    viewModel = AssistantViewModel(
+      repository: repository,
+      speechRecognizer: FakeSpeechRecognizer(),
+    );
     opened.clear();
   });
 

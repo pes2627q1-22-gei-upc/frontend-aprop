@@ -445,7 +445,16 @@
       }
     }
   },
-  "assistantVoiceSoon": "Entrada per veu disponible properament",
+  "assistantVoiceStart": "Dictar consulta",
+  "assistantVoiceStop": "Aturar dictat",
+  "assistantVoiceCancel": "Cancel·lar dictat",
+  "assistantVoiceDenied": "Permís de micròfon denegat",
+  "assistantVoicePermissionDenied": "Cal permetre l'accés al micròfon per dictar.",
+  "assistantVoicePermanentPermissionDenied": "El permís del micròfon està bloquejat. Activa'l a la configuració de l'app.",
+  "assistantVoiceNoMatch": "No t'hem entès. Torna-ho a provar.",
+  "assistantVoiceUnavailable": "No hem pogut iniciar el dictat. Torna-ho a provar.",
+  "assistantVoiceListening": "T'estic escoltant…",
+  "assistantVoiceRecognized": "Revisa la transcripció abans d'enviar-la.",
   "assistantInputHint": "Escriu una consulta…",
   "assistantSend": "Enviar",
   "assistantChipType": "Tipus: {value}",
