@@ -598,4 +598,39 @@ void main() {
     expect(viewModel.canChoosePlannedDay(cancelled), isFalse);
     expect(viewModel.canChoosePlannedDay(withdrawn), isFalse);
   });
+
+  test(
+    'Reuses activities from the enrollment payload and refetches on refresh',
+    () async {
+      final cached = FakeEnrollmentRepository()
+        ..rememberActivities(agendaUserId, [
+          agendaCatalogue['cinema']!,
+          agendaCatalogue['jazz']!,
+        ]);
+      final catalogue = agendaActivityRepository();
+      final agenda = AgendaViewModel(
+        userId: agendaUserId,
+        enrollmentRepository: cached,
+        activityRepository: catalogue,
+        now: agendaToday,
+      );
+      addTearDown(() async {
+        agenda.dispose();
+        await cached.dispose();
+      });
+
+      cached.emit(agendaUserId, {'cinema', 'jazz'});
+      await agenda.load();
+      await pumpEventQueue();
+
+      expect(catalogue.requestedIds, isEmpty);
+      expect(agenda.selectedDayPlans.map((activity) => activity.id), [
+        'cinema',
+        'jazz',
+      ]);
+
+      await agenda.refreshActivities();
+      expect(catalogue.requestedIds, containsAll(['cinema', 'jazz']));
+    },
+  );
 }

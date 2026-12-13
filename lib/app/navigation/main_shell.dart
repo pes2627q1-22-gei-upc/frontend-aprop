@@ -32,6 +32,7 @@ import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/agenda/repositories/planned_day_repository.dart';
 import '../../core/calendar_export/google_calendar_export_repository.dart';
 import '../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../features/assistant/data/device_speech_recognizer.dart';
 import '../../features/assistant/models/assistant_message.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/assistant/presentation/view_models/assistant_view_model.dart';
@@ -205,6 +206,10 @@ class _MainShellState extends State<MainShell> {
     5,
     (_) => GlobalKey<NavigatorState>(),
   );
+  late final List<ValueNotifier<bool>> _tabActivated = List.generate(
+    5,
+    (index) => ValueNotifier<bool>(index == _homeTab),
+  );
   late final ActivityRepository _activityRepository;
 
   /// Galeria per pujar portades (#321), només si hi ha servidor on desar-les.
@@ -271,6 +276,7 @@ class _MainShellState extends State<MainShell> {
     );
     _assistantViewModel = AssistantViewModel(
       repository: widget.assistantRepository,
+      speechRecognizer: DeviceSpeechRecognizer(),
     );
     _profileViewModel = ProfileViewModel(
       user: widget.user,
@@ -279,14 +285,12 @@ class _MainShellState extends State<MainShell> {
       imagePicker: widget.profileRepository.capabilities.uploadAvatar
           ? GalleryProfileImagePicker()
           : null,
-    )..load();
+    );
     _enrollmentViewModel.addListener(_onWithdrawalChanged);
     _profileViewModel.checkInterruptedAvatarSelection();
     // Després del primer frame: els pushes poden obrir pantalles i avisos.
     WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
     _enrollmentViewModel.load();
-
-    _activitiesViewModel.load(); //mientras espera ésto flutter dibuja un indicador de carga. Cuando termina, el ViewModel notifica a la pantalla y ésta se redibuja con la lista de actividades.
   }
 
   LocaleController? _localeController;
@@ -308,7 +312,7 @@ class _MainShellState extends State<MainShell> {
     final code = _localeController?.locale.languageCode;
     if (code == _languageCode) return;
     _languageCode = code;
-    _activitiesViewModel.load();
+    if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     _activitiesMapViewModel?.refresh();
     _activitiesChanged.value++; // Agenda
     _assistantViewModel.onLanguageChanged();
@@ -321,6 +325,9 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     _localeController?.removeListener(_onLocaleChanged);
+    for (final active in _tabActivated) {
+      active.dispose();
+    }
     _activitiesChanged.dispose();
     _activitiesViewModel.dispose();
     _activitiesMapViewModel?.dispose();
@@ -345,8 +352,12 @@ class _MainShellState extends State<MainShell> {
       );
       return;
     }
+    if (!_tabActivated[index].value) {
+      _tabActivated[index].value = true;
+      if (index == _mapTab) _activitiesViewModel.load();
+    }
     // Refresh ownership/history after changes made in another section.
-    if (index == 4) _profileViewModel.load();
+    if (index == _profileTab) _profileViewModel.load();
     // «Més tard» only lasts for one visit to the Agenda.
     if (index == 1) _attendanceViewModel.startVisit();
 
@@ -783,7 +794,7 @@ class _MainShellState extends State<MainShell> {
     );
     if (saved == null) return false;
     _activitiesMapViewModel?.refresh();
-    _activitiesViewModel.load();
+    if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     _activitiesChanged.value++;
     // Les recomanacions d'Inici es tornen a carregar amb els canvis.
     setState(() => _discoverGeneration++);
@@ -1094,7 +1105,7 @@ class _MainShellState extends State<MainShell> {
     // recomanacions d'Inici si hi correspon.
     setState(() => _discoverGeneration++);
     _activitiesMapViewModel?.refresh();
-    _activitiesViewModel.load();
+    if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     navigator.pushReplacement<void, void>(
       activityDetailsRoute(
         activityId: activity.id,
@@ -1127,8 +1138,14 @@ class _MainShellState extends State<MainShell> {
         },
         child: Navigator(
           key: key,
-          onGenerateRoute: (settings) =>
-              MaterialPageRoute<void>(settings: settings, builder: rootBuilder),
+          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (context) => ValueListenableBuilder<bool>(
+              valueListenable: _tabActivated[index],
+              builder: (context, active, _) =>
+                  active ? rootBuilder(context) : const SizedBox.shrink(),
+            ),
+          ),
         ),
       ),
     );
