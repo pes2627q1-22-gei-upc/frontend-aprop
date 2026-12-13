@@ -1,0 +1,3 @@
+# Development/CI only; never included in the Flutter application.
+# TODO(DP-110): review the pin with the team's CI dependency updates.
+coverage==7.10.7

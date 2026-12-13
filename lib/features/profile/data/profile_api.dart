@@ -7,7 +7,7 @@ class ProfileApi {
   final ApiClient client;
 
   Future<({Map<String, Object?> profile, ApiRequestContext requestContext})>
-  own(String accountId) async {
+  own(String accountId, {bool forceRefresh = false}) async {
     final requestContext = await client.captureContext();
     final headers = requestContext.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
@@ -16,9 +16,9 @@ class ProfileApi {
         statusCode: 401,
       );
     }
-    final decoded = await client.getJson(
-      'users/me',
+    final decoded = await client.getOwnProfile(
       requestContext: requestContext,
+      forceRefresh: forceRefresh,
     );
     final profile = validateOwnProfile(decoded, accountId);
     return (profile: profile, requestContext: requestContext);

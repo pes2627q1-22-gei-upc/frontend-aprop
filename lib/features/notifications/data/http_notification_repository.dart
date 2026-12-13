@@ -35,8 +35,7 @@ class HttpNotificationRepository implements NotificationRepository {
         statusCode: 401,
       );
     }
-    final profile = await apiClient.getJson(
-      'users/me',
+    final profile = await apiClient.getOwnProfile(
       requestContext: requestContext,
     );
     if (profile is! Map<String, Object?>) {
