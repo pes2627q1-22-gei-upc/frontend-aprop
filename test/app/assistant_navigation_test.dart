@@ -5,6 +5,7 @@ import 'package:aprop/features/assistant/models/assistant_message.dart';
 import 'package:aprop/features/auth/data/demo_auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/assistant/fake_assistant_repository.dart';
 
@@ -12,6 +13,7 @@ Future<DemoAuthRepository> _pumpApp(
   WidgetTester tester, {
   FakeAssistantRepository? assistant,
 }) async {
+  SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);

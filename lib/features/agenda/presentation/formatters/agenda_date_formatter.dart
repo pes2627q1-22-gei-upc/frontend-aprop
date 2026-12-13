@@ -1,5 +1,6 @@
 import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../activities/models/activity.dart';
 
 /// Monday-first abbreviations used as calendar column headers.
 List<String> get agendaWeekdayAbbreviations => [
@@ -24,3 +25,21 @@ String formatAgendaDayHeader(DateTime day, {required DateTime today}) =>
 
 /// «19.00 h», without changing the time zone of the supplied date.
 String formatAgendaTime(DateTime date) => timeOfDay(date);
+
+/// Validity hint shown on long-duration or permanent plans in the Agenda
+/// («Activitat permanent» or «Fins al 31 de desembre»), or null when no end
+/// date is known.
+String? formatAgendaLongDurationHint(
+  Activity activity, {
+  required DateTime today,
+}) {
+  if (activity.isPermanent) return currentL10n.actPermanent;
+  final end = activity.endsAt;
+  if (end == null || (end.year == 1 && end.month == 1 && end.day == 1)) {
+    return null;
+  }
+  final label = end.year == today.year
+      ? dateWithoutYear(end)
+      : dateWithYear(end);
+  return currentL10n.actUntil(label);
+}

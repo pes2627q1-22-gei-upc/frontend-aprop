@@ -1091,5 +1091,16 @@
         "type": "int"
       }
     }
+  },
+  "agendaChooseDay": "Choose day",
+  "agendaChangeDay": "Change day",
+  "agendaChooseDayHelp": "Choose the day you plan to go",
+  "agendaChooseDayTooltip": "Choose the planned day for {title}",
+  "@agendaChooseDayTooltip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }
