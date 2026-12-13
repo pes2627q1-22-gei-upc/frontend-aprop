@@ -7,6 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 
 void main() {
+  Future<ProfileAvatar?> pick(Uint8List bytes, String name) =>
+      GalleryProfileImagePicker(
+        picker: _FakeImagePicker(
+          file: XFile.fromData(bytes, name: name, path: name),
+        ),
+      ).pickAvatar();
+
+  Future<void> expectProblem(Future<ProfileAvatar?> result, AvatarProblem p) =>
+      expectLater(
+        result,
+        throwsA(
+          isA<AvatarSelectionException>().having(
+            (error) => error.problem,
+            'problem',
+            p,
+          ),
+        ),
+      );
+
   test('Requests resized and compressed image from gallery', () async {
     final fakePicker = _FakeImagePicker(
       file: XFile.fromData(_tinyJpeg, name: 'avatar.jpg', path: 'avatar.jpg'),
@@ -40,13 +59,7 @@ void main() {
         'scaled_1000012345',
         '.heic',
       ]) {
-        final picker = GalleryProfileImagePicker(
-          picker: _FakeImagePicker(
-            file: XFile.fromData(_tinyJpeg, name: rawName, path: rawName),
-          ),
-        );
-
-        final avatar = await picker.pickAvatar();
+        final avatar = await pick(_tinyJpeg, rawName);
 
         expect(avatar, isNotNull);
         expect(avatar!.filename, endsWith('.jpg'));
@@ -58,17 +71,7 @@ void main() {
   test(
     'Normalizes .heic filename to .png when resized bytes are PNG',
     () async {
-      final picker = GalleryProfileImagePicker(
-        picker: _FakeImagePicker(
-          file: XFile.fromData(
-            _tinyPng,
-            name: 'scaled_photo.heic',
-            path: 'scaled_photo.heic',
-          ),
-        ),
-      );
-
-      final avatar = await picker.pickAvatar();
+      final avatar = await pick(_tinyPng, 'scaled_photo.heic');
 
       expect(avatar, isNotNull);
       expect(avatar!.filename, 'scaled_photo.png');
@@ -79,90 +82,35 @@ void main() {
   test(
     'Preserves valid matching extensions including .jpeg and .webp',
     () async {
-      final jpegPicker = GalleryProfileImagePicker(
-        picker: _FakeImagePicker(
-          file: XFile.fromData(
-            _tinyJpeg,
-            name: 'portrait.JPEG',
-            path: 'portrait.JPEG',
-          ),
-        ),
+      expect(
+        (await pick(_tinyJpeg, 'portrait.JPEG'))!.filename,
+        'portrait.JPEG',
       );
-      final webpPicker = GalleryProfileImagePicker(
-        picker: _FakeImagePicker(
-          file: XFile.fromData(
-            _tinyWebp,
-            name: 'portrait.webp',
-            path: 'portrait.webp',
-          ),
-        ),
+      expect(
+        (await pick(_tinyWebp, 'portrait.webp'))!.filename,
+        'portrait.webp',
       );
-
-      expect((await jpegPicker.pickAvatar())!.filename, 'portrait.JPEG');
-      expect((await webpPicker.pickAvatar())!.filename, 'portrait.webp');
     },
   );
 
   test('Aligns mismatched .webp extension when re-encoded to JPEG', () async {
-    final picker = GalleryProfileImagePicker(
-      picker: _FakeImagePicker(
-        file: XFile.fromData(
-          _tinyJpeg,
-          name: 'scaled_photo.webp',
-          path: 'scaled_photo.webp',
-        ),
-      ),
-    );
-
-    final avatar = await picker.pickAvatar();
+    final avatar = await pick(_tinyJpeg, 'scaled_photo.webp');
 
     expect(avatar, isNotNull);
     expect(avatar!.filename, 'scaled_photo.jpg');
   });
 
   test('Rejects unconverted HEIC bytes with wrongFormat', () async {
-    final picker = GalleryProfileImagePicker(
-      picker: _FakeImagePicker(
-        file: XFile.fromData(
-          _rawHeicHeader,
-          name: 'IMG_0001.heic',
-          path: 'IMG_0001.heic',
-        ),
-      ),
-    );
-
-    await expectLater(
-      picker.pickAvatar(),
-      throwsA(
-        isA<AvatarSelectionException>().having(
-          (error) => error.problem,
-          'problem',
-          AvatarProblem.wrongFormat,
-        ),
-      ),
+    await expectProblem(
+      pick(_rawHeicHeader, 'IMG_0001.heic'),
+      AvatarProblem.wrongFormat,
     );
   });
 
   test('Rejects files larger than 5 MB with tooBig', () async {
-    final picker = GalleryProfileImagePicker(
-      picker: _FakeImagePicker(
-        file: XFile.fromData(
-          Uint8List(ProfileAvatar.maxBytes + 1),
-          name: 'huge.jpg',
-          path: 'huge.jpg',
-        ),
-      ),
-    );
-
-    await expectLater(
-      picker.pickAvatar(),
-      throwsA(
-        isA<AvatarSelectionException>().having(
-          (error) => error.problem,
-          'problem',
-          AvatarProblem.tooBig,
-        ),
-      ),
+    await expectProblem(
+      pick(Uint8List(ProfileAvatar.maxBytes + 1), 'huge.jpg'),
+      AvatarProblem.tooBig,
     );
   });
 
@@ -180,16 +128,7 @@ void main() {
           ),
         );
 
-        await expectLater(
-          picker.pickAvatar(),
-          throwsA(
-            isA<AvatarSelectionException>().having(
-              (error) => error.problem,
-              'problem',
-              AvatarProblem.unreadableName,
-            ),
-          ),
-        );
+        await expectProblem(picker.pickAvatar(), AvatarProblem.unreadableName);
       }
     },
   );
