@@ -153,8 +153,14 @@ class CreateActivityViewModel extends ChangeNotifier {
   /// h»), perquè el formulari el torni a mostrar.
   String get initialScheduleNote {
     final schedule = editing?.schedule?.trim() ?? '';
+    final parsed = parseActivityScheduleTime(schedule);
+    if (parsed != null) return parsed.note;
+    final serverMatch = _serverSchedulePattern.firstMatch(schedule);
+    if (serverMatch != null) {
+      return schedule.substring(serverMatch.end).trim();
+    }
     // Un horari escrit d'una altra manera es conserva sencer com a nota.
-    return parseActivityScheduleTime(schedule)?.note ?? schedule;
+    return schedule;
   }
 
   List<ActivityCategory> get categories => _categories;
@@ -529,7 +535,7 @@ class CreateActivityViewModel extends ChangeNotifier {
         original.endsAt == null) {
       // L'horari diari d'una permanent no és una data de fi de l'activitat.
       // Es conserva només per al text, sense afegir-lo a NewActivity.endsAt.
-      final dailyEnd = parseActivityScheduleTime(original.schedule ?? '')?.end;
+      final dailyEnd = _dailyScheduleEnd(original.schedule ?? '');
       if (dailyEnd != null) {
         scheduleEnd = DateTime(
           start.year,
@@ -593,6 +599,41 @@ final _scheduleTimePattern = RegExp(
   r'^(\d{1,2})[.:](\d{2})(?:\s*h)?'
   r'(?:\s*[–-]\s*(\d{1,2})[.:](\d{2})(?:\s*h)?)?'
   r'(?:\s*·\s*|$)',
+);
+
+const _serverTime = r'(?:[01]\d|2[0-3]):[0-5]\d';
+const _serverDate = r'(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])/\d{4}';
+
+/// A daily closing time is schedule information, not an event end date.
+/// Accept both the client format and the server's Catalan/Spanish/English range.
+({int hour, int minute})? _dailyScheduleEnd(String schedule) {
+  final clientEnd = parseActivityScheduleTime(schedule)?.end;
+  if (clientEnd != null) return clientEnd;
+  final end = _serverDailySchedulePattern.firstMatch(schedule.trim())?.group(1);
+  if (end == null) return null;
+  final parts = end.split(':');
+  return (hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+}
+
+final _serverDailySchedulePattern = RegExp(
+  '^(?:De $_serverTime a|From $_serverTime to) ($_serverTime)'
+  r'(?:\s*·\s*|$)',
+);
+
+/// Horari generat pel backend (`formatUnofficialSchedule`, en català,
+/// castellà o anglès), opcionalment seguit del separador `·` i una nota.
+final _serverSchedulePattern = RegExp(
+  '^('
+  '(?:A l[ae]s|At) $_serverTime'
+  '|De $_serverTime a $_serverTime'
+  '|From $_serverTime to $_serverTime'
+  '|Des del dia $_serverDate a les $_serverTime '
+  'fins [ae]l $_serverDate a les $_serverTime'
+  '|Desde el $_serverDate a las $_serverTime '
+  'hasta el $_serverDate a las $_serverTime'
+  '|From $_serverDate at $_serverTime '
+  'to $_serverDate at $_serverTime'
+  r')(?:\s*·\s*|$)',
 );
 
 /// [date] a l'hora [time] si no en tenia (mitjanit, DP-029).

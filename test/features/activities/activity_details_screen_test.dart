@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aprop/app/navigation/activity_details_route.dart';
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/presentation/formatters/activity_date_formatter.dart';
@@ -14,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_activity_repository.dart';
 import 'fake_enrollment_repository.dart';
@@ -575,4 +577,217 @@ void main() {
       expect(find.byType(ActivityCategoryOverflowBadge), findsNothing);
     },
   );
+
+  group('locale reload (#388)', () {
+    Activity localizedActivity(String id, String languageCode) => Activity(
+      id: id,
+      title: switch (languageCode) {
+        'en' => 'Jazz in the park',
+        'es' => 'Jazz en el parque',
+        _ => 'Jazz al parc',
+      },
+      description: switch (languageCode) {
+        'en' => 'Outdoor live music.',
+        'es' => 'Música en directo al aire libre.',
+        _ => 'Música en directe a l’aire lliure.',
+      },
+      category: 'Música',
+      municipality: 'Barcelona',
+      startsAt: DateTime(2026, 9, 26, 19),
+      imageAsset: '',
+      source: ActivitySource.culturalAgenda,
+    );
+
+    testWidgets(
+      'reloads when LocaleScope changes without double loading on first build',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final previousLocale = LocaleController.active;
+        addTearDown(() => LocaleController.active = previousLocale);
+
+        final controller = LocaleController(initial: const Locale('ca'));
+        addTearDown(controller.dispose);
+        final repository = FakeActivityRepository()
+          ..findActivity = (id) async =>
+              localizedActivity(id, controller.locale.languageCode);
+        final enrollments = FakeEnrollmentRepository();
+        final enrollmentViewModel = EnrollmentViewModel(
+          userId: 'test-user',
+          repository: enrollments,
+        )..load();
+        addTearDown(() async {
+          enrollmentViewModel.dispose();
+          await enrollments.dispose();
+        });
+
+        await tester.pumpWidget(
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => MaterialApp(
+              theme: AppTheme.light,
+              locale: controller.locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              builder: (context, child) =>
+                  LocaleScope(controller: controller, child: child!),
+              home: ActivityDetailsScreen(
+                activityId: '388',
+                repository: repository,
+                enrollmentViewModel: enrollmentViewModel,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(repository.requestedIds, ['388']);
+        expect(find.text('Jazz al parc'), findsOneWidget);
+        expect(find.text('Música en directe a l’aire lliure.'), findsOneWidget);
+
+        // Setting the same locale does not trigger an extra reload.
+        await controller.setLocale(const Locale('ca'));
+        await tester.pumpAndSettle();
+        expect(repository.requestedIds, ['388']);
+
+        // Switching to English reloads once and displays the English data.
+        await controller.setLocale(const Locale('en'));
+        await tester.pumpAndSettle();
+
+        expect(repository.requestedIds, ['388', '388']);
+        expect(find.text('Jazz in the park'), findsOneWidget);
+        expect(find.text('Outdoor live music.'), findsOneWidget);
+        expect(find.text('Jazz al parc'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'reloads even if the locale changes while the initial request is in flight',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final previousLocale = LocaleController.active;
+        addTearDown(() => LocaleController.active = previousLocale);
+
+        final controller = LocaleController(initial: const Locale('ca'));
+        addTearDown(controller.dispose);
+        final catalanCompleter = Completer<Activity?>();
+        final englishCompleter = Completer<Activity?>();
+        final repository = FakeActivityRepository()
+          ..findActivity = (_) => controller.locale.languageCode == 'ca'
+              ? catalanCompleter.future
+              : englishCompleter.future;
+        final enrollments = FakeEnrollmentRepository();
+        final enrollmentViewModel = EnrollmentViewModel(
+          userId: 'test-user',
+          repository: enrollments,
+        )..load();
+        addTearDown(() async {
+          enrollmentViewModel.dispose();
+          await enrollments.dispose();
+        });
+
+        await tester.pumpWidget(
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => MaterialApp(
+              theme: AppTheme.light,
+              locale: controller.locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              builder: (context, child) =>
+                  LocaleScope(controller: controller, child: child!),
+              home: ActivityDetailsScreen(
+                activityId: '388',
+                repository: repository,
+                enrollmentViewModel: enrollmentViewModel,
+              ),
+            ),
+          ),
+        );
+        expect(repository.requestedIds, ['388']);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        await controller.setLocale(const Locale('en'));
+        await tester.pump();
+        expect(repository.requestedIds, ['388', '388']);
+
+        // The older Catalan response completes late and must not overwrite.
+        catalanCompleter.complete(localizedActivity('388', 'ca'));
+        await tester.pump();
+        expect(find.text('Jazz al parc'), findsNothing);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        englishCompleter.complete(localizedActivity('388', 'en'));
+        await tester.pumpAndSettle();
+        expect(find.text('Jazz in the park'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'removes LocaleController listener on disposal and does not reload',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final previousLocale = LocaleController.active;
+        addTearDown(() => LocaleController.active = previousLocale);
+
+        final controller = _InspectableLocaleController(
+          initial: const Locale('ca'),
+        );
+        addTearDown(controller.dispose);
+        final repository = FakeActivityRepository()
+          ..findActivity = (id) async =>
+              localizedActivity(id, controller.locale.languageCode);
+        final enrollments = FakeEnrollmentRepository();
+        final enrollmentViewModel = EnrollmentViewModel(
+          userId: 'test-user',
+          repository: enrollments,
+        )..load();
+        addTearDown(() async {
+          enrollmentViewModel.dispose();
+          await enrollments.dispose();
+        });
+
+        await tester.pumpWidget(
+          LocaleScope(
+            controller: controller,
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: ActivityDetailsScreen(
+                activityId: '388',
+                repository: repository,
+                enrollmentViewModel: enrollmentViewModel,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(repository.requestedIds, ['388']);
+        expect(controller.hasRegisteredListeners, isTrue);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        expect(controller.hasRegisteredListeners, isFalse);
+
+        await controller.setLocale(const Locale('en'));
+        await tester.pumpAndSettle();
+        expect(repository.requestedIds, ['388']);
+      },
+    );
+  });
+}
+
+class _InspectableLocaleController extends LocaleController {
+  _InspectableLocaleController({super.initial});
+
+  bool get hasRegisteredListeners => hasListeners;
 }

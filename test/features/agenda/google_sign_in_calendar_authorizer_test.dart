@@ -193,4 +193,110 @@ void main() {
       GoogleCalendarExportErrorCode.authorizationFailed,
     );
   });
+
+  group('Silent access token acquisition (auto-sync)', () {
+    test(
+      'Uses authorizationForScopes without prompting on Android/iOS',
+      () async {
+        var interactiveCalls = 0;
+        List<String>? silentScopes;
+        final authorizer = GoogleSignInCalendarAuthorizer(
+          isWeb: false,
+          targetPlatform: TargetPlatform.android,
+          authorizeScopes: (_) async {
+            interactiveCalls++;
+            return 'ya29.interactive';
+          },
+          authorizationForScopes: (scopes) async {
+            silentScopes = scopes;
+            return 'ya29.silent';
+          },
+        );
+
+        final token = await authorizer.requestAccessToken(interactive: false);
+
+        expect(token, 'ya29.silent');
+        expect(silentScopes, [googleCalendarEventsScope]);
+        expect(interactiveCalls, 0);
+      },
+    );
+
+    test(
+      'Returns null silently when no cached authorization or uiUnavailable',
+      () async {
+        final noneAuthorizer = GoogleSignInCalendarAuthorizer(
+          isWeb: false,
+          targetPlatform: TargetPlatform.iOS,
+          authorizationForScopes: (_) async => null,
+        );
+        expect(
+          await noneAuthorizer.requestAccessToken(interactive: false),
+          isNull,
+        );
+
+        final uiUnavailableAuthorizer = GoogleSignInCalendarAuthorizer(
+          isWeb: false,
+          targetPlatform: TargetPlatform.android,
+          authorizationForScopes: (_) async =>
+              throw const GoogleSignInException(
+                code: GoogleSignInExceptionCode.uiUnavailable,
+              ),
+        );
+        expect(
+          await uiUnavailableAuthorizer.requestAccessToken(interactive: false),
+          isNull,
+        );
+      },
+    );
+
+    test('Returns null on unsupported desktop when non-interactive', () async {
+      final authorizer = GoogleSignInCalendarAuthorizer(
+        isWeb: false,
+        targetPlatform: TargetPlatform.windows,
+      );
+
+      expect(await authorizer.requestAccessToken(interactive: false), isNull);
+    });
+
+    test('Web fallback reuses in-memory token for same account within TTL and clears on account switch or clearAccessToken', () async {
+      var now = DateTime(2026, 9, 1, 10, 0);
+      var currentUid = 'uid-a';
+      var popupCalls = 0;
+      final authorizer = GoogleSignInCalendarAuthorizer(
+        isWeb: true,
+        webClientId: '',
+        clock: () => now,
+        currentAccountKey: () => currentUid,
+        requestWebAccessToken: () async {
+          popupCalls++;
+          return 'ya29.web-token-$popupCalls';
+        },
+      );
+
+      // Before interactive consent, silent returns null.
+      expect(await authorizer.requestAccessToken(interactive: false), isNull);
+
+      // Interactive consent caches token.
+      expect(await authorizer.requestAccessToken(), 'ya29.web-token-1');
+      expect(
+        await authorizer.requestAccessToken(interactive: false),
+        'ya29.web-token-1',
+      );
+      expect(popupCalls, 1);
+
+      // Different account cannot reuse previous user's token.
+      currentUid = 'uid-b';
+      expect(await authorizer.requestAccessToken(interactive: false), isNull);
+
+      // New interactive token for uid-b expires after 50 minutes.
+      expect(await authorizer.requestAccessToken(), 'ya29.web-token-2');
+      now = now.add(const Duration(minutes: 51));
+      expect(await authorizer.requestAccessToken(interactive: false), isNull);
+
+      // clearAccessToken evicts cached token immediately.
+      expect(await authorizer.requestAccessToken(), 'ya29.web-token-3');
+      await authorizer.clearAccessToken('ya29.web-token-3');
+      expect(await authorizer.requestAccessToken(interactive: false), isNull);
+    });
+  });
 }

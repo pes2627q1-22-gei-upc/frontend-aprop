@@ -65,6 +65,8 @@ el formulari conserva la fi i desmarca permanent abans de desar. Si és permanen
 sense fi, una hora final escrita a l'horari diari es conserva al text, però no
 es converteix en data de fi. Editar l'inici o la nota actualitza el text sense
 perdre aquella hora; convertir una activitat finita en permanent elimina la fi.
+En integrar develop també es conserven els rangs diaris rebuts del servidor
+(`De 10:00 a 18:00` / `From 10:00 to 18:00`), sense duplicar-los a la nota.
 
 `activityHasEnded` també dona prioritat a la fi explícita, encara que el servidor
 marqui l'activitat com a permanent. Es conserva el criteri de dia civil de DP-082:

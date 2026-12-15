@@ -145,4 +145,120 @@ void main() {
     );
     expect(calls, 0);
   });
+
+  group('Valoració de l’organitzador/a (Issue #374)', () {
+    late List<String> calls;
+    late Map<String, int> statuses;
+
+    HttpRatingRepository repository() => HttpRatingRepository(
+      apiClient: ApiClient(
+        idToken: () async => 'token',
+        client: MockClient((request) async {
+          final call = '${request.method} ${request.url.path}';
+          calls.add(
+            request.body.isEmpty ? call : '$call ${jsonDecode(request.body)}',
+          );
+          return http.Response('{}', statuses[call] ?? 200);
+        }),
+      ),
+    );
+
+    setUp(() {
+      calls = [];
+      statuses = {};
+    });
+
+    test('rating a community activity also rates its creator', () async {
+      await repository().rate(
+        userId: 'u',
+        activityId: '7',
+        score: 4,
+        includeOrganizer: true,
+      );
+
+      expect(calls, [
+        'POST /events/7/ratings {score: 4}',
+        'POST /events/7/creator/ratings {score: 4}',
+      ]);
+    });
+
+    test('without the organizer only the activity is rated', () async {
+      await repository().rate(userId: 'u', activityId: '7', score: 4);
+
+      expect(calls, ['POST /events/7/ratings {score: 4}']);
+    });
+
+    test('a retry finishes the creator rating even if the activity one is '
+        'already stored', () async {
+      statuses['POST /events/7/ratings'] = 409;
+
+      await expectLater(
+        repository().rate(
+          userId: 'u',
+          activityId: '7',
+          score: 4,
+          includeOrganizer: true,
+        ),
+        throwsA(isA<AlreadyRatedException>()),
+      );
+      expect(calls.last, 'POST /events/7/creator/ratings {score: 4}');
+    });
+
+    test('a creator already rated is not an error', () async {
+      statuses['POST /events/7/creator/ratings'] = 409;
+
+      await repository().rate(
+        userId: 'u',
+        activityId: '7',
+        score: 4,
+        includeOrganizer: true,
+      );
+    });
+
+    test('a failed creator rating is reported', () async {
+      statuses['POST /events/7/creator/ratings'] = 500;
+
+      await expectLater(
+        repository().rate(
+          userId: 'u',
+          activityId: '7',
+          score: 4,
+          includeOrganizer: true,
+        ),
+        throwsA(isA<ApiException>()),
+      );
+    });
+
+    test('editing updates both, creating the creator one if missing', () async {
+      statuses['PUT /events/7/creator/ratings/me'] = 404;
+
+      await repository().updateRating(
+        userId: 'u',
+        activityId: '7',
+        score: 2,
+        includeOrganizer: true,
+      );
+
+      expect(calls, [
+        'PUT /events/7/ratings/me {score: 2}',
+        'PUT /events/7/creator/ratings/me {score: 2}',
+        'POST /events/7/creator/ratings {score: 2}',
+      ]);
+    });
+
+    test('deleting removes both; a missing creator rating is fine', () async {
+      statuses['DELETE /events/7/creator/ratings/me'] = 404;
+
+      await repository().deleteRating(
+        userId: 'u',
+        activityId: '7',
+        includeOrganizer: true,
+      );
+
+      expect(calls, [
+        'DELETE /events/7/ratings/me',
+        'DELETE /events/7/creator/ratings/me',
+      ]);
+    });
+  });
 }

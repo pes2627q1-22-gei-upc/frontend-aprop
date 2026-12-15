@@ -467,6 +467,20 @@ void main() {
     expect(find.text('Introdueix una descripció.'), findsOneWidget);
     expect(find.text('Tria una categoria.'), findsOneWidget);
   });
+
+  testWidgets('«Publica» amb errors porta fins al primer error (Issue #385)', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    await tapVisible(tester, find.text('Publica'));
+    await tester.pumpAndSettle();
+
+    // Sense desplaçar-se a mà, el primer camp amb error és a la vista.
+    final viewport = tester.getRect(find.byType(Scrollable).first);
+    final error = tester.getRect(find.text('Introdueix el títol.'));
+    expect(viewport.contains(error.topLeft), isTrue);
+    expect(viewport.contains(error.bottomRight), isTrue);
+  });
 }
 
 /// PNG d'1 × 1 píxel, perquè la vista prèvia es pugui pintar.

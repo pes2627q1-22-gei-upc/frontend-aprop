@@ -26,6 +26,10 @@ laborable, o el dissabte/diumenge d'aquella setmana si ja és cap de setmana. Le
 comparteixen el mateix valor de selecció. El rellotge s'injecta per provar els exemples sense canviar
 la data del dispositiu.
 
+Una activitat hi entra si algun dels seus dies cau dins l'interval: comença abans que acabi l'interval i el seu
+darrer dia (el de fi, o el d'inici si no en té) no és anterior a l'inici de l'interval. Les permanents no acaben,
+de manera que una exposició que va començar fa mesos continua sortint (Issue #379).
+
 Es comparen dies civils: el dia final inclou totes les seves hores. El dia següent es construeix amb
 el calendari, sense sumar 24 hores, per respectar canvis de mes, any i horari d'estiu.
 
@@ -135,3 +139,17 @@ Branca `feature/activity-filters`, iniciada des de `develop` (`42b1bf5`); implem
 `e7d7343`. Integració de `origin/develop` (`c0815d9`, PR #22) resolta i verificada, pendent del commit
 de merge i push. La decisió dels filtres passa de DP-034 a DP-035 per conservar la del mapa.
 Revisió humana, criteris detallats de Taiga i comprovació amb el backend pendents.
+
+## Recorte del contingut desplaçable (#382)
+
+`ActivityFilterSheet` crea un Material transparent dins del SingleChildScrollView.
+Així el fons seleccionat i la tinta dels CheckboxListTile es pinten dins del
+viewport i queden retallats pel scroll, en lloc de fer-ho sobre el Material del
+BottomSheet darrere de la capçalera i del peu fixos. La correcció es comparteix
+entre Categories, Municipis i la resta de filtres sense alterar esborranys,
+selecció, cerca, cancel·lació o confirmació.
+
+`activity_filter_sheet_paint_test.dart` reprodueix el problema amb els panells
+reals de Categories i Municipis, en clar i fosc: després de desplaçar files
+seleccionades compara píxels fora del viewport i comprova que Aplicar retorna
+la selecció original. No hi ha snapshots binaris ni dependències noves.

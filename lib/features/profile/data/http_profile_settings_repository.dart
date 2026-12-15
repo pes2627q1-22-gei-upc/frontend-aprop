@@ -100,7 +100,6 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     }
     // PATCH returns UserProfile, which has no allowed-notif-types. Only the
     // authenticated Settings read-back can confirm that the change was saved.
-    // TODO(DP-084): backend 4f98835 can skip this write when Language is set.
     // Keep read-back confirmation; never turn a 200 into a fictitious success.
     final confirmed = NotificationPreferencesPayload.fromJson(
       await apiClient.getJson(
@@ -119,12 +118,51 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
   }
 
   @override
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  }) async {
+    if (days < NotificationPreferences.minAdvanceDays ||
+        days > NotificationPreferences.maxAdvanceDays) {
+      throw RangeError.range(
+        days,
+        NotificationPreferences.minAdvanceDays,
+        NotificationPreferences.maxAdvanceDays,
+      );
+    }
+    final session = await _profiles.own(userId);
+    final current = await _notificationSettings(session.requestContext);
+    final decoded = await apiClient.patchJson(
+      'users/me',
+      requestContext: session.requestContext,
+      body: {'notification-before': '$days days'},
+    );
+    final profile = validateOwnProfile(decoded, userId);
+    if ((profile['id'] as String).toLowerCase() !=
+        (session.profile['id'] as String).toLowerCase()) {
+      throw const FormatException('The updated account changed');
+    }
+    // Only the Settings read-back confirms the stored value (see DP-113).
+    final confirmed = NotificationPreferencesPayload.fromJson(
+      await apiClient.getJson(
+        'users/me/settings',
+        requestContext: session.requestContext,
+      ),
+    );
+    if (confirmed.settingsId != current.settings.settingsId ||
+        confirmed.advanceDays != days) {
+      throw const FormatException('The advance days were not confirmed');
+    }
+    return confirmed.preferences(current.types);
+  }
+
+  @override
   Future<void> updateLanguage({
     required String userId,
     required String language,
   }) async {
-    // TODO(DP-054): `language` in PATCH /users/me is the agreed backend
-    // contract for #28; the response is not read back yet.
+    // `language` in PATCH /users/me is the backend contract for #28 (DP-054);
+    // the response is not read back.
     final session = await _profiles.own(userId);
     await apiClient.patchJson(
       'users/me',

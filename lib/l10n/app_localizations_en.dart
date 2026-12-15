@@ -442,6 +442,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemindersHint => 'Alerts for the plans in your agenda';
 
   @override
+  String get settingsAdvanceDays => 'Reminder lead time';
+
+  @override
+  String get settingsAdvanceDaysHint =>
+      'How many days before an activity you want to get the reminder';
+
+  @override
+  String settingsAdvanceDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAdvanceDaysDecrease => 'One day less';
+
+  @override
+  String get settingsAdvanceDaysIncrease => 'One day more';
+
+  @override
   String get settingsFriendActivity => 'Friends’ activity';
 
   @override
@@ -469,6 +493,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGoogleCalendarHint => 'Export coming soon';
+
+  @override
+  String get settingsGoogleCalendarExportTitle => 'Export to Google Calendar?';
+
+  @override
+  String get settingsGoogleCalendarExportBody =>
+      'Your pending agenda plans will be exported to your Google Calendar. If you haven’t granted permission yet, Google will ask for it.';
+
+  @override
+  String get settingsGoogleCalendarExportConfirm => 'Export';
 
   @override
   String get settingsNotConnected => 'Not connected';
@@ -1198,6 +1232,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifMarkReadError =>
       'We couldn’t mark the alert as read. Please try again.';
+
+  @override
+  String get notifMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notifMarkAllReadError =>
+      'We couldn’t mark all alerts as read. Please try again.';
 
   @override
   String get notifRespondError =>
@@ -2674,6 +2715,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'Could not export your plans to Google Calendar. Please try again.';
+
+  @override
+  String get settingsGoogleCalendarAutoSync => 'Automatic sync';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncHint =>
+      'Automatically add and remove plans in Google Calendar when you join or leave.';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncActive => 'On';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncInactive => 'Off';
+
+  @override
+  String get googleCalendarAutoSyncActive =>
+      'Automatic Google Calendar sync active';
+
+  @override
+  String get googleCalendarAutoSyncDisabled =>
+      'Automatic Google Calendar sync turned off.';
+
+  @override
+  String get googleCalendarAutoSyncNeedsAuth =>
+      'Re-authorize Google Calendar to keep syncing automatically.';
+
+  @override
+  String get settingsGoogleCalendarReauthorize => 'Re-authorize';
 
   @override
   String get profileDecorate => 'Decorate';

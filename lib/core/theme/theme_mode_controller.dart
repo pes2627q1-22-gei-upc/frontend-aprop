@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Holds the app theme: the phone's setting (default), light or dark.
 /// Changing it repaints the app at once and is stored on the device.
-// TODO(DP-087): only on this device; the account has no theme field yet.
+// Only on this device: the account has no theme field (DP-087).
 class ThemeModeController extends ChangeNotifier {
   ThemeModeController({ThemeMode initial = ThemeMode.system}) : _mode = initial;
 

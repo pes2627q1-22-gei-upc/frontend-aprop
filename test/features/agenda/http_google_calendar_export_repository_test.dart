@@ -13,14 +13,22 @@ import 'fake_google_calendar_export_repository.dart';
 void main() {
   late FakeGoogleCalendarAuthorizer authorizer;
   late List<http.Request> requests;
+  late List<http.Request> googleRequests;
 
   HttpGoogleCalendarExportRepository createRepository(
     Future<http.Response> Function(http.Request request) handler, {
+    Future<http.Response> Function(http.Request request)? googleHandler,
     Duration timeout = const Duration(seconds: 5),
+    DateTime Function()? now,
   }) {
     final client = MockClient((request) async {
       requests.add(request);
       return handler(request);
+    });
+    final googleClient = MockClient((request) async {
+      googleRequests.add(request);
+      if (googleHandler != null) return googleHandler(request);
+      return http.Response('{}', 200);
     });
     final apiClient = ApiClient(
       baseUrl: Uri.parse('https://api.example.com'),
@@ -31,12 +39,16 @@ void main() {
     return HttpGoogleCalendarExportRepository(
       apiClient: apiClient,
       authorizer: authorizer,
+      googleCalendarClient: googleClient,
+      googleCalendarTimeout: timeout,
+      now: now ?? () => DateTime(2026, 9, 1, 12, 0),
     );
   }
 
   setUp(() {
     authorizer = FakeGoogleCalendarAuthorizer(token: 'ya29.calendar-token');
     requests = [];
+    googleRequests = [];
   });
 
   test(
@@ -359,5 +371,244 @@ void main() {
       ),
     );
     expect(requests, isEmpty);
+  });
+
+  group('Automatic single-event sync', () {
+    final sampleEvent = GoogleCalendarEventData(
+      userId: '550E8400-E29B-41D4-A716-446655440000',
+      activityId: '42',
+      title: 'Jazz al parc',
+      startsAt: DateTime(2026, 9, 26, 19, 30),
+      endsAt: DateTime(2026, 9, 27, 21, 0),
+      description: 'Concert a l’aire lliure',
+      location: 'Parc de la Ciutadella, Barcelona',
+    );
+
+    test('googleCalendarDeterministicEventId normalizes userId and matches pinned Go backend SHA-256 vector', () {
+      // Pinned against api-aprop internal/services/calendar_export_service:
+      // "aprop" + hex(sha256("550e8400-e29b-41d4-a716-446655440000:42")).
+      const expectedGoEventId =
+          'aprop1764b0cf96dd8c8856d5dd976f1ffa60cebb5c8506f7f07480de121d0ac7b747';
+      final idUpper = googleCalendarDeterministicEventId(
+        userId: '550E8400-E29B-41D4-A716-446655440000',
+        activityId: '42',
+      );
+      final idLower = googleCalendarDeterministicEventId(
+        userId: '550e8400-e29b-41d4-a716-446655440000',
+        activityId: '42',
+      );
+      expect(idUpper, expectedGoEventId);
+      expect(idLower, expectedGoEventId);
+      expect(idUpper.length, 69); // 'aprop' + 64 lowercase hex chars
+      expect(RegExp(r'^aprop[0-9a-f]{64}$').hasMatch(idUpper), isTrue);
+    });
+
+    test(
+      'syncEnrolledEvent creates an all-day event using silent OAuth token',
+      () async {
+        final repository = createRepository(
+          (_) async => http.Response('{}', 200),
+          googleHandler: (_) async => http.Response('{"id":"ok"}', 200),
+        );
+
+        final synced = await repository.syncEnrolledEvent(sampleEvent);
+
+        expect(synced, isTrue);
+        expect(authorizer.interactiveCalls, [false]);
+        expect(requests, isEmpty);
+        expect(googleRequests, hasLength(1));
+        final req = googleRequests.single;
+        expect(req.method, 'POST');
+        expect(
+          req.url,
+          Uri.parse(
+            'https://www.googleapis.com/calendar/v3/calendars/primary/events',
+          ),
+        );
+        expect(req.headers['Authorization'], 'Bearer ya29.calendar-token');
+        final expectedId = googleCalendarDeterministicEventId(
+          userId: sampleEvent.userId,
+          activityId: sampleEvent.activityId,
+        );
+        expect(jsonDecode(req.body), {
+          'id': expectedId,
+          'summary': 'Jazz al parc',
+          'description': 'Concert a l’aire lliure',
+          'location': 'Parc de la Ciutadella, Barcelona',
+          'start': {'date': '2026-09-26'},
+          'end': {'date': '2026-09-28'},
+        });
+      },
+    );
+
+    test('syncEnrolledEvent restores or updates via PUT confirmed when POST returns 409', () async {
+      var call = 0;
+      final repository = createRepository(
+        (_) async => http.Response('{}', 200),
+        googleHandler: (req) async {
+          call++;
+          if (call == 1) return http.Response('duplicate', 409);
+          return http.Response('{"status":"confirmed"}', 200);
+        },
+      );
+
+      final synced = await repository.syncEnrolledEvent(sampleEvent);
+
+      expect(synced, isTrue);
+      expect(googleRequests, hasLength(2));
+      expect(googleRequests[0].method, 'POST');
+      expect(googleRequests[1].method, 'PUT');
+      final expectedId = googleCalendarDeterministicEventId(
+        userId: sampleEvent.userId,
+        activityId: sampleEvent.activityId,
+      );
+      expect(
+        googleRequests[1].url,
+        Uri.parse(
+          'https://www.googleapis.com/calendar/v3/calendars/primary/events/$expectedId',
+        ),
+      );
+      final body = jsonDecode(googleRequests[1].body) as Map<String, Object?>;
+      expect(body['status'], 'confirmed');
+    });
+
+    test(
+      'syncEnrolledEvent skips past activities without calling Google',
+      () async {
+        final pastEvent = GoogleCalendarEventData(
+          userId: sampleEvent.userId,
+          activityId: '99',
+          title: 'Old concert',
+          startsAt: DateTime(2026, 8, 10),
+        );
+        final repository = createRepository(
+          (_) async => http.Response('{}', 200),
+        );
+
+        final synced = await repository.syncEnrolledEvent(pastEvent);
+
+        expect(synced, isTrue);
+        expect(authorizer.requestCount, 0);
+        expect(googleRequests, isEmpty);
+      },
+    );
+
+    test(
+      'syncEnrolledEvent clears stale token on 401 and retries silently once',
+      () async {
+        var tokenCall = 0;
+        authorizer.onRequestWithMode = (interactive) async {
+          expect(interactive, isFalse);
+          tokenCall++;
+          return tokenCall == 1 ? 'ya29.stale' : 'ya29.fresh';
+        };
+        var googleCall = 0;
+        final repository = createRepository(
+          (_) async => http.Response('{}', 200),
+          googleHandler: (_) async {
+            googleCall++;
+            return googleCall == 1
+                ? http.Response('unauthorized', 401)
+                : http.Response('{}', 200);
+          },
+        );
+
+        final synced = await repository.syncEnrolledEvent(sampleEvent);
+
+        expect(synced, isTrue);
+        expect(authorizer.clearedTokens, ['ya29.stale']);
+        expect(googleRequests, hasLength(2));
+        expect(googleRequests[1].headers['Authorization'], 'Bearer ya29.fresh');
+      },
+    );
+
+    test('syncEnrolledEvent returns false when silent token is unavailable or stays 401', () async {
+      authorizer.silentToken = null;
+      final noTokenRepo = createRepository(
+        (_) async => http.Response('{}', 200),
+      );
+      expect(await noTokenRepo.syncEnrolledEvent(sampleEvent), isFalse);
+      expect(googleRequests, isEmpty);
+
+      authorizer.silentToken = 'ya29.revoked';
+      final revokedRepo = createRepository(
+        (_) async => http.Response('{}', 200),
+        googleHandler: (_) async => http.Response('unauthorized', 401),
+      );
+      expect(await revokedRepo.syncEnrolledEvent(sampleEvent), isFalse);
+      expect(authorizer.clearedTokens, ['ya29.revoked', 'ya29.revoked']);
+    });
+
+    test('removeUnenrolledEvent sends DELETE and treats 204, 404 and 410 as success', () async {
+      for (final status in [204, 404, 410]) {
+        googleRequests.clear();
+        final repository = createRepository(
+          (_) async => http.Response('{}', 200),
+          googleHandler: (_) async => http.Response('', status),
+        );
+
+        final removed = await repository.removeUnenrolledEvent(
+          userId: sampleEvent.userId,
+          activityId: sampleEvent.activityId,
+        );
+
+        expect(removed, isTrue);
+        expect(googleRequests, hasLength(1));
+        final req = googleRequests.single;
+        expect(req.method, 'DELETE');
+        final expectedId = googleCalendarDeterministicEventId(
+          userId: sampleEvent.userId,
+          activityId: sampleEvent.activityId,
+        );
+        expect(
+          req.url,
+          Uri.parse(
+            'https://www.googleapis.com/calendar/v3/calendars/primary/events/$expectedId',
+          ),
+        );
+        expect(req.headers['Authorization'], 'Bearer ya29.calendar-token');
+      }
+    });
+
+    test(
+      'removeUnenrolledEvent maps network and 500 errors to typed exceptions',
+      () async {
+        final offlineRepo = createRepository(
+          (_) async => http.Response('{}', 200),
+          googleHandler: (_) async => throw http.ClientException('offline'),
+        );
+        await expectLater(
+          offlineRepo.removeUnenrolledEvent(
+            userId: sampleEvent.userId,
+            activityId: sampleEvent.activityId,
+          ),
+          throwsA(
+            isA<GoogleCalendarExportException>().having(
+              (e) => e.code,
+              'code',
+              GoogleCalendarExportErrorCode.network,
+            ),
+          ),
+        );
+
+        final serverErrorRepo = createRepository(
+          (_) async => http.Response('{}', 200),
+          googleHandler: (_) async => http.Response('err', 500),
+        );
+        await expectLater(
+          serverErrorRepo.removeUnenrolledEvent(
+            userId: sampleEvent.userId,
+            activityId: sampleEvent.activityId,
+          ),
+          throwsA(
+            isA<GoogleCalendarExportException>().having(
+              (e) => e.code,
+              'code',
+              GoogleCalendarExportErrorCode.googleUnavailable,
+            ),
+          ),
+        );
+      },
+    );
   });
 }
