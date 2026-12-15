@@ -17,6 +17,8 @@ class SettingsPreferenceTile extends StatelessWidget {
     this.saving = false,
     this.error,
     this.onRetry,
+    this.retryLabel,
+    this.retryKey = const ValueKey('retry-preference'),
   });
 
   final Key switchKey;
@@ -29,6 +31,8 @@ class SettingsPreferenceTile extends StatelessWidget {
   final bool saving;
   final String? error;
   final VoidCallback? onRetry;
+  final String? retryLabel;
+  final Key retryKey;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -75,10 +79,10 @@ class SettingsPreferenceTile extends StatelessWidget {
                 ),
               ),
               TextButton(
-                key: const ValueKey('retry-preference'),
+                key: retryKey,
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: onRetry,
-                child: Text(context.l10n.retry),
+                child: Text(retryLabel ?? context.l10n.retry),
               ),
             ],
           ),

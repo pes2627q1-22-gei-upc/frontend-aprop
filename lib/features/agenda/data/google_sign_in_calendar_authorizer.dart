@@ -27,18 +27,26 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
     Future<void> Function(GoogleSignIn googleSignIn, {String? clientId})?
     initializeGoogleSignIn,
     this._authorizeScopes,
+    this._authorizationForScopes,
     this._clearAuthorizationToken,
     this._requestWebAccessToken,
+    DateTime Function()? clock,
+    this._currentAccountKey,
   }) : _webClientId = webClientId ?? _defaultWebClientId,
        _isWeb = isWeb ?? kIsWeb,
        _targetPlatform = targetPlatform ?? defaultTargetPlatform,
        _initializeGoogleSignIn =
-           initializeGoogleSignIn ?? ensureGoogleSignInInitialized;
+           initializeGoogleSignIn ?? ensureGoogleSignInInitialized,
+       _clock = clock ?? DateTime.now;
 
   static const String _defaultWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue: '',
   );
+
+  /// Conservative in-memory TTL for web popup access tokens (Google OAuth2
+  /// access tokens live 60 minutes).
+  static const Duration _tokenCacheTtl = Duration(minutes: 50);
 
   final GoogleSignIn? _googleSignIn;
   final FirebaseAuth? _firebaseAuth;
@@ -48,30 +56,39 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
   final Future<void> Function(GoogleSignIn googleSignIn, {String? clientId})
   _initializeGoogleSignIn;
   final Future<String> Function(List<String> scopes)? _authorizeScopes;
+  final Future<String?> Function(List<String> scopes)? _authorizationForScopes;
   final Future<void> Function(String accessToken)? _clearAuthorizationToken;
   final Future<String?> Function()? _requestWebAccessToken;
+  final DateTime Function() _clock;
+  final String? Function()? _currentAccountKey;
+
+  String? _cachedToken;
+  DateTime? _cachedAt;
+  String? _cachedAccountKey;
 
   GoogleSignIn get _resolvedGoogleSignIn =>
       _googleSignIn ?? GoogleSignIn.instance;
 
   @override
-  Future<String?> requestAccessToken() async {
+  Future<String?> requestAccessToken({bool interactive = true}) async {
     if (_isWeb) {
-      return _requestWebToken();
+      return _requestWebToken(interactive: interactive);
     }
 
     if (_targetPlatform != TargetPlatform.android &&
         _targetPlatform != TargetPlatform.iOS) {
+      if (!interactive) return null;
       throw const GoogleCalendarExportException(
         GoogleCalendarExportErrorCode.unavailable,
       );
     }
 
-    return _requestWithGoogleSignIn();
+    return _requestWithGoogleSignIn(interactive: interactive);
   }
 
   @override
   Future<void> clearAccessToken(String accessToken) async {
+    _clearInMemoryToken();
     if (accessToken.isEmpty) return;
     if (_isWeb && _webClientId.isEmpty && _clearAuthorizationToken == null) {
       return;
@@ -97,10 +114,33 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
     );
   }
 
-  Future<String?> _requestWithGoogleSignIn({String? clientId}) async {
+  Future<String?> _requestWithGoogleSignIn({
+    String? clientId,
+    required bool interactive,
+  }) async {
     try {
+      final String? accessToken;
+      if (!interactive) {
+        final silentAuthorize = _authorizationForScopes;
+        if (silentAuthorize != null) {
+          accessToken = await silentAuthorize(const [
+            googleCalendarEventsScope,
+          ]);
+        } else {
+          final client = _resolvedGoogleSignIn;
+          await _initializeGoogleSignIn(client, clientId: clientId);
+          final authorization = await client.authorizationClient
+              .authorizationForScopes(const [googleCalendarEventsScope]);
+          accessToken = authorization?.accessToken;
+        }
+        if (accessToken == null || accessToken.trim().isEmpty) {
+          return null;
+        }
+        _rememberToken(accessToken);
+        return accessToken;
+      }
+
       final authorize = _authorizeScopes;
-      final String accessToken;
       if (authorize != null) {
         accessToken = await authorize(const [googleCalendarEventsScope]);
       } else {
@@ -117,17 +157,25 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
           GoogleCalendarExportErrorCode.authorizationFailed,
         );
       }
+      _rememberToken(accessToken);
       return accessToken;
     } on GoogleCalendarExportException {
       rethrow;
     } on GoogleSignInException catch (error) {
+      if (!interactive &&
+          (error.code == GoogleSignInExceptionCode.canceled ||
+              error.code == GoogleSignInExceptionCode.uiUnavailable)) {
+        return null;
+      }
       return _handleGoogleSignInException(error);
     } on PlatformException catch (error) {
+      if (!interactive) return null;
       throw GoogleCalendarExportException(
         GoogleCalendarExportErrorCode.unavailable,
         error.message,
       );
     } on MissingPluginException catch (error) {
+      if (!interactive) return null;
       throw GoogleCalendarExportException(
         GoogleCalendarExportErrorCode.unavailable,
         error.message,
@@ -135,12 +183,22 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
     }
   }
 
-  Future<String?> _requestWebToken() async {
+  Future<String?> _requestWebToken({required bool interactive}) async {
     if (_webClientId.isNotEmpty) {
-      return _requestWithGoogleSignIn(clientId: _webClientId);
+      return _requestWithGoogleSignIn(
+        clientId: _webClientId,
+        interactive: interactive,
+      );
+    }
+    if (!interactive) {
+      return _freshCachedToken();
     }
     if (_requestWebAccessToken case final request?) {
-      return request();
+      final token = await request();
+      if (token != null && token.trim().isNotEmpty) {
+        _rememberToken(token);
+      }
+      return token;
     }
 
     final user = (_firebaseAuth ?? FirebaseAuth.instance).currentUser;
@@ -162,6 +220,7 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
           GoogleCalendarExportErrorCode.authorizationFailed,
         );
       }
+      _rememberToken(token);
       return token;
     } on GoogleCalendarExportException {
       rethrow;
@@ -170,6 +229,44 @@ class GoogleSignInCalendarAuthorizer implements GoogleCalendarAuthorizer {
       if (code == null) return null;
       throw GoogleCalendarExportException(code, error.message);
     }
+  }
+
+  String? _resolveAccountKey() {
+    if (_currentAccountKey case final resolver?) {
+      return resolver();
+    }
+    try {
+      return (_firebaseAuth ?? FirebaseAuth.instance).currentUser?.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _rememberToken(String token) {
+    _cachedToken = token.trim();
+    _cachedAt = _clock();
+    _cachedAccountKey = _resolveAccountKey();
+  }
+
+  String? _freshCachedToken() {
+    final token = _cachedToken;
+    final cachedAt = _cachedAt;
+    if (token == null || token.isEmpty || cachedAt == null) return null;
+    if (_cachedAccountKey != _resolveAccountKey()) {
+      _clearInMemoryToken();
+      return null;
+    }
+    if (_clock().difference(cachedAt) >= _tokenCacheTtl) {
+      _clearInMemoryToken();
+      return null;
+    }
+    return token;
+  }
+
+  void _clearInMemoryToken() {
+    _cachedToken = null;
+    _cachedAt = null;
+    _cachedAccountKey = null;
   }
 
   /// Maps a Firebase popup failure. `null` means the user closed the popup.

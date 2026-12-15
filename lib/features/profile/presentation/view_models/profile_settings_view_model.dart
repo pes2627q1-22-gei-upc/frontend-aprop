@@ -109,12 +109,21 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   bool get canExportGoogleCalendar => googleCalendarExport != null;
   bool get isExportingGoogleCalendar =>
       googleCalendarExport?.isExporting ?? false;
+  bool get isGoogleCalendarAutoSyncEnabled =>
+      googleCalendarExport?.isAutoSyncEnabled ?? false;
+  bool get isUpdatingGoogleCalendarAutoSync =>
+      googleCalendarExport?.isUpdatingAutoSync ?? false;
+  bool get googleCalendarNeedsReauthorization =>
+      googleCalendarExport?.needsReauthorization ?? false;
   bool get _isBusyExceptCalendarExport =>
       _savingPreference != null ||
       _isSigningOut ||
       _isDeletingAccount ||
       _languageWrites > 0;
-  bool get isBusy => _isBusyExceptCalendarExport || isExportingGoogleCalendar;
+  bool get isBusy =>
+      _isBusyExceptCalendarExport ||
+      isExportingGoogleCalendar ||
+      isUpdatingGoogleCalendarAutoSync;
   ProfilePreference? get savingPreference => _savingPreference;
   String? get errorMessage => _errorMessage;
   String? get actionError => _actionError;
@@ -275,7 +284,8 @@ class ProfileSettingsViewModel extends ChangeNotifier {
         _savingPreference != null ||
         _isSigningOut ||
         _isDeletingAccount ||
-        isExportingGoogleCalendar) {
+        isExportingGoogleCalendar ||
+        isUpdatingGoogleCalendarAutoSync) {
       return;
     }
     final request = ++_languageRequest;
@@ -363,6 +373,17 @@ class ProfileSettingsViewModel extends ChangeNotifier {
       return Future.value(const GoogleCalendarExportIgnored());
     }
     return exporter.exportToGoogleCalendar();
+  }
+
+  /// Activa o desactiva la sincronització automàtica amb Google Calendar (#375).
+  Future<GoogleCalendarExportOutcome> setGoogleCalendarAutoSyncEnabled(
+    bool enabled,
+  ) {
+    final exporter = googleCalendarExport;
+    if (_isDisposed || exporter == null || _isBusyExceptCalendarExport) {
+      return Future.value(const GoogleCalendarExportIgnored());
+    }
+    return exporter.setAutoSyncEnabled(enabled);
   }
 
   void _onGoogleCalendarExportChanged() {

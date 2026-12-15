@@ -12,10 +12,21 @@ const unenrollUndoDelay = Duration(seconds: 5);
 
 /// One presentation state per signed-in user, shared by list and details.
 class EnrollmentViewModel extends ChangeNotifier {
-  EnrollmentViewModel({required this.userId, required this._repository});
+  EnrollmentViewModel({
+    required this.userId,
+    required this._repository,
+    this.onEnrolled,
+    this.onUnenrolled,
+  });
 
   final String userId;
   final EnrollmentRepository _repository;
+
+  /// Optional non-blocking hook called after an enrolment is confirmed.
+  final Future<void> Function(String activityId)? onEnrolled;
+
+  /// Optional non-blocking hook called after an unenrolment is confirmed.
+  final Future<void> Function(String activityId)? onUnenrolled;
   StreamSubscription<Set<String>>? _subscription;
   Set<String> _enrolledActivityIds = const {};
   final Set<String> _pendingActivityIds = {};
@@ -174,6 +185,7 @@ class EnrollmentViewModel extends ChangeNotifier {
         activityId,
       });
       _errors.remove(activityId);
+      unawaited(_notifyEnrolled(activityId));
     } on ActivityWithdrawnFailure {
       if (_isDisposed) return;
       _markState(activityId, ActivityState.withdrawn);
@@ -256,9 +268,32 @@ class EnrollmentViewModel extends ChangeNotifier {
       _enrolledActivityIds = Set.unmodifiable(
         _enrolledActivityIds.where((id) => id != activityId),
       );
+      unawaited(_notifyUnenrolled(activityId));
     } catch (_) {
       if (_isDisposed) return;
       _unenrollErrors[activityId] = currentL10n.enrollLeaveError;
+    }
+  }
+
+  Future<void> _notifyEnrolled(String activityId) async {
+    final callback = onEnrolled;
+    if (callback == null) return;
+    try {
+      await callback(activityId);
+    } catch (_) {
+      // Side effects (such as automatic calendar sync) must never disrupt
+      // confirmed enrolments.
+    }
+  }
+
+  Future<void> _notifyUnenrolled(String activityId) async {
+    final callback = onUnenrolled;
+    if (callback == null) return;
+    try {
+      await callback(activityId);
+    } catch (_) {
+      // Side effects (such as automatic calendar sync) must never disrupt
+      // confirmed unenrolments.
     }
   }
 
@@ -273,6 +308,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       unawaited(
         _repository
             .unenroll(userId: userId, activityId: activityId)
+            .then((_) => _notifyUnenrolled(activityId))
             .catchError((Object _) {}),
       );
     }

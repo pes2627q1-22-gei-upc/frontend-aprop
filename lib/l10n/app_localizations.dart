@@ -4421,6 +4421,54 @@ abstract class AppLocalizations {
   /// **'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.'**
   String get googleCalendarExportUnexpectedError;
 
+  /// No description provided for @settingsGoogleCalendarAutoSync.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronització automàtica'**
+  String get settingsGoogleCalendarAutoSync;
+
+  /// No description provided for @settingsGoogleCalendarAutoSyncHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegeix i treu els plans a Google Calendar automàticament en apuntar-t’hi o desapuntar-te’n.'**
+  String get settingsGoogleCalendarAutoSyncHint;
+
+  /// No description provided for @settingsGoogleCalendarAutoSyncActive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activa'**
+  String get settingsGoogleCalendarAutoSyncActive;
+
+  /// No description provided for @settingsGoogleCalendarAutoSyncInactive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivada'**
+  String get settingsGoogleCalendarAutoSyncInactive;
+
+  /// No description provided for @googleCalendarAutoSyncActive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronització automàtica amb Google Calendar activa'**
+  String get googleCalendarAutoSyncActive;
+
+  /// No description provided for @googleCalendarAutoSyncDisabled.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’ha desactivat la sincronització automàtica amb Google Calendar.'**
+  String get googleCalendarAutoSyncDisabled;
+
+  /// No description provided for @googleCalendarAutoSyncNeedsAuth.
+  ///
+  /// In ca, this message translates to:
+  /// **'Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.'**
+  String get googleCalendarAutoSyncNeedsAuth;
+
+  /// No description provided for @settingsGoogleCalendarReauthorize.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a autoritzar'**
+  String get settingsGoogleCalendarReauthorize;
+
   /// No description provided for @profileDecorate.
   ///
   /// In ca, this message translates to:

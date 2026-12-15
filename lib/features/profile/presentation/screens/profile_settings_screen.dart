@@ -232,7 +232,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               SettingsGroup(
                 title: context.l10n.settingsGroupAccount,
                 children: [
-                  if (model.canExportGoogleCalendar)
+                  if (model.canExportGoogleCalendar) ...[
                     ListTile(
                       key: const ValueKey('settings-google-calendar-export'),
                       leading: const SettingsIcon(
@@ -258,8 +258,39 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       minVerticalPadding: 12,
                       enabled: !model.isBusy,
                       onTap: model.isBusy ? null : _exportToGoogleCalendar,
-                    )
-                  else
+                    ),
+                    SettingsPreferenceTile(
+                      switchKey: const ValueKey(
+                        'settings-google-calendar-auto-sync',
+                      ),
+                      icon: Icons.sync,
+                      title: context.l10n.settingsGoogleCalendarAutoSync,
+                      hint: context.l10n.settingsGoogleCalendarAutoSyncHint,
+                      value: model.isGoogleCalendarAutoSyncEnabled,
+                      status: model.googleCalendarNeedsReauthorization
+                          ? null
+                          : model.isGoogleCalendarAutoSyncEnabled
+                          ? context.l10n.settingsGoogleCalendarAutoSyncActive
+                          : context.l10n.settingsGoogleCalendarAutoSyncInactive,
+                      saving: model.isUpdatingGoogleCalendarAutoSync,
+                      error: model.googleCalendarNeedsReauthorization
+                          ? context.l10n.googleCalendarAutoSyncNeedsAuth
+                          : null,
+                      onRetry:
+                          model.googleCalendarNeedsReauthorization &&
+                              !model.isBusy
+                          ? () => _toggleGoogleCalendarAutoSync(true)
+                          : null,
+                      retryLabel:
+                          context.l10n.settingsGoogleCalendarReauthorize,
+                      retryKey: const ValueKey(
+                        'settings-google-calendar-reauthorize',
+                      ),
+                      onChanged: model.isBusy
+                          ? null
+                          : _toggleGoogleCalendarAutoSync,
+                    ),
+                  ] else
                     PendingSettingsTile(
                       title: context.l10n.settingsGoogleCalendar,
                       icon: Icons.event_available_outlined,
@@ -403,6 +434,20 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   Future<void> _exportToGoogleCalendar() async {
     final owner = _viewModel;
     final outcome = await owner.exportToGoogleCalendar();
+    if (!mounted || !identical(owner, _viewModel)) return;
+    final message = GoogleCalendarExportViewModel.formatMessage(
+      context.l10n,
+      outcome,
+    );
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _toggleGoogleCalendarAutoSync(bool enabled) async {
+    final owner = _viewModel;
+    final outcome = await owner.setGoogleCalendarAutoSyncEnabled(enabled);
     if (!mounted || !identical(owner, _viewModel)) return;
     final message = GoogleCalendarExportViewModel.formatMessage(
       context.l10n,

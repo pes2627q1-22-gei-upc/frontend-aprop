@@ -47,6 +47,15 @@ EnrollmentRepository.watchEnrolledActivityIds(userId)
 
 `api-aprop` (`feature/calendar-events`) adds `POST /events/{id}/signup` and `GET /users/{userId}/events?from=&to=`. The app still uses the demo repositories: no HTTP client has been added (DP-010). Identity is a provisional `X-User-ID` header (DP-011) and uniqueness is enforced by the query only (DP-012).
 
+## Google Calendar export & automatic sync (#201, #375)
+
+- **Manual export (#201):** `GoogleCalendarExportViewModel` (`lib/core/calendar_export/google_calendar_export_view_model.dart`) triggers `HttpGoogleCalendarExportRepository.exportAgenda()`, which obtains an OAuth2 access token for `https://www.googleapis.com/auth/calendar.events` via `GoogleSignInCalendarAuthorizer` and sends it to `POST /users/me/agenda/export-google`. Manual export never enables automatic sync implicitly.
+- **Automatic sync once linked (#375, DP-113):**
+  - Linking Google Calendar is explicit: enabling the «Sincronització automàtica» switch in `ProfileSettingsScreen` requests interactive OAuth consent, exports pending plans, and persists per-account state via `SharedPreferencesGoogleCalendarLinkStorage` (`google_calendar.auto_sync.<userId>`).
+  - Once linked, `MainShell` hooks `EnrollmentViewModel.onEnrolled` and `onUnenrolled` (after backend confirmation; cancelled «Desfer» removals never trigger deletion) into `GoogleCalendarExportViewModel.syncEnrolledEvent` / `syncUnenrolledEvent`, serialized per `activityId`. Auto-sync requires a known backend user UUID (`AppUser.serverId`) and is skipped when unknown so Firebase UIDs are never hashed.
+  - `HttpGoogleCalendarExportRepository` reuses `GoogleSignInCalendarAuthorizer` in silent mode (`interactive: false`, `authorizationForScopes` on mobile/Web GIS, per-account in-memory TTL cache on Web popup fallback) and talks directly to Google Calendar API v3 (`POST` with `PUT status: "confirmed"` fallback on `409 Conflict` to restore previously deleted events, and `DELETE` treating `404`/`410` as idempotent success) using the same deterministic event ID as the backend (`"aprop" + sha256("<userId_lowercase>:<activityId>")`).
+  - Failures never block enrolment or unenrolment; expired/revoked silent tokens set `needsReauthorization` so Agenda shows a warning and `ProfileSettingsScreen` offers a dedicated «Tornar a autoritzar» action button.
+
 ## Validation
 
 ```bash
