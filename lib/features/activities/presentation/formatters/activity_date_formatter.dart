@@ -62,7 +62,8 @@ String formatActivityEndLabel(DateTime endsAt) {
 const _shortScheduleLength = 40;
 
 /// «Dissabte · 17.30 h»; amb [includeDayMonth], «Dissabte 24 d’octubre ·
-/// 17.30 h»; amb [includeDate], «Dissabte 24 d’octubre de 2026 · 17.30 h».
+/// 17.30 h» (amb l'any si no és el de [now]); amb [includeDate], «Dissabte 24
+/// d’octubre de 2026 · 17.30 h».
 /// Sense hora coneguda, només el dia.
 ///
 /// Sense [includeDate], una activitat de diversos dies que ja ha començat
@@ -76,15 +77,18 @@ String formatActivityWhen(
 }) {
   final date = activity.startsAt;
   if (_isUnknownDate(date)) return currentL10n.dateUnknown;
-  final ongoing = includeDate
-      ? null
-      : ongoingActivityLabel(activity, now ?? DateTime.now());
+  final today = now ?? DateTime.now();
+  final ongoing = includeDate ? null : ongoingActivityLabel(activity, today);
   final day =
       ongoing ??
       (includeDate
           ? formatActivityDate(date)
           : includeDayMonth
-          ? weekdayDateWithoutYear(date)
+          // Cards add the year when it is not the current one, like
+          // [ongoingActivityLabel] (Issue #381).
+          ? (date.year == today.year
+                ? weekdayDateWithoutYear(date)
+                : formatActivityDate(date))
           : weekdayName(date.weekday));
   final time = activityTimeLabel(
     activity,
