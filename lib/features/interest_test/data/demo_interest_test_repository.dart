@@ -6,7 +6,7 @@ import '../repositories/interest_test_repository.dart';
 class DemoInterestTestRepository implements InterestTestRepository {
   DemoInterestTestRepository({
     required this.activityRepository,
-    // TODO(DP-066): Demo accounts default to completed so demo runs and
+    // Demo accounts default to completed so demo runs and
     // existing app flow tests enter MainShell directly; pass false to
     // exercise onboarding in Demo mode.
     this.completed = true,
