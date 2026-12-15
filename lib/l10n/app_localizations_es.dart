@@ -1216,6 +1216,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hemos podido marcar el aviso como leído. Vuelve a intentarlo.';
 
   @override
+  String get notifMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get notifMarkAllReadError =>
+      'No hemos podido marcar todos los avisos como leídos. Vuelve a intentarlo.';
+
+  @override
   String get notifRespondError =>
       'No hemos podido responder a la solicitud. Vuelve a intentarlo.';
 

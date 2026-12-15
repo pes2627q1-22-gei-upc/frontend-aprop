@@ -455,4 +455,20 @@ void main() {
     expect(activities, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('«Marca-ho tot com a llegit» buida els no llegits i '
+      'desapareix (Issue #373)', (tester) async {
+    await pumpScreen(tester);
+    final button = find.byKey(const ValueKey('notifications-mark-all-read'));
+    expect(button, findsOneWidget);
+    expect(find.text('Marca-ho tot com a llegit'), findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(repository.inboxes['user-a']!.every((n) => n.isRead), isTrue);
+    expect(button, findsNothing);
+    expect(activities, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
 }

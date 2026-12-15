@@ -181,6 +181,34 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ],
             ),
           ),
+          if (_viewModel.hasUnreadVisible || _viewModel.isMarkingAll)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  key: const ValueKey('notifications-mark-all-read'),
+                  onPressed: _viewModel.isMarkingAll || _viewModel.isLoading
+                      ? null
+                      : _viewModel.markAllAsRead,
+                  icon: _viewModel.isMarkingAll
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.done_all),
+                  label: Text(context.l10n.notifMarkAllRead),
+                ),
+              ),
+            ),
+          if (_viewModel.markAllError case final error?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(error, style: TextStyle(color: colors.error)),
+              ),
+            ),
           if (_viewModel.isLoading && _viewModel.hasLoaded)
             const LinearProgressIndicator(),
           if (_viewModel.errorMessage != null && _viewModel.hasLoaded)

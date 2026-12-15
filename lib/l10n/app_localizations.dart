@@ -2032,6 +2032,18 @@ abstract class AppLocalizations {
   /// **'No hem pogut marcar l’avís com a llegit. Torna-ho a provar.'**
   String get notifMarkReadError;
 
+  /// No description provided for @notifMarkAllRead.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marca-ho tot com a llegit'**
+  String get notifMarkAllRead;
+
+  /// No description provided for @notifMarkAllReadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.'**
+  String get notifMarkAllReadError;
+
   /// No description provided for @notifRespondError.
   ///
   /// In ca, this message translates to:

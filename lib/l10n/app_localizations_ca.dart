@@ -1210,6 +1210,13 @@ class AppLocalizationsCa extends AppLocalizations {
       'No hem pogut marcar l’avís com a llegit. Torna-ho a provar.';
 
   @override
+  String get notifMarkAllRead => 'Marca-ho tot com a llegit';
+
+  @override
+  String get notifMarkAllReadError =>
+      'No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.';
+
+  @override
   String get notifRespondError =>
       'No hem pogut respondre la sol·licitud. Torna-ho a provar.';
 
