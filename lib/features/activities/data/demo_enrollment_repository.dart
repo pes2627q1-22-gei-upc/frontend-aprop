@@ -4,8 +4,8 @@ import '../repositories/activity_repository.dart';
 import '../repositories/enrollment_repository.dart';
 
 /// In-memory enrollment data, retained across sign-outs until app shutdown.
-// TODO(DP-010): Replace with a backend adapter once its contract is agreed.
-// TODO(DP-027): the backend has no endpoint to unenroll yet.
+// In-memory enrollments for runs without API_BASE_URL; with the backend the
+// app uses HttpEnrollmentRepository.
 class DemoEnrollmentRepository implements EnrollmentRepository {
   DemoEnrollmentRepository({required this.activityRepository});
 
