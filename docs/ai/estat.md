@@ -2,6 +2,20 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual · Issue #378 (2026-12-15)
+
+- Branca `feature/fix-378-neutral-friendship-badge`, des de `origin/develop@49be7de`.
+- `actFriendBadge` fa servir «Amistat» (ca) i «Amistad» (es); «Friend» (en) ja és
+  neutre. Regenerats els fitxers l10n, sense canviar claus o placeholders.
+- La mateixa traducció arriba a les targetes de llista/mapa i a la fitxa via
+  `FriendshipBadge`, sense deduir gènere, canviar amistats ni modificar el backend.
+- Adaptades les expectatives existents de mapa i fitxa. Passen les 68 proves
+  de targetes, detall, mapa, configuració d'idioma i canvi d'idioma a MainShell.
+- Generació l10n correcta, format de 597 fitxers sense canvis, anàlisi i diff nets.
+  Revisió independent sense bloquejants; ARB ca/es/en comprovats.
+- Guies de fitxa i mockups actualitzades. Cap paquet ni decisió pendent nova.
+- Sense commit, push ni PR automàtics. Revisió humana i CI remota pendents.
+
 ## Tasca actual #368 · Dia previst a l'Agenda
 
 - Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.

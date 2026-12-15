@@ -3043,7 +3043,7 @@ abstract class AppLocalizations {
   /// No description provided for @actFriendBadge.
   ///
   /// In ca, this message translates to:
-  /// **'Amiga'**
+  /// **'Amistat'**
   String get actFriendBadge;
 
   /// No description provided for @actCategoriesTitle.

@@ -260,7 +260,7 @@ void main() {
 
     expect(find.text('Teatre sota les estrelles'), findsOneWidget);
     expect(find.text('Publicat per Laia Soler'), findsOneWidget);
-    expect(find.text('Amiga'), findsOneWidget);
+    expect(find.text('Amistat'), findsOneWidget);
 
     // El mapa avisa de quant ocupa la targeta, per apartar-hi els botons, i
     // la llegenda queda per sobre de la targeta.

@@ -1811,7 +1811,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get actViewActivity => 'Veure activitat';
 
   @override
-  String get actFriendBadge => 'Amiga';
+  String get actFriendBadge => 'Amistat';
 
   @override
   String get actCategoriesTitle => 'Categories';

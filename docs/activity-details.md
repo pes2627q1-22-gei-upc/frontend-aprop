@@ -6,6 +6,11 @@ Tapping an event image or title opens the matching event by its stable ID. The s
 
 Loading, repository failure with retry, missing events, unavailable descriptions and image-load failure have separate UI states. A response received after the ViewModel is disposed cannot update the closed screen. Repeated requests while loading are ignored.
 
+Issue #378 uses a gender-neutral creator relationship badge: `Amistat` (ca),
+`Amistad` (es) and `Friend` (en), through `actFriendBadge` and the shared
+`FriendshipBadge`. It identifies friendship with the creator, not attendance.
+Profile actions keep their existing inclusive labels.
+
 The approved Inception 2 flow keeps bottom navigation visible. Each section therefore has its own nested Navigator inside MainShell's IndexedStack. Opening details pushes onto the active section; the back arrow and Android back action pop that route. Switching tabs preserves their stacks. Returning to a list preserves its scroll position.
 
 ## File and execution order

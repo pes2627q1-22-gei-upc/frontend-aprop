@@ -1819,7 +1819,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actViewActivity => 'Ver actividad';
 
   @override
-  String get actFriendBadge => 'Amiga';
+  String get actFriendBadge => 'Amistad';
 
   @override
   String get actCategoriesTitle => 'Categorías';
