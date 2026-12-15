@@ -226,6 +226,25 @@ void main() {
     );
   });
 
+  test('Una activitat sense data d’inici no buida la llista', () async {
+    final activities = await repository(
+      (_) => json([
+        event({'id': 1279, 'start-date': null, 'end-date': null}),
+        event({
+          'id': 1280,
+          'start-date': null,
+          'end-date': null,
+          'permanent': true,
+        }),
+        event({'id': 1283}),
+      ]),
+    ).getActivitiesInArea(area);
+
+    // Com amb la data zero: la puntual es dona per acabada i la permanent
+    // es mostra amb la data desconeguda.
+    expect(activities.map((a) => a.id), ['1280', '1283']);
+  });
+
   group('Fitxa', () {
     test('Llegeix l’activitat amb la seva categoria', () async {
       final activity = await repository(

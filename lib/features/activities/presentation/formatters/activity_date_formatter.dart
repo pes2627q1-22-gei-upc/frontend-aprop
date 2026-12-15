@@ -119,7 +119,8 @@ String? ongoingActivityLabel(Activity activity, DateTime now) {
   return currentL10n.actUntil(endDay);
 }
 
-// TODO(DP-037): Go serializes an absent start date as its zero time, year 1.
-// Keep that sentinel out of the UI until the API returns explicit nulls.
+// TODO(DP-037): an unknown start date arrives as Go's zero time (year 1) or,
+// since the API change of 15-dic, as `null`; the mapper turns both into
+// `unknownEventDate`. Keep that sentinel out of the UI.
 bool _isUnknownDate(DateTime date) =>
     date.year == 1 && date.month == 1 && date.day == 1;
