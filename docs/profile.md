@@ -109,3 +109,13 @@ Prova manual: amb un compte nou, a la pestanya Mapa obrir «Teatre sota les estr
 A Configuració, «Eliminar compte» (en coral) obre un diàleg que explica què s’esborra (perfil, foto, plans, activitats creades, valoracions, amics, avisos i el compte per iniciar sessió) i que no es pot desfer. El botó «Eliminar el compte» només s’activa en escriure «ELIMINAR» (el camp és buit, amb l’ajuda «Escriu-ho aquí»). `ProfileSettingsViewModel.deleteAccount` crida `AuthRepository.deleteAccount`: amb backend, `DELETE /users/me` (el servidor esborra també el compte de Firebase) i després es tanca la sessió, de manera que `AuthGate` mostra l’inici de sessió. Si falla, el compte es conserva i surt un avís. En Demo, el compte desapareix durant l’execució.
 
 Proves: `http_user_sync_repository_test.dart` (204, 404, errors i xarxa), `demo_auth_repository_test.dart` i `test/app/delete_account_flow_test.dart` (paraula de confirmació, «Cancel·la», eliminació i retorn a l’inici de sessió, error i 320 px amb lletra doble).
+
+## Selecció d'idioma i tema a Configuració (#384)
+
+Els selectors d'idioma i tema hereten els colors de `AppTheme.segmentedButtonTheme`.
+La fila només fixa l'àrea tàctil mínima de 48 dp; no substitueix els colors de
+selecció per superfícies locals. En mode fosc l'opció activa usa mint/darkOnMint,
+i en mode clar forest/cream. Es conserven disposició, semàntica de selecció,
+controls desactivats i persistència existents (DP-087 no canvia).
+`settings_selection_style_test.dart` comprova els colors realment renderitzats,
+contrast de text AA, canvi d'idioma/tema i 320 dp amb text al 200%.
