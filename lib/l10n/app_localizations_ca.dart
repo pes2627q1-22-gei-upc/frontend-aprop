@@ -451,6 +451,30 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsRemindersHint => 'Avisos dels plans de la teva agenda';
 
   @override
+  String get settingsAdvanceDays => 'Antelació dels recordatoris';
+
+  @override
+  String get settingsAdvanceDaysHint =>
+      'Quants dies abans d’una activitat vols rebre el recordatori';
+
+  @override
+  String settingsAdvanceDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dies',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAdvanceDaysDecrease => 'Un dia menys';
+
+  @override
+  String get settingsAdvanceDaysIncrease => 'Un dia més';
+
+  @override
   String get settingsFriendActivity => 'Activitat dels amics';
 
   @override

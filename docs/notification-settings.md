@@ -87,3 +87,12 @@ ni afecten altres comptes. La decisió d'aquesta tasca passa de DP-079 a DP-084 
 DP-079..083 incorporades per PR #80. **1101 proves superades**, anàlisi sense incidències, format
 de 408 fitxers i APK debug correctes; revisió tècnica independent aprovada. Sense commit ni push
 del merge. CI, revisió humana i prova amb comptes reals pendents.
+
+## Antelació dels recordatoris (DP-113)
+
+Sota «Recordatoris» hi ha un selector − / + amb els dies d'antelació (1–30, per defecte 3 al servidor).
+Escriu `{"notification-before": "N days"}` a PATCH `/users/me` i només es dona per desat si la relectura
+de GET `/users/me/settings` coincideix. El GET retorna el valor com `"<m> mons <d> days <u> usecs"`
+(no com diu l'OpenAPI): `parseAdvanceDays` accepta tots dos formats i, si no l'entén (mesos o fraccions
+de dia), amaga el control en lloc d'inventar un número. Proves: `advance_days_test.dart` i
+`advance_days_screen_test.dart` (ca/es/en, 320 px amb text ×2).
