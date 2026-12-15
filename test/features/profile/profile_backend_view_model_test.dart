@@ -369,4 +369,24 @@ void main() {
     await model.changeAvatar();
     expect(model.avatarError, isNull);
   });
+
+  test('«Plans» shows as many plans as «Plans fets», also while reloading '
+      '(Issue #372)', () async {
+    final plans = sampleProfile().completedPlans;
+    expect(repository.profile.planCount, isNot(plans.length));
+    repository.onCompletedPlans = (_) async => plans;
+    repository.onCreated = (_) async => const [];
+
+    await model.load();
+    expect(model.profile!.displayedPlanCount, plans.length);
+
+    final pending = Completer<List<CompletedPlan>>();
+    repository.onCompletedPlans = (_) => pending.future;
+    final reload = model.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(model.profile!.displayedPlanCount, plans.length);
+    pending.complete(plans.take(1).toList());
+    await reload;
+    expect(model.profile!.displayedPlanCount, 1);
+  });
 }
