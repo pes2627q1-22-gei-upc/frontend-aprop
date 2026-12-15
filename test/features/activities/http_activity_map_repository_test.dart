@@ -58,6 +58,19 @@ void main() {
     headers: {'content-type': 'application/json'},
   );
 
+  test(
+    'Descarta les activitats sense data d\'inici i mostra les altres',
+    () async {
+      final activities = await repository(
+        (_) => json([
+          event({'id': 1279, 'start-date': null, 'end-date': null}),
+          event({'id': 1283}),
+        ]),
+      ).getActivitiesInArea(area);
+
+      expect(activities.map((a) => a.id), ['1283']);
+    },
+  );
   test('Demana la zona visible i en llegeix les activitats', () async {
     final activities = await repository((_) => json([event()]))
         .getActivitiesInArea(area);
