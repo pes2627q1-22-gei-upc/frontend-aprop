@@ -13,7 +13,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('star-4')));
 
     expect(selected, 4);
-    expect(find.byIcon(Icons.star), findsNothing);
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
   });
 
   testWidgets('fills the stars up to the score and exposes labels', (
@@ -22,8 +22,8 @@ void main() {
     final handle = tester.ensureSemantics();
     await _pump(tester, StarRatingWidget(score: 3, onSelected: (_) {}));
 
-    expect(find.byIcon(Icons.star), findsNWidgets(3));
-    expect(find.byIcon(Icons.star_border), findsNWidgets(2));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(2));
     expect(find.bySemanticsLabel('Valora amb 1 estrella'), findsOneWidget);
     expect(find.bySemanticsLabel('Valora amb 5 estrelles'), findsOneWidget);
     handle.dispose();

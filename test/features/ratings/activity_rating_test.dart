@@ -35,7 +35,7 @@ void main() {
 
     expect(viewModel.scoreFor('a1'), 4);
     expect(find.text('Ja has valorat aquesta activitat'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(4));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
   });
 
   testWidgets('organizer is highlighted when given, generic copy otherwise', (
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ja has valorat aquesta activitat'), findsOneWidget);
-    expect(find.byIcon(Icons.star_border), findsNothing);
+    expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
     expect(find.byKey(const ValueKey('star-1')), findsNothing);
   });
 
@@ -99,14 +99,14 @@ void main() {
     await tester.tap(find.text('Modifica'));
     await tester.pumpAndSettle();
     expect(find.text('Modifica la valoració'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(2));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('star-5')));
     await tester.pumpAndSettle();
 
     expect(viewModel.scoreFor('a1'), 5);
     expect(find.text('Ja has valorat aquesta activitat'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(5));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(5));
   });
 
   testWidgets('cancelling an edit keeps the rating', (tester) async {
@@ -145,7 +145,7 @@ void main() {
 
     expect(viewModel.hasRated('a1'), isFalse);
     expect(find.text('Com t’ha anat?'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNothing);
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
   });
 
   testWidgets('a rating made earlier can still be edited', (tester) async {
