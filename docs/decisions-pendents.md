@@ -419,6 +419,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** frontend + backend + equip (criteris i categories)
 - **Actualització 2026-10-26:** la llista consulta el servidor amb dates i categories reals abans de paginar. Les opcions deixen de ser les vuit de demostració quan s’injecta HTTP. El mapa continua limitat al filtratge local i metadades absents. Detalls a DP-038; la decisió continua oberta per font compartida i abast global.
 - **Actualització 2026-11-16 · #253:** el backend `6f4979e` incorpora les categories al mapa. El filtre local ja pot comprovar totes les categories rebudes i el distintiu mostra la primera etiqueta usable. Les metadades absents es continuen tractant explícitament (DP-046). La font compartida i els filtres globals de servidor segueixen pendents.
+- **Actualització 2026-12-15 · Issue #379:** el filtre local de dates ja no mira només l'inici: una activitat hi entra si algun dels seus dies cau dins l'interval (inici ≤ final de l'interval i darrer dia ≥ inici de l'interval; les permanents no acaben). Així les exposicions en curs no desapareixen del mapa.
 - **Resolució:**
 
 ### DP-037 · Llista real d'Inici: paginació i metadades disponibles

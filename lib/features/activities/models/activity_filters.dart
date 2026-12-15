@@ -21,6 +21,18 @@ class ActivityDateRange {
     return !day.isBefore(start) && !day.isAfter(end);
   }
 
+  /// Whether [activity] takes place on any day of this range: it starts no
+  /// later than [end] and its last day (end day, or start day for one-day
+  /// plans) is not before [start]. Permanent activities never end, so an
+  /// exhibition that opened earlier still matches (Issue #379).
+  bool overlaps(Activity activity) {
+    final first = _day(activity.startsAt);
+    if (first.isAfter(end)) return false;
+    if (activity.isPermanent) return true;
+    final last = _day(activity.endsAt ?? activity.startsAt);
+    return !last.isBefore(start);
+  }
+
   @override
   bool operator ==(Object other) =>
       other is ActivityDateRange && start == other.start && end == other.end;
@@ -116,7 +128,7 @@ class ActivityFilters {
       withMunicipalities(const []) == other.withMunicipalities(const []);
 
   bool matches(Activity activity) =>
-      (dates?.contains(activity.startsAt) ?? true) &&
+      (dates?.overlaps(activity) ?? true) &&
       (_categoryKeys.isEmpty ||
           activity.categories.any(
             (category) => _categoryKeys.contains(_categoryKey(category)),
@@ -135,7 +147,7 @@ class ActivityFilters {
       : source
             .where(
               (activity) =>
-                  (dates?.contains(activity.startsAt) ?? true) &&
+                  (dates?.overlaps(activity) ?? true) &&
                   activity.categories.every(isUncategorizedActivityCategory),
             )
             .length;
