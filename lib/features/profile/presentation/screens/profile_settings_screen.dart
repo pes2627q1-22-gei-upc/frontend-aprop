@@ -602,7 +602,6 @@ class _ChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final control = SegmentedButton<String>(
       segments: [
         for (final (value, label) in options)
@@ -617,14 +616,8 @@ class _ChoiceRow extends StatelessWidget {
           ? null
           : (values) => onChanged!(values.first),
       showSelectedIcon: false,
-      style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.surface
-              : colors.surfaceContainerHighest,
-        ),
-        foregroundColor: WidgetStatePropertyAll(colors.onSurface),
+      style: const ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(48, 48)),
       ),
     );
     return Padding(

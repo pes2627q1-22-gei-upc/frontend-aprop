@@ -2,6 +2,32 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Resolució de conflictes · Issue #384 (2026-12-15)
+
+- A `feature/fix-384-settings-selected-state`, integrat `origin/develop@96b8f10`
+  sense commit automàtic. L'únic conflicte és a `docs/profile.md`: es conserven
+  tant els selectors de #384 com les estadístiques accessibles de #387.
+- `_ChoiceRow` manté el tema compartit i 48 dp; es conserven els controls nous
+  d'antelació d'avisos i sincronització de Calendar de develop.
+- Resultat integrat verificat: 2077 proves superades i una captura opcional omesa;
+  format de 605 fitxers, anàlisi i diff nets. Revisió independent aprovada.
+- Resolució preparada a l'índex, pendent commit/push a la mateixa branca; no cal
+  una PR nova si ja n'hi ha una d'oberta. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #384 (2026-12-15)
+
+- Branca `feature/fix-384-settings-selected-state` des de `origin/develop@7386d6d`.
+- `_ChoiceRow` deixa d'imposar colors propis al SegmentedButton d'idioma/tema:
+  hereta `AppTheme.segmentedButtonTheme` en clar i fosc i conserva 48 dp.
+- Regressió reproduïda en els colors seleccionats abans del canvi; 4 proves noves
+  mesuren Material/text reals, contrast AA, selecció després de canviar idioma/tema
+  i pantalla de 320 dp amb lletra al 200%.
+- 42 proves de Configuració, idiomes, tema i perfil correctes. Sense dependències,
+  canvis de dades, controladors o backend; cap decisió nova respecte DP-007/087.
+- Format de 598 fitxers correcte, anàlisi neta i revisió independent sense bloquejants.
+- Documentació a `docs/profile.md`. Sense commit/push automàtics; revisió humana
+  i CI remota pendents.
+
 ## Tasca actual #368 · Dia previst a l'Agenda
 
 - Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.

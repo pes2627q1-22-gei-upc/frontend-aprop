@@ -110,6 +110,16 @@ A Configuració, «Eliminar compte» (en coral) obre un diàleg que explica què
 
 Proves: `http_user_sync_repository_test.dart` (204, 404, errors i xarxa), `demo_auth_repository_test.dart` i `test/app/delete_account_flow_test.dart` (paraula de confirmació, «Cancel·la», eliminació i retorn a l’inici de sessió, error i 320 px amb lletra doble).
 
+## Selecció d'idioma i tema a Configuració (#384)
+
+Els selectors d'idioma i tema hereten els colors de `AppTheme.segmentedButtonTheme`.
+La fila només fixa l'àrea tàctil mínima de 48 dp; no substitueix els colors de
+selecció per superfícies locals. En mode fosc l'opció activa usa mint/darkOnMint,
+i en mode clar forest/cream. Es conserven disposició, semàntica de selecció,
+controls desactivats i persistència existents (DP-087 no canvia).
+`settings_selection_style_test.dart` comprova els colors realment renderitzats,
+contrast de text AA, canvi d'idioma/tema i 320 dp amb text al 200%.
+
 ## Etiquetes de les estadístiques amb text ampliat (#387)
 
 La capçalera compartida del perfil propi i públic situa les estadístiques sota
