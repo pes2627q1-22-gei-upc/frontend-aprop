@@ -1153,8 +1153,9 @@ class _MainShellState extends State<MainShell> {
 
   Widget _sectionRoot(int index, Widget child) {
     final appBar = switch (index) {
-      // El mapa porta la seva pròpia capçalera amb els filtres.
-      _mapTab => null,
+      // El mapa porta la seva pròpia capçalera amb els filtres, i Avisos la
+      // seva amb el botó de marcar-ho tot com a llegit (#373).
+      _mapTab || 3 => null,
       _homeTab => AppBar(
         leading: IconButton(
           onPressed: _openCreateActivity,

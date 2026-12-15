@@ -52,7 +52,6 @@ void main() {
           child: child!,
         ),
         home: Scaffold(
-          appBar: AppBar(title: const Text('Avisos')),
           body: NotificationsScreen(
             userId: 'user-a',
             repository: repository,
@@ -461,7 +460,7 @@ void main() {
     await pumpScreen(tester);
     final button = find.byKey(const ValueKey('notifications-mark-all-read'));
     expect(button, findsOneWidget);
-    expect(find.text('Marca-ho tot com a llegit'), findsOneWidget);
+    expect(find.byTooltip('Marca-ho tot com a llegit'), findsOneWidget);
 
     await tester.tap(button);
     await tester.pumpAndSettle();
