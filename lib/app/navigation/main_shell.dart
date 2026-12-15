@@ -815,6 +815,14 @@ class _MainShellState extends State<MainShell> {
         !_enrollmentViewModel.isUnavailable(activity.id);
   }
 
+  /// «Creats per mi» and the profile counters come from the profile view
+  /// model, which is only reloaded when its tab is selected. Changes made from
+  /// within the profile (create, edit, cancel) would otherwise stay stale until
+  /// the user left and came back (Issue #389).
+  void _refreshProfileAfterActivityChange() {
+    if (_profileViewModel.profile != null) _profileViewModel.load();
+  }
+
   /// Cancel·la una activitat pròpia (#46): el servidor avisa les persones
   /// apuntades i, a l'app, passa a «Cancel·lada» a totes les pantalles.
   Future<bool> _cancelActivity(Activity activity) async {
@@ -839,6 +847,7 @@ class _MainShellState extends State<MainShell> {
       _enrollmentViewModel.markCancelled(activity.id);
       _activitiesMapViewModel?.refresh();
       _activitiesChanged.value++;
+      _refreshProfileAfterActivityChange();
     }
     messenger
       ..hideCurrentSnackBar()
@@ -871,6 +880,7 @@ class _MainShellState extends State<MainShell> {
     _activitiesMapViewModel?.refresh();
     if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     _activitiesChanged.value++;
+    _refreshProfileAfterActivityChange();
     // Les recomanacions d'Inici es tornen a carregar amb els canvis.
     setState(() => _discoverGeneration++);
     return true;
@@ -1179,6 +1189,7 @@ class _MainShellState extends State<MainShell> {
     // Perquè l'activitat nova surti al mapa sense haver-lo de moure, i a les
     // recomanacions d'Inici si hi correspon.
     setState(() => _discoverGeneration++);
+    _refreshProfileAfterActivityChange();
     _activitiesMapViewModel?.refresh();
     if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     navigator.pushReplacement<void, void>(
