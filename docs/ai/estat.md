@@ -2,6 +2,34 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Resolució de conflictes · Issue #382 (2026-12-15)
+
+- A `feature/fix-382-filter-sheet-clipping`, integrat `origin/develop@d576bb0`
+  sense commit automàtic. L'únic conflicte és a aquest registre: es conserven
+  les entrades de #382 i de #384, ja integrada a develop.
+- `ActivityFilterSheet` manté el Material dins del viewport; es conserven els
+  filtres actuals i tots els canvis recents de develop.
+- Resultat integrat verificat: 25 proves de pintura, filtres i flux d'Inici
+  superades; format de 606 fitxers, anàlisi i diff nets. Revisió independent aprovada.
+- Resolució preparada a l'índex, pendent commit/push a la mateixa branca per
+  actualitzar la PR existent. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #382 (2026-12-15)
+
+- Branca `feature/fix-382-filter-sheet-clipping` des de `origin/develop@49be7de`.
+- `ActivityFilterSheet` incorpora Material transparent dins del scroll perquè
+  selectedTileColor/tinta de les files es retallin al viewport, sense pintar
+  darrere de la capçalera ni del peu fixos.
+- Regressió visual reproduïda abans del canvi en Categories/Municipis i clar/fosc.
+  4 proves noves comparen píxels fora del viewport en dues posicions de scroll i
+  comproven que Aplicar manté la selecció. Passen juntament amb les 20 proves
+  existents de filtres (24 en total), incloent cerca i text ampliat.
+- Cap dependència, canvi de negoci o backend. No canvia DP-104 ni cal una DP nova:
+  el retall és el comportament esperat explícitament a la issue.
+- Format correcte, anàlisi neta i revisió independent sense bloquejants.
+- Documentació a `docs/activity-filters.md`. Sense commit/push automàtics;
+  revisió humana i CI remota pendents.
+
 ## Resolució de conflictes · Issue #384 (2026-12-15)
 
 - A `feature/fix-384-settings-selected-state`, integrat `origin/develop@96b8f10`
