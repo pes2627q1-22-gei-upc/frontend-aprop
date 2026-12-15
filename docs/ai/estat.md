@@ -2,6 +2,23 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+
+## Tasca actual · Issue #382 (2026-12-15)
+
+- Branca `feature/fix-382-filter-sheet-clipping` des de `origin/develop@49be7de`.
+- `ActivityFilterSheet` incorpora Material transparent dins del scroll perquè
+  selectedTileColor/tinta de les files es retallin al viewport, sense pintar
+  darrere de la capçalera ni del peu fixos.
+- Regressió visual reproduïda abans del canvi en Categories/Municipis i clar/fosc.
+  4 proves noves comparen píxels fora del viewport en dues posicions de scroll i
+  comproven que Aplicar manté la selecció. Passen juntament amb les 20 proves
+  existents de filtres (24 en total), incloent cerca i text ampliat.
+- Cap dependència, canvi de negoci o backend. No canvia DP-104 ni cal una DP nova:
+  el retall és el comportament esperat explícitament a la issue.
+- Format correcte, anàlisi neta i revisió independent sense bloquejants.
+- Documentació a `docs/activity-filters.md`. Sense commit/push automàtics;
+  revisió humana i CI remota pendents.
+
 ## Tasca actual #368 · Dia previst a l'Agenda
 
 - Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.
