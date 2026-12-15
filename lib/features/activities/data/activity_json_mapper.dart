@@ -177,11 +177,10 @@ Map<String, Object?> newActivityToJson(NewActivity activity) {
     // portessin el mateix text, sortiria repetit.
     'address': activity.directions ?? '',
     'start-date': startDate,
-    // Sense data de fi, l'activitat acaba el mateix dia que comença.
-    'end-date': switch (activity.endsAt) {
-      final endsAt? => _eventInstantToJson(endsAt),
-      null => startDate,
-    },
+    // Sense hora de fi no s'envia end-date: repetir l'inici faria que el servidor
+    // generi un horari com 'De 19:00 a 19:00'.
+    if (activity.endsAt case final endsAt?)
+      'end-date': _eventInstantToJson(endsAt),
     // (0, 0) vol dir sense ubicació.
     'latitude': activity.location?.latitude ?? 0.0,
     'longitude': activity.location?.longitude ?? 0.0,

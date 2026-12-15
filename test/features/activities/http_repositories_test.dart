@@ -167,10 +167,10 @@ void main() {
         expect(sent['address'], '');
       });
 
-      test('Sense data de fi, acaba el dia que comença', () async {
+      test('Sense hora de fi, no envia la data de fi', () async {
         await repository().createActivity(newActivity());
 
-        expect(sent['end-date'], sent['start-date']);
+        expect(sent.containsKey('end-date'), isFalse);
       });
 
       test('Envia la data de fi com a instant UTC', () async {
