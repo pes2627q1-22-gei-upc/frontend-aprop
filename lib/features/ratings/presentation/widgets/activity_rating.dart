@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../activities/models/activity.dart';
+import '../../../profile/presentation/widgets/profile_palette.dart';
 import '../view_models/rating_view_model.dart';
 import 'star_rating_widget.dart';
 import '../../../../core/l10n/locale_controller.dart';
@@ -74,103 +75,131 @@ class _ActivityRatingState extends State<ActivityRating> {
         final error = _viewModel.errorFor(_id);
         // Rated earlier (score unknown): no stars unless the user is editing.
         final showStars = !rated || score != null || editing;
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+        final theme = Theme.of(context);
+        final colors = theme.colorScheme;
+        final palette = theme.extension<ProfilePalette>();
+        final ink = palette?.goldInk ?? colors.primary;
+        final organizerName = widget.organizer?.name;
+        final title = editing
+            ? context.l10n.ratingEdit
+            : rated
+            ? (organizerName == null
+                  ? context.l10n.ratingActivityRated
+                  : context.l10n.ratingOrganizerRated(organizerName))
+            : (organizerName == null
+                  ? context.l10n.ratingAsk
+                  : context.l10n.ratingOrganizerAsk(organizerName));
+        // A soft gold panel at the full width of the card: the stars fit on
+        // narrow phones and the question stands apart from the plan details
+        // (Issue #377).
+        return Container(
+          key: const ValueKey('activity-rating-panel'),
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          decoration: BoxDecoration(
+            color: palette?.goldSoft ?? colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (widget.organizer case final organizer?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundImage: organizer.avatarAsset == null
-                            ? null
-                            : AssetImage(organizer.avatarAsset!),
-                        child: organizer.avatarAsset == null
-                            ? const Icon(Icons.person)
-                            : null,
+              Row(
+                children: [
+                  if (widget.organizer case final organizer?) ...[
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundImage: organizer.avatarAsset == null
+                          ? null
+                          : AssetImage(organizer.avatarAsset!),
+                      child: organizer.avatarAsset == null
+                          ? const Icon(Icons.person, size: 16)
+                          : null,
+                    ),
+                    const SizedBox(width: 8),
+                  ] else ...[
+                    Icon(
+                      rated && !editing
+                          ? Icons.check_circle_outline_rounded
+                          : Icons.auto_awesome_outlined,
+                      size: 18,
+                      color: ink,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: ink,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
+                    ),
+                  ),
+                ],
+              ),
+              if (showStars)
+                Center(
+                  child: StarRatingWidget(
+                    score: score,
+                    isLoading: busy,
+                    isReadOnly: rated && !editing,
+                    errorMessage: error,
+                    onSelected: (value) => editing
+                        ? _update(value)
+                        : _viewModel.submit(_id, value),
+                  ),
+                )
+              else if (error != null)
+                Text(
+                  error,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.error,
+                  ),
+                ),
+              if (rated)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Wrap(
+                    children: [
+                      if (editing)
+                        TextButton(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  _viewModel.clearError(_id);
+                                  setState(() => _editing = false);
+                                },
+                          child: Text(
+                            context.l10n.cancel,
+                            semanticsLabel: context.l10n.ratingCancelEdit,
+                          ),
+                        )
+                      else
+                        TextButton(
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  _viewModel.clearError(_id);
+                                  setState(() => _editing = true);
+                                },
+                          child: Text(
+                            context.l10n.ratingEditShort,
+                            semanticsLabel: context.l10n.ratingEdit,
+                          ),
+                        ),
+                      TextButton(
+                        onPressed: busy ? null : _confirmDelete,
                         child: Text(
-                          editing
-                              ? context.l10n.ratingEdit
-                              : rated
-                              ? context.l10n.ratingOrganizerRated(
-                                  organizer.name,
-                                )
-                              : context.l10n.ratingOrganizerAsk(organizer.name),
-                          style: Theme.of(context).textTheme.titleSmall,
+                          context.l10n.delete,
+                          semanticsLabel: context.l10n.ratingDelete,
                         ),
                       ),
                     ],
                   ),
                 )
               else
-                Text(
-                  editing
-                      ? context.l10n.ratingEdit
-                      : rated
-                      ? context.l10n.ratingActivityRated
-                      : context.l10n.ratingAsk,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              if (showStars)
-                StarRatingWidget(
-                  score: score,
-                  isLoading: busy,
-                  isReadOnly: rated && !editing,
-                  errorMessage: error,
-                  onSelected: (value) =>
-                      editing ? _update(value) : _viewModel.submit(_id, value),
-                )
-              else if (error != null)
-                Text(
-                  error,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.error),
-                ),
-              if (rated)
-                Wrap(
-                  children: [
-                    if (editing)
-                      TextButton(
-                        onPressed: busy
-                            ? null
-                            : () {
-                                _viewModel.clearError(_id);
-                                setState(() => _editing = false);
-                              },
-                        child: Text(
-                          context.l10n.cancel,
-                          semanticsLabel: context.l10n.ratingCancelEdit,
-                        ),
-                      )
-                    else
-                      TextButton(
-                        onPressed: busy
-                            ? null
-                            : () {
-                                _viewModel.clearError(_id);
-                                setState(() => _editing = true);
-                              },
-                        child: Text(
-                          context.l10n.ratingEditShort,
-                          semanticsLabel: context.l10n.ratingEdit,
-                        ),
-                      ),
-                    TextButton(
-                      onPressed: busy ? null : _confirmDelete,
-                      child: Text(
-                        context.l10n.delete,
-                        semanticsLabel: context.l10n.ratingDelete,
-                      ),
-                    ),
-                  ],
-                ),
+                const SizedBox(height: 6),
             ],
           ),
         );
