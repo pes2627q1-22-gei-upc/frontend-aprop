@@ -12,6 +12,7 @@ class DemoRatingRepository implements RatingRepository {
     required String userId,
     required String activityId,
     required int score,
+    bool includeOrganizer = false,
   }) async {
     if (userId.isEmpty) throw ArgumentError.value(userId, 'userId');
     if (score < 1 || score > 5) throw RangeError.range(score, 1, 5, 'score');
@@ -29,6 +30,7 @@ class DemoRatingRepository implements RatingRepository {
     required String userId,
     required String activityId,
     required int score,
+    bool includeOrganizer = false,
   }) async {
     if (score < 1 || score > 5) throw RangeError.range(score, 1, 5, 'score');
     final scores = _scoresByUser[userId];
@@ -42,6 +44,7 @@ class DemoRatingRepository implements RatingRepository {
   Future<void> deleteRating({
     required String userId,
     required String activityId,
+    bool includeOrganizer = false,
   }) async {
     if (_scoresByUser[userId]?.remove(activityId) == null) {
       throw const RatingNotFoundException();

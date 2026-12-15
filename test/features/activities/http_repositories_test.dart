@@ -167,10 +167,10 @@ void main() {
         expect(sent['address'], '');
       });
 
-      test('Sense data de fi, acaba el dia que comença', () async {
+      test('Sense data de fi, no envia end-date', () async {
         await repository().createActivity(newActivity());
 
-        expect(sent['end-date'], sent['start-date']);
+        expect(sent.containsKey('end-date'), isFalse);
       });
 
       test('Envia la data de fi com a instant UTC', () async {
@@ -221,6 +221,49 @@ void main() {
       expect(updated.startsAt, DateTime(2026, 12, 7, 18));
       expect(updated.endsAt, DateTime(2026, 12, 7, 20));
     });
+
+    test(
+      'Editar sense data de fi omet end-date i conserva la nota d’horari',
+      () async {
+        late Map<String, Object?> sent;
+        final repository = HttpActivityRepository(
+          apiClient: ApiClient(
+            client: MockClient((request) async {
+              sent = jsonDecode(request.body) as Map<String, Object?>;
+              return jsonResponse({
+                ...sampleEventJson(
+                  id: 506,
+                  title: sent['title'] as String,
+                  isOfficial: false,
+                ),
+                'start-date': sent['start-date'],
+                'end-date': '0001-01-01T00:00:00Z',
+                'schedule': sent['schedule'],
+              });
+            }),
+          ),
+        );
+
+        final updated = await repository.updateActivity(
+          '506',
+          NewActivity(
+            title: 'Taller obert',
+            description: 'Sense hora de tancament.',
+            categories: ['agenda:categories/exposicions'],
+            startsAt: DateTime(2026, 12, 7, 19),
+            imageAsset: 'assets/images/jazz_al_parc.jpg',
+            creator: const ActivityCreator(name: 'Pol Vidal', isFriend: false),
+            schedule: '19.00 h · Durada aproximada: 1 h',
+          ),
+        );
+
+        expect(sent.containsKey('end-date'), isFalse);
+        expect(sent['schedule'], '19.00 h · Durada aproximada: 1 h');
+        expect(updated.startsAt, DateTime(2026, 12, 7, 19));
+        expect(updated.endsAt, isNull);
+        expect(updated.schedule, '19.00 h · Durada aproximada: 1 h');
+      },
+    );
 
     test('Sense data de fi diferent de l’inici, no n’hi ha', () async {
       final repository = HttpActivityRepository(

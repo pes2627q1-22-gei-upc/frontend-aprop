@@ -294,4 +294,26 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('La llista d’amics es torna a llegir en tornar a l’app '
+      '(Issue #396)', (tester) async {
+    await pumpScreen(tester, owner: 'viewer');
+    final read = friends.reads;
+
+    // To the background and back, in the order Android reports it.
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+
+    expect(friends.reads, read + 1);
+    expect(tester.takeException(), isNull);
+  });
 }

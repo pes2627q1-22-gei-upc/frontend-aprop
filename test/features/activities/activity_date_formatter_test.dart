@@ -24,6 +24,26 @@ Activity _activity({
 void main() {
   final now = DateTime(2026, 12, 6, 10);
 
+  group('Any a les targetes (Issue #381)', () {
+    test('Una activitat de l’any vinent porta l’any', () {
+      final concert = _activity(startsAt: DateTime(2027, 1, 9, 19));
+
+      expect(
+        formatActivityWhen(concert, includeDayMonth: true, now: now),
+        'Dissabte 9 de gener de 2027 · 19.00 h',
+      );
+    });
+
+    test('Una de l’any actual continua sense l’any', () {
+      final concert = _activity(startsAt: DateTime(2026, 12, 19, 12));
+
+      expect(
+        formatActivityWhen(concert, includeDayMonth: true, now: now),
+        'Dissabte 19 de desembre · 12.00 h',
+      );
+    });
+  });
+
   group('Activitats llargues ja començades (#345)', () {
     test('Diuen fins quan duren en lloc de la data d’inici', () {
       final cycle = _activity(

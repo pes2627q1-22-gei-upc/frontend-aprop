@@ -26,6 +26,10 @@ laborable, o el dissabte/diumenge d'aquella setmana si ja és cap de setmana. Le
 comparteixen el mateix valor de selecció. El rellotge s'injecta per provar els exemples sense canviar
 la data del dispositiu.
 
+Una activitat hi entra si algun dels seus dies cau dins l'interval: comença abans que acabi l'interval i el seu
+darrer dia (el de fi, o el d'inici si no en té) no és anterior a l'inici de l'interval. Les permanents no acaben,
+de manera que una exposició que va començar fa mesos continua sortint (Issue #379).
+
 Es comparen dies civils: el dia final inclou totes les seves hores. El dia següent es construeix amb
 el calendari, sense sumar 24 hores, per respectar canvis de mes, any i horari d'estiu.
 

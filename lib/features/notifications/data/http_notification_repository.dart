@@ -266,7 +266,7 @@ class HttpNotificationRepository implements NotificationRepository {
           ),
         );
       } else {
-        // TODO(DP-070): Social without a structured `action` has no acceptance
+        // Social without a structured `action` (older notices) has no acceptance
         // subtype. Keep it generic; neither free text nor current friendship
         // proves this event.
         final allowActor =

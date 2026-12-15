@@ -142,8 +142,22 @@ class FakeProfileSettingsRepository implements ProfileSettingsRepository {
     ProfilePreference.recommendations: false,
     ProfilePreference.ratingReminders: true,
     ProfilePreference.cancellations: true,
-  });
+  }, advanceDays: 3);
   Future<NotificationPreferences> Function(String)? onGetNotifications;
+  Future<NotificationPreferences> Function(String, int)? onUpdateAdvanceDays;
+  final advanceDaysUpdates = <({String userId, int days})>[];
+
+  @override
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  }) {
+    advanceDaysUpdates.add((userId: userId, days: days));
+    if (onUpdateAdvanceDays != null) return onUpdateAdvanceDays!(userId, days);
+    notifications = notifications.withAdvanceDays(days);
+    return Future.value(notifications);
+  }
+
   Future<NotificationPreferences> Function(String, ProfilePreference, bool)?
   onUpdateNotification;
   final notificationUsers = <String>[];

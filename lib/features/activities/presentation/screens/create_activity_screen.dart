@@ -84,6 +84,40 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
   );
   late final CreateActivityViewModel _viewModel;
 
+  /// One key per validated field, so a failed «Publica» can bring the first
+  /// error into view (Issue #385).
+  final _fieldKeys = {
+    for (final field in CreateActivityField.values) field: GlobalKey(),
+  };
+
+  final _scrollController = ScrollController();
+
+  /// Scrolls to the first field with an error, in the order of the form. The
+  /// form is a lazy list: a field far above may not be built, so the list
+  /// first goes back to the top, where those fields are (Issue #385).
+  Future<void> _revealFirstError() async {
+    final field = CreateActivityField.values
+        .where((field) => _viewModel.fieldError(field) != null)
+        .firstOrNull;
+    if (field == null) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    var target = _fieldKeys[field]?.currentContext;
+    if (target == null && _scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      target = _fieldKeys[field]?.currentContext;
+    }
+    if (target == null || !target.mounted) return;
+    await Scrollable.ensureVisible(
+      target,
+      alignment: 0.1,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -116,6 +150,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
     _priceController.dispose();
     _scheduleNoteController.dispose();
     _onlineUrlController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -174,7 +209,11 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
       scheduleNote: _scheduleNoteController.text,
       onlineUrl: _onlineUrlController.text,
     );
-    if (activity == null || !mounted) return;
+    if (!mounted) return;
+    if (activity == null) {
+      await _revealFirstError();
+      return;
+    }
     // L'activitat ja és desada: l'avís es veu també a la pantalla següent.
     if (_viewModel.coverUploadFailed) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -221,6 +260,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
             final endsAt = _viewModel.endsAt;
 
             return ListView(
+              controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               children: [
                 _CoverImage(
@@ -233,6 +273,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
                 const SizedBox(height: 24),
                 TextField(
+                  key: _fieldKeys[CreateActivityField.title],
                   controller: _titleController,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.next,
@@ -246,6 +287,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
                 const SizedBox(height: 8),
                 TextField(
+                  key: _fieldKeys[CreateActivityField.description],
                   controller: _descriptionController,
                   textCapitalization: TextCapitalization.sentences,
                   minLines: 3,
@@ -264,6 +306,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
+                  key: _fieldKeys[CreateActivityField.category],
                   context.l10n.createFieldCategories,
                   style: theme.textTheme.titleMedium,
                 ),
@@ -323,6 +366,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ],
                 const SizedBox(height: 24),
                 InkWell(
+                  key: _fieldKeys[CreateActivityField.startsAt],
                   onTap: _pickStartsAt,
                   borderRadius: BorderRadius.circular(14),
                   child: InputDecorator(
@@ -345,6 +389,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
                 const SizedBox(height: 16),
                 InkWell(
+                  key: _fieldKeys[CreateActivityField.endsAt],
                   onTap: startsAt == null ? null : _pickEndsAt,
                   borderRadius: BorderRadius.circular(14),
                   child: InputDecorator(
@@ -432,6 +477,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextField(
+                  key: _fieldKeys[CreateActivityField.price],
                   controller: _priceController,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -479,6 +525,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                 if (_viewModel.modality != ActivityModality.inPerson) ...[
                   const SizedBox(height: 12),
                   TextField(
+                    key: _fieldKeys[CreateActivityField.onlineUrl],
                     controller: _onlineUrlController,
                     keyboardType: TextInputType.url,
                     autocorrect: false,

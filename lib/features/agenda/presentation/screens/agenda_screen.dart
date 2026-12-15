@@ -263,11 +263,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
             if (exporter != null) ...[
               const SizedBox(height: 12),
               _GoogleCalendarExportButton(
-                isExporting: exporter.isExporting,
-                onPressed: exporter.isExporting
-                    ? null
-                    : _exportToGoogleCalendar,
+                isExporting: exporter.isBusy,
+                onPressed: exporter.isBusy ? null : _exportToGoogleCalendar,
               ),
+              if (exporter.isAutoSyncEnabled) ...[
+                const SizedBox(height: 6),
+                _GoogleCalendarAutoSyncStatus(
+                  needsReauthorization: exporter.needsReauthorization,
+                ),
+              ],
             ],
             const SizedBox(height: 16),
             ..._buildPlansContent(theme),
@@ -439,6 +443,47 @@ class _GoogleCalendarExportButton extends StatelessWidget {
             const Icon(Icons.event_available_outlined, size: 20),
           const SizedBox(width: 8),
           Flexible(child: Text(label, textAlign: TextAlign.center)),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoogleCalendarAutoSyncStatus extends StatelessWidget {
+  const _GoogleCalendarAutoSyncStatus({required this.needsReauthorization});
+
+  final bool needsReauthorization;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = needsReauthorization
+        ? theme.colorScheme.error
+        : theme.colorScheme.primary;
+    final label = needsReauthorization
+        ? context.l10n.googleCalendarAutoSyncNeedsAuth
+        : context.l10n.googleCalendarAutoSyncActive;
+    return Semantics(
+      liveRegion: needsReauthorization,
+      child: Row(
+        key: const ValueKey('agenda-google-calendar-auto-sync-status'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            needsReauthorization
+                ? Icons.warning_amber_rounded
+                : Icons.sync_outlined,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: color),
+            ),
+          ),
         ],
       ),
     );

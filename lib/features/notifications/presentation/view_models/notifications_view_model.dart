@@ -63,6 +63,8 @@ class NotificationsViewModel extends ChangeNotifier {
   final Map<String, String> _errors = {};
   final Map<String, String> _responseErrors = {};
   bool _isLoading = false;
+  bool _isMarkingAll = false;
+  String? _markAllError;
   bool _hasLoaded = false;
   bool _isDisposed = false;
   String? _errorMessage;
@@ -79,6 +81,12 @@ class NotificationsViewModel extends ChangeNotifier {
     final now = _now().toLocal();
     return DateTime(now.year, now.month, now.day);
   }
+
+  /// Whether the visible list has notices that can be marked as read.
+  bool get hasUnreadVisible =>
+      visibleNotifications.any((n) => !n.isRead && !_reading.contains(n.id));
+  bool get isMarkingAll => _isMarkingAll;
+  String? get markAllError => _markAllError;
 
   bool isReading(String id) => _reading.contains(id);
   bool isResponding(String requestId) => _responding.contains(requestId);
@@ -162,6 +170,46 @@ class NotificationsViewModel extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  /// Marks every unread notice of the current filter as read (Issue #373).
+  ///
+  /// Each notice is marked on its own: the backend's bulk route also marks
+  /// reminders scheduled for later, which would then arrive already read.
+  // TODO(DP-023): switch to one request if the bulk route skips future ones.
+  Future<void> markAllAsRead() async {
+    if (_isDisposed || _isLoading || _isMarkingAll) return;
+    final ids = [
+      for (final notice in visibleNotifications)
+        if (!notice.isRead &&
+            !_reading.contains(notice.id) &&
+            !(notice.requestId != null &&
+                _responding.contains(notice.requestId)))
+          notice.id,
+    ];
+    if (ids.isEmpty) return;
+    _isMarkingAll = true;
+    _markAllError = null;
+    _reading.addAll(ids);
+    for (final id in ids) {
+      _errors.remove(id);
+    }
+    notifyListeners();
+    final read = <String>{};
+    await Future.wait([
+      for (final id in ids)
+        _repository
+            .markAsRead(userId: userId, notificationId: id)
+            .then((_) => read.add(id), onError: (_) => false),
+    ]);
+    if (_isDisposed) return;
+    _replaceWhere((n) => read.contains(n.id), (n) => n.markRead());
+    if (read.length < ids.length) {
+      _markAllError = currentL10n.notifMarkAllReadError;
+    }
+    _reading.removeAll(ids);
+    _isMarkingAll = false;
+    notifyListeners();
   }
 
   Future<void> respond(String id, {required bool accept}) async {

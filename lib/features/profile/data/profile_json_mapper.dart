@@ -45,7 +45,11 @@ UserProfile userProfileFromJson(
     username: username,
     biography: text('biography'),
     avatarUrl: avatarUrl,
-    planCount: count('plans-count'),
+    // «Plans» counts the ones already over, not every sign-up (Issue #372).
+    // Older payloads without the field fall back to all the sign-ups.
+    planCount: json.containsKey('completed-plans-count')
+        ? count('completed-plans-count')
+        : count('plans-count'),
     friendCount: count('friends-count'),
     organizerRating: rawRating is num && rawRating > 0
         ? rawRating.toDouble()
