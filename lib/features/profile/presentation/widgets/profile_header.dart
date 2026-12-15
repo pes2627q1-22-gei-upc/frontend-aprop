@@ -114,7 +114,7 @@ class ProfileHeader extends StatelessWidget {
               ],
             );
             if (constraints.maxWidth < 330 ||
-                MediaQuery.textScalerOf(context).scale(14) > 21) {
+                MediaQuery.textScalerOf(context).scale(14) >= 14 * 1.25) {
               return Column(
                 children: [
                   Center(child: avatar),

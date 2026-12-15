@@ -11,6 +11,20 @@
 - El calendari marca els dies amb plans amb un cercle suau i un punt de 7×7 px.
 - Format i anàlisi nets. PR cap a `develop`. Sense prova a l'emulador en aquest canvi.
 
+## Tasca actual · Issue #387 (2026-12-15)
+
+- Branca `feature/fix-387-profile-rating-label`, creada des de `origin/develop@7386d6d`.
+- `ProfileHeader` passa les estadístiques sota l'avatar a partir del 125% inclòs,
+  en lloc d'esperar més del 150%. Correcció compartida pel perfil propi i públic,
+  sense reduir la lletra ni canviar dades, ViewModels, repositoris o backend.
+- Regressió reproduïda abans del canvi; 11 proves noves amb Roboto real comproven
+  ca/es/en al 125/130/150%, text normal i pantalla estreta. En conjunt passen les
+  28 proves de capçalera i pantalles de perfil propi/públic (inclòs text al 200%).
+- Format de 598 fitxers sense canvis, `flutter analyze` net i diff correcte.
+- Revisió independent sense bloquejants; cap dependència ni DP nova: el llindar
+  és el proposat explícitament a la issue. Documentat a `docs/profile.md`.
+- Sense commit, push ni PR automàtics; revisió humana i CI remota pendents.
+
 ## Seguiment CI PR #131 · Tasca #289 (2026-12-11)
 
 - Branca `feature/ios-ipa-289`, commit de l'usuari `865021e` ja pujat.
