@@ -46,13 +46,20 @@ class HttpActivityMapRepository implements ActivityMapRepository {
     );
     final events = decoded as List<Object?>? ?? const [];
     final now = _clock();
-    return [
-      for (final event in events)
-        if (event is Map<String, Object?>)
-          if (activityFromJson(event) case final a
-              when !activityHasEnded(a, now))
-            a,
-    ];
+    final activities = <Activity>[];
+    for (final event in events) {
+      if (event is! Map<String, Object?>) continue;
+      final Activity activity;
+      try {
+        activity = activityFromJson(event);
+      } on FormatException {
+        // Una activitat mal formada (sense ID o títol) no ha de tombar les
+        // altres.
+        continue;
+      }
+      if (!activityHasEnded(activity, now)) activities.add(activity);
+    }
+    return activities;
   }
 
   @override
