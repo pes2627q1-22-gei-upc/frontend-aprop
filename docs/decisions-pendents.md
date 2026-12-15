@@ -649,6 +649,16 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Codi:** sense `TODO`; vegeu `docs/profile.md`.
 - **Qui decideix:** equip/PO (textos i confirmació)
 
+### DP-113 · Antelació dels recordatoris a Configuració: format de `notification-before` i rang
+
+- **Estat:** oberta · 2026-12-15 · frontend + backend.
+- **Context:** el backend ja guarda `notification-before` (per defecte `3 days`) i el fa servir per als recordatoris i les recomanacions. L'app no el podia canviar.
+- **Discrepància del contracte:** l'OpenAPI diu `^[0-9]+ days$`, però `GET /users/me/settings` el retorna com `"<m> mons <d> days <u> usecs"` (`intervalToString`). L'app **escriu** `"N days"` per `PATCH /users/me` i **llegeix** tots dos formats; mesos o fraccions de dia no es converteixen i amaguen el control (`parseAdvanceDays`).
+- **Rang provisional:** 1–30 dies. El backend no hi posa límit i `0` no avisaria mai. `TODO`/referència `DP-113` a `notification_preferences.dart`.
+- **Confirmació:** com la resta de preferències, només és desat si la relectura de `GET /users/me/settings` coincideix; mai es dona un 200 per bo.
+- **Petició al backend:** que `GET` retorni el format de l'OpenAPI (o actualitzar l'OpenAPI), i validar el rang acceptat.
+- **Qui decideix:** equip (backend per al format; frontend/PO per al rang).
+
 ### DP-108 · Gestió de denúncies admin (#324): presentació sense mockup específic
 
 - **Estat:** oberta.

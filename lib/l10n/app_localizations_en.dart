@@ -442,6 +442,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRemindersHint => 'Alerts for the plans in your agenda';
 
   @override
+  String get settingsAdvanceDays => 'Reminder lead time';
+
+  @override
+  String get settingsAdvanceDaysHint =>
+      'How many days before an activity you want to get the reminder';
+
+  @override
+  String settingsAdvanceDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAdvanceDaysDecrease => 'One day less';
+
+  @override
+  String get settingsAdvanceDaysIncrease => 'One day more';
+
+  @override
   String get settingsFriendActivity => 'Friends’ activity';
 
   @override
