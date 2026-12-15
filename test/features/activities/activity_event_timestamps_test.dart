@@ -296,4 +296,22 @@ void main() {
     );
     expect(find.textContaining('Data no informada'), findsNothing);
   });
+
+  test('A null start date becomes the unknown-date sentinel', () {
+    final json = {...backendEvent(1279), 'start-date': null, 'end-date': null};
+    final activity = activityFromJson(json);
+
+    expect(activity.startsAt, unknownEventDate);
+    expect(activity.endsAt, isNull);
+    expect(
+      formatActivityWhen(activity, includeDayMonth: true),
+      contains('Data no informada'),
+    );
+  });
+
+  test('An event without the start-date field is still rejected', () {
+    final json = {...backendEvent(1279)}..remove('start-date');
+
+    expect(() => activityFromJson(json), throwsFormatException);
+  });
 }

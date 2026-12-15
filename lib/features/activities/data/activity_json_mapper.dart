@@ -11,13 +11,21 @@ Activity activityFromJson(Map<String, Object?> json) {
   final id = rawId is int ? rawId.toString() : _text(rawId);
   final title = _text(json['title']);
   final rawDate = _text(json['start-date']);
+  // Les activitats oficials permanents arriben amb `start-date: null`. Es
+  // tracten com la data zero de sempre (any 1), que la UI ja mostra com a
+  // data desconeguda, perquè una sola activitat sense data no faci fallar
+  // tota la llista. Si el camp no hi és, la resposta segueix sent invàlida.
+  final hasNullDate =
+      json.containsKey('start-date') && json['start-date'] == null;
   if (id == null ||
       (int.tryParse(id) ?? 0) < 1 ||
       title == null ||
-      rawDate == null) {
+      (rawDate == null && !hasNullDate)) {
     throw const FormatException('An event needs an ID, title and start date');
   }
-  final startsAt = _parseEventInstant(rawDate);
+  final startsAt = rawDate == null
+      ? unknownEventDate
+      : _parseEventInstant(rawDate);
   // Sense data de fi, el backend retorna la data zero (`0001-01-01T00:00:00Z`)
   // —o nul, o en registres antics la d'inici—: en cap cas és posterior a
   // l'inici, així que es descarta.
@@ -198,6 +206,9 @@ Map<String, Object?> newActivityToJson(NewActivity activity) {
     'is-official': false,
   };
 }
+
+/// Data que representa un inici desconegut: la mateixa que la data zero de Go.
+final unknownEventDate = DateTime(1);
 
 /// Instant que es desa: l'hora triada, en UTC, sense perdre els minuts.
 String _eventInstantToJson(DateTime date) => date.toUtc().toIso8601String();

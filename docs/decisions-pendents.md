@@ -433,6 +433,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Límits:** deduplicar no garanteix exhaustivitat amb un ordre inestable del servidor; cal desempatar per ID. Cal un contracte de dates nul·les abans de poder situar plans sense data a l'Agenda. Filtres continuen locals sobre les pàgines carregades (DP-035), amb missatge de buit parcial i accés a les pàgines següents. CORS, disponibilitat de Render, categories del mapa i filtres del servidor s'han de coordinar amb backend; no es modifiquen en aquesta tasca.
 - **Qui decideix:** frontend + backend + equip (ordenació i UX de paginació). Guia i comprovacions a `docs/inici-list-backend.md`.
 - **Actualització 2026-10-26:** #87 passa filtres al servidor i un lot pot unir pàgines de diverses categories. Un lot sense IDs nous ja no es rebutja: pot ser un solapament legítim entre aquestes fonts. Cada acció explícita avança la pàgina; no hi ha càrrega automàtica en bucle. Es mantenen les limitacions d’ordenació de l’API.
+- **Actualització 2026-12-15:** des del canvi `fix/null-dates` del backend, les dates absents arriben com a `start-date: null`. El mapper les converteix en la mateixa data centinel·la (`unknownEventDate`, any 1) perquè una sola activitat sense data no faci fallar la llista, el mapa ni la cerca. Si el camp `start-date` falta del tot, la resposta continua sent invàlida.
 - **Resolució:**
 
 ### DP-038 · Filtres d’Inici amb el contracte actual del servidor
