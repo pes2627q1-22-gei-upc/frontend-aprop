@@ -232,6 +232,30 @@ class _MainShellState extends State<MainShell> {
   static const _homeTab = 0;
   static const _mapTab = 2;
   static const _profileTab = 4;
+  static const _agendaTab = 1;
+  static const _noticesTab = 3;
+
+  /// Back from the background, the visible tab is read again (Issue #396).
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => _refreshTab(_selectedIndex),
+  );
+
+  /// Reads again what a tab shows, so changes made elsewhere (on the server,
+  /// another device or another tab) appear without restarting (Issue #396).
+  /// Each tab keeps what it shows while it reloads.
+  void _refreshTab(int index) {
+    if (!mounted || !_tabActivated[index].value) return;
+    switch (index) {
+      case _agendaTab:
+        _activitiesChanged.value++;
+      case _noticesTab:
+        _noticesChanged.value++;
+      case _profileTab:
+        _profileViewModel.load();
+      case _mapTab:
+        _activitiesMapViewModel?.refresh();
+    }
+  }
 
   static String _title(BuildContext context, int index) => [
     context.l10n.appTitle,
@@ -245,6 +269,8 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     //flutter llama porque es la pantalla inicial de la app. Se crea el ViewModel y se carga la lista de actividades.
     super.initState();
+    // Created now so it listens from the start.
+    _lifecycle;
 
     _activityRepository = widget.activityRepository;
     _coverSource = _activityRepository.canUploadCover
@@ -340,6 +366,7 @@ class _MainShellState extends State<MainShell> {
     _assistantViewModel.dispose();
     _profileViewModel.dispose();
     _googleCalendarExport?.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -358,6 +385,9 @@ class _MainShellState extends State<MainShell> {
     }
     // Refresh ownership/history after changes made in another section.
     if (index == _profileTab) _profileViewModel.load();
+    // Agenda and Avisos are read again on each visit, as the profile
+    // (Issue #396).
+    if (index == _agendaTab || index == _noticesTab) _refreshTab(index);
     // «Més tard» only lasts for one visit to the Agenda.
     if (index == 1) _attendanceViewModel.startVisit();
 
