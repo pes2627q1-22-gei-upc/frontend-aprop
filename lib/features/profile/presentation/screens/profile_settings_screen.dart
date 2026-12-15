@@ -50,6 +50,7 @@ class ProfileSettingsScreen extends StatefulWidget {
 
 class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   late ProfileSettingsViewModel _viewModel;
+  bool _isConfirmingGoogleCalendarExport = false;
 
   void _createViewModel() {
     _viewModel = ProfileSettingsViewModel(
@@ -401,7 +402,39 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _exportToGoogleCalendar() async {
+    if (_isConfirmingGoogleCalendarExport) return;
     final owner = _viewModel;
+    _isConfirmingGoogleCalendarExport = true;
+    final bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          icon: const Icon(Icons.event_available_outlined),
+          title: Text(context.l10n.settingsGoogleCalendarExportTitle),
+          content: Text(context.l10n.settingsGoogleCalendarExportBody),
+          actions: [
+            TextButton(
+              key: const ValueKey('settings-google-calendar-export-cancel'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(context.l10n.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('settings-google-calendar-export-confirm'),
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(context.l10n.settingsGoogleCalendarExportConfirm),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _isConfirmingGoogleCalendarExport = false;
+    }
+    if (confirmed != true || !mounted || !identical(owner, _viewModel)) return;
     final outcome = await owner.exportToGoogleCalendar();
     if (!mounted || !identical(owner, _viewModel)) return;
     final message = GoogleCalendarExportViewModel.formatMessage(

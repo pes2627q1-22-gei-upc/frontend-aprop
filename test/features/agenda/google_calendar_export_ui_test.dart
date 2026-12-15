@@ -288,7 +288,7 @@ void main() {
 
   group('ProfileSettingsScreen Google Calendar export', () {
     testWidgets(
-      'Shows interactive Google Calendar tile, progress state and snackbar',
+      'Asks for confirmation before exporting, then shows progress state and snackbar',
       (tester) async {
         final pending = Completer<GoogleCalendarExportResult?>();
         exporter.onExport = () => pending.future;
@@ -305,7 +305,26 @@ void main() {
         expect(find.text('No connectat'), findsNothing);
 
         await tester.tap(tile);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.text('Vols exportar a Google Calendar?'), findsOneWidget);
+        expect(
+          find.text(
+            'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.',
+          ),
+          findsOneWidget,
+        );
+        expect(exporter.exportCalls, 0);
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings-google-calendar-export-confirm')),
+        );
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(exporter.exportCalls, 1);
         expect(find.text('Exportant a Google Calendar…'), findsOneWidget);
         expect(tester.widget<ListTile>(tile).onTap, isNull);
 
@@ -322,6 +341,87 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Cancelling or dismissing confirmation dialog does not export',
+      (tester) async {
+        await pumpSettings(tester, calendarExporter: exporter);
+
+        final tile = find.byKey(
+          const ValueKey('settings-google-calendar-export'),
+        );
+        await tester.scrollUntilVisible(tile, 200);
+        await tester.pumpAndSettle();
+
+        // Cancel via button.
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings-google-calendar-export-cancel')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(exporter.exportCalls, 0);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.widget<ListTile>(tile).onTap, isNotNull);
+
+        // Dismiss by tapping outside the dialog.
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(exporter.exportCalls, 0);
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+
+    testWidgets('Shows localized confirmation dialog in Spanish and English', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        calendarExporter: exporter,
+        locale: const Locale('es'),
+      );
+
+      final tile = find.byKey(
+        const ValueKey('settings-google-calendar-export'),
+      );
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('¿Quieres exportar a Google Calendar?'), findsOneWidget);
+      expect(find.text('Cancelar'), findsOneWidget);
+      expect(find.text('Exportar'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('settings-google-calendar-export-cancel')),
+      );
+      await tester.pumpAndSettle();
+
+      await pumpSettings(
+        tester,
+        calendarExporter: exporter,
+        locale: const Locale('en'),
+      );
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('Export to Google Calendar?'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Export'), findsOneWidget);
+      expect(exporter.exportCalls, 0);
+    });
+
     testWidgets('Shows non-blocking snackbar on 502 error in Settings', (
       tester,
     ) async {
@@ -337,6 +437,10 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('settings-google-calendar-export-confirm')),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -365,6 +469,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tile, findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('settings-google-calendar-export-confirm')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   });

@@ -480,6 +480,17 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsGoogleCalendarHint => 'Exportació disponible properament';
 
   @override
+  String get settingsGoogleCalendarExportTitle =>
+      'Vols exportar a Google Calendar?';
+
+  @override
+  String get settingsGoogleCalendarExportBody =>
+      'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.';
+
+  @override
+  String get settingsGoogleCalendarExportConfirm => 'Exportar';
+
+  @override
   String get settingsNotConnected => 'No connectat';
 
   @override
