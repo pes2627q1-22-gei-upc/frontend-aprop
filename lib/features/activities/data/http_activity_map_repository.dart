@@ -53,9 +53,8 @@ class HttpActivityMapRepository implements ActivityMapRepository {
       try {
         activity = activityFromJson(event);
       } on FormatException {
-        // Per exemple, les activitats oficials permanents sense data d'inici
-        // (`start-date: null`): no tenen lloc al mapa i no n'han de tombar
-        // les altres.
+        // Una activitat mal formada (sense ID o títol) no ha de tombar les
+        // altres.
         continue;
       }
       if (!activityHasEnded(activity, now)) activities.add(activity);

@@ -11,13 +11,13 @@ Activity activityFromJson(Map<String, Object?> json) {
   final id = rawId is int ? rawId.toString() : _text(rawId);
   final title = _text(json['title']);
   final rawDate = _text(json['start-date']);
-  if (id == null ||
-      (int.tryParse(id) ?? 0) < 1 ||
-      title == null ||
-      rawDate == null) {
-    throw const FormatException('An event needs an ID, title and start date');
+  if (id == null || (int.tryParse(id) ?? 0) < 1 || title == null) {
+    throw const FormatException('An event needs an ID and title');
   }
-  final startsAt = _parseEventInstant(rawDate);
+  // Sense data d'inici (activitats oficials permanents, `start-date: null`),
+  // s'usa la data zero, any 1, que la resta de l'app ja tracta com a «sense
+  // data» (_isUnknownDate): l'activitat continua sortint, per exemple al mapa.
+  final startsAt = rawDate == null ? DateTime(1) : _parseEventInstant(rawDate);
   // Sense data de fi, el backend retorna la data zero (`0001-01-01T00:00:00Z`)
   // —o nul, o en registres antics la d'inici—: en cap cas és posterior a
   // l'inici, així que es descarta.

@@ -59,16 +59,24 @@ void main() {
   );
 
   test(
-    'Descarta les activitats sense data d\'inici i mostra les altres',
+    'Mostra les activitats permanents sense data d\'inici (start-date null)',
     () async {
       final activities = await repository(
         (_) => json([
-          event({'id': 1279, 'start-date': null, 'end-date': null}),
+          event({
+            'id': 1279,
+            'permanent': true,
+            'start-date': null,
+            'end-date': null,
+          }),
           event({'id': 1283}),
         ]),
       ).getActivitiesInArea(area);
 
-      expect(activities.map((a) => a.id), ['1283']);
+      expect(activities.map((a) => a.id), ['1279', '1283']);
+      // Sense data d'inici, startsAt és la data zero (any 1), com la resta de
+      // l'app ja l'entén.
+      expect(activities.first.startsAt.year, 1);
     },
   );
   test('Demana la zona visible i en llegeix les activitats', () async {
