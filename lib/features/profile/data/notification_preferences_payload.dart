@@ -46,6 +46,31 @@ Map<ProfilePreference, int> notificationPreferenceTypes(Object? decoded) {
   return Map.unmodifiable(types);
 }
 
+/// Parses `notification-before` into whole days, or null if not understood.
+///
+/// The API contract says `^[0-9]+ days$` (what PATCH accepts), but the server
+/// reads it back as `"<m> mons <d> days <u> usecs"`. Both are accepted. Months
+/// are ambiguous in days and fractions of a day are not representable, so
+/// those return null instead of an invented number (DP-113).
+int? parseAdvanceDays(Object? raw) {
+  if (raw is! String) return null;
+  final text = raw.trim();
+  final simple = RegExp(r'^(\d+) days?$').firstMatch(text);
+  if (simple != null) return int.tryParse(simple.group(1)!);
+  final full = RegExp(r'^(\d+) mons? (\d+) days? (\d+) usecs?$')
+      .firstMatch(text);
+  if (full == null) return null;
+  final months = int.tryParse(full.group(1)!);
+  final days = int.tryParse(full.group(2)!);
+  final usecs = int.tryParse(full.group(3)!);
+  if (months == null || days == null || usecs == null || months != 0) {
+    return null;
+  }
+  const usecsPerDay = 86400 * 1000000;
+  if (usecs % usecsPerDay != 0) return null;
+  return days + usecs ~/ usecsPerDay;
+}
+
 class NotificationPreferencesPayload {
   NotificationPreferencesPayload.fromJson(Object? decoded) {
     if (decoded is! Map<String, Object?> ||
@@ -62,14 +87,18 @@ class NotificationPreferencesPayload {
       }
     }
     allowedIds = Set.unmodifiable(allowed);
+    advanceDays = parseAdvanceDays(decoded['notification-before']);
   }
 
   late final int settingsId;
   late final Set<int> allowedIds;
 
+  /// Whole days of notice, or null when absent or not understood.
+  late final int? advanceDays;
+
   NotificationPreferences preferences(Map<ProfilePreference, int> types) =>
       NotificationPreferences({
         for (final entry in types.entries)
           entry.key: allowedIds.contains(entry.value),
-      });
+      }, advanceDays: advanceDays);
 }

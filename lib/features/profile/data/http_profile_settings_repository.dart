@@ -119,6 +119,45 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
   }
 
   @override
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  }) async {
+    if (days < NotificationPreferences.minAdvanceDays ||
+        days > NotificationPreferences.maxAdvanceDays) {
+      throw RangeError.range(
+        days,
+        NotificationPreferences.minAdvanceDays,
+        NotificationPreferences.maxAdvanceDays,
+      );
+    }
+    final session = await _profiles.own(userId);
+    final current = await _notificationSettings(session.requestContext);
+    final decoded = await apiClient.patchJson(
+      'users/me',
+      requestContext: session.requestContext,
+      body: {'notification-before': '$days days'},
+    );
+    final profile = validateOwnProfile(decoded, userId);
+    if ((profile['id'] as String).toLowerCase() !=
+        (session.profile['id'] as String).toLowerCase()) {
+      throw const FormatException('The updated account changed');
+    }
+    // Only the Settings read-back confirms the stored value (see DP-113).
+    final confirmed = NotificationPreferencesPayload.fromJson(
+      await apiClient.getJson(
+        'users/me/settings',
+        requestContext: session.requestContext,
+      ),
+    );
+    if (confirmed.settingsId != current.settings.settingsId ||
+        confirmed.advanceDays != days) {
+      throw const FormatException('The advance days were not confirmed');
+    }
+    return confirmed.preferences(current.types);
+  }
+
+  @override
   Future<void> updateLanguage({
     required String userId,
     required String language,

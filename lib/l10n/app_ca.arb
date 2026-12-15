@@ -248,6 +248,18 @@
   "settingsCancellationsHint": "Quan es cancel·la un pla de la teva agenda",
   "settingsReminders": "Recordatoris",
   "settingsRemindersHint": "Avisos dels plans de la teva agenda",
+  "settingsAdvanceDays": "Antelació dels recordatoris",
+  "settingsAdvanceDaysHint": "Quants dies abans d’una activitat vols rebre el recordatori",
+  "settingsAdvanceDaysValue": "{days, plural, =1{1 dia} other{{days} dies}}",
+  "@settingsAdvanceDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAdvanceDaysDecrease": "Un dia menys",
+  "settingsAdvanceDaysIncrease": "Un dia més",
   "settingsFriendActivity": "Activitat dels amics",
   "settingsFriendActivityHint": "Quan un amic s’apunta a un pla",
   "settingsRecommendations": "Recomanacions",

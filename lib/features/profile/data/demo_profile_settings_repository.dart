@@ -24,7 +24,18 @@ class DemoProfileSettingsRepository implements ProfileSettingsRepository {
         ProfilePreference.recommendations: false,
         ProfilePreference.ratingReminders: true,
         ProfilePreference.cancellations: true,
-      });
+      }, advanceDays: 3);
+
+  @override
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  }) async {
+    final current = await getNotificationPreferences(userId);
+    final updated = current.withAdvanceDays(days);
+    _notifications[userId] = updated;
+    return updated;
+  }
 
   @override
   Future<NotificationPreferences> updateNotificationPreference({

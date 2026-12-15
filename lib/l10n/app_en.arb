@@ -127,6 +127,18 @@
   "settingsCancellationsHint": "When a plan in your agenda is cancelled",
   "settingsReminders": "Reminders",
   "settingsRemindersHint": "Alerts for the plans in your agenda",
+  "settingsAdvanceDays": "Reminder lead time",
+  "settingsAdvanceDaysHint": "How many days before an activity you want to get the reminder",
+  "settingsAdvanceDaysValue": "{days, plural, =1{1 day} other{{days} days}}",
+  "@settingsAdvanceDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAdvanceDaysDecrease": "One day less",
+  "settingsAdvanceDaysIncrease": "One day more",
   "settingsFriendActivity": "Friends’ activity",
   "settingsFriendActivityHint": "When a friend signs up for a plan",
   "settingsRecommendations": "Recommendations",

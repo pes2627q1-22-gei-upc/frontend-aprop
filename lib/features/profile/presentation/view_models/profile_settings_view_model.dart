@@ -80,6 +80,9 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   bool _isDisposed = false;
   int _languageWrites = 0;
   ProfilePreference? _savingPreference;
+  bool _savingAdvanceDays = false;
+  String? _advanceDaysError;
+  int? _failedAdvanceDays;
   String? _errorMessage;
   String? _actionError;
   String? _preferenceError;
@@ -111,11 +114,27 @@ class ProfileSettingsViewModel extends ChangeNotifier {
       googleCalendarExport?.isExporting ?? false;
   bool get _isBusyExceptCalendarExport =>
       _savingPreference != null ||
+      _savingAdvanceDays ||
       _isSigningOut ||
       _isDeletingAccount ||
       _languageWrites > 0;
   bool get isBusy => _isBusyExceptCalendarExport || isExportingGoogleCalendar;
   ProfilePreference? get savingPreference => _savingPreference;
+
+  /// Confirmed days of notice, or null when unknown (control not offered).
+  int? get advanceDays => _notifications?.advanceDays;
+  bool get isSavingAdvanceDays => _savingAdvanceDays;
+  String? get advanceDaysError => _advanceDaysError;
+  bool get canRetryAdvanceDays =>
+      _failedAdvanceDays != null && canUpdateAdvanceDays(_failedAdvanceDays!);
+
+  bool canUpdateAdvanceDays(int days) =>
+      !_isDisposed &&
+      !isBusy &&
+      !_isLoadingNotifications &&
+      advanceDays != null &&
+      days >= NotificationPreferences.minAdvanceDays &&
+      days <= NotificationPreferences.maxAdvanceDays;
   String? get errorMessage => _errorMessage;
   String? get actionError => _actionError;
   String? get preferenceError => _preferenceError;
@@ -149,6 +168,8 @@ class ProfileSettingsViewModel extends ChangeNotifier {
       final result = await repository.getNotificationPreferences(userId);
       if (_isDisposed) return;
       _notifications = result;
+      _advanceDaysError = null;
+      _failedAdvanceDays = null;
       if (_failedPreferenceChange?.preference !=
           ProfilePreference.showMyPlans) {
         _preferenceError = null;
@@ -246,6 +267,45 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     }
   }
 
+  /// Saves the days of notice. The shown value stays the confirmed one until
+  /// the server confirms; a failure keeps it and allows a retry.
+  Future<void> updateAdvanceDays(int days) async {
+    if (!canUpdateAdvanceDays(days) || days == advanceDays) return;
+    _savingAdvanceDays = true;
+    _advanceDaysError = null;
+    _failedAdvanceDays = null;
+    notifyListeners();
+    try {
+      final result = await repository.updateAdvanceDays(
+        userId: userId,
+        days: days,
+      );
+      if (result.advanceDays != days) {
+        throw StateError('The requested advance days were not confirmed');
+      }
+      if (!_isDisposed) {
+        _notifications = result;
+        _notificationsError = null;
+      }
+    } catch (_) {
+      if (!_isDisposed) {
+        _advanceDaysError = currentL10n.settingsSaveError;
+        _failedAdvanceDays = days;
+      }
+    } finally {
+      if (!_isDisposed) {
+        _savingAdvanceDays = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> retryAdvanceDays() async {
+    final days = _failedAdvanceDays;
+    if (days == null || !canRetryAdvanceDays) return;
+    await updateAdvanceDays(days);
+  }
+
   /// Repeats the failed intent, without inverting the last confirmed value.
   Future<void> retryPreference() async {
     final change = _failedPreferenceChange;
@@ -273,6 +333,7 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     if (_isDisposed ||
         controller == null ||
         _savingPreference != null ||
+        _savingAdvanceDays ||
         _isSigningOut ||
         _isDeletingAccount ||
         isExportingGoogleCalendar) {

@@ -20,6 +20,14 @@ abstract interface class ProfileSettingsRepository {
     required bool enabled,
   });
 
+  /// Sets how many whole days before an activity the reminders arrive and
+  /// returns the confirmed snapshot. Throws on failure or if the server did
+  /// not keep the requested value.
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  });
+
   /// Stores the UI language (`ca`, `es` or `en`) on the account. Throws on failure.
   Future<void> updateLanguage({
     required String userId,

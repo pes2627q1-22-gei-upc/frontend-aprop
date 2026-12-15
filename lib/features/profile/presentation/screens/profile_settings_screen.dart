@@ -4,12 +4,14 @@ import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../../../core/theme/theme_mode_controller.dart';
 import '../../../auth/models/app_user.dart';
+import '../../models/notification_preferences.dart';
 import '../../models/profile_settings.dart';
 import '../../repositories/profile_settings_repository.dart';
 import '../../repositories/user_blocking_repository.dart';
 import '../view_models/profile_settings_view_model.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/settings_preference_tile.dart';
+import '../widgets/settings_stepper_tile.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({
@@ -369,6 +371,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             context.l10n.settingsReminders,
             context.l10n.settingsRemindersHint,
           ),
+          _advanceDays(),
           _preference(
             ProfilePreference.ratingReminders,
             Icons.star_outline,
@@ -397,6 +400,39 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
         ],
       ],
+    );
+  }
+
+  /// Days of notice for the reminders. Only offered when the server value was
+  /// understood and reminders are configurable (DP-113).
+  Widget _advanceDays() {
+    final model = _viewModel;
+    final days = model.advanceDays;
+    if (days == null || !model.supports(ProfilePreference.reminders)) {
+      return const SizedBox.shrink();
+    }
+    return SettingsStepperTile(
+      icon: Icons.schedule,
+      title: context.l10n.settingsAdvanceDays,
+      hint: context.l10n.settingsAdvanceDaysHint,
+      valueLabel: context.l10n.settingsAdvanceDaysValue(days),
+      value: days,
+      min: NotificationPreferences.minAdvanceDays,
+      max: NotificationPreferences.maxAdvanceDays,
+      decreaseLabel: context.l10n.settingsAdvanceDaysDecrease,
+      increaseLabel: context.l10n.settingsAdvanceDaysIncrease,
+      saving: model.isSavingAdvanceDays,
+      error: model.advanceDaysError,
+      onRetry: model.canRetryAdvanceDays ? model.retryAdvanceDays : null,
+      onChanged:
+          model.canUpdateAdvanceDays(
+            days.clamp(
+              NotificationPreferences.minAdvanceDays,
+              NotificationPreferences.maxAdvanceDays,
+            ),
+          )
+          ? model.updateAdvanceDays
+          : null,
     );
   }
 
