@@ -109,3 +109,12 @@ Prova manual: amb un compte nou, a la pestanya Mapa obrir «Teatre sota les estr
 A Configuració, «Eliminar compte» (en coral) obre un diàleg que explica què s’esborra (perfil, foto, plans, activitats creades, valoracions, amics, avisos i el compte per iniciar sessió) i que no es pot desfer. El botó «Eliminar el compte» només s’activa en escriure «ELIMINAR» (el camp és buit, amb l’ajuda «Escriu-ho aquí»). `ProfileSettingsViewModel.deleteAccount` crida `AuthRepository.deleteAccount`: amb backend, `DELETE /users/me` (el servidor esborra també el compte de Firebase) i després es tanca la sessió, de manera que `AuthGate` mostra l’inici de sessió. Si falla, el compte es conserva i surt un avís. En Demo, el compte desapareix durant l’execució.
 
 Proves: `http_user_sync_repository_test.dart` (204, 404, errors i xarxa), `demo_auth_repository_test.dart` i `test/app/delete_account_flow_test.dart` (paraula de confirmació, «Cancel·la», eliminació i retorn a l’inici de sessió, error i 320 px amb lletra doble).
+
+## Etiquetes de les estadístiques amb text ampliat (#387)
+
+La capçalera compartida del perfil propi i públic situa les estadístiques sota
+l'avatar a partir d'una escala efectiva del 125% (inclòs), o quan disposa de
+menys de 330 dp d'amplada. Així «Valoració» disposa de prou espai al 130%, sense
+reduir la lletra. Amb text normal i amplada suficient es manté la fila original.
+`profile_header_layout_test.dart` comprova etiquetes senceres en ca/es/en al
+125%, 130% i 150% amb Roboto real del SDK, i les disposicions normal i estreta.
