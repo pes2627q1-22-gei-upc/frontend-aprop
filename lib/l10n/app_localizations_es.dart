@@ -2729,6 +2729,34 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hemos podido exportar los planes a Google Calendar. Vuelve a intentarlo.';
 
   @override
+  String get settingsGoogleCalendarAutoSync => 'Sincronización automática';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncHint =>
+      'Añade y quita los planes en Google Calendar automáticamente al apuntarte o desapuntarte.';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncActive => 'Activa';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncInactive => 'Desactivada';
+
+  @override
+  String get googleCalendarAutoSyncActive =>
+      'Sincronización automática con Google Calendar activa';
+
+  @override
+  String get googleCalendarAutoSyncDisabled =>
+      'Se ha desactivado la sincronización automática con Google Calendar.';
+
+  @override
+  String get googleCalendarAutoSyncNeedsAuth =>
+      'Vuelve a autorizar Google Calendar para seguir sincronizando automáticamente.';
+
+  @override
+  String get settingsGoogleCalendarReauthorize => 'Volver a autorizar';
+
+  @override
   String get profileDecorate => 'Decorar';
 
   @override

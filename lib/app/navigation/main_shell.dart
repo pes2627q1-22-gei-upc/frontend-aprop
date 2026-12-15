@@ -30,8 +30,10 @@ import '../../features/activity_chat/repositories/activity_chat_repository.dart'
 import '../../features/agenda/data/shared_preferences_planned_day_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/agenda/repositories/planned_day_repository.dart';
+import '../../core/calendar_export/google_calendar_export.dart';
 import '../../core/calendar_export/google_calendar_export_repository.dart';
 import '../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../core/calendar_export/shared_preferences_google_calendar_link_storage.dart';
 import '../../features/assistant/data/device_speech_recognizer.dart';
 import '../../features/assistant/models/assistant_message.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
@@ -100,6 +102,7 @@ class MainShell extends StatefulWidget {
     this.userLocationRepository,
     this.activityChatRepository,
     this.googleCalendarExportRepository,
+    this.googleCalendarLinkStorage,
     this.plannedDayRepository,
     this.reportRepository,
     this.now,
@@ -112,8 +115,13 @@ class MainShell extends StatefulWidget {
   /// Xat de les activitats. Si no hi és, se'n fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
 
-  /// Exportació unidireccional de l'Agenda a Google Calendar (#201).
+  /// Exportació unidireccional i sincronització automàtica amb Google
+  /// Calendar (#201, #375).
   final GoogleCalendarExportRepository? googleCalendarExportRepository;
+
+  /// Emmagatzematge local per compte de l'estat vinculat de Google Calendar
+  /// (#375).
+  final GoogleCalendarLinkStorage? googleCalendarLinkStorage;
 
   /// On és la persona, per al mapa. Sense, el mapa no la mostra.
   final UserLocationRepository? userLocationRepository;
@@ -173,6 +181,10 @@ class _MainShellState extends State<MainShell> {
       switch (widget.googleCalendarExportRepository) {
         final repository? => GoogleCalendarExportViewModel(
           repository: repository,
+          userId: _enrollmentUserId,
+          linkStorage:
+              widget.googleCalendarLinkStorage ??
+              const SharedPreferencesGoogleCalendarLinkStorage(),
         ),
         null => null,
       };
@@ -183,6 +195,16 @@ class _MainShellState extends State<MainShell> {
   /// l'usuari, no amb l'UID de Firebase. Apuntar-se i l'Agenda han de fer
   /// servir el mateix, perquè comparteixen les inscripcions.
   String get _enrollmentUserId => widget.user.serverId ?? widget.user.id;
+
+  /// Backend user UUID required to compute deterministic Google Calendar event
+  /// IDs matching `POST /users/me/agenda/export-google`. Returns null when the
+  /// backend UUID is unknown so auto-sync is skipped instead of hashing a
+  /// Firebase UID.
+  String? get _calendarSyncUserId {
+    final serverId = widget.user.serverId?.trim();
+    if (serverId == null || serverId.isEmpty) return null;
+    return serverId;
+  }
 
   /// Quant ha de pujar el botó de l'assistent perquè no el tapi la targeta
   /// del mapa.
@@ -264,6 +286,8 @@ class _MainShellState extends State<MainShell> {
     _enrollmentViewModel = EnrollmentViewModel(
       userId: _enrollmentUserId,
       repository: widget.enrollmentRepository,
+      onEnrolled: _onActivityEnrolled,
+      onUnenrolled: _onActivityUnenrolled,
     );
     _ratingViewModel = RatingViewModel(
       userId: _enrollmentUserId,
@@ -290,7 +314,58 @@ class _MainShellState extends State<MainShell> {
     _profileViewModel.checkInterruptedAvatarSelection();
     // Després del primer frame: els pushes poden obrir pantalles i avisos.
     WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
+    _googleCalendarExport?.loadLinkState();
     _enrollmentViewModel.load();
+  }
+
+  Future<void> _onActivityEnrolled(String activityId) async {
+    final exporter = _googleCalendarExport;
+    final syncUserId = _calendarSyncUserId;
+    if (exporter == null || !exporter.isAutoSyncEnabled || syncUserId == null) {
+      return;
+    }
+    Activity? activity;
+    if (widget.enrollmentRepository case final EnrolledActivitiesCache cache) {
+      activity = cache.cachedEnrolledActivity(_enrollmentUserId, activityId);
+    }
+    activity ??= await _activityRepository.getActivityById(activityId);
+    if (!mounted || activity == null) return;
+    await exporter.syncEnrolledEvent(
+      _toCalendarEventData(activity, userId: syncUserId),
+    );
+  }
+
+  Future<void> _onActivityUnenrolled(String activityId) async {
+    if (!mounted) return;
+    final exporter = _googleCalendarExport;
+    final syncUserId = _calendarSyncUserId;
+    if (exporter == null || !exporter.isAutoSyncEnabled || syncUserId == null) {
+      return;
+    }
+    await exporter.syncUnenrolledEvent(
+      userId: syncUserId,
+      activityId: activityId,
+    );
+  }
+
+  GoogleCalendarEventData _toCalendarEventData(
+    Activity activity, {
+    required String userId,
+  }) {
+    final locationParts = <String>[
+      if (activity.directions != null && activity.directions!.trim().isNotEmpty)
+        activity.directions!.trim(),
+      if (activity.municipality.trim().isNotEmpty) activity.municipality.trim(),
+    ];
+    return GoogleCalendarEventData(
+      userId: userId,
+      activityId: activity.id,
+      title: activity.title,
+      startsAt: activity.startsAt,
+      endsAt: activity.endsAt,
+      description: activity.description,
+      location: locationParts.isEmpty ? null : locationParts.join(', '),
+    );
   }
 
   LocaleController? _localeController;
