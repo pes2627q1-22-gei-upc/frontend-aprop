@@ -34,6 +34,18 @@ class _ActivityRatingState extends State<ActivityRating> {
   RatingViewModel get _viewModel => widget.viewModel;
   String get _id => widget.activityId;
 
+  @override
+  void initState() {
+    super.initState();
+    _viewModel.setRatesOrganizer(_id, widget.organizer != null);
+  }
+
+  @override
+  void didUpdateWidget(covariant ActivityRating oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _viewModel.setRatesOrganizer(_id, widget.organizer != null);
+  }
+
   Future<void> _update(int score) async {
     final ok = await _viewModel.update(_id, score);
     // Stay editing after a failure, unless the rating is gone.

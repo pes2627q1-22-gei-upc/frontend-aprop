@@ -5,6 +5,21 @@ import 'package:aprop/features/ratings/presentation/widgets/activity_rating.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _RecordingRepository extends DemoRatingRepository {
+  final organizerFlags = <bool>[];
+
+  @override
+  Future<void> rate({
+    required String userId,
+    required String activityId,
+    required int score,
+    bool includeOrganizer = false,
+  }) {
+    organizerFlags.add(includeOrganizer);
+    return super.rate(userId: userId, activityId: activityId, score: score);
+  }
+}
+
 void main() {
   late RatingViewModel viewModel;
 
@@ -162,5 +177,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(viewModel.scoreFor('a1'), 4);
+  });
+
+  testWidgets('Valorar una activitat amb organitzador/a el valora també '
+      '(Issue #374)', (tester) async {
+    final repository = _RecordingRepository();
+    final rating = RatingViewModel(userId: 'u', repository: repository);
+    addTearDown(rating.dispose);
+    Widget block({ActivityCreator? organizer}) => MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            ActivityRating(
+              viewModel: rating,
+              activityId: 'community',
+              organizer: const ActivityCreator(
+                name: 'Laia Soler',
+                isFriend: false,
+              ),
+            ),
+            ActivityRating(viewModel: rating, activityId: 'official'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(block());
+
+    await tester.tap(find.byKey(const ValueKey('star-4')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('star-5')).last);
+    await tester.pumpAndSettle();
+
+    expect(repository.organizerFlags, [true, false]);
   });
 }
