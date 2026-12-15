@@ -2,6 +2,23 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual · Issue #376 (2026-12-15)
+
+- Branca `feature/fix-376-settings-language-sync`, des de `origin/develop@49be7de`.
+- La sincronització d'idioma no activa `isBusy`: continuen disponibles tema,
+  preferències, navegació i accions de compte. Es conserven els guards de les
+  altres operacions. L'última elecció d'idioma continua sent l'única que publica resultat.
+- Errors d'idioma separats dels de compte, amb prioritat de l'acció explícita.
+- `HttpProfileSettingsRepository` ordena idioma/privacitat/avisos: reserva el torn
+  abans de resoldre identitat, fixa sessió i manté el read-back dins del torn.
+  Una fallada allibera la cua sense permetre avançar una altra operació.
+- Regressions reproduïdes abans del canvi. Suite completa final: 1987 proves
+  superades i una captura opcional omesa, inclosos identitat/read-back i UI pendent.
+- Anàlisi neta i format de 599 fitxers sense canvis; revisió independent aprovada.
+- DP-078 actualitzada, sense DP nova. DP-079 continua limitant altres escriptors
+  i sincronitzacions d'inici de sessió; aquesta issue no canvia el backend.
+- Sense commit, push ni PR automàtics. Prova manual, CI i revisió humana pendents.
+
 ## Tasca actual #368 · Dia previst a l'Agenda
 
 - Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.

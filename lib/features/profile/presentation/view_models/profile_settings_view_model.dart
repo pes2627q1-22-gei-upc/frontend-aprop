@@ -78,10 +78,10 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   bool _isSigningOut = false;
   bool _isDeletingAccount = false;
   bool _isDisposed = false;
-  int _languageWrites = 0;
   ProfilePreference? _savingPreference;
   String? _errorMessage;
   String? _actionError;
+  String? _languageError;
   String? _preferenceError;
   ({ProfilePreference preference, bool enabled})? _failedPreferenceChange;
 
@@ -109,15 +109,14 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   bool get canExportGoogleCalendar => googleCalendarExport != null;
   bool get isExportingGoogleCalendar =>
       googleCalendarExport?.isExporting ?? false;
+  // Language sync runs in the background; it does not own other controls.
   bool get _isBusyExceptCalendarExport =>
-      _savingPreference != null ||
-      _isSigningOut ||
-      _isDeletingAccount ||
-      _languageWrites > 0;
+      _savingPreference != null || _isSigningOut || _isDeletingAccount;
   bool get isBusy => _isBusyExceptCalendarExport || isExportingGoogleCalendar;
   ProfilePreference? get savingPreference => _savingPreference;
   String? get errorMessage => _errorMessage;
-  String? get actionError => _actionError;
+  // A background sync result must not hide a sign-out/deletion failure.
+  String? get actionError => _actionError ?? _languageError;
   String? get preferenceError => _preferenceError;
   ProfilePreference? get failedPreference =>
       _failedPreferenceChange?.preference;
@@ -282,8 +281,7 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     final previousWrite = _languageQueue;
     final completed = Completer<void>();
     _languageQueue = completed.future;
-    _languageWrites++;
-    _actionError = null;
+    _languageError = null;
     notifyListeners();
     try {
       await controller.setLocale(locale);
@@ -305,10 +303,9 @@ class ProfileSettingsViewModel extends ChangeNotifier {
         error = currentL10n.settingsLanguageSyncError;
       }
       // A newer change owns the result; an older one must not overwrite it.
-      if (!_isDisposed && request == _languageRequest) _actionError = error;
+      if (!_isDisposed && request == _languageRequest) _languageError = error;
     } finally {
       completed.complete();
-      _languageWrites--;
       if (!_isDisposed) notifyListeners();
     }
   }

@@ -4,6 +4,16 @@
 
 ## Abast i referències
 
+La issue #376 separa el guardat d'idioma del bloqueig global de Configuració.
+L'idioma i el tema continuen aplicant-se a l'instant; mentre es guarden es poden
+canviar preferències, obrir bloquejos/test d'interessos, tornar enrere i tancar
+sessió. Les operacions de privacitat, avisos, Calendar i compte conserven els
+seus guards actuals. Els errors d'idioma no esborren els de tancament/eliminació.
+El repositori HTTP serialitza les escriptures de Settings per conservar tots els
+valors; no es fan PATCH simultanis sobre la mateixa fila. La cua és de la instància
+compartida de Configuració, no coordina altres clients ni la sincronització
+d'inici de sessió (DP-079). Backend i contractes sense canvis.
+
 L'usuari aporta `perfil_1_principal.png` i `perfil_2_configuracio.png` i autoritza implementar-ne el frontend. Les còpies originals de referència són a `PES/output/mockup/aprop-perfil-principal-v2.png` i `aprop-perfil-configuracio-v2.png`. El contingut coincideix amb les figures 18–19 de la Incepció 2. L'usuari confirma la tasca **#230 Frontend perfil**; els criteris detallats de Taiga continuen pendents de contrastar.
 
 S'implementen el perfil propi, les dues pestanyes, l'accés a fitxes, el panell d'edició de biografia/municipi, copiar el nom d'usuari, Configuració, preferències en memòria i tancament de sessió. DP-032 i DP-033 registren els contractes i les adaptacions provisionals. El perfil d’altres persones és la #277 (secció final); el sistema social complet continua pendent.

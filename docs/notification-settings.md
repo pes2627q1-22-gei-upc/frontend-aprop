@@ -21,8 +21,12 @@ s’inventa. Les preferències afecten la recepció; **els avisos ja rebuts no e
 - `ProfileSettings`: privacitat de plans i idioma. `NotificationPreferences`: snapshot immutable dels tipus
   configurables i valors confirmats, sense IDs HTTP ni widgets. No hi ha booleans duplicats a la UI.
 - `ProfileSettingsRepository`: contracte de totes dues consultes i escriptures explícites.
-- `ProfileSettingsViewModel`: snapshots, càrregues i errors separats; guard d’escriptura compartit
-  amb idioma/privacitat, intenció fallida i reintent. Compte/dispose invaliden resultats de pantalles anteriors.
+- `ProfileSettingsViewModel`: snapshots, càrregues i errors separats; guard d'escriptura
+  de preferències, intenció fallida i reintent. L'idioma se sincronitza sense
+  bloquejar els controls (#376). Compte/dispose invaliden resultats de pantalles anteriors.
+- `HttpProfileSettingsRepository`: cua per instància d'idioma, privacitat i avisos,
+  amb sessió fixada abans d'esperar. La lectura completa, el PATCH i la confirmació
+  d'avisos comparteixen torn; una fallada no bloqueja els intents següents.
 - `SettingsPreferenceTile`: representació reutilitzada de #199; no fa xarxa ni modifica la bústia.
 - `notification_preferences_payload.dart`: validador del JSON i noms de tipus del protocol.
 

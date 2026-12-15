@@ -220,7 +220,7 @@ void main() {
   );
 
   test(
-    'Language and privacy writes do not overlap in either direction',
+    'Language syncing does not block privacy; privacy writes keep their guard',
     () async {
       SharedPreferences.setMockInitialValues({});
       final controller = LocaleController();
@@ -235,23 +235,55 @@ void main() {
       final language = Completer<void>();
       repository.onUpdateLanguage = (_) => language.future;
       final changingLanguage = localised.changeLanguage(const Locale('ca'));
+      expect(localised.isBusy, isFalse);
       await localised.updatePreference(ProfilePreference.showMyPlans, true);
-      expect(repository.updates, isEmpty);
+      expect(repository.updates, hasLength(1));
+      expect(localised.settings!.showMyPlans, isTrue);
       language.complete();
       await changingLanguage;
       final privacy = Completer<ProfileSettings>();
       repository.onUpdate = (_, _, _) => privacy.future;
       final changingPrivacy = localised.updatePreference(
         ProfilePreference.showMyPlans,
-        true,
+        false,
       );
       await localised.changeLanguage(const Locale('es'));
       expect(repository.languages, ['ca']);
-      privacy.complete(const ProfileSettings(showMyPlans: true));
+      privacy.complete(const ProfileSettings(showMyPlans: false));
       await changingPrivacy;
       expect(localised.isBusy, isFalse);
     },
   );
+
+  test('A late language result does not clear a sign-out error', () async {
+    SharedPreferences.setMockInitialValues({});
+    final language = Completer<void>();
+    final started = Completer<void>();
+    repository.onUpdateLanguage = (_) {
+      started.complete();
+      return language.future;
+    };
+    var signOuts = 0;
+    final localised = ProfileSettingsViewModel(
+      userId: 'user-a',
+      repository: repository,
+      localeController: LocaleController(),
+      onSignOut: () async {
+        signOuts++;
+        throw StateError('Offline');
+      },
+    );
+    addTearDown(localised.dispose);
+    final changing = localised.changeLanguage(const Locale('en'));
+    await started.future;
+    await localised.signOut();
+    expect(signOuts, 1);
+    final error = localised.actionError;
+    expect(error, isNotNull);
+    language.complete();
+    await changing;
+    expect(localised.actionError, error);
+  });
 
   test('Sign-out is awaited, deduplicated and errors allow retry', () async {
     final pending = Completer<void>();

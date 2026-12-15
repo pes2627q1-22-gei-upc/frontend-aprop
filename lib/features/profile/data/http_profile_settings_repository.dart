@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/network/api_client.dart';
 import '../models/profile_settings.dart';
 import '../models/notification_preferences.dart';
@@ -10,6 +12,33 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     : _profiles = ProfileApi(apiClient);
   final ApiClient apiClient;
   final ProfileApi _profiles;
+
+  Future<void> _writeQueue = Future.value();
+
+  /// Settings PATCHes update the same server row. Reserve each turn before
+  /// awaiting identity, pin the session now, and keep notification read-back
+  /// within the turn. A failed operation must still release the next one.
+  Future<T> _write<T>(
+    String userId,
+    Future<T> Function(ApiRequestContext context, String profileId) action,
+  ) async {
+    final previous = _writeQueue;
+    final completed = Completer<void>();
+    _writeQueue = completed.future;
+    try {
+      final session = await _profiles.own(userId);
+      await previous;
+      return await action(
+        session.requestContext,
+        session.profile['id'] as String,
+      );
+    } finally {
+      // Identity validation can fail before the previous write has finished.
+      // Do not let a later turn overtake that write in that case either.
+      await previous;
+      completed.complete();
+    }
+  }
 
   @override
   Set<ProfilePreference> get supportedPreferences => const {
@@ -75,47 +104,44 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
     if (!NotificationPreferences.types.contains(preference)) {
       throw UnsupportedError('Not a notification preference');
     }
-    final session = await _profiles.own(userId);
-    // Read the complete set immediately before changing one type. Unknown or
-    // future IDs belong to the server and must not be removed by this client.
-    final current = await _notificationSettings(session.requestContext);
-    final id = current.types[preference];
-    if (id == null) throw UnsupportedError('Unavailable notification type');
-    final allowed = {...current.settings.allowedIds};
-    if (enabled) {
-      allowed.add(id);
-    } else {
-      allowed.remove(id);
-    }
-    final sorted = allowed.toList()..sort();
-    final decoded = await apiClient.patchJson(
-      'users/me',
-      requestContext: session.requestContext,
-      body: {'allowed-notif-types': sorted},
-    );
-    final profile = validateOwnProfile(decoded, userId);
-    if ((profile['id'] as String).toLowerCase() !=
-        (session.profile['id'] as String).toLowerCase()) {
-      throw const FormatException('The updated account changed');
-    }
-    // PATCH returns UserProfile, which has no allowed-notif-types. Only the
-    // authenticated Settings read-back can confirm that the change was saved.
-    // TODO(DP-084): backend 4f98835 can skip this write when Language is set.
-    // Keep read-back confirmation; never turn a 200 into a fictitious success.
-    final confirmed = NotificationPreferencesPayload.fromJson(
-      await apiClient.getJson(
-        'users/me/settings',
-        requestContext: session.requestContext,
-      ),
-    );
-    if (confirmed.settingsId != current.settings.settingsId ||
-        confirmed.allowedIds.length != allowed.length ||
-        !confirmed.allowedIds.containsAll(allowed)) {
-      throw const FormatException(
-        'Notification preferences were not confirmed',
+    return _write(userId, (context, profileId) async {
+      // Read the complete set immediately before changing one type. Unknown or
+      // future IDs belong to the server and must not be removed by this client.
+      final current = await _notificationSettings(context);
+      final id = current.types[preference];
+      if (id == null) throw UnsupportedError('Unavailable notification type');
+      final allowed = {...current.settings.allowedIds};
+      if (enabled) {
+        allowed.add(id);
+      } else {
+        allowed.remove(id);
+      }
+      final sorted = allowed.toList()..sort();
+      final decoded = await apiClient.patchJson(
+        'users/me',
+        requestContext: context,
+        body: {'allowed-notif-types': sorted},
       );
-    }
-    return confirmed.preferences(current.types);
+      final profile = validateOwnProfile(decoded, userId);
+      if ((profile['id'] as String).toLowerCase() != profileId.toLowerCase()) {
+        throw const FormatException('The updated account changed');
+      }
+      // PATCH returns UserProfile, which has no allowed-notif-types. Only the
+      // authenticated Settings read-back can confirm that the change was saved.
+      // TODO(DP-084): backend 4f98835 can skip this write when Language is set.
+      // Keep read-back confirmation; never turn a 200 into a fictitious success.
+      final confirmed = NotificationPreferencesPayload.fromJson(
+        await apiClient.getJson('users/me/settings', requestContext: context),
+      );
+      if (confirmed.settingsId != current.settings.settingsId ||
+          confirmed.allowedIds.length != allowed.length ||
+          !confirmed.allowedIds.containsAll(allowed)) {
+        throw const FormatException(
+          'Notification preferences were not confirmed',
+        );
+      }
+      return confirmed.preferences(current.types);
+    });
   }
 
   @override
@@ -125,12 +151,13 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
   }) async {
     // TODO(DP-054): `language` in PATCH /users/me is the agreed backend
     // contract for #28; the response is not read back yet.
-    final session = await _profiles.own(userId);
-    await apiClient.patchJson(
-      'users/me',
-      requestContext: session.requestContext,
-      body: {'language': language},
-    );
+    return _write(userId, (context, profileId) async {
+      await apiClient.patchJson(
+        'users/me',
+        requestContext: context,
+        body: {'language': language},
+      );
+    });
   }
 
   @override
@@ -144,25 +171,25 @@ class HttpProfileSettingsRepository implements ProfileSettingsRepository {
         'Use updateNotificationPreference for delivery settings',
       );
     }
-    final session = await _profiles.own(userId);
-    final decoded = await apiClient.patchJson(
-      'users/me',
-      requestContext: session.requestContext,
-      body: {'show-plans': enabled},
-    );
-    final profile = validateOwnProfile(decoded, userId);
-    if ((profile['id'] as String).toLowerCase() !=
-        (session.profile['id'] as String).toLowerCase()) {
-      throw const FormatException(
-        'The updated profile belongs to another account',
+    return _write(userId, (context, profileId) async {
+      final decoded = await apiClient.patchJson(
+        'users/me',
+        requestContext: context,
+        body: {'show-plans': enabled},
       );
-    }
-    final confirmed = _settings(profile);
-    if (confirmed.showMyPlans != enabled) {
-      throw const FormatException(
-        'The requested privacy setting was not saved',
-      );
-    }
-    return confirmed;
+      final profile = validateOwnProfile(decoded, userId);
+      if ((profile['id'] as String).toLowerCase() != profileId.toLowerCase()) {
+        throw const FormatException(
+          'The updated profile belongs to another account',
+        );
+      }
+      final confirmed = _settings(profile);
+      if (confirmed.showMyPlans != enabled) {
+        throw const FormatException(
+          'The requested privacy setting was not saved',
+        );
+      }
+      return confirmed;
+    });
   }
 }
