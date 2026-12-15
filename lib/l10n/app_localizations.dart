@@ -862,6 +862,36 @@ abstract class AppLocalizations {
   /// **'Avisos dels plans de la teva agenda'**
   String get settingsRemindersHint;
 
+  /// No description provided for @settingsAdvanceDays.
+  ///
+  /// In ca, this message translates to:
+  /// **'Antelació dels recordatoris'**
+  String get settingsAdvanceDays;
+
+  /// No description provided for @settingsAdvanceDaysHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Quants dies abans d’una activitat vols rebre el recordatori'**
+  String get settingsAdvanceDaysHint;
+
+  /// No description provided for @settingsAdvanceDaysValue.
+  ///
+  /// In ca, this message translates to:
+  /// **'{days, plural, =1{1 dia} other{{days} dies}}'**
+  String settingsAdvanceDaysValue(int days);
+
+  /// No description provided for @settingsAdvanceDaysDecrease.
+  ///
+  /// In ca, this message translates to:
+  /// **'Un dia menys'**
+  String get settingsAdvanceDaysDecrease;
+
+  /// No description provided for @settingsAdvanceDaysIncrease.
+  ///
+  /// In ca, this message translates to:
+  /// **'Un dia més'**
+  String get settingsAdvanceDaysIncrease;
+
   /// No description provided for @settingsFriendActivity.
   ///
   /// In ca, this message translates to:
