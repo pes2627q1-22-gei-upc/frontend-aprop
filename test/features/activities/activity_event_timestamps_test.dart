@@ -23,16 +23,20 @@ import 'fake_enrollment_repository.dart';
 void main() {
   const creator = ActivityCreator(name: 'Maria', isFriend: false);
 
-  NewActivity draft({required DateTime startsAt, DateTime? endsAt}) =>
-      NewActivity(
-        title: 'Concert de prova',
-        description: 'Amb hora d’inici.',
-        categories: const ['Música'],
-        startsAt: startsAt,
-        endsAt: endsAt,
-        imageAsset: '',
-        creator: creator,
-      );
+  NewActivity draft({
+    required DateTime startsAt,
+    DateTime? endsAt,
+    String? schedule,
+  }) => NewActivity(
+    title: 'Concert de prova',
+    description: 'Amb hora d’inici.',
+    categories: const ['Música'],
+    startsAt: startsAt,
+    endsAt: endsAt,
+    schedule: schedule,
+    imageAsset: '',
+    creator: creator,
+  );
 
   Map<String, Object?> event({
     required String start,
@@ -58,6 +62,61 @@ void main() {
     expect(json['start-date'], startsAt.toUtc().toIso8601String());
     expect(json['end-date'], endsAt.toUtc().toIso8601String());
     expect(json['start-date'], isNot(contains('T00:00:00')));
+  });
+
+  test('Creating an activity without an end time omits end-date and keeps schedule', () {
+    final startsAt = DateTime(2027, 1, 15, 19);
+    final json = newActivityToJson(
+      draft(startsAt: startsAt, schedule: '19.00 h · Obertura de portes'),
+    );
+
+    expect(json['start-date'], startsAt.toUtc().toIso8601String());
+    expect(json.containsKey('end-date'), isFalse);
+    expect(json['schedule'], '19.00 h · Obertura de portes');
+  });
+
+  test('Creating an activity with end equal to start omits end-date', () {
+    final startsAt = DateTime(2027, 1, 15, 19);
+    final json = newActivityToJson(draft(startsAt: startsAt, endsAt: startsAt));
+
+    expect(json['start-date'], startsAt.toUtc().toIso8601String());
+    expect(json.containsKey('end-date'), isFalse);
+  });
+
+  test('A null end-date in the response stays null on the activity', () {
+    final startsAt = DateTime(2027, 1, 15, 19);
+    final sent = newActivityToJson(
+      draft(startsAt: startsAt, schedule: '19.00 h · Durada: 1 h'),
+    );
+    final activity = activityFromJson({
+      ...event(
+        start: sent['start-date']! as String,
+        schedule: sent['schedule']! as String,
+      ),
+      'end-date': null,
+    });
+
+    expect(activity.startsAt, startsAt);
+    expect(activity.endsAt, isNull);
+    expect(activity.schedule, '19.00 h · Durada: 1 h');
+  });
+
+  test('A zero end-date in the response maps to null endsAt', () {
+    final startsAt = DateTime(2027, 1, 15, 19);
+    final sent = newActivityToJson(
+      draft(startsAt: startsAt, schedule: '19.00 h · Durada: 1 h'),
+    );
+    final activity = activityFromJson(
+      event(
+        start: sent['start-date']! as String,
+        end: '0001-01-01T00:00:00Z',
+        schedule: sent['schedule']! as String,
+      ),
+    );
+
+    expect(activity.startsAt, startsAt);
+    expect(activity.endsAt, isNull);
+    expect(activity.schedule, '19.00 h · Durada: 1 h');
   });
 
   test('A full timestamp is read back as the same local hour', () {
