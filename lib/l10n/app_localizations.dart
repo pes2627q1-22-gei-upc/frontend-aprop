@@ -916,6 +916,24 @@ abstract class AppLocalizations {
   /// **'Exportació disponible properament'**
   String get settingsGoogleCalendarHint;
 
+  /// No description provided for @settingsGoogleCalendarExportTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Vols exportar a Google Calendar?'**
+  String get settingsGoogleCalendarExportTitle;
+
+  /// No description provided for @settingsGoogleCalendarExportBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.'**
+  String get settingsGoogleCalendarExportBody;
+
+  /// No description provided for @settingsGoogleCalendarExportConfirm.
+  ///
+  /// In ca, this message translates to:
+  /// **'Exportar'**
+  String get settingsGoogleCalendarExportConfirm;
+
   /// No description provided for @settingsNotConnected.
   ///
   /// In ca, this message translates to:

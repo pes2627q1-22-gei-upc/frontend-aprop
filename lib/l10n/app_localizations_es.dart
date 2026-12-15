@@ -483,6 +483,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Exportación disponible próximamente';
 
   @override
+  String get settingsGoogleCalendarExportTitle =>
+      '¿Quieres exportar a Google Calendar?';
+
+  @override
+  String get settingsGoogleCalendarExportBody =>
+      'Se exportarán los planes pendientes de tu agenda a tu Google Calendar. Si aún no has dado permiso, Google te lo pedirá.';
+
+  @override
+  String get settingsGoogleCalendarExportConfirm => 'Exportar';
+
+  @override
   String get settingsNotConnected => 'No conectado';
 
   @override
