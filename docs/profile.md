@@ -119,3 +119,12 @@ i en mode clar forest/cream. Es conserven disposició, semàntica de selecció,
 controls desactivats i persistència existents (DP-087 no canvia).
 `settings_selection_style_test.dart` comprova els colors realment renderitzats,
 contrast de text AA, canvi d'idioma/tema i 320 dp amb text al 200%.
+
+## Etiquetes de les estadístiques amb text ampliat (#387)
+
+La capçalera compartida del perfil propi i públic situa les estadístiques sota
+l'avatar a partir d'una escala efectiva del 125% (inclòs), o quan disposa de
+menys de 330 dp d'amplada. Així «Valoració» disposa de prou espai al 130%, sense
+reduir la lletra. Amb text normal i amplada suficient es manté la fila original.
+`profile_header_layout_test.dart` comprova etiquetes senceres en ca/es/en al
+125%, 130% i 150% amb Roboto real del SDK, i les disposicions normal i estreta.

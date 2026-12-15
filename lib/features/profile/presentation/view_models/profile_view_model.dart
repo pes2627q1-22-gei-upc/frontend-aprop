@@ -100,7 +100,13 @@ class ProfileViewModel extends ChangeNotifier {
     final current = _profile;
     if (current == null) return next;
     return next
-        .withCompletedPlans(current.completedPlans)
+        .withCompletedPlans(
+          current.completedPlans,
+          // The listed plans keep setting «Plans» while they reload.
+          planCount: _hasLoadedCompletedPlans
+              ? current.completedPlans.length
+              : null,
+        )
         .withCreatedActivities(current.createdActivities);
   }
 
@@ -157,7 +163,10 @@ class ProfileViewModel extends ChangeNotifier {
     try {
       final result = await repository.getCompletedPlans(user);
       if (_isDisposed) return;
-      _profile = _profile!.withCompletedPlans(result);
+      // «Plans» counts the same plans as «Plans fets»: the server's count
+      // also includes ended plans the user did not confirm (Issue #372).
+      // TODO(DP-040): use the server's count if it counts confirmed ones.
+      _profile = _profile!.withCompletedPlans(result, planCount: result.length);
       _hasLoadedCompletedPlans = true;
     } catch (_) {
       if (!_isDisposed) {

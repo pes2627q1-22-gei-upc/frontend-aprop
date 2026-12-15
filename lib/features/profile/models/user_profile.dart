@@ -179,7 +179,11 @@ class UserProfile {
     createdActivities: createdActivities,
   );
 
-  UserProfile withCompletedPlans(Iterable<CompletedPlan> plans) => UserProfile(
+  /// [planCount] replaces the counter, e.g. with the plans just listed.
+  UserProfile withCompletedPlans(
+    Iterable<CompletedPlan> plans, {
+    int? planCount,
+  }) => UserProfile(
     userId: userId,
     displayName: displayName,
     progress: progress,
@@ -188,7 +192,7 @@ class UserProfile {
     municipality: municipality,
     avatarAsset: avatarAsset,
     avatarUrl: avatarUrl,
-    planCount: planCount,
+    planCount: planCount ?? this.planCount,
     friendCount: friendCount,
     organizerRating: organizerRating,
     completedPlans: plans,

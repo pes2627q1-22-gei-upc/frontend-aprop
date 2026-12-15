@@ -30,8 +30,10 @@ import '../../features/activity_chat/repositories/activity_chat_repository.dart'
 import '../../features/agenda/data/shared_preferences_planned_day_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/agenda/repositories/planned_day_repository.dart';
+import '../../core/calendar_export/google_calendar_export.dart';
 import '../../core/calendar_export/google_calendar_export_repository.dart';
 import '../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../core/calendar_export/shared_preferences_google_calendar_link_storage.dart';
 import '../../features/assistant/data/device_speech_recognizer.dart';
 import '../../features/assistant/models/assistant_message.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
@@ -100,6 +102,7 @@ class MainShell extends StatefulWidget {
     this.userLocationRepository,
     this.activityChatRepository,
     this.googleCalendarExportRepository,
+    this.googleCalendarLinkStorage,
     this.plannedDayRepository,
     this.reportRepository,
     this.now,
@@ -112,8 +115,13 @@ class MainShell extends StatefulWidget {
   /// Xat de les activitats. Si no hi és, se'n fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
 
-  /// Exportació unidireccional de l'Agenda a Google Calendar (#201).
+  /// Exportació unidireccional i sincronització automàtica amb Google
+  /// Calendar (#201, #375).
   final GoogleCalendarExportRepository? googleCalendarExportRepository;
+
+  /// Emmagatzematge local per compte de l'estat vinculat de Google Calendar
+  /// (#375).
+  final GoogleCalendarLinkStorage? googleCalendarLinkStorage;
 
   /// On és la persona, per al mapa. Sense, el mapa no la mostra.
   final UserLocationRepository? userLocationRepository;
@@ -173,6 +181,10 @@ class _MainShellState extends State<MainShell> {
       switch (widget.googleCalendarExportRepository) {
         final repository? => GoogleCalendarExportViewModel(
           repository: repository,
+          userId: _enrollmentUserId,
+          linkStorage:
+              widget.googleCalendarLinkStorage ??
+              const SharedPreferencesGoogleCalendarLinkStorage(),
         ),
         null => null,
       };
@@ -183,6 +195,16 @@ class _MainShellState extends State<MainShell> {
   /// l'usuari, no amb l'UID de Firebase. Apuntar-se i l'Agenda han de fer
   /// servir el mateix, perquè comparteixen les inscripcions.
   String get _enrollmentUserId => widget.user.serverId ?? widget.user.id;
+
+  /// Backend user UUID required to compute deterministic Google Calendar event
+  /// IDs matching `POST /users/me/agenda/export-google`. Returns null when the
+  /// backend UUID is unknown so auto-sync is skipped instead of hashing a
+  /// Firebase UID.
+  String? get _calendarSyncUserId {
+    final serverId = widget.user.serverId?.trim();
+    if (serverId == null || serverId.isEmpty) return null;
+    return serverId;
+  }
 
   /// Quant ha de pujar el botó de l'assistent perquè no el tapi la targeta
   /// del mapa.
@@ -232,6 +254,30 @@ class _MainShellState extends State<MainShell> {
   static const _homeTab = 0;
   static const _mapTab = 2;
   static const _profileTab = 4;
+  static const _agendaTab = 1;
+  static const _noticesTab = 3;
+
+  /// Back from the background, the visible tab is read again (Issue #396).
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => _refreshTab(_selectedIndex),
+  );
+
+  /// Reads again what a tab shows, so changes made elsewhere (on the server,
+  /// another device or another tab) appear without restarting (Issue #396).
+  /// Each tab keeps what it shows while it reloads.
+  void _refreshTab(int index) {
+    if (!mounted || !_tabActivated[index].value) return;
+    switch (index) {
+      case _agendaTab:
+        _activitiesChanged.value++;
+      case _noticesTab:
+        _noticesChanged.value++;
+      case _profileTab:
+        _profileViewModel.load();
+      case _mapTab:
+        _activitiesMapViewModel?.refresh();
+    }
+  }
 
   static String _title(BuildContext context, int index) => [
     context.l10n.appTitle,
@@ -245,6 +291,8 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     //flutter llama porque es la pantalla inicial de la app. Se crea el ViewModel y se carga la lista de actividades.
     super.initState();
+    // Created now so it listens from the start.
+    _lifecycle;
 
     _activityRepository = widget.activityRepository;
     _coverSource = _activityRepository.canUploadCover
@@ -264,6 +312,8 @@ class _MainShellState extends State<MainShell> {
     _enrollmentViewModel = EnrollmentViewModel(
       userId: _enrollmentUserId,
       repository: widget.enrollmentRepository,
+      onEnrolled: _onActivityEnrolled,
+      onUnenrolled: _onActivityUnenrolled,
     );
     _ratingViewModel = RatingViewModel(
       userId: _enrollmentUserId,
@@ -290,7 +340,58 @@ class _MainShellState extends State<MainShell> {
     _profileViewModel.checkInterruptedAvatarSelection();
     // Després del primer frame: els pushes poden obrir pantalles i avisos.
     WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
+    _googleCalendarExport?.loadLinkState();
     _enrollmentViewModel.load();
+  }
+
+  Future<void> _onActivityEnrolled(String activityId) async {
+    final exporter = _googleCalendarExport;
+    final syncUserId = _calendarSyncUserId;
+    if (exporter == null || !exporter.isAutoSyncEnabled || syncUserId == null) {
+      return;
+    }
+    Activity? activity;
+    if (widget.enrollmentRepository case final EnrolledActivitiesCache cache) {
+      activity = cache.cachedEnrolledActivity(_enrollmentUserId, activityId);
+    }
+    activity ??= await _activityRepository.getActivityById(activityId);
+    if (!mounted || activity == null) return;
+    await exporter.syncEnrolledEvent(
+      _toCalendarEventData(activity, userId: syncUserId),
+    );
+  }
+
+  Future<void> _onActivityUnenrolled(String activityId) async {
+    if (!mounted) return;
+    final exporter = _googleCalendarExport;
+    final syncUserId = _calendarSyncUserId;
+    if (exporter == null || !exporter.isAutoSyncEnabled || syncUserId == null) {
+      return;
+    }
+    await exporter.syncUnenrolledEvent(
+      userId: syncUserId,
+      activityId: activityId,
+    );
+  }
+
+  GoogleCalendarEventData _toCalendarEventData(
+    Activity activity, {
+    required String userId,
+  }) {
+    final locationParts = <String>[
+      if (activity.directions != null && activity.directions!.trim().isNotEmpty)
+        activity.directions!.trim(),
+      if (activity.municipality.trim().isNotEmpty) activity.municipality.trim(),
+    ];
+    return GoogleCalendarEventData(
+      userId: userId,
+      activityId: activity.id,
+      title: activity.title,
+      startsAt: activity.startsAt,
+      endsAt: activity.endsAt,
+      description: activity.description,
+      location: locationParts.isEmpty ? null : locationParts.join(', '),
+    );
   }
 
   LocaleController? _localeController;
@@ -340,6 +441,7 @@ class _MainShellState extends State<MainShell> {
     _assistantViewModel.dispose();
     _profileViewModel.dispose();
     _googleCalendarExport?.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -358,6 +460,9 @@ class _MainShellState extends State<MainShell> {
     }
     // Refresh ownership/history after changes made in another section.
     if (index == _profileTab) _profileViewModel.load();
+    // Agenda and Avisos are read again on each visit, as the profile
+    // (Issue #396).
+    if (index == _agendaTab || index == _noticesTab) _refreshTab(index);
     // «Més tard» only lasts for one visit to the Agenda.
     if (index == 1) _attendanceViewModel.startVisit();
 
@@ -740,6 +845,14 @@ class _MainShellState extends State<MainShell> {
         !_enrollmentViewModel.isUnavailable(activity.id);
   }
 
+  /// «Creats per mi» and the profile counters come from the profile view
+  /// model, which is only reloaded when its tab is selected. Changes made from
+  /// within the profile (create, edit, cancel) would otherwise stay stale until
+  /// the user left and came back (Issue #389).
+  void _refreshProfileAfterActivityChange() {
+    if (_profileViewModel.profile != null) _profileViewModel.load();
+  }
+
   /// Cancel·la una activitat pròpia (#46): el servidor avisa les persones
   /// apuntades i, a l'app, passa a «Cancel·lada» a totes les pantalles.
   Future<bool> _cancelActivity(Activity activity) async {
@@ -764,6 +877,7 @@ class _MainShellState extends State<MainShell> {
       _enrollmentViewModel.markCancelled(activity.id);
       _activitiesMapViewModel?.refresh();
       _activitiesChanged.value++;
+      _refreshProfileAfterActivityChange();
     }
     messenger
       ..hideCurrentSnackBar()
@@ -796,6 +910,7 @@ class _MainShellState extends State<MainShell> {
     _activitiesMapViewModel?.refresh();
     if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     _activitiesChanged.value++;
+    _refreshProfileAfterActivityChange();
     // Les recomanacions d'Inici es tornen a carregar amb els canvis.
     setState(() => _discoverGeneration++);
     return true;
@@ -1104,6 +1219,7 @@ class _MainShellState extends State<MainShell> {
     // Perquè l'activitat nova surti al mapa sense haver-lo de moure, i a les
     // recomanacions d'Inici si hi correspon.
     setState(() => _discoverGeneration++);
+    _refreshProfileAfterActivityChange();
     _activitiesMapViewModel?.refresh();
     if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     navigator.pushReplacement<void, void>(
@@ -1153,8 +1269,9 @@ class _MainShellState extends State<MainShell> {
 
   Widget _sectionRoot(int index, Widget child) {
     final appBar = switch (index) {
-      // El mapa porta la seva pròpia capçalera amb els filtres.
-      _mapTab => null,
+      // El mapa porta la seva pròpia capçalera amb els filtres, i Avisos la
+      // seva amb el botó de marcar-ho tot com a llegit (#373).
+      _mapTab || 3 => null,
       _homeTab => AppBar(
         leading: IconButton(
           onPressed: _openCreateActivity,

@@ -248,6 +248,18 @@
   "settingsCancellationsHint": "Quan es cancel·la un pla de la teva agenda",
   "settingsReminders": "Recordatoris",
   "settingsRemindersHint": "Avisos dels plans de la teva agenda",
+  "settingsAdvanceDays": "Antelació dels recordatoris",
+  "settingsAdvanceDaysHint": "Quants dies abans d’una activitat vols rebre el recordatori",
+  "settingsAdvanceDaysValue": "{days, plural, =1{1 dia} other{{days} dies}}",
+  "@settingsAdvanceDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAdvanceDaysDecrease": "Un dia menys",
+  "settingsAdvanceDaysIncrease": "Un dia més",
   "settingsFriendActivity": "Activitat dels amics",
   "settingsFriendActivityHint": "Quan un amic s’apunta a un pla",
   "settingsRecommendations": "Recomanacions",
@@ -257,6 +269,9 @@
   "settingsGroupAccount": "COMPTE",
   "settingsGoogleCalendar": "Google Calendar",
   "settingsGoogleCalendarHint": "Exportació disponible properament",
+  "settingsGoogleCalendarExportTitle": "Vols exportar a Google Calendar?",
+  "settingsGoogleCalendarExportBody": "S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.",
+  "settingsGoogleCalendarExportConfirm": "Exportar",
   "settingsNotConnected": "No connectat",
   "settingsRetakeInterestTest": "Tornar a fer el test d’interessos",
   "settingsSigningOut": "Tancant sessió…",
@@ -801,6 +816,8 @@
   "notifSeeAll": "Veure tots els avisos",
   "notifLoadError": "No hem pogut carregar els avisos. Torna-ho a provar.",
   "notifMarkReadError": "No hem pogut marcar l’avís com a llegit. Torna-ho a provar.",
+  "notifMarkAllRead": "Marca-ho tot com a llegit",
+  "notifMarkAllReadError": "No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.",
   "notifRespondError": "No hem pogut respondre la sol·licitud. Torna-ho a provar.",
   "notifRead": "Llegit",
   "notifUnread": "Sense llegir",
@@ -1583,6 +1600,14 @@
   "googleCalendarExportAuthError": "No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.",
   "googleCalendarExportUnavailable": "L’exportació a Google Calendar no està configurada en aquesta plataforma.",
   "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.",
+  "settingsGoogleCalendarAutoSync": "Sincronització automàtica",
+  "settingsGoogleCalendarAutoSyncHint": "Afegeix i treu els plans a Google Calendar automàticament en apuntar-t’hi o desapuntar-te’n.",
+  "settingsGoogleCalendarAutoSyncActive": "Activa",
+  "settingsGoogleCalendarAutoSyncInactive": "Desactivada",
+  "googleCalendarAutoSyncActive": "Sincronització automàtica amb Google Calendar activa",
+  "googleCalendarAutoSyncDisabled": "S’ha desactivat la sincronització automàtica amb Google Calendar.",
+  "googleCalendarAutoSyncNeedsAuth": "Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.",
+  "settingsGoogleCalendarReauthorize": "Tornar a autoritzar",
   "profileDecorate": "Decora",
   "profileBadgeSheetTitle": "Decora el teu perfil",
   "profileBadgeSheetHint": "Tria el distintiu, el marc i el títol que es veuen al teu perfil. Cada nivell en desbloqueja un de nou.",

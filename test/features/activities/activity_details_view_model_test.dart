@@ -70,6 +70,42 @@ void main() {
     await loading;
   });
 
+  test(
+    'Forced load supersedes an in-flight request and ignores stale results',
+    () async {
+      final stale = Completer<Activity?>();
+      final fresh = Completer<Activity?>();
+      final updated = Activity(
+        id: jazz.id,
+        title: 'Jazz in the park',
+        category: jazz.category,
+        municipality: jazz.municipality,
+        startsAt: jazz.startsAt,
+        imageAsset: jazz.imageAsset,
+        source: jazz.source,
+      );
+      var calls = 0;
+      repository.findActivity = (_) =>
+          ++calls == 1 ? stale.future : fresh.future;
+
+      final firstLoad = viewModel.load();
+      final secondLoad = viewModel.load(force: true);
+      expect(repository.requestedIds, [jazz.id, jazz.id]);
+      expect(viewModel.isLoading, isTrue);
+
+      stale.complete(jazz);
+      await firstLoad;
+      expect(viewModel.isLoading, isTrue);
+      expect(viewModel.activity, isNull);
+
+      fresh.complete(updated);
+      await secondLoad;
+      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.activity, same(updated));
+      expect(viewModel.errorMessage, isNull);
+    },
+  );
+
   test('A response after disposal does not update or notify', () async {
     final result = Completer<Activity?>();
     final disposable = ActivityDetailsViewModel(

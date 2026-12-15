@@ -17,14 +17,16 @@ class ActivityDetailsViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isDisposed = false;
   String? _errorMessage;
+  int _lastRequest = 0;
 
   Activity? get activity => _activity;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  Future<void> load() async {
-    if (_isLoading || _isDisposed) return;
+  Future<void> load({bool force = false}) async {
+    if (_isDisposed || (_isLoading && !force)) return;
 
+    final request = ++_lastRequest;
     _isLoading = true;
     _activity = null;
     _errorMessage = null;
@@ -32,13 +34,13 @@ class ActivityDetailsViewModel extends ChangeNotifier {
 
     try {
       final result = await _repository.getActivityById(activityId);
-      if (_isDisposed) return;
+      if (_isDisposed || request != _lastRequest) return;
       _activity = result;
     } catch (_) {
-      if (_isDisposed) return;
+      if (_isDisposed || request != _lastRequest) return;
       _errorMessage = currentL10n.actLoadDetailError;
     } finally {
-      if (!_isDisposed) {
+      if (!_isDisposed && request == _lastRequest) {
         _isLoading = false;
         notifyListeners();
       }

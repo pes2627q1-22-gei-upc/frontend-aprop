@@ -77,6 +77,8 @@ class ActivityDetailsScreen extends StatefulWidget {
 
 class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
   late ActivityDetailsViewModel _viewModel;
+  LocaleController? _localeController;
+  String? _languageCode;
 
   @override
   void initState() {
@@ -90,6 +92,23 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
       repository: widget.repository,
     )..addListener(_observeActivityState);
     _viewModel.load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = LocaleScope.maybeOf(context);
+    if (controller == _localeController) return;
+    _localeController?.removeListener(_onLocaleChanged);
+    _localeController = controller?..addListener(_onLocaleChanged);
+    _languageCode = controller?.locale.languageCode;
+  }
+
+  void _onLocaleChanged() {
+    final code = _localeController?.locale.languageCode;
+    if (code == null || code == _languageCode) return;
+    _languageCode = code;
+    _viewModel.load(force: true);
   }
 
   void _observeActivityState() {
@@ -157,6 +176,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
 
   @override
   void dispose() {
+    _localeController?.removeListener(_onLocaleChanged);
     _viewModel.dispose();
     super.dispose();
   }

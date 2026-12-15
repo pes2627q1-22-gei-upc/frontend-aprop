@@ -42,6 +42,12 @@ class _FriendsListScreenState extends State<FriendsListScreen> {
   late FriendsListViewModel _viewModel;
   bool _confirmationOpen = false;
 
+  /// Back from the background, the list is read again: a friend accepted or
+  /// removed on another device shows up (Issue #396).
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () => _viewModel.load(),
+  );
+
   FriendsListViewModel _createModel() => FriendsListViewModel(
     repository: widget.repository,
     userId: widget.userId,
@@ -54,6 +60,7 @@ class _FriendsListScreenState extends State<FriendsListScreen> {
   void initState() {
     super.initState();
     _viewModel = _createModel();
+    _lifecycle;
   }
 
   @override
@@ -99,6 +106,7 @@ class _FriendsListScreenState extends State<FriendsListScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _viewModel.dispose();
     super.dispose();
   }

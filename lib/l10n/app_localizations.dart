@@ -862,6 +862,36 @@ abstract class AppLocalizations {
   /// **'Avisos dels plans de la teva agenda'**
   String get settingsRemindersHint;
 
+  /// No description provided for @settingsAdvanceDays.
+  ///
+  /// In ca, this message translates to:
+  /// **'Antelació dels recordatoris'**
+  String get settingsAdvanceDays;
+
+  /// No description provided for @settingsAdvanceDaysHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Quants dies abans d’una activitat vols rebre el recordatori'**
+  String get settingsAdvanceDaysHint;
+
+  /// No description provided for @settingsAdvanceDaysValue.
+  ///
+  /// In ca, this message translates to:
+  /// **'{days, plural, =1{1 dia} other{{days} dies}}'**
+  String settingsAdvanceDaysValue(int days);
+
+  /// No description provided for @settingsAdvanceDaysDecrease.
+  ///
+  /// In ca, this message translates to:
+  /// **'Un dia menys'**
+  String get settingsAdvanceDaysDecrease;
+
+  /// No description provided for @settingsAdvanceDaysIncrease.
+  ///
+  /// In ca, this message translates to:
+  /// **'Un dia més'**
+  String get settingsAdvanceDaysIncrease;
+
   /// No description provided for @settingsFriendActivity.
   ///
   /// In ca, this message translates to:
@@ -915,6 +945,24 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'Exportació disponible properament'**
   String get settingsGoogleCalendarHint;
+
+  /// No description provided for @settingsGoogleCalendarExportTitle.
+  ///
+  /// In ca, this message translates to:
+  /// **'Vols exportar a Google Calendar?'**
+  String get settingsGoogleCalendarExportTitle;
+
+  /// No description provided for @settingsGoogleCalendarExportBody.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.'**
+  String get settingsGoogleCalendarExportBody;
+
+  /// No description provided for @settingsGoogleCalendarExportConfirm.
+  ///
+  /// In ca, this message translates to:
+  /// **'Exportar'**
+  String get settingsGoogleCalendarExportConfirm;
 
   /// No description provided for @settingsNotConnected.
   ///
@@ -2031,6 +2079,18 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut marcar l’avís com a llegit. Torna-ho a provar.'**
   String get notifMarkReadError;
+
+  /// No description provided for @notifMarkAllRead.
+  ///
+  /// In ca, this message translates to:
+  /// **'Marca-ho tot com a llegit'**
+  String get notifMarkAllRead;
+
+  /// No description provided for @notifMarkAllReadError.
+  ///
+  /// In ca, this message translates to:
+  /// **'No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.'**
+  String get notifMarkAllReadError;
 
   /// No description provided for @notifRespondError.
   ///
@@ -4420,6 +4480,54 @@ abstract class AppLocalizations {
   /// In ca, this message translates to:
   /// **'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.'**
   String get googleCalendarExportUnexpectedError;
+
+  /// No description provided for @settingsGoogleCalendarAutoSync.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronització automàtica'**
+  String get settingsGoogleCalendarAutoSync;
+
+  /// No description provided for @settingsGoogleCalendarAutoSyncHint.
+  ///
+  /// In ca, this message translates to:
+  /// **'Afegeix i treu els plans a Google Calendar automàticament en apuntar-t’hi o desapuntar-te’n.'**
+  String get settingsGoogleCalendarAutoSyncHint;
+
+  /// No description provided for @settingsGoogleCalendarAutoSyncActive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Activa'**
+  String get settingsGoogleCalendarAutoSyncActive;
+
+  /// No description provided for @settingsGoogleCalendarAutoSyncInactive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Desactivada'**
+  String get settingsGoogleCalendarAutoSyncInactive;
+
+  /// No description provided for @googleCalendarAutoSyncActive.
+  ///
+  /// In ca, this message translates to:
+  /// **'Sincronització automàtica amb Google Calendar activa'**
+  String get googleCalendarAutoSyncActive;
+
+  /// No description provided for @googleCalendarAutoSyncDisabled.
+  ///
+  /// In ca, this message translates to:
+  /// **'S’ha desactivat la sincronització automàtica amb Google Calendar.'**
+  String get googleCalendarAutoSyncDisabled;
+
+  /// No description provided for @googleCalendarAutoSyncNeedsAuth.
+  ///
+  /// In ca, this message translates to:
+  /// **'Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.'**
+  String get googleCalendarAutoSyncNeedsAuth;
+
+  /// No description provided for @settingsGoogleCalendarReauthorize.
+  ///
+  /// In ca, this message translates to:
+  /// **'Tornar a autoritzar'**
+  String get settingsGoogleCalendarReauthorize;
 
   /// No description provided for @profileDecorate.
   ///

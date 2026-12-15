@@ -831,6 +831,126 @@ void main() {
       expect(viewModel.startsAt, DateTime(2026, 11, 1));
       expect(viewModel.initialScheduleNote, 'De dimarts a diumenge');
     });
+
+    test(
+      'Els horaris generats pel servidor (ca/es/en) no passen a ser nota',
+      () {
+        const serverSchedules = [
+          // Català (incloent-hi el rang antic amb hora igual)
+          'A les 19:00',
+          'De 19:00 a 19:00',
+          'De 19:00 a 21:00',
+          'Des del dia 01/11/2026 a les 19:00 fins el 02/11/2026 a les 21:00',
+          // Castellà
+          'A las 19:00',
+          'Desde el 01/11/2026 a las 19:00 hasta el 02/11/2026 a las 21:00',
+          // Anglès
+          'At 19:00',
+          'From 19:00 to 21:00',
+          'From 01/11/2026 at 19:00 to 02/11/2026 at 21:00',
+        ];
+
+        for (final schedule in serverSchedules) {
+          final viewModel = editing(
+            Activity(
+              id: '508',
+              title: 'Concert',
+              category: 'Música',
+              municipality: 'Vic',
+              startsAt: DateTime(2026, 11, 1, 19),
+              imageAsset: jazzImage,
+              source: ActivitySource.community,
+              creator: creator,
+              schedule: schedule,
+            ),
+          );
+          expect(
+            viewModel.initialScheduleNote,
+            isEmpty,
+            reason: 'El format del servidor "$schedule" no ha de ser nota',
+          );
+        }
+      },
+    );
+
+    test('Extreu només la nota després del separador en horaris del servidor i del client', () {
+      const cases = [
+        ('A les 19:00 · Obertura de portes', 'Obertura de portes'),
+        ('A las 19:00 · Apertura de puertas', 'Apertura de puertas'),
+        ('At 19:00 · Doors open early', 'Doors open early'),
+        ('De 19:00 a 21:00 · Porta cadira', 'Porta cadira'),
+        ('From 19:00 to 21:00 · Bring a chair', 'Bring a chair'),
+        (
+          'Des del dia 01/11/2026 a les 19:00 fins el 02/11/2026 a les 21:00 · Accés lliure',
+          'Accés lliure',
+        ),
+        (
+          'Desde el 01/11/2026 a las 19:00 hasta el 02/11/2026 a las 21:00 · Entrada libre',
+          'Entrada libre',
+        ),
+        (
+          'From 01/11/2026 at 19:00 to 02/11/2026 at 21:00 · Free entry',
+          'Free entry',
+        ),
+        // Format construït pel client
+        ('19.00 h · Durada: 1 h', 'Durada: 1 h'),
+        // Text lliure: es conserva sencer
+        ('A les 19:00 obertura de portes', 'A les 19:00 obertura de portes'),
+        (
+          'De dimarts a diumenge, de 10 a 14 h',
+          'De dimarts a diumenge, de 10 a 14 h',
+        ),
+      ];
+
+      for (final (schedule, expected) in cases) {
+        final viewModel = editing(
+          Activity(
+            id: '509',
+            title: 'Concert',
+            category: 'Música',
+            municipality: 'Vic',
+            startsAt: DateTime(2026, 11, 1, 19),
+            imageAsset: jazzImage,
+            source: ActivitySource.community,
+            creator: creator,
+            schedule: schedule,
+          ),
+        );
+        expect(
+          viewModel.initialScheduleNote,
+          expected,
+          reason: 'Horari "$schedule"',
+        );
+      }
+    });
+
+    test('En desar un esdeveniment amb horari generat pel servidor no repeteix l’hora', () async {
+      final viewModel = editing(
+        Activity(
+          id: '510',
+          title: 'Concert',
+          category: 'Música',
+          municipality: 'Vic',
+          startsAt: DateTime(2026, 11, 1, 19),
+          imageAsset: jazzImage,
+          source: ActivitySource.community,
+          creator: creator,
+          schedule: 'De 19:00 a 19:00',
+        ),
+      );
+
+      expect(viewModel.initialScheduleNote, isEmpty);
+
+      await viewModel.publish(
+        title: 'Concert',
+        description: 'Música',
+        price: '',
+        scheduleNote: viewModel.initialScheduleNote,
+      );
+
+      final (_, sent) = repository.updated.single;
+      expect(sent.schedule, '19.00 h');
+    });
   });
 
   group('#321: portada', () {

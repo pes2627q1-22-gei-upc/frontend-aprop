@@ -149,8 +149,14 @@ class CreateActivityViewModel extends ChangeNotifier {
   /// h»), perquè el formulari el torni a mostrar.
   String get initialScheduleNote {
     final schedule = editing?.schedule?.trim() ?? '';
+    final parsed = parseActivityScheduleTime(schedule);
+    if (parsed != null) return parsed.note;
+    final serverMatch = _serverSchedulePattern.firstMatch(schedule);
+    if (serverMatch != null) {
+      return schedule.substring(serverMatch.end).trim();
+    }
     // Un horari escrit d'una altra manera es conserva sencer com a nota.
-    return parseActivityScheduleTime(schedule)?.note ?? schedule;
+    return schedule;
   }
 
   List<ActivityCategory> get categories => _categories;
@@ -563,6 +569,25 @@ final _scheduleTimePattern = RegExp(
   r'^(\d{1,2})[.:](\d{2})(?:\s*h)?'
   r'(?:\s*[–-]\s*(\d{1,2})[.:](\d{2})(?:\s*h)?)?'
   r'(?:\s*·\s*|$)',
+);
+
+const _serverTime = r'(?:[01]\d|2[0-3]):[0-5]\d';
+const _serverDate = r'(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])/\d{4}';
+
+/// Horari generat pel backend (`formatUnofficialSchedule`, en català,
+/// castellà o anglès), opcionalment seguit del separador `·` i una nota.
+final _serverSchedulePattern = RegExp(
+  '^('
+  '(?:A l[ae]s|At) $_serverTime'
+  '|De $_serverTime a $_serverTime'
+  '|From $_serverTime to $_serverTime'
+  '|Des del dia $_serverDate a les $_serverTime '
+  'fins [ae]l $_serverDate a les $_serverTime'
+  '|Desde el $_serverDate a las $_serverTime '
+  'hasta el $_serverDate a las $_serverTime'
+  '|From $_serverDate at $_serverTime '
+  'to $_serverDate at $_serverTime'
+  r')(?:\s*·\s*|$)',
 );
 
 /// [date] a l'hora [time] si no en tenia (mitjanit, DP-029).

@@ -3,7 +3,7 @@ import '../models/notification_preferences.dart';
 import '../repositories/profile_settings_repository.dart';
 
 /// Per-account preferences, retained through sign-out during this app run only.
-// TODO(DP-033): These settings do not simulate server notification delivery.
+// These settings do not simulate server notification delivery (DP-033).
 class DemoProfileSettingsRepository implements ProfileSettingsRepository {
   @override
   Set<ProfilePreference> get supportedPreferences =>
@@ -24,7 +24,18 @@ class DemoProfileSettingsRepository implements ProfileSettingsRepository {
         ProfilePreference.recommendations: false,
         ProfilePreference.ratingReminders: true,
         ProfilePreference.cancellations: true,
-      });
+      }, advanceDays: 3);
+
+  @override
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  }) async {
+    final current = await getNotificationPreferences(userId);
+    final updated = current.withAdvanceDays(days);
+    _notifications[userId] = updated;
+    return updated;
+  }
 
   @override
   Future<NotificationPreferences> updateNotificationPreference({

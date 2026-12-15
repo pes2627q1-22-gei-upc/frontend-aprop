@@ -11,14 +11,16 @@ Activity activityFromJson(Map<String, Object?> json) {
   final id = rawId is int ? rawId.toString() : _text(rawId);
   final title = _text(json['title']);
   final rawDate = _text(json['start-date']);
-  if (id == null ||
-      (int.tryParse(id) ?? 0) < 1 ||
-      title == null ||
-      rawDate == null) {
-    throw const FormatException('An event needs an ID, title and start date');
+  if (id == null || (int.tryParse(id) ?? 0) < 1 || title == null) {
+    throw const FormatException('An event needs an ID and title');
   }
-  final startsAt = _parseEventInstant(rawDate);
-  // Sense data de fi, el backend hi desa la d'inici: aleshores no n'hi ha.
+  // Sense data d'inici (activitats oficials permanents, `start-date: null`),
+  // s'usa la data zero, any 1, que la resta de l'app ja tracta com a «sense
+  // data» (_isUnknownDate): l'activitat continua sortint, per exemple al mapa.
+  final startsAt = rawDate == null ? DateTime(1) : _parseEventInstant(rawDate);
+  // Sense data de fi, el backend retorna la data zero (`0001-01-01T00:00:00Z`)
+  // —o nul, o en registres antics la d'inici—: en cap cas és posterior a
+  // l'inici, així que es descarta.
   final endsAt = _tryEventInstant(_text(json['end-date']));
   final image =
       parseActivityCover(json['image-url']) ??
@@ -177,11 +179,11 @@ Map<String, Object?> newActivityToJson(NewActivity activity) {
     // portessin el mateix text, sortiria repetit.
     'address': activity.directions ?? '',
     'start-date': startDate,
-    // Sense data de fi, l'activitat acaba el mateix dia que comença.
-    'end-date': switch (activity.endsAt) {
-      final endsAt? => _eventInstantToJson(endsAt),
-      null => startDate,
-    },
+    // Sense data de fi no s'envia `end-date`: el backend la desa com a nul·la
+    // i no genera un rang amb la mateixa hora d'inici i de fi.
+    if (activity.endsAt case final endsAt?
+        when endsAt.isAfter(activity.startsAt))
+      'end-date': _eventInstantToJson(endsAt),
     // (0, 0) vol dir sense ubicació.
     'latitude': activity.location?.latitude ?? 0.0,
     'longitude': activity.location?.longitude ?? 0.0,
