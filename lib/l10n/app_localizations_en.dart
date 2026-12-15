@@ -1210,6 +1210,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn’t mark the alert as read. Please try again.';
 
   @override
+  String get notifMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notifMarkAllReadError =>
+      'We couldn’t mark all alerts as read. Please try again.';
+
+  @override
   String get notifRespondError =>
       'We couldn’t answer the request. Please try again.';
 

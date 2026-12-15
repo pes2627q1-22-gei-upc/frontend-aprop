@@ -325,6 +325,8 @@
   "notifSeeAll": "See all alerts",
   "notifLoadError": "We couldn’t load your alerts. Please try again.",
   "notifMarkReadError": "We couldn’t mark the alert as read. Please try again.",
+  "notifMarkAllRead": "Mark all as read",
+  "notifMarkAllReadError": "We couldn’t mark all alerts as read. Please try again.",
   "notifRespondError": "We couldn’t answer the request. Please try again.",
   "notifRead": "Read",
   "notifUnread": "Unread",

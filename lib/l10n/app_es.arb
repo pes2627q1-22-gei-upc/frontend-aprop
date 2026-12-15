@@ -325,6 +325,8 @@
   "notifSeeAll": "Ver todos los avisos",
   "notifLoadError": "No hemos podido cargar los avisos. Vuelve a intentarlo.",
   "notifMarkReadError": "No hemos podido marcar el aviso como leído. Vuelve a intentarlo.",
+  "notifMarkAllRead": "Marcar todo como leído",
+  "notifMarkAllReadError": "No hemos podido marcar todos los avisos como leídos. Vuelve a intentarlo.",
   "notifRespondError": "No hemos podido responder a la solicitud. Vuelve a intentarlo.",
   "notifRead": "Leído",
   "notifUnread": "Sin leer",

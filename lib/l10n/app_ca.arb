@@ -804,6 +804,8 @@
   "notifSeeAll": "Veure tots els avisos",
   "notifLoadError": "No hem pogut carregar els avisos. Torna-ho a provar.",
   "notifMarkReadError": "No hem pogut marcar l’avís com a llegit. Torna-ho a provar.",
+  "notifMarkAllRead": "Marca-ho tot com a llegit",
+  "notifMarkAllReadError": "No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.",
   "notifRespondError": "No hem pogut respondre la sol·licitud. Torna-ho a provar.",
   "notifRead": "Llegit",
   "notifUnread": "Sense llegir",
