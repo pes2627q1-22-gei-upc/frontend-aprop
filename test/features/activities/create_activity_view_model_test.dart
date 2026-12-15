@@ -608,6 +608,57 @@ void main() {
   });
 
   group('Modalitat i permanència', () {
+    test(
+      'Fer-la permanent treu la fi i el seu error abans de publicar',
+      () async {
+        viewModel.setEndsAt(DateTime(2026, 11, 1, 18));
+        await publishValid();
+        expect(viewModel.fieldError(CreateActivityField.endsAt), isNotNull);
+
+        viewModel.setPermanent(true);
+
+        expect(viewModel.isPermanent, isTrue);
+        expect(viewModel.endsAt, isNull);
+        expect(viewModel.fieldError(CreateActivityField.endsAt), isNull);
+        await publishValid();
+        final sent = repository.created.single;
+        expect(sent.isPermanent, isTrue);
+        expect(sent.endsAt, isNull);
+        expect(sent.schedule, '19.00 h');
+      },
+    );
+
+    test('Triar una fi desmarca permanent i desa la data', () async {
+      final end = DateTime(2026, 11, 1, 21);
+      viewModel
+        ..setPermanent(true)
+        ..setEndsAt(end);
+
+      expect(viewModel.isPermanent, isFalse);
+      expect(viewModel.endsAt, end);
+      await publishValid();
+      final sent = repository.created.single;
+      expect(sent.isPermanent, isFalse);
+      expect(sent.endsAt, end);
+      expect(sent.schedule, '19.00 h – 21.00 h');
+    });
+
+    test(
+      'Treure una fi buida conserva permanent; desmarcar-lo no la restaura',
+      () {
+        viewModel
+          ..setEndsAt(DateTime(2026, 11, 1, 21))
+          ..setPermanent(true)
+          ..setEndsAt(null);
+        expect(viewModel.isPermanent, isTrue);
+        expect(viewModel.endsAt, isNull);
+
+        viewModel.setPermanent(false);
+        expect(viewModel.isPermanent, isFalse);
+        expect(viewModel.endsAt, isNull);
+      },
+    );
+
     test('Per defecte és presencial i no permanent', () async {
       await publishValid();
 
@@ -714,9 +765,88 @@ void main() {
 
       expect(viewModel.selectedCategories, ['Música', 'Teatre']);
       expect(viewModel.modality, ActivityModality.mixed);
-      expect(viewModel.isPermanent, isTrue);
+      expect(viewModel.isPermanent, isFalse);
+      expect(viewModel.endsAt, existing.endsAt);
       expect(viewModel.initialScheduleNote, 'Porta cadira');
     });
+
+    test('Editar dades antigues amb permanent i fi desa només la fi', () async {
+      final viewModel = editing(existing);
+      await viewModel.publish(
+        title: existing.title,
+        description: 'Una xerrada',
+        price: '',
+        scheduleNote: viewModel.initialScheduleNote,
+      );
+
+      final (_, sent) = repository.updated.single;
+      expect(sent.isPermanent, isFalse);
+      expect(sent.endsAt, existing.endsAt);
+    });
+
+    for (final changeStart in [false, true]) {
+      test(
+        'Una permanent conserva l’horari sense data de fi (canvi: $changeStart)',
+        () async {
+          final viewModel = editing(
+            Activity(
+              id: 'permanent',
+              title: 'Exposició permanent',
+              category: 'Exposicions',
+              municipality: 'Vic',
+              startsAt: DateTime(2026, 11, 1),
+              imageAsset: jazzImage,
+              source: ActivitySource.community,
+              isPermanent: true,
+              schedule: '10.00 h – 18.00 h · Horari diari',
+            ),
+          );
+
+          expect(viewModel.isPermanent, isTrue);
+          expect(viewModel.endsAt, isNull);
+          expect(viewModel.startsAt, DateTime(2026, 11, 1, 10));
+          if (changeStart) {
+            viewModel.setStartsAt(DateTime(2026, 11, 2, 11));
+          }
+          await viewModel.publish(
+            title: 'Exposició permanent',
+            description: 'Una exposició',
+            price: '',
+            scheduleNote: changeStart
+                ? 'Només laborables'
+                : viewModel.initialScheduleNote,
+          );
+
+          final (_, sent) = repository.updated.single;
+          expect(sent.isPermanent, isTrue);
+          expect(sent.endsAt, isNull);
+          expect(
+            sent.schedule,
+            changeStart
+                ? '11.00 h – 18.00 h · Només laborables'
+                : '10.00 h – 18.00 h · Horari diari',
+          );
+        },
+      );
+    }
+
+    test(
+      'Fer permanent una activitat finita treu també l’hora final de l’horari',
+      () async {
+        final viewModel = editing(existing)..setPermanent(true);
+        await viewModel.publish(
+          title: existing.title,
+          description: 'Una xerrada',
+          price: '',
+          scheduleNote: viewModel.initialScheduleNote,
+        );
+
+        final (_, sent) = repository.updated.single;
+        expect(sent.isPermanent, isTrue);
+        expect(sent.endsAt, isNull);
+        expect(sent.schedule, '19.00 h · Porta cadira');
+      },
+    );
 
     test('Un horari escrit d’una altra manera es conserva com a nota', () {
       final viewModel = editing(

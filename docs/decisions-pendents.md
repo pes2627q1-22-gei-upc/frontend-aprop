@@ -1099,7 +1099,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 ### DP-082 · Activitats passades: ocultar-les d'Inici i del mapa i bloquejar «M'hi apunto»
 
 - **Context:** l'API encara llista esdeveniments d'un sol dia amb data passada quan no tenen data de fi (p. ex. «Activitat rural», 19 de novembre).
-- **Decisió provisional:** `activityHasEnded` (dia de fi, o d'inici si no n'hi ha; mai per a permanents) filtra les llistes HTTP d'Inici, mapa i cerca de descobriment, i la fitxa mostra «Aquesta activitat ja ha passat» en lloc del botó. Les fitxes obertes per ID (agenda) no es filtren. Un esdeveniment sense data de fi però de diversos dies es consideraria passat el dia d'inici (`TODO(DP-082)`).
+- **Decisió provisional:** `activityHasEnded` (dia de fi, o d'inici si no n'hi ha; les permanents sense fi no acaben, i una fi explícita preval sobre el flag permanent, Issue #380) filtra les llistes HTTP d'Inici, mapa i cerca de descobriment, i la fitxa mostra «Aquesta activitat ja ha passat» en lloc del botó. Les fitxes obertes per ID (agenda) no es filtren. Un esdeveniment sense data de fi però de diversos dies es consideraria passat el dia d'inici (`TODO(DP-082)`).
 - **Opcions:** A) filtre al frontend (actual) · B) filtrar al backend (`events.sql`: `enddate is null and startdate < now()`), que requereix tocar sqlc.
 - **Provisionalment:** A.
 

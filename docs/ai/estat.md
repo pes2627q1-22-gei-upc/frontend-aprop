@@ -2,6 +2,23 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Tasca actual · Issue #380 (2026-12-15)
+
+- Branca `feature/fix-380-permanent-event-end-date`, des de `origin/develop@49be7de`.
+- `activityHasEnded` respecta la fi explícita encara que l'activitat porti el flag
+  permanent; conserva el dia de fi sencer i les permanents sense fi no acaben.
+- `CreateActivityViewModel` exclou permanent i fi en tots dos sentits i normalitza
+  edicions antigues conservant la fi explícita. L'horari diari d'una permanent
+  es conserva com a text independent de la data de fi, també en editar inici/nota.
+- Proves de model, formulari, payload de creació/edició i fitxa amb dates passades,
+  actuals i futures. Regressions reproduïdes abans del canvi; revisió independent
+  sense bloquejants després de comprovar també la conservació de l'horari.
+- Format de 597 fitxers sense canvis, anàlisi neta i suite completa final amb
+  1987 proves superades i una captura opcional omesa. Diff sense errors.
+- DP-082 aclarida segons la issue, sense tancar-la ni afegir DP, paquets o contractes.
+  [Comportament i proves](../create-activity.md). Cap canvi al backend.
+- Sense commit, push ni PR automàtics. Prova manual, CI remota i revisió humana pendents.
+
 ## Tasca actual #368 · Dia previst a l'Agenda
 
 - Branca `fix/agenda-llarga-durada-368` des de `origin/develop@0834570`.

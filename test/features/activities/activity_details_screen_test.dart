@@ -202,6 +202,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final (label, end, hasEnded) in [
+    ('past end date', DateTime(2026, 9, 25), true),
+    ('end date today', DateTime(2026, 9, 26), false),
+    ('future end date', DateTime(2026, 9, 27), false),
+    ('no end date', null, false),
+  ]) {
+    testWidgets('Permanent activity with $label shows the correct action', (
+      tester,
+    ) async {
+      final repository = FakeActivityRepository()
+        ..findActivity = (id) async => Activity(
+          id: id,
+          title: 'Exposició permanent',
+          category: 'Exposicions',
+          municipality: 'Barcelona',
+          startsAt: DateTime(2026, 9, 1),
+          endsAt: end,
+          isPermanent: true,
+          imageAsset: 'assets/images/mirades_de_catalunya.jpg',
+          source: ActivitySource.culturalAgenda,
+        );
+
+      await pumpDetails(tester, repository: repository);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Aquesta activitat ja ha passat'),
+        hasEnded ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('M’hi apunto'),
+        hasEnded ? findsNothing : findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('Mostra totes les categories, l’horari i la informació extra', (
     tester,
   ) async {
