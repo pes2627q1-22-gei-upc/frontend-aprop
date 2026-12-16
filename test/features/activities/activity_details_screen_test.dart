@@ -199,7 +199,7 @@ void main() {
     expect(find.text('Teatre sota les estrelles'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Laia Soler'), 150);
     expect(find.text('Publicat per'), findsOneWidget);
-    expect(find.text('Amiga'), findsOneWidget);
+    expect(find.text('Amistat'), findsOneWidget);
     expect(find.text('Font: Agenda Cultural · Generalitat'), findsNothing);
     expect(tester.takeException(), isNull);
   });

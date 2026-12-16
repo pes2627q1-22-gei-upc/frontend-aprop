@@ -2,6 +2,39 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Resolució de conflictes i CI · Issue #378 (2026-12-16)
+
+- A `feature/fix-378-neutral-friendship-badge`, integrat `origin/develop@247044a`
+  sense commit automàtic. L'únic conflicte és a aquest registre: es conserven
+  les entrades de #378, #380, #382 i #384.
+- PR #157: falla Tests & Coverage (run 49595753179), per overflow de 31 px
+  a les targetes de Descobreix/cerca amb «Amistat», 320 dp i lletra al 200%.
+  La resta de jobs obligatoris executats passen; Sonar queda omès pel test fallit.
+- Reproduït el fallo localment. La targeta deixa que creador i distintiu passin
+  a línies separades quan no hi caben, sense reduir la lletra ni retallar textos.
+  Passen les 25 proves focals, inclosos els dos casos de CI i tres regressions
+  ca/es/en de lectura sencera i navegació a 320 dp / 200%.
+- Verificació final: 2103 proves superades amb cobertura i una captura opcional
+  omesa; `ActivityCard` cobreix 68/69 línies. Format de 607 fitxers i anàlisi nets.
+- Generats l10n idèntics a l'índex, sense conflictes ni errors al diff. Revisió
+  independent aprovada; cap DP nova. Backend i workflow de CI sense canvis.
+- Resolució preparada a l'índex, pendent commit/push de l'usuari a la mateixa
+  branca. Cal tornar a executar la CI remota de la PR #157 i fer revisió humana.
+
+## Tasca actual · Issue #378 (2026-12-15)
+
+- Branca `feature/fix-378-neutral-friendship-badge`, des de `origin/develop@49be7de`.
+- `actFriendBadge` fa servir «Amistat» (ca) i «Amistad» (es); «Friend» (en) ja és
+  neutre. Regenerats els fitxers l10n, sense canviar claus o placeholders.
+- La mateixa traducció arriba a les targetes de llista/mapa i a la fitxa via
+  `FriendshipBadge`, sense deduir gènere, canviar amistats ni modificar el backend.
+- Adaptades les expectatives existents de mapa i fitxa. Passen les 68 proves
+  de targetes, detall, mapa, configuració d'idioma i canvi d'idioma a MainShell.
+- Generació l10n correcta, format de 597 fitxers sense canvis, anàlisi i diff nets.
+  Revisió independent sense bloquejants; ARB ca/es/en comprovats.
+- Guies de fitxa i mockups actualitzades. Cap paquet ni decisió pendent nova.
+- Sense commit, push ni PR automàtics. Revisió humana i CI remota pendents.
+
 ## Resolució de conflictes · Issue #380 (2026-12-15)
 
 - A `feature/fix-380-permanent-event-end-date`, integrat `origin/develop@65cc07f`

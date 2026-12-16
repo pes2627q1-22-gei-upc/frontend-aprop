@@ -53,34 +53,39 @@ class ActivityCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (creator != null) ...[
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    ClipOval(
-                      // Sense foto (qui crea una activitat no en té) es mostra
-                      // la mateixa icona que si la foto no es pot carregar.
-                      child: switch (creator.avatarAsset) {
-                        final avatar? => Image.asset(
-                          avatar,
-                          width: 32,
-                          height: 32,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const _AvatarPlaceholder(),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipOval(
+                          // Sense foto (qui crea una activitat no en té) es mostra
+                          // la mateixa icona que si la foto no es pot carregar.
+                          child: switch (creator.avatarAsset) {
+                            final avatar? => Image.asset(
+                              avatar,
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const _AvatarPlaceholder(),
+                            ),
+                            null => const _AvatarPlaceholder(),
+                          },
                         ),
-                        null => const _AvatarPlaceholder(),
-                      },
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            context.l10n.actPublishedByName(creator.name),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        context.l10n.actPublishedByName(creator.name),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    if (creator.isFriend) ...[
-                      const SizedBox(width: 8),
-                      const FriendshipBadge(),
-                    ],
+                    if (creator.isFriend) const FriendshipBadge(),
                   ],
                 ),
                 const SizedBox(height: 12),

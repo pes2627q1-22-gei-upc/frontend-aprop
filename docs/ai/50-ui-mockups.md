@@ -29,8 +29,8 @@ mantenen el flux sense barra, pendent de validar aquest detall de disseny a DP-0
 ## Comportaments compartits
 
 - **Targeta d'activitat:** fotografia, categoria, títol, municipi, horari i procedència («Agenda Cultural» o
-  persona creadora, amb el distintiu «Amiga/Amic» si escau). Prémer la foto o el títol obre la fitxa; el nom o
-  l'avatar obren el perfil.
+  persona creadora, amb el distintiu neutre «Amistat» si escau, Issue #378). Prémer
+  la foto o el títol obre la fitxa; el nom o l'avatar obren el perfil.
 - **«M'hi apunto» → «Apuntat» ✓:** afegeix el pla a l'agenda sense sortir de la pantalla. L'estat està
   **sincronitzat** entre llista, fitxa, agenda, Descobreix, cerca i assistent (una única font).
 - Estats de càrrega, buit i error amb reintent a cada llista.
