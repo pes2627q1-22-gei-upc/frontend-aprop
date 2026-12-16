@@ -348,6 +348,45 @@ void main() {
   });
 
   group('Data de fi', () {
+    testWidgets('Permanent i data de fi se substitueixen al formulari', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tapVisible(tester, find.text('Tria la data i l’hora'));
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Sense data de fi'));
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+
+      await tapVisible(tester, find.text('Activitat permanent'));
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Sense data de fi'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byTooltip('Treu la data de fi'), findsNothing);
+      await tester.tap(find.text('Sense data de fi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Activitat permanent'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Fins que no hi ha inici no es pot triar', (tester) async {
       await pumpForm(tester);
 

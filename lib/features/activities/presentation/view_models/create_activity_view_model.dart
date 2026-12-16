@@ -56,7 +56,9 @@ class CreateActivityViewModel extends ChangeNotifier {
     _selectedCategories = List.of(activity.categories);
     _matchEditedCategories();
     _modality = activity.modality ?? ActivityModality.inPerson;
-    _isPermanent = activity.isPermanent;
+    // Les dades antigues poden contenir tots dos valors: la fi explícita
+    // preval, com en el càlcul d'activitat acabada.
+    _isPermanent = activity.isPermanent && activity.endsAt == null;
     // Mitjanit vol dir que l'hora no va amb la data (DP-029): es recupera de
     // l'«Horari». Una hora real a l'inici es conserva.
     final time = parseActivityScheduleTime(activity.schedule ?? '');
@@ -65,9 +67,11 @@ class CreateActivityViewModel extends ChangeNotifier {
       activity.endsAt ?? activity.startsAt,
       time?.end,
     );
-    _endsAt = time?.end != null && end.isAfter(_startsAt!)
-        ? end
-        : activity.endsAt;
+    if (!_isPermanent) {
+      _endsAt = time?.end != null && end.isAfter(_startsAt!)
+          ? end
+          : activity.endsAt;
+    }
     if (activityImageTemplates.contains(activity.imageAsset)) {
       _imageAsset = activity.imageAsset;
     }
@@ -275,6 +279,11 @@ class CreateActivityViewModel extends ChangeNotifier {
 
   void setPermanent(bool isPermanent) {
     _isPermanent = isPermanent;
+    if (isPermanent) {
+      _endsAt = null;
+      _fieldErrors.remove(CreateActivityField.endsAt);
+    }
+    _errorMessage = null;
     notifyListeners();
   }
 
@@ -285,9 +294,11 @@ class CreateActivityViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// La data de fi és opcional: amb `null` es treu.
+  /// La data de fi és opcional: amb `null` es treu. Una fi explícita
+  /// substitueix l'opció permanent.
   void setEndsAt(DateTime? endsAt) {
     _endsAt = endsAt;
+    if (endsAt != null) _isPermanent = false;
     _fieldErrors.remove(CreateActivityField.endsAt);
     _errorMessage = null;
     notifyListeners();
@@ -515,8 +526,27 @@ class CreateActivityViewModel extends ChangeNotifier {
   /// L'«Horari» que es desa: l'hora de les rodes i, si n'hi ha, la nota.
   /// El text es conserva per a l'agenda oficial i les activitats antigues.
   // TODO(DP-059): l'hora també es repeteix dins de l'«Horari» en text.
-  static String _scheduleFor(DateTime start, DateTime? end, String note) {
-    final time = activityScheduleTime(start, end);
+  String _scheduleFor(DateTime start, DateTime? end, String note) {
+    var scheduleEnd = end;
+    final original = editing;
+    if (_isPermanent &&
+        original != null &&
+        original.isPermanent &&
+        original.endsAt == null) {
+      // L'horari diari d'una permanent no és una data de fi de l'activitat.
+      // Es conserva només per al text, sense afegir-lo a NewActivity.endsAt.
+      final dailyEnd = _dailyScheduleEnd(original.schedule ?? '');
+      if (dailyEnd != null) {
+        scheduleEnd = DateTime(
+          start.year,
+          start.month,
+          start.day,
+          dailyEnd.hour,
+          dailyEnd.minute,
+        );
+      }
+    }
+    final time = activityScheduleTime(start, scheduleEnd);
     final extra = note.trim();
     return extra.isEmpty ? time : '$time$_scheduleSeparator$extra';
   }
@@ -573,6 +603,22 @@ final _scheduleTimePattern = RegExp(
 
 const _serverTime = r'(?:[01]\d|2[0-3]):[0-5]\d';
 const _serverDate = r'(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])/\d{4}';
+
+/// A daily closing time is schedule information, not an event end date.
+/// Accept both the client format and the server's Catalan/Spanish/English range.
+({int hour, int minute})? _dailyScheduleEnd(String schedule) {
+  final clientEnd = parseActivityScheduleTime(schedule)?.end;
+  if (clientEnd != null) return clientEnd;
+  final end = _serverDailySchedulePattern.firstMatch(schedule.trim())?.group(1);
+  if (end == null) return null;
+  final parts = end.split(':');
+  return (hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+}
+
+final _serverDailySchedulePattern = RegExp(
+  '^(?:De $_serverTime a|From $_serverTime to) ($_serverTime)'
+  r'(?:\s*·\s*|$)',
+);
 
 /// Horari generat pel backend (`formatUnofficialSchedule`, en català,
 /// castellà o anglès), opcionalment seguit del separador `·` i una nota.

@@ -2,6 +2,38 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Resolució de conflictes · Issue #380 (2026-12-15)
+
+- A `feature/fix-380-permanent-event-end-date`, integrat `origin/develop@65cc07f`
+  sense commit automàtic. L'únic conflicte és a aquest registre: es conserven
+  les entrades de #380, #382 i #384.
+- Es mantenen la prioritat de la fi explícita, l'exclusió permanent/fi i l'horari
+  diari, juntament amb la lectura de notes d'horaris del backend de develop.
+- Regressió d'integració reproduïda en ca/es/en: el parser nou treia el rang
+  diari del servidor de la nota i #380 encara no en recuperava l'hora final.
+  Corregida la lectura del rang, mantenint `endsAt` nul·la i la nota independent.
+- Resultat integrat verificat: 2100 proves superades i una captura opcional omesa;
+  format de 606 fitxers, anàlisi i diff nets. Revisió independent aprovada.
+- Resolució preparada a l'índex, pendent commit/push a la mateixa branca per
+  actualitzar la PR existent. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #380 (2026-12-15)
+
+- Branca `feature/fix-380-permanent-event-end-date`, des de `origin/develop@49be7de`.
+- `activityHasEnded` respecta la fi explícita encara que l'activitat porti el flag
+  permanent; conserva el dia de fi sencer i les permanents sense fi no acaben.
+- `CreateActivityViewModel` exclou permanent i fi en tots dos sentits i normalitza
+  edicions antigues conservant la fi explícita. L'horari diari d'una permanent
+  es conserva com a text independent de la data de fi, també en editar inici/nota.
+- Proves de model, formulari, payload de creació/edició i fitxa amb dates passades,
+  actuals i futures. Regressions reproduïdes abans del canvi; revisió independent
+  sense bloquejants després de comprovar també la conservació de l'horari.
+- Format de 597 fitxers sense canvis, anàlisi neta i suite completa final amb
+  1987 proves superades i una captura opcional omesa. Diff sense errors.
+- DP-082 aclarida segons la issue, sense tancar-la ni afegir DP, paquets o contractes.
+  [Comportament i proves](../create-activity.md). Cap canvi al backend.
+- Sense commit, push ni PR automàtics. Prova manual, CI remota i revisió humana pendents.
+
 ## Resolució de conflictes · Issue #382 (2026-12-15)
 
 - A `feature/fix-382-filter-sheet-clipping`, integrat `origin/develop@d576bb0`

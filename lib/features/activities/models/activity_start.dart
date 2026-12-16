@@ -27,11 +27,12 @@ bool activityHasStarted(Activity activity, DateTime now) {
 }
 
 /// Whether [activity] is over at [now]: its last day (the end day, or the
-/// start day for one-day plans) has finished. Permanent activities never end.
+/// start day for one-day plans) has finished. Permanent activities without an
+/// end date never end; an explicit end date takes precedence over that flag.
 /// The API still lists one-day events whose date passed when they have no end
 /// date, so the app hides them (DP-082).
 bool activityHasEnded(Activity activity, DateTime now) {
-  if (activity.isPermanent) return false;
+  if (activity.isPermanent && activity.endsAt == null) return false;
   final last = activity.endsAt ?? activity.startsAt;
   return !DateTime(last.year, last.month, last.day + 1).isAfter(now);
 }
