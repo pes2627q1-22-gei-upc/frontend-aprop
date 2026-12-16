@@ -1,136 +1,69 @@
-# Web d'administració — #334 / US #332
+# Web d'administració i moderació
 
-## Abast
+El panell de moderació viu en aquest mateix repositori com una segona aplicació Flutter Web independent (`lib/main_admin.dart` → `lib/app/admin/` + `lib/features/admin/`). Comparteix `core/` (`ApiClient`, `LocaleController`, `ThemeModeController`), `AppTheme`, ARB i recursos de marca, però **no** importa `APropApp`, `AuthGate` ni `MainShell`.
 
-La web admin viu a `frontend-aprop`, amb Flutter Web i MVVM, tal com ha acordat l'equip.
-`lib/main_admin.dart` arrenca el panell; `lib/main.dart` continua arrencant l'app d'AProp!.
-La composició administrativa no importa `APropApp`, `AuthGate` ni `MainShell`.
-Es comparteixen el tema, les traduccions, els recursos de marca i `ApiClient`.
-No s'ha modificat el codi del backend.
-
-#334 implementa l'accés, la comprovació de permisos, els estats de càrrega/error/403,
-el tancament de sessió i el menú **Alertes · Backlog · Usuaris · Denúncies**.
-La secció Backlog s'ha implementat amb #337: [llista, fitxa i accions de revisió](admin-backlog.md).
-Les funcionalitats posteriors reutilitzen aquesta base: [alertes d’imatges #331](admin-image-alerts.md),
-[alertes de text #329](admin-text-alerts.md), [usuaris #340](admin-users.md) i
-[denúncies #324](admin-reports.md). Les quatre seccions tenen servei real injectat;
-si falta un servei, es mostra indisponibilitat, sense dades ni accions simulades.
-La retirada a Flutter #323 també està integrada; vegeu [estat Retirat](withdrawn-activities.md).
-
-## Flux i responsabilitats
+## Accés i sessió
 
 ```text
 main_admin → AdminBootstrap → AdminApp → AdminSessionScreen
-                                         ↓
-                               AdminSessionViewModel
-                                ↙                 ↘
-                    AdminAuthRepository     AdminAccessRepository
-                    Firebase Auth           GET /admin/me + Bearer
+                                                ↓
+                                      AdminSessionViewModel
+                                       ↙                 ↘
+                           AdminAuthRepository     AdminAccessRepository
+                           Firebase (`aprop-admin`)  GET /admin/me + Bearer
 ```
 
-- `AdminBootstrap` inicialitza Firebase i les preferències locals; mostra un error amb
-  reintent si falla, sense donar accés de demostració. Tanca els recursos que crea.
-- `FirebaseAdminAuthRepository` és un adaptador petit del mateix projecte Firebase:
-  correu/contrasenya, Google popup, canvis de token i sortida. No té formulari de registre ni executa
-  sincronització d'usuaris, test d'interessos ni escriptures del perfil mòbil.
-- S'utilitza l'app Firebase amb nom `aprop-admin` i persistència `SESSION`. El rol no
-  es desa al navegador. Google pot crear una identitat Firebase en el primer accés;
-  això no crea un moderador ni un usuari de l’API: el servidor exigeix un compte
-  registrat amb el rol assignat. No s'incorporen claus ni credencials d'administració al client.
-- `HttpAdminAccessRepository` rep el transport i el proveïdor del token. Només consulta
-  `GET /admin/me`; no envia `X-User-ID`. Exigeix `is-admin: true`, `account-state: Active`
-  i un perfil vàlid. Un `200` incomplet tampoc no obre el panell.
-- `AdminSessionViewModel` separa identitat de permís. Cada canvi de sessió/token invalida
-  la comprovació anterior. Les respostes tardanes d'un altre compte, després de sortir
-  o després de `dispose`, no poden tornar a autoritzar l'accés.
-- En passar el navegador a segon pla, s'amaga el contingut autoritzat; en tornar,
-  es consulta el servidor. Una fallada de xarxa no conserva un permís antic.
-- La pantalla conserva els widgets, controllers i navegació. La secció triada es conserva en revalidar el mateix moderador; un altre compte
-  comença a Alertes. El ViewModel no rep
-  `BuildContext`; els errors són tipats i es tradueixen en presentar-los.
-- Menú lateral en escriptori i calaix desplaçable en amplades petites. UI ca/es/en,
-  tema clar/fosc compartit, controls de teclat i text ampliat.
+- **Aïllament:** inicialitza una app Firebase pròpia (`aprop-admin`) amb persistència `SESSION`, separada de la sessió web mòbil. Accepta correu/contrasenya i Google popup; no hi ha registre ni sincronització d'usuari mòbil.
+- **Autorització al servidor:** l'accés només s'obre si `GET /admin/me` retorna un perfil complet amb `is-admin: true` i `account-state: Active`. El rol no es desa mai al navegador. En passar la pestanya a segon pla s'oculta el contingut i en tornar es revalida amb el servidor.
+- **Gestió d'errors:** `401` (sessió invàlida o compte no registrat), `403` (sense permisos o compte no actiu, excepte el 403 propi d'auto-moderació R14/R15), `404/405/501/503` (servei no disponible) i errors de xarxa/JSON es tracten de manera diferenciada sense obrir el panell.
 
-## Contracte real i dependència de #333
+## Seccions del panell (`AdminShellScreen`)
 
-Revisat a `api-aprop`, branca publicada `origin/feature/admin-access-333`, commit `0f7aad0`.
-Encara no està a `origin/develop@2b2ccfa` en el moment d'implementar #334.
+Menú lateral en escriptori i calaix en amplades petites, amb `IndexedStack` i navegador independent per secció:
 
-`GET /admin/me` retorna:
+| Secció | Pantalla / ViewModel | Funcionalitat |
+|---|---|---|
+| **Alertes** | `AdminAlertsScreen`, `AdminImageScanViewModel` | Cua prioritària d'activitats no oficials pendents amb alertes de text o imatge (`flagged=true`) i segona cua d'«Imatges pendents» (`image-scanned=false`). |
+| **Backlog** | `AdminBacklogScreen`, `AdminEventDetailsScreen` | Llistat paginat i filtrable d'activitats no oficials (`GET /admin/events/unofficial`), fitxa completa (`GET /admin/events/{id}`), aprovació (`POST …/approve`) i retirada amb motiu (`POST …/withdraw`), respectant R14 (no moderar activitats pròpies). |
+| **Usuaris** | `AdminUsersScreen`, `AdminUserDetailsScreen` | Llistat/filtre d'usuaris (`GET /admin/users`), detall (`GET /admin/users/{id}`), desactivació (`POST …/deactivate`) i reactivació (`POST …/reactivate`), gestionant l'indicador `firebase-synced` i invalidant fitxes afectades del Backlog. |
+| **Denúncies** | `AdminReportsScreen`, `AdminReportDetailsScreen` | Llistat paginat i filtrable (`GET /admin/reports`), detall (`GET /admin/reports/{id}`) i resolució (`POST …/resolve`) amb regles R14/R15 i reconciliació d'invalidacions amb Usuaris, Backlog i Alertes. |
 
-```json
-{
-  "id": "11111111-2222-4333-8444-555555555555",
-  "username": "moderador",
-  "name": "Compte de proves",
-  "email": "mod@example.test",
-  "profile-picture": "",
-  "account-state": "Active",
-  "is-admin": true
-}
-```
+Tots els adaptadors HTTP comparteixen `AdminModerationApi` (injecció de bearer, comprovació de vigència de sessió i errors tipats `AdminModerationFailure`).
 
-- `401`: sessió no vàlida o compte no registrat al servidor. Permet sortir i entrar de nou.
-- `403`: compte sense permisos (inclou moderador no actiu). Pantalla d'accés denegat,
-  reintent i canvi de compte, sense inventar el motiu concret a partir del text rebut.
-- `404/405/501/503`: servei administratiu no disponible; no es confon amb un usuari sense rol.
-- Xarxa/timeout: error recuperable; el client existent limita la petició a 60 segons.
-- JSON invàlid o perfil incomplet: error de dades, sense obrir el panell.
+## Alertes de text i classificador local d'imatges
 
-La comprovació del client serveix per mostrar la UI correcta. `RequireAdmin` ha de
-continuar protegint **cada** endpoint `/admin/*` al servidor, també en les tasques següents.
-La designació de moderadors és responsabilitat del backend/equip; el client no pot
-concedir-se el rol ni crear comptes moderadors.
+- **Alertes de text:** el servidor envia el motiu, la puntuació i la data d'anàlisi a cada `AdminEvent`. `AdminTextModerationNotice` presenta aquesta informació a Alertes, Backlog i detall; el frontend no fa anàlisi de text.
+- **Classificador local d'imatges (`tool/admin_image_scan/`):**
+  - El panell incorpora un Web Worker amb **NSFWJS 4.4.0** i **TensorFlow.js 4.22.0** (model MobileNetV2 inclòs als fitxers compilats a `tool/admin_image_scan/dist/`, servits des del mateix origen).
+  - La inferència s'executa localment en CPU al navegador (una imatge alhora, cancel·lable, sense enviar imatges a cap servei extern) mitjançant `dart:js_interop` (`admin_image_analyzer_web.dart`; a natiu usa un stub no disponible).
+  - El pont descarrega la portada de manera anònima (sense cookies ni token de Firebase; el servidor d'imatges ha de permetre CORS anònim), la redueix a 224×224 i envia les cinc probabilitats (`Drawing`, `Hentai`, `Neutral`, `Porn`, `Sexy`) a `POST /admin/events/{id}/image-scan`. El llindar i el veredicte els decideix el servidor; cap probabilitat retira automàticament una activitat.
+  - Les portades sense analitzar o amb alerta es mostren desenfocades per defecte amb un botó local «Mostrar/Ocultar».
 
-## Executar i compilar
+## Execució i compilació
 
-Amb Flutter al PATH i el mateix `lib/firebase_options.dart` local que ja utilitza l'app:
+Execució en desenvolupament (cal `lib/firebase_options.dart` i que el backend permeti `http://localhost:7357` a CORS):
 
 ```bash
 flutter run -d chrome -t lib/main_admin.dart --web-port 7357 \
   --dart-define=API_BASE_URL=http://localhost:8080
 ```
 
-Cal executar un backend que inclogui #333 amb Firebase configurat. L'API ha de permetre
-l'origen `http://localhost:7357` a CORS i Firebase Auth ha de permetre el domini local.
-El compte ha d'existir tant a Firebase com al backend i haver rebut el rol de moderador.
-El port fix permet configurar CORS una sola vegada. No s'ha activat cap bypass local
-d'autenticació ni s'ha canviat cap rol o configuració de producció.
-
-Compilació independent:
+Nota: `flutter run` usa l'host HTML mòbil (`web/index.html`) i no inclou els scripts del classificador d'imatges. Per provar el panell complet amb el classificador, compila l'entrada independent:
 
 ```bash
-sh tool/build_admin_web.sh --dart-define=API_BASE_URL=https://servidor-api.example
+sh tool/build_admin_web.sh --base-href=/admin/ --dart-define=API_BASE_URL=https://api-aprop.onrender.com
+python3 -m http.server 8080 --directory build
 ```
 
-El resultat és `build/admin/`. L'script conserva el `base-href` de Flutter i aplica
-`web/admin_index.html` a aquest resultat, sense scripts de Maps ni manifest de l'app mòbil.
-També admet `--base-href=/admin/` si el desplegament utilitza aquest subdirectori.
-Amb l'SDK del workspace: `FLUTTER_BIN=../.tools/flutter/bin/flutter sh tool/build_admin_web.sh`.
-La CI compila les dues entrades web. L'script de build no publica ni desplega res.
+`tool/build_admin_web.sh` genera `build/admin/`, aplica `web/admin_index.html` (sense scripts de Maps ni manifest mòbil) i hi copia `tool/admin_image_scan/dist/`.
 
-Per a desenvolupament, `flutter run` comparteix el host HTML existent i pot carregar
-els scripts de Maps de la previsualització mòbil; la compilació admin usa el host propi.
-El domini de producció i el desplegament admin queden pendents de l'equip (DP-097).
+Per reconstruir o provar el classificador local (Node `22.13.0`):
 
-## Verificació i pendents
+```bash
+cd tool/admin_image_scan
+npm ci --ignore-scripts
+npm test && npm run build
+npm run smoke
+```
 
-Les proves cobreixen el contracte HTTP real amb transport simulat, la frontera Firebase,
-rol absent/inactiu, 401/403/servei absent, JSON incomplet, xarxa, reintent, canvis de
-compte, resposta tardana, sortida, canvi de token, retorn al navegador i `dispose`.
-El flux de pantalla verifica que no es consulta l'API abans del login, que només el
-servidor pot obrir el menú i que navegar no fa escriptures. ca/es/en, clar/fosc i
-320 px amb text ×2 estan coberts; els estats d'inicialització tenen reintent.
-
-Resultat local final: **68 proves noves**, **1323 proves totals superades**, format
-(464 fitxers), anàlisi i APK debug correctes. Compilacions web de les dues entrades
-correctes; l’admin conserva `--base-href=/admin/` sense carregar Maps ni el manifest mòbil.
-Revisió tècnica independent aprovada després de corregir i provar les carreres de
-suspensió/renovació de token i sortida fallida amb una resposta tardana. Captures
-revisades amb fonts reals a `PES/output/frontend/task-334-admin-*.png` (dades de prova).
-La revisió humana i la CI de GitHub es faran amb la PR; no s’han publicat aquests canvis.
-
-**Pendent de prova conjunta:** fusionar/desplegar #333, configurar domini/CORS, habilitar
-un compte de prova i comprovar login autoritzat, login normal (403), revocació del rol
-i sortida al navegador real. Les proves locals no acrediten que Render ja tingui #333.
-DP-097 recull aquests pendents i el disseny administratiu sense mockup aprovat.
+El desplegament de producció i el domini del panell estan pendents de decisió (`DP-097`, `TODO(confirmar)`).

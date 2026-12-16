@@ -8,7 +8,7 @@ paths:
 
 # Pantalla Flutter
 
-Llegeix abans `docs/architecture.md` (regles de dependència) i la fila de la pantalla a `docs/ai/50-ui-mockups.md`.
+Llegeix abans `docs/architecture.md` (regles de dependència) i `docs/features.md`.
 No afegeixis paquets (ni Riverpod, ni go_router, ni Dio): el projecte fa servir `ChangeNotifier` i
 `Navigator`. Plantilles completes: `references/plantilles.md`.
 
@@ -28,35 +28,32 @@ No afegeixis paquets (ni Riverpod, ni go_router, ni Dio): el projecte fa servir 
 7. **Composició** a `app/` (`MainShell` o la ruta corresponent): hi injectes el repositori compartit.
 8. **Proves:** ViewModel (estats, errors, duplicats, dispose) i widget (renderitzat de cada estat,
    interacció, text ampliat). *Fake* a `test/features/<f>/fake_<x>_repository.dart`.
-9. Documentació: actualitza `README.md` § «Estat actual» i `docs/architecture.md` si canvies l'estructura.
+9. Documentació: actualitza `docs/features.md` i `docs/architecture.md` si canvies l'estructura o el flux.
 
 ## Tema i design tokens
 
-- Colors: `Theme.of(context).colorScheme` o les constants d'`AppTheme`. Cap hex fora de `lib/app/theme/`.
-- Tipografia: `Theme.of(context).textTheme`. Espaiats: múltiples de 4 (`TODO`: tokens d'espaiat a `AppTheme`
-  quan es facin servir en més d'una pantalla).
-- Mode fosc: encara no existeix; no l'implementis si la història no ho demana (Configuració › tema).
+- Colors: `Theme.of(context).colorScheme`, `Theme.of(context).extension<...>()` o les constants d'`AppTheme`. Cap hex fora de `lib/app/theme/`.
+- Tipografia: `Theme.of(context).textTheme`. Espaiats: múltiples de 4.
+- Mode clar i fosc: `AppTheme` defineix `light` i `dark`; comprova que els components nous funcionin en tots dos.
 
 ## Accessibilitat (WCAG 2.1 AA)
 
-- Contrast de text ≥ 4,5:1 (≥ 3:1 en text gran). `muted #667078` dona ≈ 4,9:1 sobre `cardBackground`
-  (passa), però només ≈ 4,4:1 sobre `cream` (**no passa** en text normal): sobre el fons de pantalla fes-lo
-  servir només en text gran o enfosqueix el token.
+- Contrast de text ≥ 4,5:1 (≥ 3:1 en text gran).
 - Àrees tàctils ≥ 48×48. Els botons que només tenen icona porten `tooltip` o `Semantics(label:)`.
 - Les imatges decoratives porten `excludeSemantics`; les informatives, `semanticLabel`.
-- Prova amb `tester.platformDispatcher.textScaleFactorTestValue = 2.0` que no hi hagi desbordaments.
+- Prova amb text escalat ×2 que no hi hagi desbordaments.
 - L'estat no es comunica només amb el color («Apuntat» porta text i icona).
 
 ## Textos
 
-En català, to de proximitat (vegeu la skill `i18n-textos`). Encara no hi ha fitxers de traducció: no afegeixis
-`flutter_localizations` sense una decisió de l'equip. Mentre no n'hi hagi, les cadenes de la pantalla es queden
-a la pantalla o a una classe `<F>Strings` de la feature si es repeteixen.
+En català per defecte, amb `ca`/`es`/`en` als fitxers ARB (`lib/l10n/app_{ca,es,en}.arb`) mitjançant
+`context.l10n` o `currentL10n` (vegeu la skill `i18n-textos`). Executa `flutter gen-l10n` després d'editar-los.
 
 ## Verificació
 
 ```bash
-dart format lib test
+flutter gen-l10n
+dart format lib test integration_test
 flutter analyze
 flutter test test/features/<f>/
 flutter test

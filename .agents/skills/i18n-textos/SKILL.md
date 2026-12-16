@@ -31,13 +31,13 @@ description: Redacta, revisa, extreu o tradueix textos de la interfície (catal�
 
 ## Procediment
 
-1. Textos nous: redacta'ls en català seguint la guia; si es repeteixen a la feature, posa'ls en una classe
-   `<Feature>Strings` (constants) dins de `presentation/`.
+1. Textos nous: redacta'ls en català seguint la guia i afegeix-los als tres fitxers ARB (`lib/l10n/app_{ca,es,en}.arb`),
+   regenerant amb `flutter gen-l10n`.
 2. Revisió: busca'n de transaccionals amb
    `rg -n -i "compr|reserv|entrad|oferta|promoci" lib` i revisa'n cada coincidència.
-3. Traduccions (quan existeixin els ARB): ca és la font; es/en conserven el to i els placeholders
+3. Traduccions als ARB: `ca` és la font; `es` i `en` conserven el to i els placeholders
    (`{count}`, plurals ICU). No tradueixis noms propis ni «AProp!». Les dades de l'Agenda Cultural les
-   tradueix el backend (Google Translate), no la UI.
+   tradueix el backend, no la UI.
 
 ## Sortida
 

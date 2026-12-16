@@ -35,7 +35,7 @@
             </intent-filter>
         </activity>
         <!-- Clau de Google Maps: ve de MAPS_API_KEY a android/local.properties
-             (vegeu docs/google-maps.md). Mai no s'escriu aquí directament. -->
+             (vegeu docs/setup-and-ci.md). Mai no s'escriu aquí directament. -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${mapsApiKey}" />
