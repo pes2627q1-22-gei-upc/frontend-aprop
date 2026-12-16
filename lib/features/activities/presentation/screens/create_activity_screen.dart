@@ -589,16 +589,6 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
   }
 }
 
-const _categoryIcons = {
-  'musica': Icons.music_note_outlined,
-  'teatre': Icons.theater_comedy_outlined,
-  'exposicions': Icons.palette_outlined,
-};
-
-IconData _categoryIcon(String category) =>
-    _categoryIcons[canonicalActivityCategoryKey(category)] ??
-    Icons.local_activity_outlined;
-
 /// Fila horitzontal de categories que es pot desplaçar. Cada una té els
 /// colors de la seva insígnia; se'n poden triar fins a [maxActivityCategories].
 class _CategorySelector extends StatelessWidget {
@@ -632,7 +622,7 @@ class _CategorySelector extends StatelessWidget {
           );
           return _CategoryPill(
             label: label,
-            icon: _categoryIcon(category.label),
+            icon: Icons.local_activity_outlined, // mateixa icona (#359)
             colors: ActivityCategoryBadge.colorsFor(
               category.label,
               Theme.of(context),

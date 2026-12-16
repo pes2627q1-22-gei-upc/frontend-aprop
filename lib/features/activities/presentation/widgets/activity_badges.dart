@@ -9,36 +9,15 @@ class ActivityCategoryBadge extends StatelessWidget {
   final String category;
 
   /// Colors de la categoria, perquè altres controls (com el selector del
-  /// formulari de creació) facin servir els mateixos que la insígnia. Els
-  /// dona AppTheme, amb una versió per al mode fosc.
+  /// formulari de creació) facin servir els mateixos que la insígnia. Una sola
+  /// paleta per a totes les categories (#359).
   static ({Color background, Color foreground}) colorsFor(
     String category,
     ThemeData theme,
-  ) {
-    final colors = theme.colorScheme;
-    final fallback = (
-      background: colors.primaryContainer,
-      foreground: colors.onPrimaryContainer,
-    );
-    // A theme without the extension (e.g. a plain ThemeData) still works.
-    final badges = theme.extension<ActivityBadgeTheme>();
-    if (badges == null) return fallback;
-    return switch (canonicalActivityCategoryKey(category)) {
-      'musica' => (
-        background: badges.musicBackground,
-        foreground: badges.musicForeground,
-      ),
-      'exposicions' => (
-        background: badges.exhibitionBackground,
-        foreground: badges.exhibitionForeground,
-      ),
-      'teatre' => (
-        background: badges.theatreBackground,
-        foreground: badges.theatreForeground,
-      ),
-      _ => fallback,
-    };
-  }
+  ) => (
+    background: theme.colorScheme.primaryContainer,
+    foreground: theme.colorScheme.onPrimaryContainer,
+  );
 
   @override
   Widget build(BuildContext context) {
