@@ -335,7 +335,7 @@ representa el valor confirmat, progrés textual i error amb reintent. La intenci
 ViewModel, no al widget; el reintent repeteix aquell valor. Els errors de preferència són independents
 dels d’idioma/compte. Des de #376, l'idioma no activa el bloqueig global:
 el ViewModel conserva la cua d'última elecció i l'adaptador HTTP serialitza
-idioma, privacitat i avisos per no sobreescriure Settings al servidor.
+idioma, privacitat, avisos i antelació per no sobreescriure Settings al servidor.
 Cada torn fixa la sessió abans d'esperar i inclou lectura, escriptura i confirmació;
 també s'allibera si falla. La UI no crea cap cua ni fa peticions.
 `HttpProfileSettingsRepository` comprova identitat i valor retornats pel PATCH. L’accés a plans aliens

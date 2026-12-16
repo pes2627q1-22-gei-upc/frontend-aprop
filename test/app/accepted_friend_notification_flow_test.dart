@@ -101,7 +101,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<ChoiceChip>(filter).selected, isTrue);
       expect(tester.getTopLeft(button).dy, closeTo(before, 1));
-      expect(repository.loads, [owner]);
+      // Issue #396: entering Avisos again reads it again, keeping the view.
+      expect(repository.loads, [owner, owner]);
       expect(tester.takeException(), isNull);
     },
   );

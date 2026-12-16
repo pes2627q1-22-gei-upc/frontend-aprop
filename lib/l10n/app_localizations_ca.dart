@@ -451,6 +451,30 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsRemindersHint => 'Avisos dels plans de la teva agenda';
 
   @override
+  String get settingsAdvanceDays => 'Antelació dels recordatoris';
+
+  @override
+  String get settingsAdvanceDaysHint =>
+      'Quants dies abans d’una activitat vols rebre el recordatori';
+
+  @override
+  String settingsAdvanceDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dies',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAdvanceDaysDecrease => 'Un dia menys';
+
+  @override
+  String get settingsAdvanceDaysIncrease => 'Un dia més';
+
+  @override
   String get settingsFriendActivity => 'Activitat dels amics';
 
   @override
@@ -478,6 +502,17 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsGoogleCalendarHint => 'Exportació disponible properament';
+
+  @override
+  String get settingsGoogleCalendarExportTitle =>
+      'Vols exportar a Google Calendar?';
+
+  @override
+  String get settingsGoogleCalendarExportBody =>
+      'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.';
+
+  @override
+  String get settingsGoogleCalendarExportConfirm => 'Exportar';
 
   @override
   String get settingsNotConnected => 'No connectat';
@@ -1210,6 +1245,13 @@ class AppLocalizationsCa extends AppLocalizations {
       'No hem pogut marcar l’avís com a llegit. Torna-ho a provar.';
 
   @override
+  String get notifMarkAllRead => 'Marca-ho tot com a llegit';
+
+  @override
+  String get notifMarkAllReadError =>
+      'No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.';
+
+  @override
   String get notifRespondError =>
       'No hem pogut respondre la sol·licitud. Torna-ho a provar.';
 
@@ -1811,7 +1853,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get actViewActivity => 'Veure activitat';
 
   @override
-  String get actFriendBadge => 'Amiga';
+  String get actFriendBadge => 'Amistat';
 
   @override
   String get actCategoriesTitle => 'Categories';
@@ -2703,6 +2745,34 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get settingsGoogleCalendarAutoSync => 'Sincronització automàtica';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncHint =>
+      'Afegeix i treu els plans a Google Calendar automàticament en apuntar-t’hi o desapuntar-te’n.';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncActive => 'Activa';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncInactive => 'Desactivada';
+
+  @override
+  String get googleCalendarAutoSyncActive =>
+      'Sincronització automàtica amb Google Calendar activa';
+
+  @override
+  String get googleCalendarAutoSyncDisabled =>
+      'S’ha desactivat la sincronització automàtica amb Google Calendar.';
+
+  @override
+  String get googleCalendarAutoSyncNeedsAuth =>
+      'Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.';
+
+  @override
+  String get settingsGoogleCalendarReauthorize => 'Tornar a autoritzar';
 
   @override
   String get profileDecorate => 'Decora';

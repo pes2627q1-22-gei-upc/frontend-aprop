@@ -3,10 +3,76 @@ import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/presentation/widgets/activity_card.dart';
 import 'package:aprop/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  for (final (locale, badge) in [
+    ('ca', 'Amistat'),
+    ('es', 'Amistad'),
+    ('en', 'Friend'),
+  ]) {
+    testWidgets(
+      'Friendship remains readable and the card opens at 320 dp, 200% in $locale',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        var opened = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            locale: Locale(locale),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: ActivityCard(
+                    activity: Activity(
+                      id: 'friend-activity',
+                      title: 'Teatre',
+                      category: 'Teatre',
+                      municipality: 'Barcelona',
+                      startsAt: DateTime(2026, 9, 26, 19),
+                      imageAsset: 'assets/images/teatre_sota_les_estrelles.jpg',
+                      source: ActivitySource.community,
+                      creator: const ActivityCreator(
+                        name: 'Laia Soler',
+                        isFriend: true,
+                      ),
+                    ),
+                    onTap: () => opened++,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text(badge), findsOneWidget);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text(badge),
+        );
+        final lines = paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: badge.length),
+        );
+        expect(lines.map((box) => box.top).toSet(), hasLength(1));
+        await tester.tap(find.text(badge));
+        expect(opened, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   final activity = Activity(
     id: 'demo-jazz',
     title: 'Jazz al parc',

@@ -284,11 +284,90 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'Manual export does not enable auto-sync; shows active status once linked and re-auth notice when token expires',
+      (tester) async {
+        enrollments.emit(agendaUserId, {'jazz'});
+        final sharedVm = GoogleCalendarExportViewModel(repository: exporter);
+        addTearDown(sharedVm.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            locale: LocaleController.defaultLocale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Scaffold(
+              body: AgendaScreen(
+                userId: agendaUserId,
+                enrollmentRepository: enrollments,
+                activityRepository: activities,
+                googleCalendarExport: sharedVm,
+                onActivitySelected: (_) {},
+                now: agendaToday,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('agenda-google-calendar-auto-sync-status')),
+          findsNothing,
+        );
+
+        // Manual export must NOT turn auto-sync on implicitly.
+        await tester.tap(
+          find.byKey(const ValueKey('agenda-export-google-calendar')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(sharedVm.isAutoSyncEnabled, isFalse);
+        expect(
+          find.byKey(const ValueKey('agenda-google-calendar-auto-sync-status')),
+          findsNothing,
+        );
+
+        // Explicitly enabling auto-sync shows the active status indicator.
+        await sharedVm.setAutoSyncEnabled(true);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Sincronització automàtica amb Google Calendar activa'),
+          findsOneWidget,
+        );
+
+        // Silent auth expires during background sync.
+        exporter.syncResult = false;
+        await sharedVm.syncEnrolledEvent(
+          GoogleCalendarEventData(
+            userId: agendaUserId,
+            activityId: 'jazz',
+            title: 'Jazz',
+            startsAt: DateTime(2026, 9, 26),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('ProfileSettingsScreen Google Calendar export', () {
     testWidgets(
-      'Shows interactive Google Calendar tile, progress state and snackbar',
+      'Asks for confirmation before exporting, then shows progress state and snackbar',
       (tester) async {
         final pending = Completer<GoogleCalendarExportResult?>();
         exporter.onExport = () => pending.future;
@@ -305,7 +384,26 @@ void main() {
         expect(find.text('No connectat'), findsNothing);
 
         await tester.tap(tile);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.text('Vols exportar a Google Calendar?'), findsOneWidget);
+        expect(
+          find.text(
+            'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.',
+          ),
+          findsOneWidget,
+        );
+        expect(exporter.exportCalls, 0);
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings-google-calendar-export-confirm')),
+        );
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(exporter.exportCalls, 1);
         expect(find.text('Exportant a Google Calendar…'), findsOneWidget);
         expect(tester.widget<ListTile>(tile).onTap, isNull);
 
@@ -322,6 +420,87 @@ void main() {
       },
     );
 
+    testWidgets(
+      'Cancelling or dismissing confirmation dialog does not export',
+      (tester) async {
+        await pumpSettings(tester, calendarExporter: exporter);
+
+        final tile = find.byKey(
+          const ValueKey('settings-google-calendar-export'),
+        );
+        await tester.scrollUntilVisible(tile, 200);
+        await tester.pumpAndSettle();
+
+        // Cancel via button.
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+
+        await tester.tap(
+          find.byKey(const ValueKey('settings-google-calendar-export-cancel')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(exporter.exportCalls, 0);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(tester.widget<ListTile>(tile).onTap, isNotNull);
+
+        // Dismiss by tapping outside the dialog.
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(exporter.exportCalls, 0);
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+
+    testWidgets('Shows localized confirmation dialog in Spanish and English', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        calendarExporter: exporter,
+        locale: const Locale('es'),
+      );
+
+      final tile = find.byKey(
+        const ValueKey('settings-google-calendar-export'),
+      );
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('¿Quieres exportar a Google Calendar?'), findsOneWidget);
+      expect(find.text('Cancelar'), findsOneWidget);
+      expect(find.text('Exportar'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('settings-google-calendar-export-cancel')),
+      );
+      await tester.pumpAndSettle();
+
+      await pumpSettings(
+        tester,
+        calendarExporter: exporter,
+        locale: const Locale('en'),
+      );
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('Export to Google Calendar?'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Export'), findsOneWidget);
+      expect(exporter.exportCalls, 0);
+    });
+
     testWidgets('Shows non-blocking snackbar on 502 error in Settings', (
       tester,
     ) async {
@@ -337,6 +516,10 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('settings-google-calendar-export-confirm')),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -366,7 +549,174 @@ void main() {
 
       expect(tile, findsOneWidget);
       expect(tester.takeException(), isNull);
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('settings-google-calendar-export-confirm')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'Toggles automatic Google Calendar sync switch on and off in Settings',
+      (tester) async {
+        await pumpSettings(tester, calendarExporter: exporter);
+
+        final autoSyncSwitch = find.byKey(
+          const ValueKey('settings-google-calendar-auto-sync'),
+        );
+        await tester.scrollUntilVisible(autoSyncSwitch, 200);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sincronització automàtica'), findsOneWidget);
+        expect(find.text('Desactivada'), findsOneWidget);
+        expect(tester.widget<SwitchListTile>(autoSyncSwitch).value, isFalse);
+
+        // Cancelled consent keeps switch off.
+        exporter.result = null;
+        await tester.tap(autoSyncSwitch);
+        await tester.pumpAndSettle();
+        expect(tester.widget<SwitchListTile>(autoSyncSwitch).value, isFalse);
+
+        // Confirmed consent turns switch on and exports plans.
+        exporter.result = const GoogleCalendarExportResult(
+          exported: 1,
+          skipped: 0,
+        );
+        await tester.tap(autoSyncSwitch);
+        await tester.pumpAndSettle();
+        expect(tester.widget<SwitchListTile>(autoSyncSwitch).value, isTrue);
+        expect(find.text('Activa'), findsOneWidget);
+
+        // Turning off disables auto-sync.
+        await tester.tap(autoSyncSwitch);
+        await tester.pumpAndSettle();
+        expect(tester.widget<SwitchListTile>(autoSyncSwitch).value, isFalse);
+        expect(
+          find.text(
+            'S’ha desactivat la sincronització automàtica amb Google Calendar.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Allows re-authorizing auto-sync directly from Settings when silent auth expires',
+      (tester) async {
+        final sharedVm = GoogleCalendarExportViewModel(repository: exporter);
+        addTearDown(sharedVm.dispose);
+        await sharedVm.setAutoSyncEnabled(true);
+        exporter.syncResult = false;
+        await sharedVm.syncEnrolledEvent(
+          GoogleCalendarEventData(
+            userId: agendaUserId,
+            activityId: 'jazz',
+            title: 'Jazz',
+            startsAt: DateTime(2026, 9, 26),
+          ),
+        );
+        expect(sharedVm.isAutoSyncEnabled, isTrue);
+        expect(sharedVm.needsReauthorization, isTrue);
+
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            locale: LocaleController.defaultLocale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: ProfileSettingsScreen(
+              user: profileUser,
+              repository: settingsRepository,
+              googleCalendarExport: sharedVm,
+              onSignOut: () async {},
+              onBack: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final reauthButton = find.byKey(
+          const ValueKey('settings-google-calendar-reauthorize'),
+        );
+        await tester.scrollUntilVisible(reauthButton, 200);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Tornar a autoritzar'), findsOneWidget);
+        expect(
+          tester
+              .widget<SwitchListTile>(
+                find.byKey(
+                  const ValueKey('settings-google-calendar-auto-sync'),
+                ),
+              )
+              .value,
+          isTrue,
+        );
+
+        final callsBefore = exporter.exportCalls;
+        exporter.result = const GoogleCalendarExportResult(
+          exported: 1,
+          skipped: 0,
+        );
+        await tester.tap(reauthButton);
+        await tester.pumpAndSettle();
+
+        expect(exporter.exportCalls, callsBefore + 1);
+        expect(sharedVm.isAutoSyncEnabled, isTrue);
+        expect(sharedVm.needsReauthorization, isFalse);
+        expect(reauthButton, findsNothing);
+        expect(find.text('Activa'), findsOneWidget);
+        expect(
+          find.text('S’ha exportat 1 pla a Google Calendar.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Uses On/Off labels for automatic sync status in English locale',
+      (tester) async {
+        await pumpSettings(
+          tester,
+          calendarExporter: exporter,
+          locale: const Locale('en'),
+        );
+
+        final autoSyncSwitch = find.byKey(
+          const ValueKey('settings-google-calendar-auto-sync'),
+        );
+        await tester.scrollUntilVisible(autoSyncSwitch, 200);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Off'), findsOneWidget);
+
+        await tester.tap(autoSyncSwitch);
+        await tester.pumpAndSettle();
+
+        expect(find.text('On'), findsOneWidget);
+        expect(find.text('Active'), findsNothing);
+      },
+    );
   });
 
   group('ProfileSettingsViewModel Google Calendar export', () {

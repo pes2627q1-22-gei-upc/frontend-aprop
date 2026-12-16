@@ -29,7 +29,7 @@ mostra aquell valor quan el rep. Demo continua sent un exemple en memòria, amb 
 
 Des de la issue #376, sincronitzar l'idioma no desactiva Configuració: es poden
 fer servir la privacitat, els avisos, el tema i la navegació mentre s'espera.
-L'adaptador HTTP ordena les escriptures d'idioma, privacitat i avisos, perquè el
+L'adaptador HTTP ordena les escriptures d'idioma, privacitat, avisos i antelació, perquè el
 backend reemplaça el mateix snapshot de Settings. Captura la sessió abans
 d'esperar torn i allibera la cua també si hi ha errors. Es mantenen els guards
 de càrrega, sessió, dispose i escriptures duplicades de cada operació.

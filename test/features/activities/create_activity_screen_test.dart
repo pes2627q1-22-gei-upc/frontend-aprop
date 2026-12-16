@@ -348,6 +348,45 @@ void main() {
   });
 
   group('Data de fi', () {
+    testWidgets('Permanent i data de fi se substitueixen al formulari', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tapVisible(tester, find.text('Tria la data i l’hora'));
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Sense data de fi'));
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+
+      await tapVisible(tester, find.text('Activitat permanent'));
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Sense data de fi'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byTooltip('Treu la data de fi'), findsNothing);
+      await tester.tap(find.text('Sense data de fi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Activitat permanent'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Fins que no hi ha inici no es pot triar', (tester) async {
       await pumpForm(tester);
 
@@ -427,6 +466,20 @@ void main() {
     expect(find.text('Introdueix el títol.'), findsOneWidget);
     expect(find.text('Introdueix una descripció.'), findsOneWidget);
     expect(find.text('Tria una categoria.'), findsOneWidget);
+  });
+
+  testWidgets('«Publica» amb errors porta fins al primer error (Issue #385)', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    await tapVisible(tester, find.text('Publica'));
+    await tester.pumpAndSettle();
+
+    // Sense desplaçar-se a mà, el primer camp amb error és a la vista.
+    final viewport = tester.getRect(find.byType(Scrollable).first);
+    final error = tester.getRect(find.text('Introdueix el títol.'));
+    expect(viewport.contains(error.topLeft), isTrue);
+    expect(viewport.contains(error.bottomRight), isTrue);
   });
 }
 

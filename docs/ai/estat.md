@@ -2,6 +2,22 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Resolució de conflictes · Issue #376 (2026-12-16)
+
+- A `feature/fix-376-settings-language-sync`, integrat `origin/develop@7a7b549`
+  sense commit automàtic. Es conserven els registres de les dues branques.
+- ViewModel: idioma fora del bloqueig global, errors independents, antelació
+  d'avisos i guards d'exportació/sincronització automàtica de Calendar conservats.
+- Repositori: cua de Settings conservada; guardat d'antelació incorporat al
+  mateix torn serialitzat amb sessió fixada, lectura, PATCH i confirmació.
+- Regressió de solapament idioma/antelació reproduïda abans del canvi; proves
+  d'integració ampliades als quatre tipus d'escriptura.
+- Resultat integrat verificat: 2122 proves superades amb cobertura i una captura
+  opcional omesa; format de 609 fitxers, l10n, anàlisi i diff nets.
+- Revisió independent aprovada; DP-078 actualitzada, DP-079/113 conservades.
+  Resolució preparada a l'índex, pendent commit/push a la mateixa branca per
+  actualitzar la PR existent. CI remota i revisió humana pendents.
+
 ## Tasca actual · Issue #376 (2026-12-15)
 
 - Branca `feature/fix-376-settings-language-sync`, des de `origin/develop@49be7de`.
@@ -18,6 +34,125 @@
 - DP-078 actualitzada, sense DP nova. DP-079 continua limitant altres escriptors
   i sincronitzacions d'inici de sessió; aquesta issue no canvia el backend.
 - Sense commit, push ni PR automàtics. Prova manual, CI i revisió humana pendents.
+
+## Resolució de conflictes i CI · Issue #378 (2026-12-16)
+
+- A `feature/fix-378-neutral-friendship-badge`, integrat `origin/develop@247044a`
+  sense commit automàtic. L'únic conflicte és a aquest registre: es conserven
+  les entrades de #378, #380, #382 i #384.
+- PR #157: falla Tests & Coverage (run 49595753179), per overflow de 31 px
+  a les targetes de Descobreix/cerca amb «Amistat», 320 dp i lletra al 200%.
+  La resta de jobs obligatoris executats passen; Sonar queda omès pel test fallit.
+- Reproduït el fallo localment. La targeta deixa que creador i distintiu passin
+  a línies separades quan no hi caben, sense reduir la lletra ni retallar textos.
+  Passen les 25 proves focals, inclosos els dos casos de CI i tres regressions
+  ca/es/en de lectura sencera i navegació a 320 dp / 200%.
+- Verificació final: 2103 proves superades amb cobertura i una captura opcional
+  omesa; `ActivityCard` cobreix 68/69 línies. Format de 607 fitxers i anàlisi nets.
+- Generats l10n idèntics a l'índex, sense conflictes ni errors al diff. Revisió
+  independent aprovada; cap DP nova. Backend i workflow de CI sense canvis.
+- Resolució preparada a l'índex, pendent commit/push de l'usuari a la mateixa
+  branca. Cal tornar a executar la CI remota de la PR #157 i fer revisió humana.
+
+## Tasca actual · Issue #378 (2026-12-15)
+
+- Branca `feature/fix-378-neutral-friendship-badge`, des de `origin/develop@49be7de`.
+- `actFriendBadge` fa servir «Amistat» (ca) i «Amistad» (es); «Friend» (en) ja és
+  neutre. Regenerats els fitxers l10n, sense canviar claus o placeholders.
+- La mateixa traducció arriba a les targetes de llista/mapa i a la fitxa via
+  `FriendshipBadge`, sense deduir gènere, canviar amistats ni modificar el backend.
+- Adaptades les expectatives existents de mapa i fitxa. Passen les 68 proves
+  de targetes, detall, mapa, configuració d'idioma i canvi d'idioma a MainShell.
+- Generació l10n correcta, format de 597 fitxers sense canvis, anàlisi i diff nets.
+  Revisió independent sense bloquejants; ARB ca/es/en comprovats.
+- Guies de fitxa i mockups actualitzades. Cap paquet ni decisió pendent nova.
+- Sense commit, push ni PR automàtics. Revisió humana i CI remota pendents.
+
+## Resolució de conflictes · Issue #380 (2026-12-15)
+
+- A `feature/fix-380-permanent-event-end-date`, integrat `origin/develop@65cc07f`
+  sense commit automàtic. L'únic conflicte és a aquest registre: es conserven
+  les entrades de #380, #382 i #384.
+- Es mantenen la prioritat de la fi explícita, l'exclusió permanent/fi i l'horari
+  diari, juntament amb la lectura de notes d'horaris del backend de develop.
+- Regressió d'integració reproduïda en ca/es/en: el parser nou treia el rang
+  diari del servidor de la nota i #380 encara no en recuperava l'hora final.
+  Corregida la lectura del rang, mantenint `endsAt` nul·la i la nota independent.
+- Resultat integrat verificat: 2100 proves superades i una captura opcional omesa;
+  format de 606 fitxers, anàlisi i diff nets. Revisió independent aprovada.
+- Resolució preparada a l'índex, pendent commit/push a la mateixa branca per
+  actualitzar la PR existent. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #380 (2026-12-15)
+
+- Branca `feature/fix-380-permanent-event-end-date`, des de `origin/develop@49be7de`.
+- `activityHasEnded` respecta la fi explícita encara que l'activitat porti el flag
+  permanent; conserva el dia de fi sencer i les permanents sense fi no acaben.
+- `CreateActivityViewModel` exclou permanent i fi en tots dos sentits i normalitza
+  edicions antigues conservant la fi explícita. L'horari diari d'una permanent
+  es conserva com a text independent de la data de fi, també en editar inici/nota.
+- Proves de model, formulari, payload de creació/edició i fitxa amb dates passades,
+  actuals i futures. Regressions reproduïdes abans del canvi; revisió independent
+  sense bloquejants després de comprovar també la conservació de l'horari.
+- Format de 597 fitxers sense canvis, anàlisi neta i suite completa final amb
+  1987 proves superades i una captura opcional omesa. Diff sense errors.
+- DP-082 aclarida segons la issue, sense tancar-la ni afegir DP, paquets o contractes.
+  [Comportament i proves](../create-activity.md). Cap canvi al backend.
+- Sense commit, push ni PR automàtics. Prova manual, CI remota i revisió humana pendents.
+
+## Resolució de conflictes · Issue #382 (2026-12-15)
+
+- A `feature/fix-382-filter-sheet-clipping`, integrat `origin/develop@d576bb0`
+  sense commit automàtic. L'únic conflicte és a aquest registre: es conserven
+  les entrades de #382 i de #384, ja integrada a develop.
+- `ActivityFilterSheet` manté el Material dins del viewport; es conserven els
+  filtres actuals i tots els canvis recents de develop.
+- Resultat integrat verificat: 25 proves de pintura, filtres i flux d'Inici
+  superades; format de 606 fitxers, anàlisi i diff nets. Revisió independent aprovada.
+- Resolució preparada a l'índex, pendent commit/push a la mateixa branca per
+  actualitzar la PR existent. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #382 (2026-12-15)
+
+- Branca `feature/fix-382-filter-sheet-clipping` des de `origin/develop@49be7de`.
+- `ActivityFilterSheet` incorpora Material transparent dins del scroll perquè
+  selectedTileColor/tinta de les files es retallin al viewport, sense pintar
+  darrere de la capçalera ni del peu fixos.
+- Regressió visual reproduïda abans del canvi en Categories/Municipis i clar/fosc.
+  4 proves noves comparen píxels fora del viewport en dues posicions de scroll i
+  comproven que Aplicar manté la selecció. Passen juntament amb les 20 proves
+  existents de filtres (24 en total), incloent cerca i text ampliat.
+- Cap dependència, canvi de negoci o backend. No canvia DP-104 ni cal una DP nova:
+  el retall és el comportament esperat explícitament a la issue.
+- Format correcte, anàlisi neta i revisió independent sense bloquejants.
+- Documentació a `docs/activity-filters.md`. Sense commit/push automàtics;
+  revisió humana i CI remota pendents.
+
+## Resolució de conflictes · Issue #384 (2026-12-15)
+
+- A `feature/fix-384-settings-selected-state`, integrat `origin/develop@96b8f10`
+  sense commit automàtic. L'únic conflicte és a `docs/profile.md`: es conserven
+  tant els selectors de #384 com les estadístiques accessibles de #387.
+- `_ChoiceRow` manté el tema compartit i 48 dp; es conserven els controls nous
+  d'antelació d'avisos i sincronització de Calendar de develop.
+- Resultat integrat verificat: 2077 proves superades i una captura opcional omesa;
+  format de 605 fitxers, anàlisi i diff nets. Revisió independent aprovada.
+- Resolució preparada a l'índex, pendent commit/push a la mateixa branca; no cal
+  una PR nova si ja n'hi ha una d'oberta. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #384 (2026-12-15)
+
+- Branca `feature/fix-384-settings-selected-state` des de `origin/develop@7386d6d`.
+- `_ChoiceRow` deixa d'imposar colors propis al SegmentedButton d'idioma/tema:
+  hereta `AppTheme.segmentedButtonTheme` en clar i fosc i conserva 48 dp.
+- Regressió reproduïda en els colors seleccionats abans del canvi; 4 proves noves
+  mesuren Material/text reals, contrast AA, selecció després de canviar idioma/tema
+  i pantalla de 320 dp amb lletra al 200%.
+- 42 proves de Configuració, idiomes, tema i perfil correctes. Sense dependències,
+  canvis de dades, controladors o backend; cap decisió nova respecte DP-007/087.
+- Format de 598 fitxers correcte, anàlisi neta i revisió independent sense bloquejants.
+- Documentació a `docs/profile.md`. Sense commit/push automàtics; revisió humana
+  i CI remota pendents.
 
 ## Tasca actual #368 · Dia previst a l'Agenda
 

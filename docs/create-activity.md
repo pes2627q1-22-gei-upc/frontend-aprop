@@ -7,7 +7,9 @@
 - La portada surt a dalt del formulari, gran, amb la primera plantilla per defecte. El botó del llapis obre un panell amb «Puja una foto» (galeria del mòbil, #321) i les plantilles per triar-ne una altra.
 - Sota el municipi i les indicacions hi ha un **mapa de Google**: en escriure un municipi conegut, el marcador es posa al seu centre i l'usuari toca el mapa o arrossega el marcador fins al lloc exacte. El text de sota diu en quin estat és. El punt es desa a `Activity.location` (opcional: si el municipi no es coneix i no es toca el mapa, queda buit). Sense clau d'API el mapa surt en gris; vegeu [Google Maps](google-maps.md).
 - La data i l'hora es trien en un panell inferior amb rodes (dia, mes i any, i l'hora cada 15 minuts), amb un resum a dalt. Per defecte proposa demà a les 19.00 i no deixa acceptar un moment que ja ha passat. Els mesos surten en català i l'hora en format de 24 hores.
-- No hi ha hora de final: és opcional al CA1 i l'equip ha decidit no demanar-la de moment.
+- La data i hora de fi són opcionals i han de ser posteriors a l'inici. La fi i
+  «Activitat permanent» són excloents: marcar permanent esborra la fi i el seu
+  error; triar una fi desmarca permanent. Treure la fi no marca permanent.
 - En publicar, la fitxa de l'activitat nova substitueix el formulari. La persona creadora hi queda apuntada automàticament. En tornar enrere, l'activitat surt a la llista amb les oficials, ordenada per data i amb «Publicat per» i el nom de qui l'ha creat (CA2).
 - La fitxa mostra les indicacions, si n'hi ha, sota el municipi, i el preu: «Gratuït» o l'import («12,50 €»). Les activitats oficials de demostració no en tenen i no el mostren.
 - El CA1 permet diverses categories i la fotografia és opcional. De moment hi ha una sola categoria i sempre una imatge (la plantilla per defecte), perquè el model `Activity` no canviï i les altres pantalles (com l'agenda) no s'hagin d'adaptar. Decisions pendents: DP-017 (contracte del backend), DP-018 (categories), DP-019 (imatge), DP-020 (ubicació i mapa) i DP-021 (disseny sense mockup).
@@ -54,6 +56,30 @@ El formatador de dates escriu «d’octubre», «d’abril» i «d’agost» en 
 - `test/features/activities/create_activity_screen_test.dart`: omplir el formulari (portada, categoria, rodes de data i hora) i publicar; panell de la portada; rodes, moment passat i cancel·lar; errors si falten camps.
 - `test/app/create_activity_flow_test.dart`: des d'Inici fins a la fitxa (amb «Apuntat») i la llista.
 - Ubicació: el ViewModel (municipi trobat, marcador ajustat, municipi nou, municipi desconegut) i el mapa del formulari (marcador i `onTap`). A les proves, `test/flutter_test_config.dart` substitueix Google Maps per un espai buit.
+
+## Permanència i data de fi — Issue #380
+
+El ViewModel manté les dues opcions excloents tant en crear com en editar.
+Si una activitat antiga porta `isPermanent: true` i una `endsAt` explícita,
+el formulari conserva la fi i desmarca permanent abans de desar. Si és permanent
+sense fi, una hora final escrita a l'horari diari es conserva al text, però no
+es converteix en data de fi. Editar l'inici o la nota actualitza el text sense
+perdre aquella hora; convertir una activitat finita en permanent elimina la fi.
+En integrar develop també es conserven els rangs diaris rebuts del servidor
+(`De 10:00 a 18:00` / `From 10:00 to 18:00`), sense duplicar-los a la nota.
+
+`activityHasEnded` també dona prioritat a la fi explícita, encara que el servidor
+marqui l'activitat com a permanent. Es conserva el criteri de dia civil de DP-082:
+el dia de fi s'inclou i l'activitat es considera acabada a partir de la mitjanit
+següent. Les permanents sense fi continuen obertes. La fitxa d'una activitat
+acabada mostra «Aquesta activitat ja ha passat» en lloc de «M'hi apunto», i els
+llistats HTTP d'Inici, mapa i Descobreix reutilitzen la mateixa regla de filtratge.
+No es modifiquen dades existents al servidor ni el contracte del backend.
+
+Regressions a `activity_start_test.dart`, `create_activity_view_model_test.dart`,
+`create_activity_screen_test.dart` i `activity_details_screen_test.dart`: límit
+de mitjanit, permanents sense fi, dates passades/actuals/futures, exclusió de
+les opcions, errors antics, horari enviat i dades antigues en editar.
 
 ## Cancel·lar una activitat pròpia (#46, DP-069)
 

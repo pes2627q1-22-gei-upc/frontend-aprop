@@ -11,6 +11,7 @@ class _FakeRatingRepository implements RatingRepository {
   final calls = <(String, int)>[];
   final updates = <(String, int)>[];
   final deletes = <String>[];
+  final organizer = <String>[];
   Completer<void>? gate;
   Object? failure;
 
@@ -19,8 +20,10 @@ class _FakeRatingRepository implements RatingRepository {
     required String userId,
     required String activityId,
     required int score,
+    bool includeOrganizer = false,
   }) async {
     updates.add((activityId, score));
+    if (includeOrganizer) organizer.add(activityId);
     await gate?.future;
     if (failure != null) throw failure!;
   }
@@ -29,8 +32,10 @@ class _FakeRatingRepository implements RatingRepository {
   Future<void> deleteRating({
     required String userId,
     required String activityId,
+    bool includeOrganizer = false,
   }) async {
     deletes.add(activityId);
+    if (includeOrganizer) organizer.add(activityId);
     await gate?.future;
     if (failure != null) throw failure!;
   }
@@ -40,8 +45,10 @@ class _FakeRatingRepository implements RatingRepository {
     required String userId,
     required String activityId,
     required int score,
+    bool includeOrganizer = false,
   }) async {
     calls.add((activityId, score));
+    if (includeOrganizer) organizer.add(activityId);
     await gate?.future;
     if (failure != null) throw failure!;
   }
@@ -249,5 +256,17 @@ void main() {
       throwsA(isA<RatingNotFoundException>()),
     );
     await demo.rate(userId: 'u1', activityId: 'a1', score: 3);
+  });
+
+  test('An activity with an organizer rates them too, in every change '
+      '(Issue #374)', () async {
+    viewModel.setRatesOrganizer('community', true);
+
+    await viewModel.submit('community', 4);
+    await viewModel.update('community', 2);
+    await viewModel.remove('community');
+    await viewModel.submit('official', 5);
+
+    expect(repository.organizer, ['community', 'community', 'community']);
   });
 }

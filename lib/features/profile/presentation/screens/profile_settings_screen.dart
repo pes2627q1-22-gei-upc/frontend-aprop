@@ -4,12 +4,14 @@ import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../../../../core/theme/theme_mode_controller.dart';
 import '../../../auth/models/app_user.dart';
+import '../../models/notification_preferences.dart';
 import '../../models/profile_settings.dart';
 import '../../repositories/profile_settings_repository.dart';
 import '../../repositories/user_blocking_repository.dart';
 import '../view_models/profile_settings_view_model.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/settings_preference_tile.dart';
+import '../widgets/settings_stepper_tile.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({
@@ -50,6 +52,7 @@ class ProfileSettingsScreen extends StatefulWidget {
 
 class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   late ProfileSettingsViewModel _viewModel;
+  bool _isConfirmingGoogleCalendarExport = false;
 
   void _createViewModel() {
     _viewModel = ProfileSettingsViewModel(
@@ -232,7 +235,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               SettingsGroup(
                 title: context.l10n.settingsGroupAccount,
                 children: [
-                  if (model.canExportGoogleCalendar)
+                  if (model.canExportGoogleCalendar) ...[
                     ListTile(
                       key: const ValueKey('settings-google-calendar-export'),
                       leading: const SettingsIcon(
@@ -258,8 +261,39 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       minVerticalPadding: 12,
                       enabled: !model.isBusy,
                       onTap: model.isBusy ? null : _exportToGoogleCalendar,
-                    )
-                  else
+                    ),
+                    SettingsPreferenceTile(
+                      switchKey: const ValueKey(
+                        'settings-google-calendar-auto-sync',
+                      ),
+                      icon: Icons.sync,
+                      title: context.l10n.settingsGoogleCalendarAutoSync,
+                      hint: context.l10n.settingsGoogleCalendarAutoSyncHint,
+                      value: model.isGoogleCalendarAutoSyncEnabled,
+                      status: model.googleCalendarNeedsReauthorization
+                          ? null
+                          : model.isGoogleCalendarAutoSyncEnabled
+                          ? context.l10n.settingsGoogleCalendarAutoSyncActive
+                          : context.l10n.settingsGoogleCalendarAutoSyncInactive,
+                      saving: model.isUpdatingGoogleCalendarAutoSync,
+                      error: model.googleCalendarNeedsReauthorization
+                          ? context.l10n.googleCalendarAutoSyncNeedsAuth
+                          : null,
+                      onRetry:
+                          model.googleCalendarNeedsReauthorization &&
+                              !model.isBusy
+                          ? () => _toggleGoogleCalendarAutoSync(true)
+                          : null,
+                      retryLabel:
+                          context.l10n.settingsGoogleCalendarReauthorize,
+                      retryKey: const ValueKey(
+                        'settings-google-calendar-reauthorize',
+                      ),
+                      onChanged: model.isBusy
+                          ? null
+                          : _toggleGoogleCalendarAutoSync,
+                    ),
+                  ] else
                     PendingSettingsTile(
                       title: context.l10n.settingsGoogleCalendar,
                       icon: Icons.event_available_outlined,
@@ -369,13 +403,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             context.l10n.settingsReminders,
             context.l10n.settingsRemindersHint,
           ),
+          _advanceDays(),
           _preference(
             ProfilePreference.ratingReminders,
             Icons.star_outline,
             context.l10n.settingsRatingReminders,
             context.l10n.settingsRatingRemindersHint,
           ),
-          // TODO(DP-084): Social is one server type; it cannot be split into
+          // Social is one server type (DP-084); it cannot be split into
           // friend activity and friend requests without a backend contract.
           _preference(
             ProfilePreference.social,
@@ -400,9 +435,88 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     );
   }
 
+  /// Days of notice for the reminders. Only offered when the server value was
+  /// understood and reminders are configurable (DP-113).
+  Widget _advanceDays() {
+    final model = _viewModel;
+    final days = model.advanceDays;
+    if (days == null || !model.supports(ProfilePreference.reminders)) {
+      return const SizedBox.shrink();
+    }
+    return SettingsStepperTile(
+      icon: Icons.schedule,
+      title: context.l10n.settingsAdvanceDays,
+      hint: context.l10n.settingsAdvanceDaysHint,
+      valueLabel: context.l10n.settingsAdvanceDaysValue(days),
+      value: days,
+      min: NotificationPreferences.minAdvanceDays,
+      max: NotificationPreferences.maxAdvanceDays,
+      decreaseLabel: context.l10n.settingsAdvanceDaysDecrease,
+      increaseLabel: context.l10n.settingsAdvanceDaysIncrease,
+      saving: model.isSavingAdvanceDays,
+      error: model.advanceDaysError,
+      onRetry: model.canRetryAdvanceDays ? model.retryAdvanceDays : null,
+      onChanged:
+          model.canUpdateAdvanceDays(
+            days.clamp(
+              NotificationPreferences.minAdvanceDays,
+              NotificationPreferences.maxAdvanceDays,
+            ),
+          )
+          ? model.updateAdvanceDays
+          : null,
+    );
+  }
+
   Future<void> _exportToGoogleCalendar() async {
+    if (_isConfirmingGoogleCalendarExport) return;
     final owner = _viewModel;
+    _isConfirmingGoogleCalendarExport = true;
+    final bool? confirmed;
+    try {
+      confirmed = await showDialog<bool>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          icon: const Icon(Icons.event_available_outlined),
+          title: Text(context.l10n.settingsGoogleCalendarExportTitle),
+          content: Text(context.l10n.settingsGoogleCalendarExportBody),
+          actions: [
+            TextButton(
+              key: const ValueKey('settings-google-calendar-export-cancel'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(context.l10n.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('settings-google-calendar-export-confirm'),
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(context.l10n.settingsGoogleCalendarExportConfirm),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _isConfirmingGoogleCalendarExport = false;
+    }
+    if (confirmed != true || !mounted || !identical(owner, _viewModel)) return;
     final outcome = await owner.exportToGoogleCalendar();
+    if (!mounted || !identical(owner, _viewModel)) return;
+    final message = GoogleCalendarExportViewModel.formatMessage(
+      context.l10n,
+      outcome,
+    );
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _toggleGoogleCalendarAutoSync(bool enabled) async {
+    final owner = _viewModel;
+    final outcome = await owner.setGoogleCalendarAutoSyncEnabled(enabled);
     if (!mounted || !identical(owner, _viewModel)) return;
     final message = GoogleCalendarExportViewModel.formatMessage(
       context.l10n,
@@ -488,7 +602,6 @@ class _ChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final control = SegmentedButton<String>(
       segments: [
         for (final (value, label) in options)
@@ -503,14 +616,8 @@ class _ChoiceRow extends StatelessWidget {
           ? null
           : (values) => onChanged!(values.first),
       showSelectedIcon: false,
-      style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.surface
-              : colors.surfaceContainerHighest,
-        ),
-        foregroundColor: WidgetStatePropertyAll(colors.onSurface),
+      style: const ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(48, 48)),
       ),
     );
     return Padding(

@@ -39,7 +39,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 ## Obertes
 
 ### DP-001 · Internacionalització de la UI
-- **Estat:** oberta
+- **Estat:** resolta 2026-11-19
 - **Obert per:** 2026-10-16 · configuració IA (Cursor)
 - **Context:** `lib/` (textos dins de les pantalles), skill `i18n-textos`
 - **Dubte:** l'NFR demana textos en fitxers de traducció i ca/es/en; el mockup de Configuració només mostra ca/es; `AGENTS.md` prohibeix afegir paquets sense necessitat.
@@ -49,24 +49,24 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:** 2026-11-19 · decidit per l'usuari (#28 «Canviar idioma»): opció A, ca/es/en, català per defecte. `flutter_localizations` + `intl` amb ARB (`lib/l10n/app_{ca,es,en}.arb`, plantilla `app_ca.arb`, `l10n.yaml`, `flutter: generate: true`). Els límits que queden són a DP-054 i DP-055.
 
 ### DP-002 · Llibreria de migracions de BD
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-16 · configuració IA (Cursor)
 - **Context:** `api-aprop/migrations/`, skill `migracio-bd`
 - **Dubte:** la memòria diu «llibreria migrations», però no és a `go.mod`.
 - **Opcions:** A) `golang-migrate/migrate` amb `embed` · B) una altra llibreria · C) un runner propi mínim amb `database/sql`
 - **Provisionalment:** convenció de fitxers `NNNNNN_nom.up.sql` / `.down.sql`.
 - **Qui decideix:** backend
-- **Resolució:**
+- **Resolució:** 2026-12-15 · opció A, ja aplicada pel backend: `api-aprop` fa servir `github.com/golang-migrate/migrate/v4` (v4.20.1 al `go.mod` d'`origin/main`) amb la convenció `NNNNNN_nom.up.sql` / `.down.sql`.
 
 ### DP-003 · Mètode d'accés: Google o usuari i contrasenya
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-16 · configuració IA (Cursor)
 - **Context:** `lib/features/auth/`, mockups (Incepció 2 §8), Taiga #7
 - **Dubte:** els mockups preveuen l'accés amb Google; el codi i els criteris de #7 implementen usuari o correu + contrasenya.
 - **Opcions:** A) tots dos via Firebase · B) només Google · C) només correu i contrasenya
 - **Provisionalment:** comptes de demostració amb contrasenya; botó de Google desactivat.
 - **Qui decideix:** equip / PO
-- **Resolució:**
+- **Resolució:** 2026-12-15 · opció A, decisió de l'equip: accés amb Firebase per correu i contrasenya i amb Google (`FirebaseAuthRepository`, DP-026; primer accés amb Google, DP-025). Els comptes de demostració només queden per a l'execució sense backend.
 
 ### DP-004 · Claus de Firebase i Google Maps al client
 - **Estat:** oberta
@@ -131,24 +131,24 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-010 · Enrollment backend contract and Calendar integration
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-18 · Codex · Taiga #82
 - **Context:** `EnrollmentRepository`, `DemoEnrollmentRepository`, list/detail participation controls and future Agenda integration.
 - **Dubte:** enrollment endpoints, error format, authenticated identity and persistence are not agreed in the available backend contract. The calendar feature is developed separately and is not present on `develop`.
 - **Opcions:** A) implement an authenticated API adapter once backend and Calendar agree the contract · B) keep the frontend on the shared demo repository until then.
 - **Provisionalment:** implement a Dart-only repository contract with confirmed, idempotent enrollment and a stream of enrolled activity IDs per user. Demo data is retained in memory across sign-outs and cleared on app shutdown. Calendar will subscribe to the same repository; no HTTP endpoints, enrollment DTOs or calendar screen are invented. `TODO(DP-010)` marks the demo adapter.
 - **Qui decideix:** frontend + backend + calendar owner
-- **Resolució:**
+- **Resolució:** 2026-12-15 · opció A. El backend publica `POST` i `DELETE /events/{id}/signup`, `GET /events/{id}/enrollment` i `GET /users/{userId}/events` amb el token de Firebase, i l'app els consumeix amb `HttpEnrollmentRepository`. L'Agenda i l'exportació a Google Calendar (#201) fan servir la mateixa font d'inscripcions. `DemoEnrollmentRepository` queda només per a l'execució sense `API_BASE_URL`; se'n treu el `TODO(DP-010)`.
 
 ### DP-011 · Identitat provisional `X-User-ID` als endpoints d'inscripció
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-19 · agent (Cursor, Claude) amb confirmació de l'usuari · Taiga #39
 - **Context:** `api-aprop`: `POST /events/{id}/signup` (capçalera `X-User-ID`) i `GET /users/{userId}/events`
 - **Dubte:** encara no hi ha Firebase Auth al backend ni taula d'usuaris; qualsevol client pot apuntar o consultar els plans d'un altre UUID.
 - **Opcions:** A) validar el token de Firebase en un middleware i obtenir-ne l'usuari (eliminar `X-User-ID` i comprovar que `{userId}` és el de la sessió) · B) mantenir-ho només en desenvolupament
 - **Provisionalment:** l'UUID arriba a la capçalera o a la ruta sense autorització; `TODO(DP-011)` als handlers. El frontend continua amb el repositori de demostració (DP-010).
 - **Qui decideix:** backend + equip (ADR-0003)
-- **Resolució:**
+- **Resolució:** 2026-12-15 · opció A. Totes les rutes d'`api-aprop` passen per `authMiddleware` (token de Firebase) i l'usuari surt del token; `X-User-ID` ja només apareix a proves del backend (vegeu també DP-036). La comprovació de privacitat que falta a `GET /users/{userId}/events` continua a DP-063 i DP-078.
 
 ### DP-012 · Unicitat de `SignUp` (R1) sense restricció a la BD
 - **Estat:** oberta
@@ -191,14 +191,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-016 · Contracte d'API de l'assistent (xatbot) amb el backend
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-19 · Antigravity · Taiga #91 / #14
 - **Context:** `AssistantRepository`, `DemoAssistantRepository`, `AssistantMessage`, `AssistantInterpretation` (`lib/features/assistant/`).
 - **Dubte:** l'endpoint HTTP del backend per consultar Gemini, el format JSON de la consulta/resposta (criteris interpretats de tipus, municipi i dates, i llista d'activitats recomanades) i la persistència de `ConversaXatbot` no estan definits a `api-aprop`.
 - **Opcions:** A) l'endpoint retorna el text, els filtres interpretats i les activitats completes · B) l'endpoint retorna IDs d'activitats que es resolen contra `ActivityRepository`.
 - **Provisionalment:** contracte `AssistantRepository` en Dart pur i `DemoAssistantRepository` (marcat amb `TODO(DP-016)`) que interpreta tipus, municipi i dates en local sobre `ActivityRepository` sense inventar rutes ni DTO HTTP.
 - **Qui decideix:** frontend + backend
-- **Resolució:**
+- **Resolució:** 2026-12-15 · contracte disponible: el backend publica `POST /assistant/messages` i l'app el consumeix amb `HttpAssistantRepository` quan hi ha `API_BASE_URL`. `DemoAssistantRepository` queda per a l'execució sense backend; se'n treu el `TODO(DP-016)`.
 
 ### DP-017 · Contracte del backend per crear activitats no oficials
 - **Estat:** oberta
@@ -285,6 +285,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Dubte:** falten endpoints autenticats de bústia/lectura/resposta, persistència, sincronització d'amistats i enviament d'avisos. Les publicacions d'amics dels mockups tampoc no tenen una variant explícita al UML. Els criteris complets de Taiga #86 no són al repositori.
 - **Opcions:** A) acordar contractes i integrar perfils/amistats · B) validar primer la pantalla i les interaccions amb dades demo aïllades.
 - **Provisionalment:** projecció de bústia en Dart pur, dades demo per compte, lectura/resposta confirmades i callbacks de destinació. El perfil s'indica com a pendent fins que hi hagi un callback real. La resposta d'amistat simula només el resultat a la bústia: no implementa un graf d'amistats, push, programació de recordatoris, tipus UML nous ni rutes d'API. Els recordatoris històrics no creen inscripcions. Filtres desplaçables amb pantalla estreta/text ampliat, paletes centrals al tema i inicials si no hi ha avatar. `TODO(DP-023)` marca els límits demo/integració. Textos nous de càrrega/error/buit provisionals en català.
+- **Actualització (2026-12-15, Issue #373):** botó «Marca-ho tot com a llegit» a Avisos, sense mockup, sobre la llista i només si hi ha avisos sense llegir al filtre triat. Marca un a un els avisos visibles (`POST /notifications/{id}/read`) en lloc de la ruta massiva `POST /notifications/user/{id}/read`, perquè aquesta fa `UPDATE … WHERE userid = $1` i també marcaria els recordatoris programats que encara no han arribat. A més, la ruta massiva no comprova que l'usuari del camí sigui qui fa la petició. `TODO(DP-023)` a `NotificationsViewModel.markAllAsRead`.
 - **Qui decideix:** frontend + backend + responsables de perfils/amistats
 
 - **Actualització 2026-10-26:** l’usuari confirma que les accions socials són fora de l’Sprint 1. Bústia i lectura s’integren amb HTTP; no s’infereixen subtipus socials ni s’hi confirmen accions locals. Identitat, tipus i context es contrasten amb backend; límits actuals a DP-039.
@@ -333,18 +334,19 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Interfície B (2026-11-15, Claude Code (Opus 5.5) amb confirmació de l'usuari, Taiga #258):** l'estat i l'acció se separen. El distintiu «✓ Apuntat» (`EnrollmentStatusBadge`) surt a les targetes de llista (Inici, Descobreix, cerca, assistent), a la targeta del marcador del mapa i a la fitxa, al costat de la categoria. El botó diu què fa: «M’hi apunto» o «Desapunta’m». Disseny del distintiu sense mockup. A l'Agenda (Taiga #259), cada pla té el mateix distintiu i el botó «Desapunta’m» (`AgendaScreen.participationActionBuilder`, amb l'`EnrollmentViewModel` compartit).
 - **«Desfer» a la llista (2026-11-15, Claude Code (Opus 5.5) amb confirmació de l'usuari, Taiga #257):** a la llista d'Inici, «Desapunta’m» no pregunta: el pla marxa de seguida i surt l'avís «T’has desapuntat de «…».» amb «Desfer» durant 5 segons (`unenrollUndoDelay`). El backend no rep res fins que s'acaba el temps; «Desfer» o tornar a prémer «M’hi apunto» abans no fan cap petició. Si en acabar falla, el pla torna amb l'error. Si es tanca la sessió abans, la baixa s'envia igualment. El títol de la tasca diu «anul·lar reserva», però a la interfície no es parla de reserves (`AGENTS.md`). Amb el lector de pantalla actiu, Flutter pot deixar l'avís obert més estona: passat el temps, «Desfer» ja no fa res.
 - **Només «Desfer», a tot arreu (2026-11-15, decisió de l'usuari, Taiga #257 / #259):** no hi ha cap diàleg de confirmació: a la llista, Descobreix, la cerca, l'assistent, el mapa, la fitxa i l'Agenda, «Desapunta’m» treu el pla i ofereix «Desfer» durant 5 segons. Ser coherent pesa més que tenir dues maneres de desapuntar-se; desapuntar-se es pot desfer, així que no cal preguntar. Substitueix la confirmació que demanava la #259. A l'Agenda, el pla no desapareix fins que s'envia la baixa (mentrestant hi surt «M’hi apunto»).
+- **Actualització 2026-12-15:** l'endpoint ja existeix (`DELETE /events/{id}/signup`, opció A) i el fa servir `HttpEnrollmentRepository`; se'n treu el `TODO(DP-027)` de `DemoEnrollmentRepository`. Continua oberta la validació de la interfície («Desfer» i textos sense mockup, `TODO(DP-027)` a `enrollment_action.dart`).
 - **Qui decideix:** equip (interfície) · backend (endpoint)
 - **Resolució:**
 
 ### DP-028 · Connexió amb el backend: `POST /auth/sync` i adreça del servidor
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-23 · Claude Code (Opus 5.5) amb confirmació de l'usuari · Taiga #73
 - **Context:** `UserSyncRepository`, `HttpUserSyncRepository`, `DemoUserSyncRepository`, `FirebaseAuthRepository`, `lib/core/config/api_config.dart`, `main.dart`, `android/app/src/debug/AndroidManifest.xml`. El número DP-027 és a `feature/apuntar-esdeveniment`, encara sense fusionar.
 - **Dubte:** el contracte de `POST /auth/sync` s'ha llegit de la branca `feature/auth` d'api-aprop, que encara no està fusionada; no hi ha servidor desplegat (ni URL), i el backend respon 422 tant si l'usuari encara no existeix com si el nom no és vàlid.
 - **Opcions:** resposta per a «cal triar nom»: A) 422 (com ara) · B) un codi propi (p. ex. 404 o `username required`). URL: A) `--dart-define=API_BASE_URL` en executar i compilar (com ara) · B) un fitxer de configuració per entorn.
 - **Provisionalment:** paquet nou `http`; la URL es passa amb `--dart-define=API_BASE_URL=…` i, si no n'hi ha, el nom d'usuari es desa al dispositiu (`DemoUserSyncRepository`, que reserva `laiasoler` per provar el nom repetit). Amb URL, s'envia el token de Firebase a `Authorization: Bearer` i es tracten 200/201, 409 i 422 (sense nom → cal triar-ne un). Si el backend no respon, es fa servir l'últim nom conegut desat al dispositiu. Si el nom ja és d'algú altre en registrar-se, el compte es crea igualment i l'usuari en tria un altre després de verificar el correu; la pantalla ho explica («El nom «…» ja és d'una altra persona»). Per avisar-ho abans de crear el compte caldria un endpoint públic del backend per comprovar si un nom està lliure. HTTP sense xifrar només a la versió de depuració. `TODO(DP-028)` al codi.
 - **Qui decideix:** backend + frontend
-- **Resolució:**
+- **Resolució:** 2026-12-15 · opció A en tots dos casos. `POST /auth/sync` és a `api-aprop` `origin/main` (desplegat a Render): 200/201 amb l'usuari, 409 si el nom ja és d'una altra persona i 422 quan cal triar-ne un. L'adreça es continua passant amb `--dart-define=API_BASE_URL`. No queda cap `TODO(DP-028)` al codi.
 
 ### DP-029 · Mapa d'Inici amb el backend: endpoint sense fusionar i adaptació de les dades
 - **Estat:** oberta
@@ -387,7 +389,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-033 · Preferències de Configuració i integracions pendents
-- **Estat:** oberta
+- **Estat:** resolta 2026-12-15
 - **Obert per:** 2026-10-21 · Codex · Taiga #230 Frontend perfil
 - **Identificador:** renumerat de DP-026 a DP-033 el 2026-10-25 en integrar `develop`, per conservar la decisió d'Auth amb el número anterior.
 - **Context:** mockup `perfil_2_configuracio.png`, figura 19, `ProfileSettingsRepository` i pantalla Configuració.
@@ -396,7 +398,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Provisionalment:** B. Privacitat i quatre tipus d'avís s'editen amb confirmació del repositori i s'aïllen per compte durant l'execució; per defecte els plans no es comparteixen. No alteren la bústia rebuda ni despleguen permisos/push o un graf d'amistats. Català/Clar reflecteixen l'app actual; canviar idioma/tema, bloquejos, repetir test i eliminar compte estan desactivats amb explicació. Calendar mostra «No connectat». «Tancar sessió» utilitza l'Auth existent, espera confirmació i gestiona errors. No s'afegeixen paquets ni endpoints; el mode fosc i la internacionalització globals es faran en les seves històries. La UI informa que les preferències duren aquesta sessió de l'app. `TODO(DP-033)` marca els límits.
 - **Actualització 2026-11-30:** el tema ja es pot canviar (#29, DP-087).
 - **Qui decideix:** frontend + backend + responsables d'Auth/notificacions/Calendar
-- **Resolució:**
+- **Resolució:** 2026-12-15 · opció A: cada integració s'ha fet dins de la seva història. Tema (DP-087), idioma (DP-054, DP-079), tipus d'avís (DP-084, DP-090), privacitat dels plans (DP-078), bloquejos (DP-077), eliminar el compte (DP-075), Google Calendar (DP-085) i tornar a fer el test (DP-042) ja funcionen amb el backend; els límits que queden són a aquestes DP. El `TODO(DP-033)` de `DemoProfileSettingsRepository` passa a ser un comentari normal.
 
 ### DP-034 · Mapa d'Inici: què fa tocar un grup de marcadors
 - **Estat:** oberta
@@ -419,6 +421,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** frontend + backend + equip (criteris i categories)
 - **Actualització 2026-10-26:** la llista consulta el servidor amb dates i categories reals abans de paginar. Les opcions deixen de ser les vuit de demostració quan s’injecta HTTP. El mapa continua limitat al filtratge local i metadades absents. Detalls a DP-038; la decisió continua oberta per font compartida i abast global.
 - **Actualització 2026-11-16 · #253:** el backend `6f4979e` incorpora les categories al mapa. El filtre local ja pot comprovar totes les categories rebudes i el distintiu mostra la primera etiqueta usable. Les metadades absents es continuen tractant explícitament (DP-046). La font compartida i els filtres globals de servidor segueixen pendents.
+- **Actualització 2026-12-15 · Issue #379:** el filtre local de dates ja no mira només l'inici: una activitat hi entra si algun dels seus dies cau dins l'interval (inici ≤ final de l'interval i darrer dia ≥ inici de l'interval; les permanents no acaben). Així les exposicions en curs no desapareixen del mapa.
 - **Resolució:**
 
 ### DP-037 · Llista real d'Inici: paginació i metadades disponibles
@@ -430,6 +433,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Límits:** deduplicar no garanteix exhaustivitat amb un ordre inestable del servidor; cal desempatar per ID. Cal un contracte de dates nul·les abans de poder situar plans sense data a l'Agenda. Filtres continuen locals sobre les pàgines carregades (DP-035), amb missatge de buit parcial i accés a les pàgines següents. CORS, disponibilitat de Render, categories del mapa i filtres del servidor s'han de coordinar amb backend; no es modifiquen en aquesta tasca.
 - **Qui decideix:** frontend + backend + equip (ordenació i UX de paginació). Guia i comprovacions a `docs/inici-list-backend.md`.
 - **Actualització 2026-10-26:** #87 passa filtres al servidor i un lot pot unir pàgines de diverses categories. Un lot sense IDs nous ja no es rebutja: pot ser un solapament legítim entre aquestes fonts. Cada acció explícita avança la pàgina; no hi ha càrrega automàtica en bucle. Es mantenen les limitacions d’ordenació de l’API.
+- **Actualització 2026-12-15:** des del canvi `fix/null-dates` del backend, les dates absents arriben com a `start-date: null`. El mapper les converteix en la mateixa data centinel·la (`unknownEventDate`, any 1) perquè una sola activitat sense data no faci fallar la llista, el mapa ni la cerca. Si el camp `start-date` falta del tot, la resposta continua sent invàlida.
 - **Resolució:**
 
 ### DP-038 · Filtres d’Inici amb el contracte actual del servidor
@@ -472,6 +476,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Relació:** actualitza parcialment DP-032 i DP-033; no les dona per resoltes ni completa les històries socials/gamificació.
 - **Actualització 2026-12-02 · #214:** GET `/users/me` i GET `/users/{id}` poden incloure `level` (1..5), `level-name`, `current-level-experience`, `next-level-experience` (`null` al nivell màxim) i `badges[].unlocked` (contracte #213). El mapper els projecta a `ProfileProgress` i `ProfileScreen` mostra les cinc insígnies (assolides, l’actual amb contorn verd, les pendents amb cadenat) i la barra. La fracció és `experience / next-level-experience`, la mateixa relació que l’etiqueta «340 / 500 XP» (pendent de confirmació per producte/PO); `current-level-experience` es conserva com a llindar del nivell actual i no canvia l’emplenat. Si aquests camps no hi són o arriben malformats, es recau en el comportament anterior (només l’XP, sense trencar `GET /users/me` ni inventar insígnies). El perfil aliè no mostra la secció. Municipi, historial d’assistència i la resta d’aquesta DP segueixen oberts.
 - **Actualització 2026-12-03:** l'usuari confirma l'emplenat de la barra `experience / next-level-experience` (opció A). La resta d'aquesta DP continua oberta.
+- **Actualització 2026-12-15 · Issue #372:** el comptador «Plans» del perfil propi mostra `completed-plans-count` mentre carrega i, quan arriba la llista de «Plans fets» (`GET /users/{id}/attended`, assistència confirmada), passa a mostrar-ne la longitud, també en recarregar. El servidor compta les inscripcions acabades encara que no s'hagi confirmat l'assistència (13 contra 5 al compte de prova). Els perfils d'altres persones continuen amb `completed-plans-count`. Es pot tornar al valor del servidor si el backend compta només les assistències confirmades.
 - **Resolució:**
 
 ### DP-041 · Descobreix HTTP: preferències, seleccions i cerca paginada
@@ -618,7 +623,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-066 · Onboarding del test d’interessos (#30): «Ara no» en memòria, `/preferences/test/status` i Demo
-- **Estat:** oberta · 2026-11-21 · agent (Antigravity, Gemini) · Taiga #30
+- **Estat:** descartada 2026-12-15
 - **Context:** `AuthGate` (`_InterestTestOnboardingGate`), `InterestTestRepository.hasCompletedTest`, `HttpInterestTestRepository`, `DemoInterestTestRepository`, `InterestTestScreen`.
 - **Dubte:**
   - `GET /preferences/test/status` (`{"completed": bool, "date-taken": RFC3339|null}`) s’implementa en paral·lel al backend i pot no estar desplegat encara.
@@ -627,7 +632,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Opcions:** persistència de «Ara no»: A) només en memòria durant l’execució actual (com ara) · B) persistir per compte a `shared_preferences`. Mode Demo: A) `completed = true` per defecte i configurable al constructor (com ara) · B) `completed = false` per defecte.
 - **Provisionalment:** A en tots dos casos. Si `hasCompletedTest()` falla (error HTTP, xarxa o format), l’onboarding s’omet i mai no bloqueja l’entrada a `MainShell`. L’omissió es guarda a `_onboardingHandledUsers` dins d’`AuthGate` durant l’execució actual (`TODO(DP-066)`). `DemoInterestTestRepository` parteix de `completed = true` (passa a `true` en enviar respostes i accepta `completed: false` per provar l’onboarding). Les categories del test reutilitzen `parseActivityCategories` (`agenda:categories/*` i `agenda:ambits/*` netejades i deduplicades, coherent amb `activityFromJson`) i la descripció a la targeta es trunca a 3 línies amb el·lipsi.
 - **Qui decideix:** equip + backend (contracte `/preferences/test/status` i UX d’omissió)
-- **Resolució:**
+- **Resolució:** 2026-12-15 · substituïda per DP-080, que desa al servidor (`POST /preferences/test/prompted`) i al dispositiu que l'onboarding ja s'ha mostrat i fa servir `GET /preferences/test/status`. El mode Demo continua amb `completed = true` per defecte; el `TODO(DP-066)` de `DemoInterestTestRepository` passa a ser un comentari normal. Atenció: el número DP-066 també el fa servir la decisió de l'acceptació d'amistat (#164), que continua oberta i conserva el seu `TODO(DP-066)`.
 
 ### DP-075 · Eliminar compte (#10): confirmació i comportament sense backend
 - **Estat:** oberta · 2026-11-21 · Claude Code (Opus 5.5) amb confirmació de l’usuari · Taiga #117 (història #10)
@@ -643,6 +648,16 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   - Amb Firebase però sense backend, l’app esborra el compte de Firebase ella mateixa; Firebase pot demanar haver iniciat sessió fa poc i aleshores surt l’error.
 - **Codi:** sense `TODO`; vegeu `docs/profile.md`.
 - **Qui decideix:** equip/PO (textos i confirmació)
+
+### DP-113 · Antelació dels recordatoris a Configuració: format de `notification-before` i rang
+
+- **Estat:** oberta · 2026-12-15 · frontend + backend.
+- **Context:** el backend ja guarda `notification-before` (per defecte `3 days`) i el fa servir per als recordatoris i les recomanacions. L'app no el podia canviar.
+- **Discrepància del contracte:** l'OpenAPI diu `^[0-9]+ days$`, però `GET /users/me/settings` el retorna com `"<m> mons <d> days <u> usecs"` (`intervalToString`). L'app **escriu** `"N days"` per `PATCH /users/me` i **llegeix** tots dos formats; mesos o fraccions de dia no es converteixen i amaguen el control (`parseAdvanceDays`).
+- **Rang provisional:** 1–30 dies. El backend no hi posa límit i `0` no avisaria mai. `TODO`/referència `DP-113` a `notification_preferences.dart`.
+- **Confirmació:** com la resta de preferències, només és desat si la relectura de `GET /users/me/settings` coincideix; mai es dona un 200 per bo.
+- **Petició al backend:** que `GET` retorni el format de l'OpenAPI (o actualitzar l'OpenAPI), i validar el rang acceptat.
+- **Qui decideix:** equip (backend per al format; frontend/PO per al rang).
 
 ### DP-108 · Gestió de denúncies admin (#324): presentació sense mockup específic
 
@@ -748,6 +763,27 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
   `tool/coverage.ini`, `sonar-project.properties` i `.github/workflows/ci.yml`.
 - **Qui decideix:** equip en revisar la PR. No hi ha cap paquet nou a Flutter/iOS.
 - **Resolució:** pendent importació i Quality Gate del següent push, revisió humana.
+
+### DP-113 · Sincronització automàtica amb Google Calendar des del client (#375)
+- **Estat:** oberta
+- **Obert per:** 2026-12-15 · agent (Antigravity, Gemini 4 Neon) · Taiga #375
+- **Context:** `lib/core/calendar_export/` (`GoogleCalendarExportViewModel`, `GoogleCalendarEventData`, `GoogleCalendarLinkStorage`, `SharedPreferencesGoogleCalendarLinkStorage`), `lib/features/agenda/data/` (`HttpGoogleCalendarExportRepository`, `GoogleSignInCalendarAuthorizer`), `EnrollmentViewModel`, `MainShell`, `AgendaScreen`, `ProfileSettingsScreen`, `SettingsPreferenceTile`, `pubspec.yaml` (`crypto` promogut de transitiu a directe sense canviar versions).
+- **Dubte:** el backend actual (`api-aprop@origin/develop`) només exposa l'exportació manual (`POST /users/me/agenda/export-google`) i no persisteix l'estat vinculat ni tokens *offline* de Google Calendar (la branca paral·lela #327 no està fusionada ni desplegada). Cal confirmar si la sincronització automàtica en apuntar-se/desapuntar-se s'ha de fer directament des del client contra Google Calendar API v3 o passar al disseny alternatiu *offline* al servidor de #327.
+  - **Solapament i conflicte amb el worktree `-327`:** aquest disseny des del client (#375) es solapa i entra en conflicte amb el disseny alternatiu al servidor del worktree `-327` (que a més feia servir `DP-111`, en conflicte numèric amb la `DP-111` ja fusionada a `develop` per a #367). L'equip ha de triar explícitament una sola arquitectura (#375 client o #327 servidor) abans de fusionar.
+- **Opcions:** A) sincronitzar directament des del client contra Google Calendar API v3 reutilitzant l'autoritzador i el mateix ID determinista del backend, sense canvis de backend · B) adoptar el contracte *offline* de backend (#327, `GET/PUT /me/calendar-sync`).
+- **Provisionalment:** opció A (`TODO(DP-113)` a `google_calendar_export_view_model.dart`, `shared_preferences_google_calendar_link_storage.dart` i `http_google_calendar_export_repository.dart`).
+  - L'estat vinculat (`bool?`) es desa localment per compte a `SharedPreferences` (`google_calendar.auto_sync.<userId>`). La vinculació és sempre explícita des de l'interruptor «Sincronització automàtica» de Configuració (que demana consentiment interactiu i exporta els plans existents); l'exportació manual mai no activa la sincronització automàtica de manera silenciosa.
+  - En confirmar una inscripció o baixa a `EnrollmentViewModel` (respectant la finestra de 5 s de «Desfer»; `dispose()` també dispara `onUnenrolled` en confirmar les baixes pendents, tot i que en tancar `MainShell`/sessió `_googleCalendarExport` ja s'ha descartat abans de completar la petició asíncrona per evitar crides fora de sessió), `MainShell` sincronitza l'activitat de manera silenciosa només si es coneix l'UUID del backend (`AppUser.serverId`, mai l'UID de Firebase) sense bloquejar mai la inscripció ni mostrar diàlegs inesperats. Les operacions sobre una mateixa activitat se serialitzen per evitar carreres.
+  - Es fa servir el mateix ID determinista que el backend (`"aprop" + sha256("<userId_lowercase>:<activityId>")`, fixat amb vector de prova contra `api-aprop/internal/services/calendar_export_service`): `POST` crea l'esdeveniment (si respon `409 Conflict`, p. ex. reinscripció després d'una baixa, `PUT` amb `status: "confirmed"` el restaura/actualitza) i `DELETE` l'elimina (tractant `404`/`410` com a èxit idempotent). Si el token silenciós caduca o es revoca (després d'un reintent silenciós netejant caché), es marca `needsReauthorization` i Configuració mostra un botó dedicat «Tornar a autoritzar» per reautoritzar sense haver de desactivar l'interruptor.
+  - **Limitacions i punts oberts coneguts (documentats a la revisió de #375):**
+    - *Esdeveniment cancel·lat (tombstone) vs `409` al backend (punt 4):* després d'un `DELETE` des del client, Google Calendar conserva un esdeveniment cancel·lat amb el mateix ID determinista; si després l'usuari dispara una exportació manual al backend (`CreateEvent`), el backend tracta el `409 Conflict` com a ja exportat (`skipped`) i marca la inscripció sense restaurar l'esdeveniment cancel·lat.
+    - *Fus horari de dia (punt 5):* el client calcula `_dateOnly` / `_isCurrentOrFuture` amb el dia local del dispositiu, mentre que el backend (`eventIsCurrentOrFuture`) fa servir `UTC().Date()` comparat amb `Europe/Madrid`; entre les 00:00 i les 02:00 (CEST, o 01:00 CET) hi pot haver una discrepància d'un dia.
+    - *Sobreescriptura amb `PUT` i format de `location` (punt 11):* el fallback `PUT` en cas de `409` sobreescriu qualsevol edició manual que la persona hagi fet a l'esdeveniment dins de Google Calendar; a més, el format de `location` construït al client (`directions, municipality`) difereix del del backend (`place, address, municipality`).
+    - *Autorització silenciosa a iOS (punt 10):* `authorizationForScopes` a iOS requereix validació en dispositiu físic (vegeu DP-085 / DP-109).
+    - *Tractament de `403` i errors silenciosos (punts 8/9):* les respostes `403` de Google Calendar API (p. ex. quota o API deshabilitada) es tracten igual que `401` (`unauthorized`, netejant el token), i els errors de l'autoritzador silenciós que retornen `null`/`false` mostren l'avís de «Tornar a autoritzar» encara que la causa no sigui una revocació real del permís.
+    - *Sincronització fora de l'app:* les cancel·lacions o retirades fetes per tercers fora de l'app i els canvis des d'un altre dispositiu no s'actualitzen automàticament fins a una nova exportació o la integració d'un flux *offline* al servidor.
+- **Qui decideix:** equip (frontend + backend)
+- **Resolució:**
 
 ## Resoltes
 
@@ -877,6 +913,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Context:** `features/ratings/`, `_buildRating` a `main_shell.dart`; R8–R10 (`docs/ai/20-model-domini.md`); mockup 13 «Com va anar?».
 - **Dubte:** (1) el `develop` del backend ja té `PATCH /events/{id}/enrollment/attendance` (`{"attendance": true|false|null}`), però el frontend encara no modela ni té UI per confirmar l'assistència («Sí, hi vaig anar»); R10 exigeix assistència certa per valorar. (2) #184 (`POST /events/{id}/ratings`, `{score}`) respon `409` (ja valorada), `403` (sense assistència) i `404` (no trobada) a `feature/event-rating` (PR #59), però encara no és desplegat a Render i no hi ha consulta prèvia de la valoració pròpia.
 - **Actualització (2026-11-21, #64):** les estrelles només surten si la persona ha contestat «Sí, hi vaig anar» a «Com va anar?» (DP-068); el punt (1) queda resolt al frontend.
+- **Actualització (2026-12-15, Issue #377):** sense mockup per a aquest bloc. A la targeta de l'Agenda la valoració passa a ocupar tota l'amplada sota la miniatura, dins d'un requadre daurat suau (`ProfilePalette.goldSoft`, estrelles `gold`/`goldInk`), perquè les 5 estrelles de 48 dp no hi cabien en mòbils de 360 dp (desbordaven ~20 px). Les estrelles només s'encongeixen si l'espai és menor que 5 × 48 dp.
 - **Provisionalment (abans de #64):** les estrelles surten a la fitxa i a l'Agenda si l'usuari és inscrit i l'activitat ja ha començat (sense data de fi al model: `startsAt` fa de substitut, de manera que l'usuari pot valorar durant l'esdeveniment; R10 només es compleix al servidor); el servidor farà valdre R8–R10. `main.dart` injecta `HttpRatingRepository` quan `ApiConfig.isConfigured` és cert (mentre #184 no estigui desplegat, valorar mostrarà l'error de desament), i tradueix `409` a `AlreadyRatedException`. En mode Demo, `DemoRatingRepository` (en memòria) és el per defecte. Sense consulta prèvia de la valoració pròpia, l'estat «ja valorada» abans d'enviar només es coneix en Demo durant la sessió o en rebre `409`. `TODO(DP-053)` al codi.
 - **Qui decideix:** equip (frontend i backend)
 
@@ -885,6 +922,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Context:** `ActivityRating` (organitzador destacat), `DemoProfileRepository.organizerRating`; `/fiabilitat` = mitjana de les valoracions dels esdeveniments NoOficial creats per l'usuari (R9/R10, `docs/ai/20-model-domini.md`).
 - **Dubte:** (1) en Demo, què passa amb el 4,7 sembrat del compte d'exemple quan arriben valoracions reals; (2) amb HTTP no es coneix cap endpoint de valoració ni si `reliability` es recalcula al servidor en valorar (#184).
 - **Provisionalment:** Demo: `organizerRating` = mitjana de les puntuacions de `DemoRatingRepository` dels esdeveniments comunitaris creats per l'usuari; si cap no està valorat, queda el sembrat (4,7 només al compte d'exemple, `null` als altres). Amb la primera valoració real el sembrat se substitueix. Només compta el que es valora en aquesta sessió. HTTP: sense canvis; el perfil es torna a carregar en obrir la pestanya Perfil (`MainShell._selectDestination`) i mostra el `reliability` del servidor. `TODO(DP-049)` al codi. L'organitzador no pot valorar el seu propi esdeveniment (no hi ha cap regla R que ho digui; s'oculta per no inflar la pròpia fiabilitat, comparant `creator.userId` amb l'id de Firebase i el del servidor). Sense `creator.userId` es mostra el bloc genèric. El perfil de Demo depèn de `DemoRatingRepository` concret (cablejat provisional a `auth_gate`); caldria un contracte de lectura.
+- **Actualització (2026-12-15, Issue #374):** des de la migració `000024_correct_ratings` del backend (20-nov), `Users.Rating` és la mitjana de `UserRatings`, que només s'omple amb `POST /events/{id}/creator/ratings`; valorar l'activitat ja no compta per a l'organitzador/a. Com que l'equip va decidir que la valoració de l'organitzador/a és la de l'activitat, el frontend envia la mateixa puntuació a totes dues rutes quan l'activitat és comunitària i d'una altra persona (també en modificar-la i eliminar-la). Un reintent completa la de l'organitzador/a si la de l'activitat ja hi era (409), i en modificar una valoració antiga es crea la que faltava. Seria millor que el backend ho fes en una sola crida, com el trigger d'abans de la migració 24. `TODO(DP-049)` a `HttpRatingRepository`.
 - **Qui decideix:** equip (frontend i backend)
 
 ### DP-050 · Fiabilitat visible (#204): contracte `creator-reliability` i valors deduïts
@@ -902,11 +940,12 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Qui decideix:** equip (frontend i backend)
 
 ### DP-054 · Canviar idioma (#28): contracte `language` al backend i sincronització
-- **Estat:** oberta 2026-11-19
+- **Estat:** resolta 2026-12-15
 - **Context:** `ProfileSettingsRepository.updateLanguage`, `HttpProfileSettingsRepository`, `ApiClient.language`, `LocaleController` (`lib/core/l10n/`).
 - **Dubte:** (1) el backend afegeix `language` (`ca`/`es`/`en`) a la configuració d'usuari i al `PATCH /users/me`, i el paràmetre opcional `lang` als endpoints d'`events`; el contracte encara no és al `develop` del backend ni desplegat. (2) Si el valor del servidor ha de guanyar sobre el local en entrar des d'un altre dispositiu.
 - **Provisionalment:** l'idioma s'aplica a l'instant i es desa localment (`shared_preferences`, clau `ui-language`; per defecte `ca`); alhora s'envia `{"language": "<codi>"}` a `PATCH /users/me` (sense llegir-lo a la resposta). Si l'enviament falla, es manté el nou idioma i es mostra un avís. En Demo no s'envia res. No es llegeix `language` del servidor ni se sincronitza en iniciar sessió: el local és la font de veritat. `ApiClient` afegeix `?lang=<idioma actual>` a totes les peticions `events…` (si el servidor no el coneix, l'ignora). `TODO(DP-054)` a `http_profile_settings_repository.dart`.
 - **Qui decideix:** equip (frontend i backend)
+- **Resolució:** 2026-12-15 · contracte a `api-aprop` `origin/main`: `language` a la configuració de l'usuari i al `PATCH /users/me`, i `?lang=` als endpoints traduïts. El punt (2) el va decidir l'usuari a DP-079: en iniciar sessió s'aplica l'idioma del perfil i, si no en té, s'hi envia el local. El `TODO(DP-054)` passa a ser un comentari normal.
 
 ### DP-055 · Internacionalització (#28): textos que continuen en català
 - **Estat:** oberta 2026-11-19
@@ -970,7 +1009,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:** 2026-12-05 · Taiga #320. El backend ja ho fa des del 2026-11-21 (commits `7731dd3` i `56f6c72`): `GET /events/{id}` i l’Agenda (`/users/{id}/events`) porten `state`; les llistes, el mapa i les recomanacions ja no hi inclouen les no actives; i `POST /events/{id}/signup` respon 400 «event has been canceled». L’app llegeix `state` (`Activity.isCancelled`; «Withdrawn» també compta com a cancel·lada perquè tampoc no admet inscripcions) i, si el servidor rebutja una inscripció per cancel·lada, la marca a totes les pantalles. Ja no cal haver-la cancel·lat en la mateixa sessió.
 
 ### DP-070 · Avís d’amistat acceptada sense subtipus al backend (#170)
-- **Estat:** oberta · 2026-11-21 · Taiga #170, història #38 · només frontend.
+- **Estat:** resolta 2026-12-15
 - **Identificador:** renumerada de DP-069 a DP-070 en integrar `origin/develop@085a03a`, per conservar la DP-069 de cancel·lació d’activitats #181.
 - **Context:** backend `fb266a7`: acceptar crea un avís amb tipus Social, `friend-id`, `request-date` i text lliure. El DTO de notificacions no conté un subtipus/estat d’acceptació. `/users/me/friend-requests` només retorna rebudes Pending; no és historial d’acceptacions sortints. L’usuari confirma que no hi ha una altra branca.
 - **Presentació:** reutilitzar `AppNotification.friendRequestAccepted`, el missatge i la navegació ja existents; afegir l’accés explícit «Veure perfil» amb nom accessible. Cap Acceptar/Rebutjar. Mateix flux de lectura confirmada, errors i protecció de respostes tardanes de la bústia.
@@ -978,6 +1017,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Pendent backend/equip:** acordar un discriminador estructurat d’acceptació i publicar-ne l’esquema, amb destinatari, persona que accepta, data i referència de sol·licitud. Els noms del nou camp/subtipus s’han d’acordar; no es pressuposa un endpoint o camp nou. Després, adaptar `notification_json_mapper.dart`/`HttpNotificationRepository` i afegir una prova del JSON real.
 - **Codi:** `TODO(DP-070)` a `http_notification_repository.dart`. Flux i missatge de traspàs a `docs/accepted-friendship-notification.md`. Backend intacte; segueixen obertes DP-039/DP-066.
 - **Qui decideix:** equip frontend/backend (contracte de l’avís).
+- **Resolució:** 2026-12-15 · el backend afegeix el camp estructurat `action` als avisos (issue #355, DP-092): una amistat acceptada arriba amb `action: friend-accepted` i `HttpNotificationRepository` la mostra com a `friendRequestAccepted`. Un Social sense `action` (avisos antics) continua sent genèric; el `TODO(DP-070)` passa a ser un comentari normal.
 
 ### DP-071 · Avís de cancel·lació (#47): filtre i estat de l’activitat
 - **Estat:** oberta · 2026-11-21 · Claude Code (Opus 5.5) a petició de l’usuari · Taiga #183 (història #47)
@@ -1052,7 +1092,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Context:** fig. 19 i `api-aprop@4f98835`: `GET /users/me` i `PATCH /users/me` amb `show-plans`; el perfil propi té `plans-visible=true` fins i tot quan no comparteix. En un perfil aliè el servei calcula `plans-visible = amistat && show-plans`.
 - **Deduït:** es conserven els noms reals `ProfileSettingsScreen`/`ProfileSettingsViewModel`; no es creen duplicats anomenats `SettingsScreen`. Estat textual de compartició sota el switch, progrés i error amb reintent al mateix control. El switch manté el valor anterior fins que el repositori confirma el canvi; no hi ha un botó Desar separat.
 - **Identitat i dades:** la resposta ha de conservar el UUID real capturat i confirmar el booleà demanat; JSON invàlid o una resposta que ignora el canvi són errors. La lectura usa `show-plans`, mai `plans-visible` del perfil propi. No se sobreescriu un valor inicial real del servidor (la migració 000007 té default true) amb el default false del model Demo.
-- **Concurrència (Issue #376, 2026-12-15):** la sincronització d’idioma ja no bloqueja els controls de Configuració. Les escriptures d’idioma, privacitat i avisos es serialitzen a la instància compartida de `HttpProfileSettingsRepository`, amb sessió capturada abans d’esperar i confirmació d’avisos dins del torn. Cap reintent duplicat ni resposta d’un compte anterior modifica la pantalla actual. La cua no coordina altres clients o escriptors, ni resol el PATCH tardà d’inici de sessió de DP-079.
+- **Concurrència (Issue #376, 2026-12-15):** la sincronització d’idioma ja no bloqueja els controls de Configuració. Les escriptures d’idioma, privacitat, avisos i antelació es serialitzen a la instància compartida de `HttpProfileSettingsRepository`, amb sessió capturada abans d’esperar i confirmació d’avisos dins del torn. Cap reintent duplicat ni resposta d’un compte anterior modifica la pantalla actual. La cua no coordina altres clients o escriptors, ni resol el PATCH tardà d’inici de sessió de DP-079.
 - **Abast:** compartir només afecta els plans personals per a amistats; no es retiren activitats publicades, inscripcions de l’Agenda ni avisos. Demo conserva preferències per compte en memòria i perfils públics sembrats; no prova privacitat entre comptes reals.
 - **Pendent backend (mateixa carència que DP-011):** `SignUpHandler.ListUserEvents` / `SignUpService.ListUserEvents` encara no comproven el sol·licitant, l’amistat ni `show-plans` a `GET /users/{userId}/events`. Cal autoritzar el propietari o una amistat amb compartició activada, i rebutjar la resta, també quan es crida l’endpoint directament. Ocultar la llista al client no substitueix aquest control. No s’ha modificat el backend.
 - **Codi:** `TODO(DP-078)` a `profile_settings_screen.dart`; guia `docs/plan-visibility.md` amb missatge per al backend i prova manual de dos comptes.
@@ -1099,7 +1139,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 ### DP-082 · Activitats passades: ocultar-les d'Inici i del mapa i bloquejar «M'hi apunto»
 
 - **Context:** l'API encara llista esdeveniments d'un sol dia amb data passada quan no tenen data de fi (p. ex. «Activitat rural», 19 de novembre).
-- **Decisió provisional:** `activityHasEnded` (dia de fi, o d'inici si no n'hi ha; mai per a permanents) filtra les llistes HTTP d'Inici, mapa i cerca de descobriment, i la fitxa mostra «Aquesta activitat ja ha passat» en lloc del botó. Les fitxes obertes per ID (agenda) no es filtren. Un esdeveniment sense data de fi però de diversos dies es consideraria passat el dia d'inici (`TODO(DP-082)`).
+- **Decisió provisional:** `activityHasEnded` (dia de fi, o d'inici si no n'hi ha; les permanents sense fi no acaben, i una fi explícita preval sobre el flag permanent, Issue #380) filtra les llistes HTTP d'Inici, mapa i cerca de descobriment, i la fitxa mostra «Aquesta activitat ja ha passat» en lloc del botó. Les fitxes obertes per ID (agenda) no es filtren. Un esdeveniment sense data de fi però de diversos dies es consideraria passat el dia d'inici (`TODO(DP-082)`).
 - **Opcions:** A) filtre al frontend (actual) · B) filtrar al backend (`events.sql`: `enddate is null and startdate < now()`), que requereix tocar sqlc.
 - **Provisionalment:** A.
 
@@ -1117,7 +1157,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-084 · Configurar avisos: tipus reals i persistència bloquejada (#132)
-- **Estat:** oberta · 2026-11-21 · Taiga #132, història #19 · només frontend.
+- **Estat:** resolta 2026-12-15
 - **Decisió de l’usuari:** es trien els quatre tipus reals del backend: Social, Recordatori, Recomanacio i Cancelacio. No s’inventa una separació entre activitats dels amics i sol·licituds d’amistat.
 - **Contracte contrastat:** `api-aprop@4f98835`: GET `/users/me/settings` retorna `id`, `show-plans`, `notification-before`, `allowed-notif-types` i `language`; GET `/notificationtypes` retorna IDs generats i noms; PATCH `/users/me` accepta `allowed-notif-types` però retorna `UserProfile`, sense aquella llista.
 - **Frontend:** snapshots separats de privacitat i preferències d’avisos; càrregues/errors independents, estat confirmat, progrés i reintent. Un canvi llegeix de nou el conjunt, conserva altres IDs (també els desconeguts), envia només `allowed-notif-types` i confirma la lectura posterior amb el mateix bearer/registre de Settings. No hi ha filtratge retroactiu ni esborrat de la bústia, permisos push o notificacions de dispositiu simulades.
@@ -1127,7 +1167,7 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Deduït:** la càrrega fallida no dibuixa quatre switches apagats; la secció conserva valors confirmats en refrescar, amb error/reintent propi. Tipus absents al catàleg es mostren no disponibles. Un catàleg buit/invàlid és error.
 - **Codi:** `TODO(DP-084)` a `profile_settings_screen.dart` i `http_profile_settings_repository.dart`. Guia `docs/notification-settings.md`.
 - **Qui decideix:** presentació resolta per l’usuari; backend/equip per a persistència i prova real.
-- **Resolució:**
+- **Resolució:** 2026-12-15 · persistència resolta al backend: a `origin/main`, `UserRepository.UpdateSettings` desa la configuració, `push-enabled` i `AllowedNotifications` en una sola transacció, sense el retorn anticipat quan hi ha `language`. L'app conserva la lectura posterior per confirmar el canvi. La presentació (quatre tipus reals) la va decidir l'usuari. Els dos `TODO(DP-084)` passen a ser comentaris normals.
 
 ### DP-085 · Exportació a Google Calendar (#201): configuració OAuth nativa (Android/iOS/Web) i detall de presentació
 - **Estat:** oberta · 2026-12-02 · implementació #201 (història #57) · només frontend.
@@ -1145,22 +1185,23 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-087 · Mode fosc: preferència al dispositiu i opció «Automàtic» (#29)
-- **Estat:** oberta · 2026-11-30 · Taiga #153, història #29 · només frontend.
+- **Estat:** resolta 2026-12-15
 - **Dubte:** el criteri demana persistència a `Configuració.tema`, però `GET /users/me/settings` no té cap camp de tema i no s'inventa contracte.
 - **Provisionalment:** el tema es guarda al dispositiu (`SharedPreferences`, clau `ui-theme`) com l'idioma, i s'aplica a l'instant a tota l'app. Per petició de l'usuari s'afegeix «Automàtic» (segueix el tema del mòbil), que no surt al mockup de la figura 19 i és l'opció per defecte; «Clar» i «Fosc» el forcen.
 - **Abast:** paleta fosca a `AppTheme.dark` amb contrast WCAG AA comprovat per proves; el logotip es mostra sobre una pastilla crema en mode fosc. El mapa de Google i les insígnies de categoria (colors pastís amb text fosc, contrast propi) es queden igual que en mode clar.
 - **Codi:** `TODO(DP-087)` a `lib/core/theme/theme_mode_controller.dart`.
 - **Qui decideix:** frontend; backend si es vol desar el tema al compte.
-- **Resolució:**
+- **Resolució:** 2026-12-15 · decisió de frontend (l'usuari): el tema es desa al dispositiu, com l'idioma, amb «Automàtic» per defecte. No es desa al compte perquè el backend no té cap camp de tema; si mai s'hi afegeix, només cal canviar `ThemeModeController`. El `TODO(DP-087)` passa a ser un comentari normal.
 
 ### DP-088 · Avís d'un amic que s'apunta (#17): com es reconeix al backend
-- **Estat:** oberta · 2026-11-30 · Taiga #128, història #17 · només frontend.
+- **Estat:** resolta 2026-12-15
 - **Contracte contrastat:** `api-aprop@origin/develop` (`CreateFriendSignupNotifications`): en apuntar-se o desapuntar-se, cada amic rep un avís de tipus Social amb `friend-id`, `event`, `request-date` nul i el text lliure «<usuari> s'ha apuntat a <títol>» o «… s'ha desapuntat de …». No hi ha cap camp que distingeixi apuntar-se de desapuntar-se.
 - **Provisionalment:** un Social amb `friend-id` i `event` i sense `request-date` es mostra com la targeta «X s'ha apuntat a “…”», que obre la fitxa. Si el text diu «s'ha desapuntat de», es queda com a avís social genèric. Si no es pot carregar l'activitat o la persona, també queda genèric (el mateix que fins ara).
 - **Límit:** dependre del text és fràgil; si el backend el canvia, un «desapuntat» es podria mostrar com «apuntat».
 - **Petició al backend:** un camp o subtipus estructurat (per exemple, distingir apuntar-se i desapuntar-se) per no haver de llegir el text.
 - **Codi:** `TODO(DP-088)` a `lib/features/notifications/data/notification_json_mapper.dart`.
 - **Qui decideix:** frontend + backend (Lluc, #127).
+- **Resolució:** 2026-12-15 · el backend envia `action` (`friend-signup` o `friend-unenroll`, issue #355) i el mapper d'avisos el fa servir abans que el text, que només queda com a reserva per als avisos antics.
 
 ### DP-089 · Distintiu actiu del perfil (#67): marcs per nivell i opció «El del meu nivell»
 - **Estat:** oberta · 2026-12-05 · Taiga #218, història #67 · frontend sobre el contracte #217 del backend.
@@ -1177,14 +1218,14 @@ resolució és d'arquitectura, crea un ADR; si és una convenció, afegeix-la a 
 - **Resolució:**
 
 ### DP-090 · Recordatori per valorar (#62): comptes antics sense el tipus `Valoracio`
-- **Estat:** oberta · 2026-12-05 · Taiga #208, història #62 · frontend sobre el contracte #207 del backend.
+- **Estat:** resolta 2026-12-15
 - **Contracte contrastat:** `api-aprop@origin/develop` (PR #90, #207): tipus `Valoracio` al catàleg de `/notificationtypes`; `CreateRatingReminders` crea un avís amb `event` i el text «No t'oblidis de valorar l'esdeveniment …!» per a cada assistència confirmada (`attendance`) sense valoració, una sola vegada, i només si el compte té el tipus permès.
 - **Frontend:** `valoracio` es mostra com la targeta «Com va anar “…”? Valora-la.» amb el botó «Valorar», a Avisos › Recordatoris. A Configuració hi ha l'interruptor «Recordatoris per valorar» (el recordatori es pot desactivar, decisió de l'equip).
 - **Dubte:** el backend afegeix el tipus en arrencar, però els comptes creats abans no el tenen a `AllowedNotifications`, així que no reben el recordatori fins que activin l'interruptor.
 - **Petició al backend:** una migració que afegeixi `Valoracio` als permesos de tots els comptes existents (i comprovar que el registre l'afegeix als nous).
 - **Codi:** `TODO(DP-090)` a `lib/features/profile/data/notification_preferences_payload.dart`.
 - **Qui decideix:** backend (Lluc, #207).
-- **Resolució:**
+- **Resolució:** 2026-12-15 · la migració `000043_enable_valoracio_notifications` del backend afegeix `Valoracio` als tipus permesos de tots els comptes existents (Taiga #354). Se'n treu el `TODO(DP-090)`.
 
 ### DP-091 · Avís de pujada de nivell (#66): el nivell només arriba dins del text
 - **Estat:** oberta · 2026-12-05, actualitzada 2026-12-08 · Taiga #216, història #66 · frontend + backend.

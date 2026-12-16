@@ -22,6 +22,7 @@ class _Server {
   final writes = <Map<String, Object?>>[];
   var language = 'ca';
   var showPlans = false;
+  var advanceDays = 3;
   var allowed = [17, 29, 919];
   var activeWrites = 0;
   var maxActiveWrites = 0;
@@ -46,7 +47,7 @@ class _Server {
         'id': 42,
         'show-plans': showPlans,
         'language': language,
-        'notification-before': '3 days',
+        'notification-before': '$advanceDays days',
         'allowed-notif-types': allowed,
       });
     }
@@ -61,6 +62,11 @@ class _Server {
       // Like the backend, read and replace the whole settings snapshot.
       final nextLanguage = change['language'] as String? ?? language;
       final nextPrivacy = change['show-plans'] as bool? ?? showPlans;
+      final nextAdvance = change['notification-before'] is String
+          ? int.parse(
+              (change['notification-before'] as String).split(' ').first,
+            )
+          : advanceDays;
       final nextAllowed =
           (change['allowed-notif-types'] as List?)?.cast<int>() ?? allowed;
       final first = writes.length == 1;
@@ -72,6 +78,7 @@ class _Server {
       if (first && failFirst) return _json({'error': 'offline'}, 503);
       language = nextLanguage;
       showPlans = nextPrivacy;
+      advanceDays = nextAdvance;
       allowed = nextAllowed;
     }
     return _json({
@@ -98,12 +105,19 @@ Future<void> _change(HttpProfileSettingsRepository repo, String kind) async {
         preference: ProfilePreference.social,
         enabled: false,
       );
+    case 'advance':
+      await repo.updateAdvanceDays(userId: 'user-a', days: 7);
   }
 }
 
 void main() {
-  for (final firstKind in ['language', 'privacy', 'notifications']) {
-    for (final secondKind in ['language', 'privacy', 'notifications']) {
+  for (final firstKind in ['language', 'privacy', 'notifications', 'advance']) {
+    for (final secondKind in [
+      'language',
+      'privacy',
+      'notifications',
+      'advance',
+    ]) {
       if (firstKind == secondKind) continue;
       test('$firstKind then $secondKind preserve both settings', () async {
         final server = _Server();
@@ -124,6 +138,7 @@ void main() {
         final kinds = {firstKind, secondKind};
         expect(server.language, kinds.contains('language') ? 'en' : 'ca');
         expect(server.showPlans, kinds.contains('privacy'));
+        expect(server.advanceDays, kinds.contains('advance') ? 7 : 3);
         expect(
           server.allowed,
           kinds.contains('notifications') ? [29, 919] : [17, 29, 919],

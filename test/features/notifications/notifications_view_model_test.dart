@@ -225,4 +225,46 @@ void main() {
       expect(notifications, 1);
     });
   }
+
+  group('Marca-ho tot com a llegit (Issue #373)', () {
+    test('Marks every unread received notice and leaves future ones', () async {
+      await vm.load();
+      expect(vm.hasUnreadVisible, isTrue);
+
+      await vm.markAllAsRead();
+
+      expect(vm.notifications.every((n) => n.isRead), isTrue);
+      expect(vm.hasUnreadVisible, isFalse);
+      expect(vm.isMarkingAll, isFalse);
+      expect(vm.markAllError, isNull);
+      // Only the unread received ones, never the scheduled reminder.
+      expect(
+        repository.reads,
+        unorderedEquals(['user-a/recommendation', 'user-a/request']),
+      );
+    });
+
+    test('Only the notices of the selected filter are marked', () async {
+      await vm.load();
+      vm.selectFilter(NotificationCategory.recommendations);
+
+      await vm.markAllAsRead();
+
+      expect(repository.reads, ['user-a/recommendation']);
+      vm.selectFilter(null);
+      expect(vm.hasUnreadVisible, isTrue);
+    });
+
+    test('A failure keeps those notices unread and shows an error', () async {
+      await vm.load();
+      repository.onRead = () async => throw StateError('offline');
+
+      await vm.markAllAsRead();
+
+      expect(vm.notifications.where((n) => !n.isRead), hasLength(2));
+      expect(vm.markAllError, isNotNull);
+      expect(vm.isMarkingAll, isFalse);
+      expect(vm.hasUnreadVisible, isTrue);
+    });
+  });
 }

@@ -452,6 +452,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsRemindersHint => 'Avisos de los planes de tu agenda';
 
   @override
+  String get settingsAdvanceDays => 'Antelación de los recordatorios';
+
+  @override
+  String get settingsAdvanceDaysHint =>
+      'Cuántos días antes de una actividad quieres recibir el recordatorio';
+
+  @override
+  String settingsAdvanceDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAdvanceDaysDecrease => 'Un día menos';
+
+  @override
+  String get settingsAdvanceDaysIncrease => 'Un día más';
+
+  @override
   String get settingsFriendActivity => 'Actividad de los amigos';
 
   @override
@@ -481,6 +505,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsGoogleCalendarHint =>
       'Exportación disponible próximamente';
+
+  @override
+  String get settingsGoogleCalendarExportTitle =>
+      '¿Quieres exportar a Google Calendar?';
+
+  @override
+  String get settingsGoogleCalendarExportBody =>
+      'Se exportarán los planes pendientes de tu agenda a tu Google Calendar. Si aún no has dado permiso, Google te lo pedirá.';
+
+  @override
+  String get settingsGoogleCalendarExportConfirm => 'Exportar';
 
   @override
   String get settingsNotConnected => 'No conectado';
@@ -1216,6 +1251,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hemos podido marcar el aviso como leído. Vuelve a intentarlo.';
 
   @override
+  String get notifMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get notifMarkAllReadError =>
+      'No hemos podido marcar todos los avisos como leídos. Vuelve a intentarlo.';
+
+  @override
   String get notifRespondError =>
       'No hemos podido responder a la solicitud. Vuelve a intentarlo.';
 
@@ -1819,7 +1861,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actViewActivity => 'Ver actividad';
 
   @override
-  String get actFriendBadge => 'Amiga';
+  String get actFriendBadge => 'Amistad';
 
   @override
   String get actCategoriesTitle => 'Categorías';
@@ -2716,6 +2758,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get googleCalendarExportUnexpectedError =>
       'No hemos podido exportar los planes a Google Calendar. Vuelve a intentarlo.';
+
+  @override
+  String get settingsGoogleCalendarAutoSync => 'Sincronización automática';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncHint =>
+      'Añade y quita los planes en Google Calendar automáticamente al apuntarte o desapuntarte.';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncActive => 'Activa';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncInactive => 'Desactivada';
+
+  @override
+  String get googleCalendarAutoSyncActive =>
+      'Sincronización automática con Google Calendar activa';
+
+  @override
+  String get googleCalendarAutoSyncDisabled =>
+      'Se ha desactivado la sincronización automática con Google Calendar.';
+
+  @override
+  String get googleCalendarAutoSyncNeedsAuth =>
+      'Vuelve a autorizar Google Calendar para seguir sincronizando automáticamente.';
+
+  @override
+  String get settingsGoogleCalendarReauthorize => 'Volver a autorizar';
 
   @override
   String get profileDecorate => 'Decorar';
