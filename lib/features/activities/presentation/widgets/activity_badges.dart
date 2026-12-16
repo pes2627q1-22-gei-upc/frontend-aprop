@@ -8,28 +8,16 @@ class ActivityCategoryBadge extends StatelessWidget {
 
   final String category;
 
-  static const _backgrounds = {
-    'musica': Color(0xFFFFE8E2),
-    'exposicions': Color(0xFFE3F2E5),
-    'teatre': Color(0xFFECE8FF),
-  };
-
-  static const _foregrounds = {
-    'musica': Color(0xFFA83220),
-    'exposicions': Color(0xFF225B36),
-    'teatre': Color(0xFF4934A3),
-  };
-
   /// Colors de la categoria, perquè altres controls (com el selector del
   /// formulari de creació) facin servir els mateixos que la insígnia.
   static ({Color background, Color foreground}) colorsFor(
     String category,
     ColorScheme colors,
   ) {
-    final key = canonicalActivityCategoryKey(category);
+    // Una sola paleta per a totes les categories (#359).
     return (
-      background: _backgrounds[key] ?? colors.primaryContainer,
-      foreground: _foregrounds[key] ?? colors.onPrimaryContainer,
+      background: colors.primaryContainer,
+      foreground: colors.onPrimaryContainer,
     );
   }
 
