@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
+import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/models/discovery_feed.dart';
 import 'package:aprop/features/activities/presentation/view_models/discover_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,5 +107,93 @@ void main() {
     expect(viewModel.feed!.needsInterests, isTrue);
     expect(viewModel.feed!.featured, [activities[1]]);
     expect(viewModel.feed!.isPersonalized, isFalse);
+  });
+
+  group('More «Destacats» (#342)', () {
+    late List<Activity> catalogue;
+    setUp(() async {
+      catalogue = [
+        for (var id = 0; id < 5; id++)
+          Activity(
+            id: 'a$id',
+            title: 'Activitat $id',
+            category: 'Música',
+            municipality: 'Girona',
+            startsAt: DateTime(2026, 12, 20),
+            imageAsset: 'assets/images/jazz_al_parc.jpg',
+            source: ActivitySource.culturalAgenda,
+          ),
+      ];
+      repository.feed = DiscoveryFeed(
+        recommended: [catalogue[0]],
+        featured: [catalogue[1], catalogue[2]],
+        featuredNextPage: 1,
+      );
+    });
+
+    test('Adds the next page without repeating what is shown', () async {
+      repository.onSectionPage = (section, page) async => DiscoverySectionPage(
+        activities: [catalogue[2], catalogue[3]],
+        nextPage: 2,
+      );
+      await viewModel.load();
+      expect(viewModel.hasMore(DiscoverySection.featured), isTrue);
+      expect(viewModel.hasMore(DiscoverySection.recommended), isFalse);
+
+      await viewModel.loadMore(DiscoverySection.featured);
+      expect(repository.sectionPages, [
+        (section: DiscoverySection.featured, page: 1),
+      ]);
+      expect(viewModel.feed!.featured, [
+        catalogue[1],
+        catalogue[2],
+        catalogue[3],
+      ]);
+      expect(viewModel.feed!.recommended, [catalogue[0]]);
+      expect(viewModel.feed!.featuredNextPage, 2);
+      expect(viewModel.isLoadingMore(DiscoverySection.featured), isFalse);
+    });
+
+    test('A failure keeps the activities and can be retried', () async {
+      await viewModel.load();
+      repository.onSectionPage = (_, _) async => throw StateError('Offline');
+      await viewModel.loadMore(DiscoverySection.featured);
+      expect(viewModel.feed!.featured, [catalogue[1], catalogue[2]]);
+      expect(viewModel.loadMoreError(DiscoverySection.featured), isNotNull);
+      expect(viewModel.hasMore(DiscoverySection.featured), isTrue);
+
+      repository.onSectionPage = (_, _) async =>
+          DiscoverySectionPage(activities: [catalogue[3]]);
+      await viewModel.loadMore(DiscoverySection.featured);
+      expect(viewModel.loadMoreError(DiscoverySection.featured), isNull);
+      expect(viewModel.feed!.featured, hasLength(3));
+      expect(viewModel.hasMore(DiscoverySection.featured), isFalse);
+    });
+
+    test('Only one page at a time, and a refresh drops a late one', () async {
+      await viewModel.load();
+      final pending = Completer<DiscoverySectionPage>();
+      repository.onSectionPage = (_, _) => pending.future;
+      final first = viewModel.loadMore(DiscoverySection.featured);
+      await viewModel.loadMore(DiscoverySection.featured);
+      expect(repository.sectionPages, hasLength(1));
+      expect(viewModel.isLoadingMore(DiscoverySection.featured), isTrue);
+
+      await viewModel.load();
+      pending.complete(DiscoverySectionPage(activities: [catalogue[4]]));
+      await first;
+      expect(viewModel.feed!.featured, [catalogue[1], catalogue[2]]);
+      expect(viewModel.isLoadingMore(DiscoverySection.featured), isFalse);
+    });
+
+    test('Without a next page nothing is asked for', () async {
+      repository.feed = DiscoveryFeed(
+        recommended: [],
+        featured: [catalogue[1]],
+      );
+      await viewModel.load();
+      await viewModel.loadMore(DiscoverySection.featured);
+      expect(repository.sectionPages, isEmpty);
+    });
   });
 }

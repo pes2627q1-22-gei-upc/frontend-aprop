@@ -1,6 +1,7 @@
 import '../../activities/repositories/activity_repository.dart';
 import '../models/app_notification.dart';
 import '../../profile/repositories/friendship_repository.dart';
+import '../../profile/models/user_profile.dart' show ProfileLevel;
 import '../repositories/notification_repository.dart';
 
 /// Historical mockup fixtures, isolated per demo account and lost on restart.
@@ -127,6 +128,11 @@ class DemoNotificationRepository implements NotificationRepository {
           person: marc,
           requestId: marcRequest?.id ?? 'demo-request-marc',
         ),
+      AppNotification.levelUp(
+        id: 'demo-level-up',
+        receivedAt: DateTime(2026, 9, 25, 20),
+        level: ProfileLevel.explorer,
+      ),
       AppNotification.friendRequestAccepted(
         id: 'demo-friend-accepted',
         receivedAt: DateTime(2026, 9, 26, 15, 20),
@@ -195,6 +201,12 @@ class DemoNotificationRepository implements NotificationRepository {
       'demo-theatre',
       NotificationType.reminder,
       DateTime(2026, 9, 27, 19),
+    );
+    addActivity(
+      'demo-rate-jazz',
+      'demo-jazz',
+      NotificationType.ratingReminder,
+      DateTime(2026, 9, 27, 10),
     );
     addActivity(
       'demo-reminder-exhibition',

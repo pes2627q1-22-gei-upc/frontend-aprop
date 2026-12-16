@@ -16,13 +16,11 @@ class HttpFriendsRepository implements FriendsRepository {
 
   @override
   Future<List<UserSummary>> getFriends({String? userId}) async {
-    final headers = Map<String, String>.unmodifiable(
-      await apiClient.buildHeaders(),
-    );
+    final context = await apiClient.captureContext();
     final owner = userId == null ? 'me' : Uri.encodeComponent(userId);
     final decoded = await apiClient.getJson(
       'users/$owner/friends',
-      headers: headers,
+      requestContext: context,
     );
     if (decoded is! List<Object?> || decoded.any((id) => id is! String)) {
       throw const FormatException('Expected a list of user IDs');
@@ -32,7 +30,7 @@ class HttpFriendsRepository implements FriendsRepository {
     for (var offset = 0; offset < ids.length; offset += _parallel) {
       await Future.wait(
         ids.skip(offset).take(_parallel).map((id) async {
-          final friend = await _summary(id, headers);
+          final friend = await _summary(id, context);
           if (friend != null) friends[id] = friend;
         }),
       );
@@ -42,12 +40,12 @@ class HttpFriendsRepository implements FriendsRepository {
   }
 
   /// Null if the account no longer exists.
-  Future<UserSummary?> _summary(String id, Map<String, String> headers) async {
+  Future<UserSummary?> _summary(String id, ApiRequestContext context) async {
     final Object? decoded;
     try {
       decoded = await apiClient.getJson(
         'users/${Uri.encodeComponent(id)}',
-        headers: headers,
+        requestContext: context,
       );
     } on ApiException catch (error) {
       if (error.statusCode == 404) return null;

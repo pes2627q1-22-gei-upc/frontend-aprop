@@ -22,9 +22,14 @@ class PublicProfileScreen extends StatefulWidget {
     this.friendshipRepository,
     this.currentUserId,
     this.onFriendsPressed,
+    this.canReport,
+    this.onReport,
   });
 
   final String userId;
+
+  final bool Function(String userId)? canReport;
+  final void Function(String userId, String name)? onReport;
   final PublicProfileRepository repository;
   final FriendshipRepository? friendshipRepository;
   final String? currentUserId;
@@ -130,6 +135,34 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
     );
   }
 
+  /// «Amiga/Amic ⌄» (#318): l'amistat es gestiona des del mateix botó, sense
+  /// haver de buscar el menú ⋮, i eliminar-la continua demanant confirmació.
+  Future<void> _openFriendshipSheet() async {
+    final model = _viewModel;
+    if (_confirmationOpen || !model.canRemoveFriend) return;
+    final remove = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListTile(
+          key: const ValueKey('friend-sheet-remove'),
+          minTileHeight: 56,
+          leading: Icon(
+            Icons.person_remove_outlined,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          title: Text(
+            context.l10n.friendRemove,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          onTap: () => Navigator.of(context).pop(true),
+        ),
+      ),
+    );
+    if (!mounted || !identical(model, _viewModel) || remove != true) return;
+    await _removeFriend();
+  }
+
   @override
   void dispose() {
     _viewModel.dispose();
@@ -147,6 +180,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       final model = _viewModel;
       final person = model.profile;
       final username = person?.profile.username;
+      final canReport =
+          person != null &&
+          !model.isLoading &&
+          model.errorMessage == null &&
+          widget.onReport != null &&
+          (widget.canReport?.call(person.profile.userId) ?? false);
       return Scaffold(
         appBar: AppBar(
           leading: IconButton(
@@ -180,18 +219,41 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                   ),
                 ),
               )
-            else if (model.canRemoveFriend || model.canManageBlocks)
+            else if (model.canRemoveFriend ||
+                model.canManageBlocks ||
+                canReport)
               PopupMenuButton<String>(
                 key: const ValueKey('public-profile-friend-options'),
-                tooltip: context.l10n.friendOptions,
+                tooltip: canReport
+                    ? context.l10n.reportOptions
+                    : context.l10n.friendOptions,
                 onSelected: (action) {
-                  if (action == 'remove') {
+                  if (action == 'report') {
+                    if (mounted &&
+                        identical(model, _viewModel) &&
+                        canReport &&
+                        !model.isLoading &&
+                        model.errorMessage == null &&
+                        (widget.canReport?.call(person.profile.userId) ??
+                            false) &&
+                        (ModalRoute.of(context)?.isCurrent ?? false)) {
+                      widget.onReport?.call(
+                        person.profile.userId,
+                        person.profile.displayName,
+                      );
+                    }
+                  } else if (action == 'remove') {
                     _removeFriend();
                   } else {
                     _setBlocked(action == 'block');
                   }
                 },
                 itemBuilder: (context) => [
+                  if (canReport)
+                    PopupMenuItem(
+                      value: 'report',
+                      child: Text(context.l10n.reportUser),
+                    ),
                   if (model.canRemoveFriend)
                     PopupMenuItem(
                       value: 'remove',
@@ -274,6 +336,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                           action: action,
                           enabled: !model.isLoading && !model.isManagingBlock,
                           onPressed: model.performFriendAction,
+                          onFriendsPressed: model.canRemoveFriend
+                              ? _openFriendshipSheet
+                              : null,
                         ),
                       },
                       // TODO(DP-067): received actions share a row; sharing moves below.
@@ -423,10 +488,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           );
     return [
       if (isLoading)
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.all(16),
-            child: LinearProgressIndicator(),
+            padding: const EdgeInsets.all(16),
+            child: LinearProgressIndicator(
+              semanticsLabel: _selectedTab == 0
+                  ? context.l10n.profileCompletedLoading
+                  : context.l10n.profileCreatedLoading,
+            ),
           ),
         ),
       if (error != null)
@@ -451,12 +520,16 @@ class _FriendButton extends StatelessWidget {
   const _FriendButton({
     required this.action,
     required this.onPressed,
+    this.onFriendsPressed,
     this.enabled = true,
   });
 
   final FriendshipAction action;
   final bool enabled;
   final VoidCallback onPressed;
+
+  /// Opens the friendship options once the friendship is confirmed (#318).
+  final VoidCallback? onFriendsPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -482,15 +555,19 @@ class _FriendButton extends StatelessWidget {
         context.l10n.friendAlready,
       ),
     };
+    final manageFriendship =
+        action == FriendshipAction.friends && onFriendsPressed != null;
     return FilledButton.icon(
       key: const ValueKey('public-profile-friend'),
-      onPressed:
-          {
-                FriendshipAction.add,
-                FriendshipAction.incoming,
-                FriendshipAction.retry,
-              }.contains(action) &&
-              enabled
+      onPressed: !enabled
+          ? null
+          : manageFriendship
+          ? onFriendsPressed
+          : {
+              FriendshipAction.add,
+              FriendshipAction.incoming,
+              FriendshipAction.retry,
+            }.contains(action)
           ? onPressed
           : null,
       style: FilledButton.styleFrom(
@@ -500,6 +577,12 @@ class _FriendButton extends StatelessWidget {
             ? Theme.of(context).colorScheme.primaryContainer
             : null,
         disabledForegroundColor: action == FriendshipAction.friends
+            ? Theme.of(context).colorScheme.onPrimaryContainer
+            : null,
+        backgroundColor: manageFriendship
+            ? Theme.of(context).colorScheme.primaryContainer
+            : null,
+        foregroundColor: manageFriendship
             ? Theme.of(context).colorScheme.onPrimaryContainer
             : null,
         minimumSize: const Size(0, 48),
@@ -512,7 +595,15 @@ class _FriendButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : Icon(icon),
-      label: Text(label, textAlign: TextAlign.center),
+      label: manageFriendship
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
+                const Icon(Icons.expand_more, size: 20),
+              ],
+            )
+          : Text(label, textAlign: TextAlign.center),
     );
   }
 }

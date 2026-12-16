@@ -20,15 +20,39 @@ class HttpProfileRepository implements ProfileRepository {
   ProfileCapabilities get capabilities => ProfileCapabilities.backend;
 
   @override
-  Future<UserProfile> getProfile(AppUser user) async =>
-      profileFromJson((await _profiles.own(user.id)).profile, user);
+  Future<UserProfile> getProfile(AppUser user) async => profileFromJson(
+    (await _profiles.own(user.id, forceRefresh: true)).profile,
+    user,
+  );
+
+  @override
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async {
+    final session = await _profiles.own(user.id);
+    final serverId = session.profile['id'] as String;
+    final decoded = await apiClient.getJson(
+      'users/${Uri.encodeComponent(serverId)}/attended',
+      requestContext: session.requestContext,
+    );
+    if (decoded is! List<Object?>) {
+      throw const FormatException('Expected attended activities');
+    }
+    final activities = <Activity>[];
+    for (final item in decoded) {
+      if (item is! Map<String, Object?>) {
+        throw const FormatException('Expected an activity object');
+      }
+      activities.add(activityFromJson(item));
+    }
+    activities.sort((a, b) => b.startsAt.compareTo(a.startsAt));
+    return List.unmodifiable(activities.map((a) => CompletedPlan(activity: a)));
+  }
 
   @override
   Future<List<Activity>> getCreatedActivities(AppUser user) async {
     final session = await _profiles.own(user.id);
     final decoded = await apiClient.getJson(
       'users/me/created-events',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected created activities');
@@ -66,7 +90,7 @@ class HttpProfileRepository implements ProfileRepository {
     try {
       final decoded = await apiClient.patchJson(
         'users/me',
-        headers: session.headers,
+        requestContext: session.requestContext,
         body: {
           'biography': biography.trim(),
           if (name != null) 'name': name.trim(),
@@ -81,6 +105,25 @@ class HttpProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
+  }) async {
+    final session = await _profiles.own(user.id);
+    try {
+      final decoded = await apiClient.patchJson(
+        'users/me',
+        requestContext: session.requestContext,
+        body: {'active-badge': badge == null ? null : badge.index + 1},
+      );
+      return profileFromJson(validateOwnProfile(decoded, user.id), user);
+    } on ApiException catch (error) {
+      if (error.statusCode == 403) throw ProfileFailure.badgeLocked;
+      rethrow;
+    }
+  }
+
+  @override
   Future<UserProfile> uploadAvatar({
     required AppUser user,
     required ProfileAvatar avatar,
@@ -90,7 +133,7 @@ class HttpProfileRepository implements ProfileRepository {
     try {
       decoded = await apiClient.postMultipart(
         'users/me/avatar',
-        headers: session.headers,
+        requestContext: session.requestContext,
         fieldName: 'avatar',
         bytes: avatar.bytes,
         filename: avatar.filename,

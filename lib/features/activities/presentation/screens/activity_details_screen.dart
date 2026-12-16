@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/formatters/reliability_formatter.dart';
-import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/links/open_external_link.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -18,6 +17,7 @@ import '../view_models/enrollment_view_model.dart';
 import '../widgets/activity_badges.dart';
 import '../widgets/activity_image.dart';
 import '../widgets/activity_information_row.dart';
+import '../widgets/activity_source_label.dart';
 import '../widgets/enrollment_action.dart';
 import '../widgets/enrollment_badge.dart';
 
@@ -29,6 +29,8 @@ class ActivityDetailsScreen extends StatefulWidget {
     required this.enrollmentViewModel,
     this.ratingBuilder,
     this.canEdit,
+    this.canReport,
+    this.onReport,
     this.onEdit,
     this.onCancel,
     this.onOpenChat,
@@ -50,6 +52,8 @@ class ActivityDetailsScreen extends StatefulWidget {
 
   /// Si qui mira la fitxa pot editar l'activitat (n'és qui l'ha creada).
   final bool Function(Activity activity)? canEdit;
+  final bool Function(Activity activity)? canReport;
+  final ValueChanged<Activity>? onReport;
 
   /// Obre el formulari d'edició; acaba amb `true` si s'han desat canvis, i
   /// llavors la fitxa es torna a carregar.
@@ -73,6 +77,8 @@ class ActivityDetailsScreen extends StatefulWidget {
 
 class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
   late ActivityDetailsViewModel _viewModel;
+  LocaleController? _localeController;
+  String? _languageCode;
 
   @override
   void initState() {
@@ -84,8 +90,35 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
     _viewModel = ActivityDetailsViewModel(
       activityId: widget.activityId,
       repository: widget.repository,
-    );
+    )..addListener(_observeActivityState);
     _viewModel.load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = LocaleScope.maybeOf(context);
+    if (controller == _localeController) return;
+    _localeController?.removeListener(_onLocaleChanged);
+    _localeController = controller?..addListener(_onLocaleChanged);
+    _languageCode = controller?.locale.languageCode;
+  }
+
+  void _onLocaleChanged() {
+    final code = _localeController?.locale.languageCode;
+    if (code == null || code == _languageCode) return;
+    _languageCode = code;
+    _viewModel.load(force: true);
+  }
+
+  void _observeActivityState() {
+    final activity = _viewModel.activity;
+    if (activity == null) return;
+    if (activity.isWithdrawn) {
+      widget.enrollmentViewModel.markWithdrawn(activity.id);
+    } else if (activity.isCancelled) {
+      widget.enrollmentViewModel.markCancelled(activity.id);
+    }
   }
 
   @override
@@ -143,6 +176,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
 
   @override
   void dispose() {
+    _localeController?.removeListener(_onLocaleChanged);
     _viewModel.dispose();
     super.dispose();
   }
@@ -159,12 +193,59 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         actions: [
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              _viewModel,
+              widget.enrollmentViewModel,
+            ]),
+            builder: (context, child) {
+              final activity = _viewModel.activity;
+              final reportable =
+                  activity != null &&
+                  !_viewModel.isLoading &&
+                  _viewModel.errorMessage == null &&
+                  !activity.isWithdrawn &&
+                  !widget.enrollmentViewModel.isWithdrawn(activity.id) &&
+                  activity.source == ActivitySource.community &&
+                  widget.onReport != null &&
+                  (widget.canReport?.call(activity) ?? false);
+              if (!reportable) return const SizedBox.shrink();
+              return PopupMenuButton<String>(
+                key: const ValueKey('activity-report-options'),
+                tooltip: context.l10n.reportOptions,
+                onSelected: (_) {
+                  final current = _viewModel.activity;
+                  if (mounted &&
+                      !_viewModel.isLoading &&
+                      _viewModel.errorMessage == null &&
+                      current != null &&
+                      !current.isWithdrawn &&
+                      !widget.enrollmentViewModel.isWithdrawn(current.id) &&
+                      (widget.canReport?.call(current) ?? false) &&
+                      (ModalRoute.of(context)?.isCurrent ?? false)) {
+                    widget.onReport?.call(current);
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'report',
+                    child: Text(context.l10n.reportActivity),
+                  ),
+                ],
+              );
+            },
+          ),
           // Només per a qui l'ha creada, quan ja s'ha carregat.
           ListenableBuilder(
-            listenable: _viewModel,
+            listenable: Listenable.merge([
+              _viewModel,
+              widget.enrollmentViewModel,
+            ]),
             builder: (context, child) {
               final activity = _viewModel.activity;
               if (activity == null ||
+                  activity.isUnavailable ||
+                  widget.enrollmentViewModel.isUnavailable(activity.id) ||
                   widget.onEdit == null ||
                   !(widget.canEdit?.call(activity) ?? false)) {
                 return const SizedBox.shrink();
@@ -281,6 +362,10 @@ class _ActivityDetailsContent extends StatelessWidget {
             semanticLabel: activity.title,
           ),
         ),
+        if (activity.source == ActivitySource.external) ...[
+          const SizedBox(height: 12),
+          ActivitySourceLabel(activity: activity),
+        ],
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,
@@ -292,6 +377,7 @@ class _ActivityDetailsContent extends StatelessWidget {
             EnrollmentStatusBadge(
               viewModel: enrollmentViewModel,
               activityId: activity.id,
+              state: activity.state,
             ),
           ],
         ),
@@ -301,6 +387,20 @@ class _ActivityDetailsContent extends StatelessWidget {
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
+        ),
+        ListenableBuilder(
+          listenable: enrollmentViewModel,
+          builder: (context, child) =>
+              activity.isWithdrawn ||
+                  enrollmentViewModel.isWithdrawn(activity.id)
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    context.l10n.activityWithdrawnInfo,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
         if (ratingBuilder != null) ratingBuilder!(activity),
         const SizedBox(height: 16),
@@ -312,7 +412,7 @@ class _ActivityDetailsContent extends StatelessWidget {
           const SizedBox(height: 10),
           ActivityInformationRow(
             icon: Icons.event_available_outlined,
-            text: context.l10n.actUntil(dateWithYear(endsAt)),
+            text: context.l10n.actUntil(formatActivityEndLabel(endsAt)),
           ),
         ],
         if (activity.isPermanent) ...[
@@ -409,12 +509,7 @@ class _ActivityDetailsContent extends StatelessWidget {
         ],
         if (activity.source == ActivitySource.culturalAgenda) ...[
           const SizedBox(height: 20),
-          Text(
-            context.l10n.agendaSourceOfficial,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
+          ActivitySourceLabel(activity: activity),
         ],
         const SizedBox(height: 20),
         // Només qui s'hi ha apuntat pot fer servir el xat (R11).
@@ -423,7 +518,10 @@ class _ActivityDetailsContent extends StatelessWidget {
           builder: (context, child) {
             final openChat = onOpenChat;
             final canChat =
-                openChat != null && enrollmentViewModel.isEnrolled(activity.id);
+                openChat != null &&
+                enrollmentViewModel.isEnrolled(activity.id) &&
+                !activity.isWithdrawn &&
+                !enrollmentViewModel.isWithdrawn(activity.id);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -434,7 +532,10 @@ class _ActivityDetailsContent extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  canChat
+                  activity.isWithdrawn ||
+                          enrollmentViewModel.isWithdrawn(activity.id)
+                      ? context.l10n.activityWithdrawnChat
+                      : canChat
                       ? context.l10n.actChatHint
                       : context.l10n.actChatNeedsEnrollment,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -450,7 +551,8 @@ class _ActivityDetailsContent extends StatelessWidget {
           ListenableBuilder(
             listenable: enrollmentViewModel,
             builder: (context, child) {
-              if (enrollmentViewModel.isCancelled(activity.id)) {
+              if (activity.isUnavailable ||
+                  enrollmentViewModel.isUnavailable(activity.id)) {
                 return const SizedBox.shrink();
               }
               return Padding(
@@ -726,7 +828,8 @@ class _ParticipationAction extends StatelessWidget {
           listenable: viewModel,
           builder: (context, _) =>
               activityHasEnded(activity, clock()) &&
-                  !viewModel.isCancelled(activity.id)
+                  !activity.isUnavailable &&
+                  !viewModel.isUnavailable(activity.id)
               ? Text(
                   context.l10n.actPastEvent,
                   textAlign: TextAlign.center,
@@ -739,6 +842,7 @@ class _ParticipationAction extends StatelessWidget {
                   activityTitle: activity.title,
                   primary: true,
                   showHelper: true,
+                  state: activity.state,
                 ),
         ),
       ),

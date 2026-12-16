@@ -15,7 +15,19 @@ class RatingViewModel extends ChangeNotifier {
   final Set<String> _alreadyRated = {};
   final Set<String> _submitting = {};
   final Map<String, String> _errors = {};
+  final Set<String> _withOrganizer = {};
   bool _isDisposed = false;
+
+  /// Whether rating [activityId] also rates its creator: a community activity
+  /// by someone else. The organizer's rating is the activity's one, but the
+  /// API stores them apart (Issue #374). Set by the rating block.
+  void setRatesOrganizer(String activityId, bool value) {
+    if (value) {
+      _withOrganizer.add(activityId);
+    } else {
+      _withOrganizer.remove(activityId);
+    }
+  }
 
   /// Score sent in this session; null if unrated or rated earlier.
   int? scoreFor(String activityId) => _scores[activityId];
@@ -40,6 +52,7 @@ class RatingViewModel extends ChangeNotifier {
         userId: userId,
         activityId: activityId,
         score: score,
+        includeOrganizer: _withOrganizer.contains(activityId),
       );
       _scores[activityId] = score;
     } on AlreadyRatedException {
@@ -61,6 +74,7 @@ class RatingViewModel extends ChangeNotifier {
         userId: userId,
         activityId: activityId,
         score: score,
+        includeOrganizer: _withOrganizer.contains(activityId),
       ),
       onSuccess: () => _scores[activityId] = score,
       failure: currentL10n.ratingEditError,
@@ -72,7 +86,11 @@ class RatingViewModel extends ChangeNotifier {
     if (!hasRated(activityId)) return false;
     return _mutate(
       activityId,
-      () => _repository.deleteRating(userId: userId, activityId: activityId),
+      () => _repository.deleteRating(
+        userId: userId,
+        activityId: activityId,
+        includeOrganizer: _withOrganizer.contains(activityId),
+      ),
       onSuccess: () => _forget(activityId),
       failure: currentL10n.ratingDeleteError,
       goneIsSuccess: true,

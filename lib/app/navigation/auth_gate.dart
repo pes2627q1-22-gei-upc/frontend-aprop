@@ -15,11 +15,13 @@ import '../../features/activities/repositories/discovery_repository.dart';
 import '../../features/activities/repositories/enrollment_repository.dart';
 import '../../features/activities/repositories/user_location_repository.dart';
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
+import '../../core/calendar_export/google_calendar_export_repository.dart';
 import '../../features/assistant/data/demo_assistant_repository.dart';
 import '../../features/assistant/repositories/assistant_repository.dart';
 import '../../features/attendance/data/demo_attendance_repository.dart';
 import '../../features/attendance/repositories/attendance_repository.dart';
-import '../../features/auth/models/app_user.dart';
+import '../../features/auth/presentation/view_models/auth_session_view_model.dart';
+import '../../features/auth/presentation/screens/deactivated_account_screen.dart';
 import '../../features/auth/presentation/screens/choose_username_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/verify_email_screen.dart';
@@ -36,6 +38,8 @@ import '../../features/profile/data/demo_profile_repository.dart';
 import '../../features/profile/data/demo_profile_settings_repository.dart';
 import '../../features/profile/data/demo_public_profile_repository.dart';
 import '../../features/profile/repositories/user_search_repository.dart';
+import '../../features/profile/data/demo_xp_history_repository.dart';
+import '../../features/profile/repositories/xp_history_repository.dart';
 import '../../features/push/repositories/push_repository.dart';
 import '../../features/profile/data/demo_user_search_repository.dart';
 import '../../features/profile/repositories/friends_repository.dart';
@@ -46,6 +50,7 @@ import '../../features/profile/repositories/public_profile_repository.dart';
 import '../../features/ratings/data/demo_rating_repository.dart';
 import '../../features/ratings/repositories/rating_repository.dart';
 import 'main_shell.dart';
+import '../../features/reports/repositories/report_repository.dart';
 
 /// Mostra el login si no hi ha sessió, la verificació del correu si encara no
 /// està verificat, la tria del nom d'usuari si encara no en té (primer accés
@@ -68,6 +73,7 @@ class AuthGate extends StatefulWidget {
     this.friendshipRepository,
     this.userSearchRepository,
     this.friendsRepository,
+    this.xpHistoryRepository,
     this.attendanceRepository,
     this.pushMessaging,
     this.pushDeviceRepository,
@@ -76,10 +82,14 @@ class AuthGate extends StatefulWidget {
     this.activityCategoryRepository,
     this.userLocationRepository,
     this.activityChatRepository,
+    this.googleCalendarExportRepository,
+    this.reportRepository,
     this.localeController,
   });
 
   final AuthRepository authRepository;
+
+  final ReportRepository? reportRepository;
   final LocaleController? localeController;
 
   /// On és la persona, per al mapa d'Inici. Sense, el mapa no la mostra.
@@ -87,6 +97,9 @@ class AuthGate extends StatefulWidget {
 
   /// Xat de les activitats. Sense, MainShell en fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
+
+  /// Exportació unidireccional de l'Agenda a Google Calendar (#201).
+  final GoogleCalendarExportRepository? googleCalendarExportRepository;
   final ActivityRepository? activityRepository;
   final DateTime Function() activityClock;
   final EnrollmentRepository? enrollmentRepository;
@@ -100,6 +113,7 @@ class AuthGate extends StatefulWidget {
   final FriendshipRepository? friendshipRepository;
   final UserSearchRepository? userSearchRepository;
   final FriendsRepository? friendsRepository;
+  final XpHistoryRepository? xpHistoryRepository;
   final AttendanceRepository? attendanceRepository;
   final PushMessaging? pushMessaging;
   final PushDeviceRepository? pushDeviceRepository;
@@ -128,6 +142,7 @@ class _AuthGateState extends State<AuthGate> {
   late final PublicProfileRepository _publicProfileRepository;
   late final UserSearchRepository _userSearchRepository;
   late final FriendsRepository _friendsRepository;
+  late final XpHistoryRepository _xpHistoryRepository;
   late final AttendanceRepository _attendanceRepository;
   late final InterestTestRepository _interestTestRepository;
   late final InterestTestOnboardingMemory _interestTestOnboardingMemory;
@@ -193,6 +208,8 @@ class _AuthGateState extends State<AuthGate> {
         );
     _profileSettingsRepository =
         widget.profileSettingsRepository ?? DemoProfileSettingsRepository();
+    _xpHistoryRepository =
+        widget.xpHistoryRepository ?? DemoXpHistoryRepository();
     _publicProfileRepository =
         widget.publicProfileRepository ??
         DemoPublicProfileRepository(
@@ -217,31 +234,66 @@ class _AuthGateState extends State<AuthGate> {
     _interestTestOnboardingMemory =
         widget.interestTestOnboardingMemory ??
         InMemoryInterestTestOnboardingMemory();
+    _session = AuthSessionViewModel(repository: widget.authRepository);
+    _session.addListener(_sessionChanged);
+    _session.start();
   }
 
   @override
   void dispose() {
+    _session.removeListener(_sessionChanged);
+    _session.dispose();
     unawaited(_ownedEnrollmentRepository?.dispose());
     unawaited(_ownedFriendshipRepository?.dispose());
     super.dispose();
   }
 
-  // Es crea un sol cop: si es creés a build, cada redibuix tornaria a subscriure's.
-  late final Stream<AppUser?> _authState = widget.authRepository
-      .authStateChanges();
+  late final AuthSessionViewModel _session;
+  bool _routeResetScheduled = false;
+  String? _routeOwner;
+
+  void _sessionChanged() {
+    final owner = _session.user?.id;
+    final boundary =
+        _session.isDeactivated || (_routeOwner != null && _routeOwner != owner);
+    _routeOwner = owner;
+    if (!boundary || _routeResetScheduled) return;
+    _routeResetScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _routeResetScheduled = false;
+      if (!mounted) return;
+      // Remove old account routes even if a new login arrived in the same frame.
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).popUntil((route) => route.isFirst);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<AppUser?>(
-      stream: _authState,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return ListenableBuilder(
+      listenable: _session,
+      builder: (context, _) {
+        if (_session.isDeactivated) {
+          _activeUserId = null;
+          _languageSyncedUserId = null;
+          return DeactivatedAccountScreen(
+            isClosing: _session.isSigningOut,
+            signOutFailed: _session.signOutFailed,
+            onRetry: _session.closeDeactivatedSession,
+            onContinue: _session.canReturnToLogin
+                ? _session.returnToLogin
+                : null,
+          );
+        }
+        if (_session.isLoading) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
-        final user = snapshot.data;
+        final user = _session.user;
         _activeUserId = user?.id;
 
         if (user == null) {
@@ -311,6 +363,7 @@ class _AuthGateState extends State<AuthGate> {
           friendshipRepository: _friendshipRepository,
           userSearchRepository: _userSearchRepository,
           friendsRepository: _friendsRepository,
+          xpHistoryRepository: _xpHistoryRepository,
           attendanceRepository: _attendanceRepository,
           pushMessaging: widget.pushMessaging,
           pushDeviceRepository: widget.pushDeviceRepository,
@@ -318,6 +371,8 @@ class _AuthGateState extends State<AuthGate> {
           activityCategoryRepository: widget.activityCategoryRepository,
           userLocationRepository: widget.userLocationRepository,
           activityChatRepository: widget.activityChatRepository,
+          googleCalendarExportRepository: widget.googleCalendarExportRepository,
+          reportRepository: widget.reportRepository,
         );
       },
     );

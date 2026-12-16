@@ -5,6 +5,7 @@ String get unexpectedAuthErrorMessage => currentL10n.authUnexpectedError;
 
 extension AuthFailureMessage on AuthFailure {
   String get message => switch (this) {
+    AuthFailure.accountDeactivated => currentL10n.authAccountDeactivatedBody,
     AuthFailure.invalidCredentials => currentL10n.authInvalidCredentials,
     AuthFailure.emailAlreadyInUse => currentL10n.authEmailInUse,
     AuthFailure.usernameAlreadyInUse => currentL10n.authUsernameInUse,

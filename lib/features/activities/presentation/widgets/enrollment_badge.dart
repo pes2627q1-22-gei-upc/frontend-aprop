@@ -1,3 +1,5 @@
+import '../../models/activity.dart';
+
 import 'package:flutter/material.dart';
 
 import '../view_models/enrollment_view_model.dart';
@@ -48,16 +50,21 @@ class EnrollmentStatusBadge extends StatelessWidget {
     super.key,
     required this.viewModel,
     required this.activityId,
+    this.state = ActivityState.active,
   });
 
   final EnrollmentViewModel viewModel;
   final String activityId;
+  final ActivityState state;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: viewModel,
-      builder: (context, child) => viewModel.isEnrolled(activityId)
+      builder: (context, child) =>
+          viewModel.stateFor(activityId, fallback: state) ==
+                  ActivityState.active &&
+              viewModel.isEnrolled(activityId)
           ? const EnrolledBadge()
           : const SizedBox.shrink(),
     );
@@ -65,15 +72,44 @@ class EnrollmentStatusBadge extends StatelessWidget {
 }
 
 /// Distintiu «Cancel·lada» (#46): qui l'havia creada l'ha cancel·lat.
+class WithdrawnBadge extends StatelessWidget {
+  const WithdrawnBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => _TerminalActivityBadge(
+    badgeKey: const ValueKey('activity-withdrawn-badge'),
+    label: context.l10n.activityWithdrawnBadge,
+    icon: Icons.block,
+  );
+}
+
 class CancelledBadge extends StatelessWidget {
   const CancelledBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => _TerminalActivityBadge(
+    badgeKey: const ValueKey('activity-cancelled-badge'),
+    label: context.l10n.activityCancelledBadge,
+    icon: Icons.event_busy,
+  );
+}
+
+class _TerminalActivityBadge extends StatelessWidget {
+  const _TerminalActivityBadge({
+    required this.badgeKey,
+    required this.label,
+    required this.icon,
+  });
+  final Key badgeKey;
+  final String label;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return DecoratedBox(
-      key: const ValueKey('activity-cancelled-badge'),
+      key: badgeKey,
       decoration: BoxDecoration(
         color: colors.errorContainer,
         borderRadius: BorderRadius.circular(999),
@@ -83,11 +119,11 @@ class CancelledBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.event_busy, size: 16, color: colors.onErrorContainer),
+            Icon(icon, size: 16, color: colors.onErrorContainer),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                context.l10n.activityCancelledBadge,
+                label,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colors.onErrorContainer,
                 ),

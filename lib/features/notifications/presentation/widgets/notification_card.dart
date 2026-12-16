@@ -1,10 +1,14 @@
+import '../../../activities/presentation/widgets/enrollment_badge.dart';
+
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/locale_controller.dart';
+import '../../../activities/presentation/formatters/activity_categories_formatter.dart';
+import '../../../activities/presentation/formatters/activity_location_formatter.dart';
 import '../../models/app_notification.dart';
 import '../formatters/notification_formatter.dart';
-import 'notification_badge_theme.dart';
 import 'friend_request_notification_actions.dart';
-import '../../../../core/l10n/locale_controller.dart';
+import 'notification_badge_theme.dart';
 
 class NotificationCard extends StatelessWidget {
   const NotificationCard({
@@ -13,6 +17,7 @@ class NotificationCard extends StatelessWidget {
     required this.onOpen,
     required this.onRespond,
     required this.profileAvailable,
+    this.ownProfileAvailable = false,
     this.reading = false,
     this.responding = false,
     this.error,
@@ -24,6 +29,9 @@ class NotificationCard extends StatelessWidget {
   final VoidCallback onOpen;
   final ValueChanged<bool> onRespond;
   final bool profileAvailable;
+
+  /// A level-up notice (#66) opens the person's own profile.
+  final bool ownProfileAvailable;
   final bool reading;
   final bool responding;
   final String? error;
@@ -39,7 +47,10 @@ class NotificationCard extends StatelessWidget {
     final activity = notice.activity;
     final unavailableProfile =
         notice.activityId == null && notice.person != null && !profileAvailable;
+    final opensOwnProfile =
+        notice.type == NotificationType.levelUp && ownProfileAvailable;
     final hasDestination =
+        opensOwnProfile ||
         notice.canOpenActivity ||
         (notice.activityId == null &&
             notice.person != null &&
@@ -114,14 +125,21 @@ class NotificationCard extends StatelessWidget {
                                   : FontWeight.w600,
                             ),
                           ),
+                          if (activity?.isWithdrawn == true) ...[
+                            const SizedBox(height: 8),
+                            const WithdrawnBadge(),
+                          ],
                           if (activity != null) ...[
                             const SizedBox(height: 8),
                             if (notice.type ==
                                 NotificationType.recommendation) ...[
                               Text(
                                 [
-                                  activity.category,
-                                  activity.municipality,
+                                  activityCategoriesLabel(
+                                    activity,
+                                    languageCode: context.l10n.localeName,
+                                  ),
+                                  activityLocationLabel(activity),
                                 ].where((text) => text.isNotEmpty).join(' · '),
                                 style: theme.textTheme.bodyMedium,
                               ),
@@ -215,6 +233,36 @@ class NotificationCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (notice.type == NotificationType.ratingReminder &&
+              notice.canOpenActivity &&
+              activity?.isWithdrawn != true)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey('notification-rate-${notice.id}'),
+                  onPressed: busy ? null : onOpen,
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  icon: const Icon(Icons.star_outline),
+                  label: Text(context.l10n.notifRateAction),
+                ),
+              ),
+            ),
+          if (opensOwnProfile)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey('notification-own-profile-${notice.id}'),
+                  onPressed: busy ? null : onOpen,
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  icon: const Icon(Icons.person_outline),
+                  label: Text(context.l10n.actViewProfile),
+                ),
+              ),
+            ),
           if (error != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -255,6 +303,10 @@ class _NotificationAvatar extends StatelessWidget {
                   .map((s) => s[0])
                   .join(),
             )
+          : notification.type == NotificationType.ratingReminder
+          ? const Icon(Icons.star_outline)
+          : notification.type == NotificationType.levelUp
+          ? const Icon(Icons.emoji_events_outlined)
           : Icon(switch (notification.category) {
               NotificationCategory.reminders => Icons.notifications_none,
               NotificationCategory.recommendations => Icons.lightbulb_outline,

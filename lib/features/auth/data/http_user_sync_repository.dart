@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../core/config/api_config.dart';
+import '../../../core/network/api_client.dart';
 import '../models/auth_failure.dart';
 import '../models/user_profile.dart';
 import '../repositories/user_sync_repository.dart';
@@ -54,6 +55,7 @@ class HttpUserSyncRepository implements UserSyncRepository {
       throw AuthFailure.network;
     }
 
+    _checkDeactivated(response);
     return switch (response.statusCode) {
       200 || 201 => _userFrom(
         (_decode(response) as Map)['user'] as Map,
@@ -100,6 +102,7 @@ class HttpUserSyncRepository implements UserSyncRepository {
       throw AuthFailure.network;
     }
 
+    _checkDeactivated(response);
     if (response.statusCode != 200) {
       throw StateError(
         'PATCH /users/me ha respost ${response.statusCode}: ${response.body}',
@@ -133,6 +136,7 @@ class HttpUserSyncRepository implements UserSyncRepository {
       throw AuthFailure.network;
     }
 
+    _checkDeactivated(response);
     if (response.statusCode != 200) {
       throw StateError(
         'PATCH /users/me ha respost ${response.statusCode}: ${response.body}',
@@ -164,11 +168,19 @@ class HttpUserSyncRepository implements UserSyncRepository {
       throw AuthFailure.network;
     }
 
+    _checkDeactivated(response);
     // Ja no existia: el resultat és el mateix.
     if (response.statusCode == 204 || response.statusCode == 404) return true;
     throw StateError(
       'DELETE /users/me ha respost ${response.statusCode}: ${response.body}',
     );
+  }
+
+  void _checkDeactivated(http.Response response) {
+    if (response.statusCode == 403 &&
+        ApiClient.extractErrorMessage(response) == 'account deactivated') {
+      throw AuthFailure.accountDeactivated;
+    }
   }
 
   UserProfile _userFrom(Map user, {bool created = false}) {

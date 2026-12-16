@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../activities/models/activity.dart';
 import '../view_models/profile_view_model.dart';
 import '../widgets/edit_profile_sheet.dart';
+import '../widgets/profile_badge_sheet.dart';
 import '../widgets/profile_activity_tile.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_progress_section.dart';
@@ -17,6 +18,7 @@ class ProfileScreen extends StatefulWidget {
     this.onSharePressed,
     this.onFindPeople,
     this.onFriendsPressed,
+    this.onXpHistoryPressed,
   });
   final ProfileViewModel viewModel;
   final VoidCallback onSettingsPressed;
@@ -28,6 +30,8 @@ class ProfileScreen extends StatefulWidget {
 
   /// Opens your friends list (#54).
   final VoidCallback? onFriendsPressed;
+
+  final VoidCallback? onXpHistoryPressed;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -47,6 +51,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       isDismissible: false,
       enableDrag: false,
       builder: (context) => EditProfileSheet(viewModel: widget.viewModel),
+    );
+  }
+
+  void _decorate() {
+    widget.viewModel.clearBadgeError();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => ProfileBadgeSheet(viewModel: widget.viewModel),
     );
   }
 
@@ -147,6 +161,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               : _edit,
                           onShare: widget.onSharePressed,
                           onFriendsPressed: widget.onFriendsPressed,
+                          onDecorate: profile.progress.level == null
+                              ? null
+                              : _decorate,
                           showAvatarAction: model.canChangeAvatar,
                           onChangeAvatar: model.isLoading || model.isSaving
                               ? null
@@ -167,6 +184,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                         const SizedBox(height: 24),
                         ProfileProgressSection(progress: profile.progress),
+                        if (widget.onXpHistoryPressed case final open?) ...[
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: TextButton.icon(
+                              key: const ValueKey('profile-xp-history'),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              onPressed: open,
+                              icon: const Icon(Icons.history),
+                              label: Text(context.l10n.xpHistoryTitle),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -208,16 +240,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                if (_selectedTab == 1 && model.isLoadingCreated)
+                if (_selectedTab == 0
+                    ? model.isLoadingCompletedPlans
+                    : model.isLoadingCreated)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: LinearProgressIndicator(
-                        semanticsLabel: context.l10n.profileCreatedLoading,
+                        semanticsLabel: _selectedTab == 0
+                            ? context.l10n.profileCompletedLoading
+                            : context.l10n.profileCreatedLoading,
                       ),
                     ),
                   ),
-                if (model.createdError case final error? when _selectedTab == 1)
+                if ((_selectedTab == 0
+                        ? model.completedPlansError
+                        : model.createdError)
+                    case final error?)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
@@ -225,7 +264,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           Semantics(liveRegion: true, child: Text(error)),
                           TextButton(
-                            onPressed: model.loadCreatedActivities,
+                            onPressed: _selectedTab == 0
+                                ? model.loadCompletedPlans
+                                : model.loadCreatedActivities,
                             child: Text(context.l10n.retry),
                           ),
                         ],
@@ -233,8 +274,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 if (activities.isEmpty &&
-                    !(_selectedTab == 1 &&
-                        (model.isLoadingCreated || model.createdError != null)))
+                    !(_selectedTab == 0
+                        ? (model.isLoadingCompletedPlans ||
+                              model.completedPlansError != null)
+                        : (model.isLoadingCreated ||
+                              model.createdError != null)))
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(32),

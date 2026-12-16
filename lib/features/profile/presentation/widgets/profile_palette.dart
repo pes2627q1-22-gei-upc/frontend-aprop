@@ -8,12 +8,19 @@ class ProfilePalette extends ThemeExtension<ProfilePalette> {
     required this.goldInk,
     required this.lockedBackground,
     required this.lockedInk,
+    required this.frameBlue,
+    required this.framePurple,
   });
   final Color gold;
   final Color goldSoft;
   final Color goldInk;
   final Color lockedBackground;
   final Color lockedInk;
+
+  /// Frames of Aventurer/a and Descobridor/a (#67); the others come from the
+  /// colour scheme and [gold].
+  final Color frameBlue;
+  final Color framePurple;
 
   @override
   ProfilePalette copyWith({
@@ -22,12 +29,16 @@ class ProfilePalette extends ThemeExtension<ProfilePalette> {
     Color? goldInk,
     Color? lockedBackground,
     Color? lockedInk,
+    Color? frameBlue,
+    Color? framePurple,
   }) => ProfilePalette(
     gold: gold ?? this.gold,
     goldSoft: goldSoft ?? this.goldSoft,
     goldInk: goldInk ?? this.goldInk,
     lockedBackground: lockedBackground ?? this.lockedBackground,
     lockedInk: lockedInk ?? this.lockedInk,
+    frameBlue: frameBlue ?? this.frameBlue,
+    framePurple: framePurple ?? this.framePurple,
   );
 
   @override
@@ -43,6 +54,8 @@ class ProfilePalette extends ThemeExtension<ProfilePalette> {
         t,
       )!,
       lockedInk: Color.lerp(lockedInk, other.lockedInk, t)!,
+      frameBlue: Color.lerp(frameBlue, other.frameBlue, t)!,
+      framePurple: Color.lerp(framePurple, other.framePurple, t)!,
     );
   }
 }

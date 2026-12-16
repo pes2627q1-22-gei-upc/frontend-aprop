@@ -4,6 +4,7 @@ import 'package:aprop/features/activities/data/combined_activity_repository.dart
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/activities/data/demo_enrollment_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
+import 'package:aprop/features/activities/models/activity_cover_photo.dart';
 
 import 'fake_activity_map_repository.dart';
 
@@ -28,6 +29,17 @@ void main() {
     repository = CombinedActivityRepository(
       catalogue: catalogue,
       backend: backend,
+    );
+  });
+
+  test('La portada es puja amb el catàleg (#321)', () {
+    expect(repository.canUploadCover, isFalse);
+    expect(
+      () => repository.uploadCover(
+        'demo-jazz',
+        ActivityCoverPhoto(bytes: [1], filename: 'a.png'),
+      ),
+      throwsUnsupportedError,
     );
   });
 

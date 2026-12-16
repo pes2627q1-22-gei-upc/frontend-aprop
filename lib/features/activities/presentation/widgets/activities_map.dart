@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -10,12 +11,15 @@ import '../../models/activity.dart';
 import '../../models/geo_bounds.dart';
 import '../../models/geo_point.dart';
 import '../formatters/activity_date_formatter.dart';
+import '../formatters/activity_location_formatter.dart';
 import '../view_models/user_location_view_model.dart';
 import 'activity_badges.dart';
 import 'activity_image.dart';
 import 'activity_information_row.dart';
 import 'activity_map_groups.dart';
+import 'activity_source_label.dart';
 import 'map_group_icon.dart';
+import 'map_style_theme.dart';
 import 'user_location_marker.dart';
 
 /// Durada de les transicions de la targeta i dels botons que s'hi aparten.
@@ -47,6 +51,17 @@ final _worldBounds = LatLngBounds(
   northeast: const LatLng(85.0511, 179.9999),
 );
 
+/// Fins on es pot moure la càmera. A iOS, sense límit: el plugin crea el
+/// requadre a partir de dues cantonades i Google en tria el costat més estret,
+/// que per al món sencer és la franja de 0,0002° de la línia de canvi de data,
+/// al mig del Pacífic. La càmera hi quedava tancada (mapa de mar, sense poder
+/// desplaçar-se i la ubicació portant a l'oceà).
+// TODO(DP-109): comprovar-ho en un iPhone.
+CameraTargetBounds cameraLimitsFor(TargetPlatform platform) =>
+    platform == TargetPlatform.iOS
+    ? CameraTargetBounds.unbounded
+    : CameraTargetBounds(_worldBounds);
+
 /// Mida, en píxels lògics, de la imatge del món sencer a zoom 0.
 const _worldSize = 256.0;
 
@@ -56,6 +71,36 @@ double minimumZoomFor(Size size) {
   final side = math.max(size.width, size.height);
   if (side <= _worldSize) return 0;
   return math.log(side / _worldSize) / math.ln2;
+}
+
+/// Zona que es pot demanar al backend a partir de les cantonades que dona el
+/// mapa, o null si no n'hi ha cap de vàlida. El backend rebutja (400) les
+/// coordenades que no són números, fora de rang o amb el mínim per sobre del
+/// màxim. Abans que el mapa tingui mida, la zona és un sol punt; si travessa
+/// la longitud 180°, es demanen totes les longituds.
+// TODO(DP-109): a iOS el mapa donava zones invàlides i l'avís d'error.
+GeoBounds? requestableArea(GeoPoint southWest, GeoPoint northEast) {
+  final values = [
+    southWest.latitude,
+    southWest.longitude,
+    northEast.latitude,
+    northEast.longitude,
+  ];
+  if (values.any((value) => !value.isFinite)) return null;
+  final south = southWest.latitude.clamp(-90.0, 90.0);
+  final north = northEast.latitude.clamp(-90.0, 90.0);
+  if (south >= north) return null;
+  var west = southWest.longitude.clamp(-180.0, 180.0);
+  var east = northEast.longitude.clamp(-180.0, 180.0);
+  if (west == east) return null;
+  if (west > east) {
+    west = -180.0;
+    east = 180.0;
+  }
+  return GeoBounds(
+    southWest: GeoPoint(latitude: south, longitude: west),
+    northEast: GeoPoint(latitude: north, longitude: east),
+  );
 }
 
 /// Requadre que conté un cercle de [radiusMeters] al voltant de [center].
@@ -77,19 +122,26 @@ GeoBounds boundsAround(GeoPoint center, double radiusMeters) {
   );
 }
 
-/// Distància des de baix del botó «La meva ubicació»: queda just per sobre del
-/// botó «Assistent» (`FloatingActionButton.extended` de 56 amb 16 de marge,
-/// a MainShell), que també puja amb la targeta.
+/// Distància des de baix del botó «La meva ubicació», a la cantonada: el Mapa
+/// ja no té el botó «Assistent» a sota (#317).
 // TODO(DP-057): posició sense mockup.
-const _locationButtonBottom = 16.0 + 56.0 + 12.0;
+const _locationButtonBottom = 16.0;
+
+/// Marge de sota del botó «Llegenda» quan no hi ha targeta. Google posa el
+/// seu logotip (obligatori) a la cantonada de baix a l'esquerra: amb menys,
+/// el botó el tapa i en queda el text a sota (#315).
+const _legendBottom = 40.0;
 
 /// Identificador del punt «ets aquí» i del seu cercle de precisió.
 const userLocationMarkerId = 'user-location';
 
-/// Tipus de marcador: oficial (Agenda Cultural), d'un usuari o d'una amistat.
-enum ActivityMarkerKind { official, community, friend }
+/// Marcadors de l'Agenda Cultural, usuaris, amistats i Talaia (Extern).
+enum ActivityMarkerKind { official, community, friend, external }
 
 ActivityMarkerKind activityMarkerKind(Activity activity) {
+  if (activity.source == ActivitySource.external) {
+    return ActivityMarkerKind.external;
+  }
   if (activity.source == ActivitySource.culturalAgenda) {
     return ActivityMarkerKind.official;
   }
@@ -99,6 +151,7 @@ ActivityMarkerKind activityMarkerKind(Activity activity) {
 }
 
 const activityMarkerAssets = {
+  ActivityMarkerKind.external: 'assets/icons/marker_external.png',
   ActivityMarkerKind.official: 'assets/icons/marker_official.png',
   ActivityMarkerKind.community: 'assets/icons/marker_community.png',
   ActivityMarkerKind.friend: 'assets/icons/marker_friend.png',
@@ -167,6 +220,12 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
   /// s'acaba de moure, no a cada pas, perquè els grups no parpellegin.
   double _zoom = _initialZoom;
   double _cameraZoom = _initialZoom;
+
+  /// Cert des que el mapa s'ha vist per primer cop. Les pestanyes es
+  /// construeixen totes en obrir l'app, i a iOS el mapa de Google creat amagat
+  /// quedava al mar, sense rebre gestos.
+  // TODO(DP-109): comprovar-ho a iOS; a Android no hi canvia res de visible.
+  bool _hasBeenVisible = false;
 
   /// Cercles dels grups ja dibuixats. Es guarden pel text («5», «2019»...),
   /// els colors i la densitat de píxels: si canvia el tema o la pantalla, es
@@ -482,7 +541,10 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
 
     final result = HitTestResult();
     WidgetsBinding.instance.hitTestInView(result, event.position, event.viewId);
-    if (result.path.firstOrNull?.target is! PlatformViewRenderBox) {
+    final target = result.path.firstOrNull?.target;
+    // iOS uses a different render surface. Treating its map as an overlay
+    // suppresses the native marker callback that follows pointer-up.
+    if (target is! PlatformViewRenderBox && target is! RenderUiKitView) {
       _overlayReleasedAt = DateTime.now();
     }
   }
@@ -588,14 +650,12 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
     final controller = _controller;
     if (widget.onVisibleAreaChanged == null || controller == null) return;
     final region = await controller.getVisibleRegion();
-    // Abans que el mapa tingui mida, la zona visible és un sol punt.
-    if (!mounted || region.southwest == region.northeast) return;
-    widget.onVisibleAreaChanged?.call(
-      GeoBounds(
-        southWest: _toGeoPoint(region.southwest),
-        northEast: _toGeoPoint(region.northeast),
-      ),
+    final area = requestableArea(
+      _toGeoPoint(region.southwest),
+      _toGeoPoint(region.northeast),
     );
+    if (!mounted || area == null) return;
+    widget.onVisibleAreaChanged?.call(area);
   }
 
   @override
@@ -617,113 +677,127 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
         ? null
         : _userLocationIconFor(userDot, colors.surface);
 
+    // Una pestanya amagada té els tickers aturats (MainShell).
+    if (TickerMode.valuesOf(context).enabled) _hasBeenVisible = true;
+
     return Stack(
       children: [
         Positioned.fill(
           child: Semantics(
             label: context.l10n.actMapLabel,
             child: LayoutBuilder(
-              builder: (context, constraints) => GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: _toLatLng(cataloniaCenter),
-                  zoom: _initialZoom,
-                ),
-                // Es pot allunyar fins a veure el món sencer, però no més: el
-                // món no es repeteix ni queden franges grises.
-                minMaxZoomPreference: MinMaxZoomPreference(
-                  minimumZoomFor(constraints.biggest),
-                  null,
-                ),
-                // Ni més enllà dels pols: a la web, Google deixaria passar i
-                // es veuria gris a dalt o a baix.
-                cameraTargetBounds: CameraTargetBounds(_worldBounds),
-                onMapCreated: (controller) {
-                  _controller = controller;
-                  if (_pendingFocus case final point?) {
-                    _pendingFocus = null;
-                    _focusAround(point);
-                  }
-                  _reportVisibleArea();
-                },
-                onCameraMove: (position) => _cameraZoom = position.zoom,
-                onCameraIdle: () {
-                  if (_cameraZoom != _zoom) {
-                    setState(() => _zoom = _cameraZoom);
-                  }
-                  _reportVisibleArea();
-                },
-                onTap: (_) {
-                  _onMapTap();
-                },
-                // Amb un panell a sobre, el mapa no es mou: a la web, si no,
-                // la roda i els arrossegaments hi arribarien igualment.
-                scrollGesturesEnabled: _isInteractive,
-                zoomGesturesEnabled: _isInteractive,
-                rotateGesturesEnabled: _isInteractive,
-                tiltGesturesEnabled: _isInteractive,
-                // Els grups els fa l'app (activity_map_groups.dart) i no Google,
-                // perquè siguin iguals a la web i al mòbil i amb els colors de
-                // l'app.
-                markers: {
-                  for (final group in groups)
-                    if (group.isSingle)
-                      Marker(
-                        markerId: MarkerId(group.id),
-                        position: _toLatLng(group.center),
-                        consumeTapEvents: true,
-                        icon: AssetMapBitmap(
-                          activityMarkerAssets[activityMarkerKind(
-                            group.activities.single,
-                          )]!,
-                          width: 36,
-                        ),
-                        onTap: () => _onMarkerTap(group.activities.single),
-                      )
-                    else
-                      Marker(
-                        markerId: MarkerId(group.id),
-                        position: _toLatLng(group.center),
-                        anchor: const Offset(0.5, 0.5),
-                        // Per sobre dels marcadors sols que hi pugui haver a prop.
-                        zIndexInt: 1,
-                        consumeTapEvents: true,
-                        icon: _groupIcon(
-                          mapGroupLabel(group.activities.length),
-                          colors,
-                        ),
-                        onTap: () => _onGroupTap(group),
+              builder: (context, constraints) => !_hasBeenVisible
+                  ? const SizedBox.expand()
+                  : GoogleMap(
+                      // Fosc amb el tema fosc (#347); amb el clar, el de Google.
+                      style: Theme.of(context).extension<MapStyleTheme>()?.json,
+                      initialCameraPosition: CameraPosition(
+                        target: _toLatLng(cataloniaCenter),
+                        zoom: _initialZoom,
                       ),
-                  // L'app dibuixa on és la persona en lloc de Google, perquè a
-                  // la web Google no ho fa.
-                  if (userPosition != null && userIcon != null)
-                    Marker(
-                      markerId: const MarkerId(userLocationMarkerId),
-                      position: _toLatLng(userPosition.point),
-                      anchor: const Offset(0.5, 0.5),
-                      // Per sobre dels marcadors i dels grups.
-                      zIndexInt: 2,
-                      consumeTapEvents: true,
-                      icon: userIcon,
+                      // Es pot allunyar fins a veure el món sencer, però no més: el
+                      // món no es repeteix ni queden franges grises.
+                      minMaxZoomPreference: MinMaxZoomPreference(
+                        minimumZoomFor(constraints.biggest),
+                        null,
+                      ),
+                      // Ni més enllà dels pols: a la web, Google deixaria passar i
+                      // es veuria gris a dalt o a baix.
+                      cameraTargetBounds: cameraLimitsFor(
+                        defaultTargetPlatform,
+                      ),
+                      onMapCreated: (controller) {
+                        _controller = controller;
+                        if (_pendingFocus case final point?) {
+                          _pendingFocus = null;
+                          _focusAround(point);
+                        }
+                        _reportVisibleArea();
+                      },
+                      onCameraMove: (position) => _cameraZoom = position.zoom,
+                      onCameraIdle: () {
+                        if (_cameraZoom != _zoom) {
+                          setState(() => _zoom = _cameraZoom);
+                        }
+                        _reportVisibleArea();
+                      },
+                      onTap: (_) {
+                        _onMapTap();
+                      },
+                      // Amb un panell a sobre, el mapa no es mou: a la web, si no,
+                      // la roda i els arrossegaments hi arribarien igualment.
+                      scrollGesturesEnabled: _isInteractive,
+                      zoomGesturesEnabled: _isInteractive,
+                      rotateGesturesEnabled: _isInteractive,
+                      tiltGesturesEnabled: _isInteractive,
+                      // Els grups els fa l'app (activity_map_groups.dart) i no Google,
+                      // perquè siguin iguals a la web i al mòbil i amb els colors de
+                      // l'app.
+                      markers: {
+                        for (final group in groups)
+                          if (group.isSingle)
+                            Marker(
+                              markerId: MarkerId(group.id),
+                              position: _toLatLng(group.center),
+                              consumeTapEvents: true,
+                              icon: AssetMapBitmap(
+                                activityMarkerAssets[activityMarkerKind(
+                                  group.activities.single,
+                                )]!,
+                                width: 36,
+                              ),
+                              onTap: () =>
+                                  _onMarkerTap(group.activities.single),
+                            )
+                          else
+                            Marker(
+                              markerId: MarkerId(group.id),
+                              position: _toLatLng(group.center),
+                              anchor: const Offset(0.5, 0.5),
+                              // Per sobre dels marcadors sols que hi pugui haver a prop.
+                              zIndexInt: 1,
+                              consumeTapEvents: true,
+                              icon: _groupIcon(
+                                mapGroupLabel(group.activities.length),
+                                colors,
+                              ),
+                              onTap: () => _onGroupTap(group),
+                            ),
+                        // L'app dibuixa on és la persona en lloc de Google, perquè a
+                        // la web Google no ho fa.
+                        if (userPosition != null && userIcon != null)
+                          Marker(
+                            markerId: const MarkerId(userLocationMarkerId),
+                            position: _toLatLng(userPosition.point),
+                            anchor: const Offset(0.5, 0.5),
+                            // Per sota dels marcadors i dels grups (#313): el
+                            // marcador de sobre és el que rep el toc, i el punt
+                            // no ha de deixar sense resposta el grup on és la
+                            // persona.
+                            zIndexInt: -1,
+                            consumeTapEvents: true,
+                            icon: userIcon,
+                          ),
+                      },
+                      circles: {
+                        if (userPosition != null)
+                          Circle(
+                            circleId: const CircleId(userLocationMarkerId),
+                            center: _toLatLng(userPosition.point),
+                            radius: userPosition.accuracyMeters,
+                            fillColor: userDot.withValues(alpha: 0.15),
+                            strokeColor: userDot.withValues(alpha: 0.4),
+                            strokeWidth: 1,
+                          ),
+                      },
+                      myLocationButtonEnabled: false,
+                      mapToolbarEnabled: false,
+                      zoomControlsEnabled: false,
+                      // A la web, Google posa el control de càmera (fletxes i +/−) a
+                      // baix a la dreta, sota «Crear activitat»: el pugem a dalt.
+                      webCameraControlPosition:
+                          WebCameraControlPosition.rightTop,
                     ),
-                },
-                circles: {
-                  if (userPosition != null)
-                    Circle(
-                      circleId: const CircleId(userLocationMarkerId),
-                      center: _toLatLng(userPosition.point),
-                      radius: userPosition.accuracyMeters,
-                      fillColor: userDot.withValues(alpha: 0.15),
-                      strokeColor: userDot.withValues(alpha: 0.4),
-                      strokeWidth: 1,
-                    ),
-                },
-                myLocationButtonEnabled: false,
-                mapToolbarEnabled: false,
-                zoomControlsEnabled: false,
-                // A la web, Google posa el control de càmera (fletxes i +/−) a
-                // baix a la dreta, sota «Crear activitat»: el pugem a dalt.
-                webCameraControlPosition: WebCameraControlPosition.rightTop,
-              ),
             ),
           ),
         ),
@@ -732,7 +806,7 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
           duration: mapOverlayAnimationDuration,
           curve: _overlayCurve,
           left: 12,
-          bottom: overlay == 0 ? 24 : overlay + _cardMargin,
+          bottom: overlay == 0 ? _legendBottom : overlay + _cardMargin,
           child: _LegendChip(
             onPressed: () => _showSheet(
               (context) => _LegendSheet(
@@ -747,9 +821,10 @@ class _ActivitiesMapState extends State<ActivitiesMap> {
             duration: mapOverlayAnimationDuration,
             curve: _overlayCurve,
             right: 16,
-            // Puja amb «Assistent» quan hi ha la targeta (MainShell el puja 4
-            // menys que la targeta).
-            bottom: _locationButtonBottom + (overlay == 0 ? 0 : overlay - 4),
+            // Puja per sobre de la targeta quan n'hi ha, com la llegenda.
+            bottom: overlay == 0
+                ? _locationButtonBottom
+                : overlay + _cardMargin,
             child: _MyLocationButton(
               isLocating: location.isLocating,
               isLocated: userPosition != null,
@@ -878,65 +953,70 @@ class _LegendSheet extends StatelessWidget {
       title: Text(label),
     );
 
+    // En un mòbil petit o amb la lletra gran no hi cap sencera: es desplaça
+    // en lloc de quedar tallada sota la barra (#315).
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(
-              context.l10n.actLegend,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                context.l10n.actLegend,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          row(ActivityMarkerKind.official, context.l10n.actLegendOfficial),
-          row(ActivityMarkerKind.community, context.l10n.actLegendCommunity),
-          row(ActivityMarkerKind.friend, context.l10n.actLegendFriend),
-          ListTile(
-            leading: CircleAvatar(
-              radius: 14,
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              child: const Text('3', style: TextStyle(fontSize: 12)),
-            ),
-            title: Text(context.l10n.actLegendCluster),
-          ),
-          if (userDot case final dot?)
+            row(ActivityMarkerKind.official, context.l10n.actLegendOfficial),
+            row(ActivityMarkerKind.external, context.l10n.actLegendExternal),
+            row(ActivityMarkerKind.community, context.l10n.actLegendCommunity),
+            row(ActivityMarkerKind.friend, context.l10n.actLegendFriend),
             ListTile(
-              leading: SizedBox(
-                width: 28,
-                child: Center(
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: dot,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: theme.colorScheme.surface,
-                        width: 3,
+              leading: CircleAvatar(
+                radius: 14,
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                child: const Text('3', style: TextStyle(fontSize: 12)),
+              ),
+              title: Text(context.l10n.actLegendCluster),
+            ),
+            if (userDot case final dot?)
+              ListTile(
+                leading: SizedBox(
+                  width: 28,
+                  child: Center(
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: dot,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: theme.colorScheme.surface,
+                          width: 3,
+                        ),
                       ),
                     ),
                   ),
                 ),
+                title: Text(context.l10n.mapYouAreHere),
               ),
-              title: Text(context.l10n.mapYouAreHere),
-            ),
-          if (withoutLocation > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: Text(
-                context.l10n.actWithoutLocation(withoutLocation),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            if (withoutLocation > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(
+                  context.l10n.actWithoutLocation(withoutLocation),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-          const SizedBox(height: 16),
-        ],
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }
@@ -973,11 +1053,12 @@ class _SamePlaceSheet extends StatelessWidget {
                 ),
               ),
             ),
-            if (activities.first.municipality.isNotEmpty)
+            if (activityLocationLabel(activities.first) case final location
+                when location.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                 child: Text(
-                  activities.first.municipality,
+                  location,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1053,12 +1134,7 @@ class _MapActivityCard extends StatelessWidget {
               ],
             ],
           )
-        : Text(
-            context.l10n.agendaSourceOfficial,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          );
+        : ActivitySourceLabel(activity: activity);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -1119,16 +1195,22 @@ class _MapActivityCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (activity.municipality.isNotEmpty) ...[
+                        if (activityLocationLabel(activity) case final location
+                            when location.isNotEmpty) ...[
                           ActivityInformationRow(
                             icon: Icons.location_on_outlined,
-                            text: activity.municipality,
+                            text: location,
                           ),
                           const SizedBox(height: 4),
                         ],
                         ActivityInformationRow(
                           icon: Icons.calendar_today_outlined,
-                          text: formatActivityWhen(activity),
+                          // Amb el dia i el mes, com la resta de targetes
+                          // (#344): «Dimecres» sol podria ser qualsevol.
+                          text: formatActivityWhen(
+                            activity,
+                            includeDayMonth: true,
+                          ),
                         ),
                       ],
                     ),

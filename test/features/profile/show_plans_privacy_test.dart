@@ -55,7 +55,7 @@ void main() {
             };
           case '/users/$profileServerId/created-events':
             response = [];
-          case '/users/$profileServerId/events':
+          case '/users/$profileServerId/attended':
             // An HTTP fixture: this assertion is not a claim of server-side authorization.
             expect(friends && share, isTrue);
             eventReads++;
@@ -76,10 +76,7 @@ void main() {
     final viewer = PublicProfileViewModel(
       userId: profileServerId,
       currentUserId: otherProfileServerId,
-      repository: HttpPublicProfileRepository(
-        apiClient: viewerClient,
-        now: () => DateTime(2030),
-      ),
+      repository: HttpPublicProfileRepository(apiClient: viewerClient),
     );
     addTearDown(settings.dispose);
     addTearDown(viewer.dispose);

@@ -7,9 +7,13 @@ import '../../activities/models/activity.dart';
 abstract interface class ProfileRepository {
   ProfileCapabilities get capabilities;
 
-  /// Returns the signed-in account's metadata; created activities load separately.
+  /// Returns the signed-in account's metadata; completed plans and created
+  /// activities load separately.
   /// Throws on a data-access failure; no other account may be substituted.
   Future<UserProfile> getProfile(AppUser user);
+
+  /// A separate failure must not turn a failed collection into an empty one.
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user);
 
   /// A separate failure must not turn a failed collection into an empty one.
   Future<List<Activity>> getCreatedActivities(AppUser user);
@@ -27,5 +31,13 @@ abstract interface class ProfileRepository {
   Future<UserProfile> uploadAvatar({
     required AppUser user,
     required ProfileAvatar avatar,
+  });
+
+  /// Chooses the level badge shown on the profile (#67); null goes back to
+  /// the badge of the current level. Throws [ProfileFailure.badgeLocked] for
+  /// a level not reached yet.
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
   });
 }

@@ -21,6 +21,61 @@ void main() {
     );
   });
 
+  test('Dates keep activities still running in the range (Issue #379)', () {
+    final weekend = ActivityDateRange(
+      start: DateTime(2026, 12, 19),
+      end: DateTime(2026, 12, 20),
+    );
+    final source = [
+      event(
+        'ongoing',
+        DateTime(2026, 11, 1),
+        endsAt: DateTime(2027, 1, 31, 20),
+      ),
+      event('permanent', DateTime(2025, 3, 1), isPermanent: true),
+      event(
+        'ends-on-first-day',
+        DateTime(2026, 12, 1),
+        endsAt: DateTime(2026, 12, 19, 10),
+      ),
+      event('closed', DateTime(2026, 11, 1), endsAt: DateTime(2026, 12, 18)),
+      event('before', DateTime(2026, 12, 18)),
+      event('inside', DateTime(2026, 12, 20, 21)),
+      event('later', DateTime(2026, 12, 21), isPermanent: true),
+    ];
+    expect(ActivityFilters(dates: weekend).applyTo(source).map((a) => a.id), [
+      'ongoing',
+      'permanent',
+      'ends-on-first-day',
+      'inside',
+    ]);
+  });
+
+  test(
+    'Missing-category feedback also counts activities running in the range',
+    () {
+      final filters = ActivityFilters(
+        dates: ActivityDateRange(start: DateTime(2026, 12, 19)),
+        categories: ['Teatre'],
+      );
+      final source = [
+        event(
+          'ongoing-unknown',
+          DateTime(2026, 11, 1),
+          category: 'Activitat',
+          endsAt: DateTime(2027, 1, 31),
+        ),
+        event(
+          'closed-unknown',
+          DateTime(2026, 11, 1),
+          category: 'Activitat',
+          endsAt: DateTime(2026, 12, 18),
+        ),
+      ];
+      expect(filters.missingCategoryCount(source), 1);
+    },
+  );
+
   test('Category alternatives are OR and combine with dates using AND', () {
     final source = [
       event('music', DateTime(2026, 9, 26)),
@@ -169,4 +224,93 @@ void main() {
       );
     },
   );
+
+  group('Municipis (DP-104)', () {
+    final day = DateTime(2026, 11, 14);
+    final lleida = event('lleida', day, municipality: 'Lleida');
+    final hospitalet = event(
+      'hospitalet',
+      day,
+      category: 'Teatre',
+      municipality: 'L’Hospitalet de Llobregat',
+    );
+    final girona = event(
+      'girona',
+      DateTime(2026, 11, 20),
+      municipality: 'Girona',
+    );
+    final unknown = event('unknown', day, municipality: '');
+
+    test('Match without case or accents and combine with the rest (AND)', () {
+      final filters = ActivityFilters(
+        dates: ActivityDateRange(start: day),
+        municipalities: ["l'hospitalet de llobregat", 'GIRONA'],
+      );
+      expect(
+        filters.applyTo([lleida, hospitalet, girona, unknown]).map((a) => a.id),
+        ['hospitalet'],
+      );
+      expect(filters.isActive, isTrue);
+      expect(ActivityFilters(municipalities: ['Lleida']).isActive, isTrue);
+    });
+
+    test('Changing dates or categories keeps the chosen municipalities', () {
+      final filters = ActivityFilters(municipalities: ['Lleida']);
+      expect(filters.withDates(ActivityDateRange(start: day)).municipalities, {
+        'Lleida',
+      });
+      expect(filters.withCategories(['Teatre']).municipalities, {'Lleida'});
+      expect(filters, ActivityFilters(municipalities: ['lleida']));
+      expect(
+        filters.hashCode,
+        ActivityFilters(municipalities: ['LLEIDA']).hashCode,
+      );
+      expect(filters, isNot(ActivityFilters()));
+      expect(
+        filters.differsOnlyInMunicipalities(
+          ActivityFilters(municipalities: ['Girona']),
+        ),
+        isTrue,
+      );
+      expect(
+        filters.differsOnlyInMunicipalities(
+          ActivityFilters(categories: ['Teatre']),
+        ),
+        isFalse,
+      );
+    });
+
+    test(
+      'Options follow the other filters, sorted, keeping the chosen ones',
+      () {
+        final filters = ActivityFilters(
+          categories: ['Música'],
+          municipalities: ['Tarragona'],
+        );
+        expect(
+          activityMunicipalityOptions([
+            girona,
+            lleida,
+            event('lleida-2', day, municipality: 'lleida'),
+            hospitalet,
+            unknown,
+          ], filters),
+          [
+            (name: 'Lleida', count: 2),
+            (name: 'Girona', count: 1),
+            (name: 'Tarragona', count: 0),
+          ],
+        );
+      },
+    );
+
+    test('The chip names one municipality or counts them', () {
+      expect(formatMunicipalitySelection({}), 'Tots els municipis');
+      expect(formatMunicipalitySelection({'Girona'}), 'Girona');
+      expect(
+        formatMunicipalitySelection({'Girona', 'Lleida'}),
+        '2 municipis seleccionats',
+      );
+    });
+  });
 }

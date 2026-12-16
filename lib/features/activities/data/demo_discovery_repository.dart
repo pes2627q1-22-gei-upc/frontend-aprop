@@ -26,6 +26,16 @@ class DemoDiscoveryRepository implements DiscoveryRepository {
     );
   }
 
+  /// The curated examples fit in the first page: there are no more.
+  @override
+  Future<DiscoverySectionPage> getSectionPage(
+    DiscoverySection section, {
+    required int page,
+  }) async {
+    if (page < 0) throw ArgumentError.value(page, 'page');
+    return DiscoverySectionPage(activities: const []);
+  }
+
   @override
   Future<ActivitySearchPage> searchActivitiesPage(
     String query, {

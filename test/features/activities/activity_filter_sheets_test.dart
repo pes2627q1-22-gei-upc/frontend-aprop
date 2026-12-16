@@ -108,6 +108,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Amb la cerca a dalt, la categoria potser és més avall de la llista.
+  Future<void> tapCategory(WidgetTester tester, String label) async {
+    await tester.ensureVisible(category(label));
+    await tester.pumpAndSettle();
+    await tester.tap(category(label));
+  }
+
   Future<void> apply(WidgetTester tester) async {
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();
@@ -147,7 +154,7 @@ void main() {
       await tester.tap(find.text('Tornar-ho a provar'));
       await tester.pumpAndSettle();
       expect(find.byType(CheckboxListTile), findsNWidgets(2));
-      await tester.tap(category('Concerts'));
+      await tapCategory(tester, 'Concerts');
       expect(model.filters.isActive, isFalse);
       await apply(tester);
       expect(model.filters.categories, {'Concerts'});
@@ -194,7 +201,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(category('Teatre'), findsOneWidget);
     expect(requests, 2);
-    await tester.tap(category('Teatre'));
+    await tapCategory(tester, 'Teatre');
     await apply(tester);
     expect(model.filters.categories, {'Teatre'});
     expect(tester.takeException(), isNull);
@@ -234,7 +241,7 @@ void main() {
       expect(category('Teatre'), findsOneWidget);
       expect(find.text('No hem pogut carregar les categories.'), findsNothing);
 
-      await tester.tap(category('Teatre'));
+      await tapCategory(tester, 'Teatre');
       await apply(tester);
       expect(model.filters.categories, {'Teatre'});
       expect(requestedIds.last, '3');
@@ -325,7 +332,7 @@ void main() {
       expect(find.text('Música'), findsOneWidget);
 
       await open(tester, 'categories');
-      await tester.tap(category('Concerts'));
+      await tapCategory(tester, 'Concerts');
       await apply(tester);
       expect(map(tester).markers.single.markerId.value, '1');
       // With the Concerts filter active, the map card surfaces Concerts first.
@@ -371,7 +378,7 @@ void main() {
       );
       await pumpScreen(tester, areaModel: areaModel);
       await open(tester, 'categories');
-      await tester.tap(category('Música'));
+      await tapCategory(tester, 'Música');
       await apply(tester);
       expect(
         find.text('No hi ha activitats amb aquests filtres en aquesta zona.'),
@@ -397,8 +404,8 @@ void main() {
     await open(tester, 'categories');
     expect(find.byType(CheckboxListTile), findsNWidgets(8));
     expect(category('Cultura popular').hitTestable(), findsOneWidget);
-    await tester.tap(category('Música'));
-    await tester.tap(category('Teatre'));
+    await tapCategory(tester, 'Música');
+    await tapCategory(tester, 'Teatre');
     await tester.pumpAndSettle();
     expect(find.text('2 categories seleccionades'), findsOneWidget);
     expect(model.activities.length, 3);
@@ -426,7 +433,7 @@ void main() {
   ) async {
     await pumpScreen(tester);
     await open(tester, 'categories');
-    await tester.tap(category('Música'));
+    await tapCategory(tester, 'Música');
     await tester.pumpAndSettle();
     final confirm = tester
         .widget<FilledButton>(find.widgetWithText(FilledButton, 'Aplicar'))
@@ -562,14 +569,44 @@ void main() {
       // With the same zoom, the exhibition in Girona, filtered out, is no
       // longer counted in the group.
       await open(tester, 'categories');
-      await tester.tap(category('Música'));
-      await tester.tap(category('Teatre'));
+      await tapCategory(tester, 'Música');
+      await tapCategory(tester, 'Teatre');
       await apply(tester);
       expect(map(tester).markers.map((marker) => marker.markerId.value), [
         'grup:demo-jazz:2',
       ]);
       expect(model.filters.categories, {'Música', 'Teatre'});
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'La cerca de categories filtra la llista i conserva les triades',
+    (tester) async {
+      await pumpScreen(tester);
+      await open(tester, 'categories');
+      await tapCategory(tester, 'Teatre');
+      await tester.pumpAndSettle();
+
+      final search = find.byKey(
+        const ValueKey('activity-filter-category-search'),
+      );
+      await tester.enterText(search, 'MUSI');
+      await tester.pumpAndSettle();
+      expect(category('Música'), findsOneWidget);
+      expect(category('Teatre'), findsNothing);
+      await tapCategory(tester, 'Música');
+
+      await tester.enterText(search, 'xyz');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Cap categoria coincideix amb la cerca.'),
+        findsOneWidget,
+      );
+
+      await apply(tester);
+      // Teatre, amagat per la cerca, continua triat.
+      expect(model.filters.categories, {'Teatre', 'Música'});
     },
   );
 
@@ -584,7 +621,7 @@ void main() {
       expect(find.byTooltip('Tancar'), findsOneWidget);
       expect(overlays.last, greaterThan(0));
       await open(tester, 'categories');
-      await tester.tap(category('Música'));
+      await tapCategory(tester, 'Música');
       await apply(tester);
       expect(find.byTooltip('Tancar'), findsNothing);
       expect(overlays.last, 0);
@@ -618,7 +655,7 @@ void main() {
       ];
       await pumpScreen(tester, areaModel: areaModel);
       await open(tester, 'categories');
-      await tester.tap(category('Música'));
+      await tapCategory(tester, 'Música');
       await apply(tester);
       await areaModel.loadArea(
         const GeoBounds(
@@ -696,7 +733,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(category('Cultura popular'));
       await tester.pumpAndSettle();
-      await tester.tap(category('Cultura popular'));
+      await tapCategory(tester, 'Cultura popular');
       await tester.pumpAndSettle();
       expect(find.text('Aplicar').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -725,7 +762,7 @@ void main() {
   ) async {
     await pumpScreen(tester);
     await open(tester, 'categories');
-    await tester.tap(category('Música'));
+    await tapCategory(tester, 'Música');
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,

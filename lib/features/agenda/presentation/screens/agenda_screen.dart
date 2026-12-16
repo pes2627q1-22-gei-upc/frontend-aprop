@@ -6,8 +6,10 @@ import '../../../activities/repositories/activity_repository.dart';
 import '../../../activities/repositories/enrollment_repository.dart';
 import '../../../attendance/presentation/view_models/attendance_view_model.dart';
 import '../../../attendance/presentation/widgets/how_did_it_go_card.dart';
+import '../../repositories/planned_day_repository.dart';
 import '../formatters/agenda_date_formatter.dart';
 import '../view_models/agenda_view_model.dart';
+import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
 import '../widgets/agenda_day_sheet.dart';
 import '../widgets/agenda_plan_card.dart';
 import '../widgets/month_calendar.dart';
@@ -19,7 +21,11 @@ class AgendaScreen extends StatefulWidget {
     required this.enrollmentRepository,
     required this.activityRepository,
     required this.onActivitySelected,
+    this.plannedDayRepository,
+    this.googleCalendarExport,
     this.activitiesChanged,
+    this.activityStateChanges,
+    this.isActivityWithdrawn,
     this.participationActionBuilder,
     this.ratingBuilder,
     this.attendanceViewModel,
@@ -31,9 +37,23 @@ class AgendaScreen extends StatefulWidget {
   final ActivityRepository activityRepository;
   final ValueChanged<String> onActivitySelected;
 
+  /// Optional per-user local storage for chosen visit days of long-duration
+  /// and permanent plans (#368).
+  final PlannedDayRepository? plannedDayRepository;
+
+  /// Optional Google Calendar exporter (#201). When null, the export action is
+  /// hidden.
+  /// Shared with Configuració so both entries block each other.
+  final GoogleCalendarExportViewModel? googleCalendarExport;
+
   /// Avisa que alguna activitat ha canviat (p. ex. se n'han desat canvis):
   /// l'Agenda torna a carregar els plans.
   final Listenable? activitiesChanged;
+
+  /// Confirmed session state, so stale DTOs cannot offer attendance while a
+  /// detail refresh is pending or has failed. No duplicated state is stored.
+  final Listenable? activityStateChanges;
+  final bool Function(String activityId)? isActivityWithdrawn;
 
   /// Enrollment action for each plan, shared with the activity cards, so
   /// unenrolling works and looks the same everywhere.
@@ -73,7 +93,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
     }
     if (oldWidget.userId != widget.userId ||
         oldWidget.enrollmentRepository != widget.enrollmentRepository ||
-        oldWidget.activityRepository != widget.activityRepository) {
+        oldWidget.activityRepository != widget.activityRepository ||
+        oldWidget.plannedDayRepository != widget.plannedDayRepository) {
       _closeDaySheet();
       _showPastPlans = false;
       _viewModel.dispose();
@@ -86,12 +107,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
       userId: widget.userId,
       enrollmentRepository: widget.enrollmentRepository,
       activityRepository: widget.activityRepository,
+      plannedDayRepository: widget.plannedDayRepository,
       now: widget.now,
     );
     // Reads whether the started plans were attended («Com va anar?»).
     model.addListener(
       () => widget.attendanceViewModel?.ensureLoaded(
-        model.startedPlans.map((plan) => plan.id),
+        model.startedPlans
+            .where((plan) => widget.isActivityWithdrawn?.call(plan.id) != true)
+            .map((plan) => plan.id),
       ),
     );
     return model..load();
@@ -122,6 +146,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
         viewModel: owner,
         attendanceViewModel: widget.attendanceViewModel,
         ratingBuilder: widget.ratingBuilder,
+        isActivityWithdrawn: widget.isActivityWithdrawn,
+        onChooseDay: _choosePlannedDay,
       ),
       capturedThemes: InheritedTheme.capture(
         from: context,
@@ -156,11 +182,54 @@ class _AgendaScreenState extends State<AgendaScreen> {
     super.dispose();
   }
 
+  Future<void> _choosePlannedDay(
+    BuildContext pickerContext,
+    Activity activity,
+  ) async {
+    final owner = _viewModel;
+    final range = owner.selectableDateRange(activity);
+    if (range == null) return;
+    final picked = await showDatePicker(
+      context: pickerContext,
+      initialDate: owner.initialPickerDateFor(activity),
+      firstDate: range.firstDate,
+      lastDate: range.lastDate,
+      currentDate: owner.today,
+      helpText: pickerContext.l10n.agendaChooseDayHelp,
+    );
+    if (picked == null || !mounted || !identical(owner, _viewModel)) return;
+    await owner.setPlannedDay(activity.id, picked);
+    if (!mounted || !identical(owner, _viewModel)) return;
+    // The visit day moved; a sheet still open on the previous day would be empty.
+    _closeDaySheet();
+  }
+
+  Future<void> _exportToGoogleCalendar() async {
+    final exporter = widget.googleCalendarExport;
+    if (exporter == null) return;
+    final outcome = await exporter.exportToGoogleCalendar();
+    if (!mounted || !identical(exporter, widget.googleCalendarExport)) return;
+    final message = GoogleCalendarExportViewModel.formatMessage(
+      context.l10n,
+      outcome,
+    );
+    if (message == null) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final attendance = widget.attendanceViewModel;
+    final exporter = widget.googleCalendarExport;
     return ListenableBuilder(
-      listenable: Listenable.merge([_viewModel, ?attendance]),
+      listenable: Listenable.merge([
+        _viewModel,
+        ?attendance,
+        ?exporter,
+        ?widget.activityStateChanges,
+      ]),
       builder: (context, child) {
         final theme = Theme.of(context);
         final selectedDay = _viewModel.selectedDay;
@@ -168,9 +237,10 @@ class _AgendaScreenState extends State<AgendaScreen> {
             ? const <Activity>[]
             : [
                 for (final plan in _viewModel.startedPlans)
-                  if (attendance.isPending(plan.id) ||
-                      attendance.isAnswering(plan.id) ||
-                      attendance.errorFor(plan.id) != null)
+                  if (widget.isActivityWithdrawn?.call(plan.id) != true &&
+                      (attendance.isPending(plan.id) ||
+                          attendance.isAnswering(plan.id) ||
+                          attendance.errorFor(plan.id) != null))
                     plan,
               ];
         return ListView(
@@ -179,7 +249,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
           children: [
             if (pending.isNotEmpty && attendance != null) ...[
               HowDidItGoCard(activities: pending, viewModel: attendance),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
             ],
             MonthCalendar(
               month: _viewModel.visibleMonth,
@@ -190,6 +260,19 @@ class _AgendaScreenState extends State<AgendaScreen> {
               onPreviousMonth: _viewModel.showPreviousMonth,
               onNextMonth: _viewModel.showNextMonth,
             ),
+            if (exporter != null) ...[
+              const SizedBox(height: 12),
+              _GoogleCalendarExportButton(
+                isExporting: exporter.isBusy,
+                onPressed: exporter.isBusy ? null : _exportToGoogleCalendar,
+              ),
+              if (exporter.isAutoSyncEnabled) ...[
+                const SizedBox(height: 6),
+                _GoogleCalendarAutoSyncStatus(
+                  needsReauthorization: exporter.needsReauthorization,
+                ),
+              ],
+            ],
             const SizedBox(height: 16),
             ..._buildPlansContent(theme),
           ],
@@ -299,6 +382,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 : ValueKey('${activity.id}-${groups[i].day}'),
             activity: activity,
             dayPosition: _viewModel.dayPosition(activity, groups[i].day),
+            validityLabel: AgendaViewModel.isLongDuration(activity)
+                ? formatAgendaLongDurationHint(activity, today: today)
+                : null,
+            hasChosenDay: _viewModel.hasChosenPlannedDay(activity),
+            onChooseDay:
+                widget.isActivityWithdrawn?.call(activity.id) != true &&
+                    _viewModel.canChoosePlannedDay(activity)
+                ? () => _choosePlannedDay(context, activity)
+                : null,
             onTap: () => widget.onActivitySelected(activity.id),
             participationAction: widget.participationActionBuilder?.call(
               activity,
@@ -310,6 +402,91 @@ class _AgendaScreenState extends State<AgendaScreen> {
         if (i + 1 < groups.length) const SizedBox(height: 4),
       ],
     ];
+  }
+}
+
+class _GoogleCalendarExportButton extends StatelessWidget {
+  const _GoogleCalendarExportButton({
+    required this.isExporting,
+    required this.onPressed,
+  });
+
+  final bool isExporting;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = isExporting
+        ? context.l10n.agendaExportingGoogleCalendar
+        : context.l10n.agendaExportGoogleCalendar;
+    return OutlinedButton(
+      key: const ValueKey('agenda-export-google-calendar'),
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(double.infinity, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isExporting)
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                semanticsLabel: label,
+              ),
+            )
+          else
+            const Icon(Icons.event_available_outlined, size: 20),
+          const SizedBox(width: 8),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+        ],
+      ),
+    );
+  }
+}
+
+class _GoogleCalendarAutoSyncStatus extends StatelessWidget {
+  const _GoogleCalendarAutoSyncStatus({required this.needsReauthorization});
+
+  final bool needsReauthorization;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = needsReauthorization
+        ? theme.colorScheme.error
+        : theme.colorScheme.primary;
+    final label = needsReauthorization
+        ? context.l10n.googleCalendarAutoSyncNeedsAuth
+        : context.l10n.googleCalendarAutoSyncActive;
+    return Semantics(
+      liveRegion: needsReauthorization,
+      child: Row(
+        key: const ValueKey('agenda-google-calendar-auto-sync-status'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            needsReauthorization
+                ? Icons.warning_amber_rounded
+                : Icons.sync_outlined,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

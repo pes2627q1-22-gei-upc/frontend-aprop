@@ -1,4 +1,5 @@
 import '../models/activity.dart';
+import '../models/activity_cover_photo.dart';
 import '../models/activity_filters.dart';
 import '../models/activity_page.dart';
 import '../models/new_activity.dart';
@@ -38,6 +39,14 @@ abstract interface class ActivityRepository
   /// cancel·lada, acaba bé. Llança [ActivityCancelFailure] si el servidor la
   /// rebutja, o una altra excepció si no s'ha pogut fer.
   Future<void> cancelActivity(String id);
+
+  /// Si [uploadCover] desa la portada al servidor (#321). Sense servidor, el
+  /// formulari no ofereix pujar fotos.
+  bool get canUploadCover;
+
+  /// Desa la portada d'una activitat no oficial de qui l'ha creada
+  /// (`POST /events/{id}/image`). Llança una excepció si no s'ha pogut pujar.
+  Future<void> uploadCover(String id, ActivityCoverPhoto photo);
 }
 
 /// Per què no es pot cancel·lar una activitat.

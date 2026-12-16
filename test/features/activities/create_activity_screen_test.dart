@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:aprop/app/theme/app_theme.dart';
 import 'package:aprop/features/activities/data/demo_location_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
+import 'package:aprop/features/activities/models/activity_cover_photo.dart';
 import 'package:aprop/features/activities/models/geo_point.dart';
 import 'package:aprop/features/activities/presentation/screens/create_activity_screen.dart';
+import 'package:aprop/features/activities/repositories/activity_cover_source.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -13,7 +17,11 @@ void main() {
   late FakeActivityRepository repository;
   late List<Activity> published;
 
-  Future<void> pumpForm(WidgetTester tester, {DateTime? now}) async {
+  Future<void> pumpForm(
+    WidgetTester tester, {
+    DateTime? now,
+    ActivityCoverSource? coverSource,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -28,6 +36,7 @@ void main() {
           locationRepository: const DemoLocationRepository(),
           creator: const ActivityCreator(name: 'Laia Soler', isFriend: false),
           onCreated: published.add,
+          coverSource: coverSource,
           now: () => now ?? DateTime(2026, 10, 19, 12),
         ),
       ),
@@ -195,6 +204,95 @@ void main() {
     }
   });
 
+  testWidgets('#321: es pot pujar una foto de la galeria com a portada', (
+    tester,
+  ) async {
+    final covers = _FakeCoverSource();
+    await pumpForm(tester, coverSource: covers);
+    repository.canUploadCover = true;
+
+    await tester.tap(find.byTooltip('Canvia la imatge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-cover-upload')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('create-cover-photo')), findsOneWidget);
+
+    await fill(tester, 'Títol', 'Concert a la plaça');
+    await fill(tester, 'Descripció', 'Una nit de música');
+    await tapVisible(tester, find.bySemanticsLabel('Teatre'));
+    await tapVisible(tester, find.text('Tria la data i l’hora'));
+    await tester.tap(find.text('Fet'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Publica'));
+
+    expect(published, hasLength(1));
+    final (id, photo) = repository.uploadedCovers.single;
+    expect(id, published.single.id);
+    expect(photo.filename, 'meva.png');
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (problem, message) in [
+    (ActivityCoverProblem.tooBig, 'La foto és massa gran: com a màxim, 5 MB.'),
+    (ActivityCoverProblem.wrongFormat, 'Tria una foto JPG, PNG o WebP.'),
+  ]) {
+    testWidgets(
+      '#321: una foto no vàlida (${problem.name}) es diu i no es posa',
+      (tester) async {
+        await pumpForm(tester, coverSource: _FakeCoverSource(problem: problem));
+        repository.canUploadCover = true;
+
+        await tester.tap(find.byTooltip('Canvia la imatge'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('create-cover-upload')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(message), findsOneWidget);
+        expect(find.byKey(const ValueKey('create-cover-photo')), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('#321: si la foto no es pot mostrar, surt la icona d’imatge', (
+    tester,
+  ) async {
+    await pumpForm(tester, coverSource: _FakeCoverSource(bytes: [1, 2, 3]));
+    repository.canUploadCover = true;
+
+    await tester.tap(find.byTooltip('Canvia la imatge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-cover-upload')));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+  });
+
+  testWidgets('#321: si la portada no es puja, es diu però es publica', (
+    tester,
+  ) async {
+    await pumpForm(tester, coverSource: _FakeCoverSource());
+    repository
+      ..canUploadCover = true
+      ..uploadCoverError = Exception('502');
+
+    await fill(tester, 'Títol', 'Concert a la plaça');
+    await fill(tester, 'Descripció', 'Una nit de música');
+    await tapVisible(tester, find.bySemanticsLabel('Teatre'));
+    await tapVisible(tester, find.text('Tria la data i l’hora'));
+    await tester.tap(find.text('Fet'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Publica'));
+
+    expect(published, hasLength(1));
+    expect(
+      find.text(
+        'S’ha desat l’activitat, però no s’ha pogut pujar la portada. '
+        'Torna-ho a provar editant-la.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   group('Panell de data i hora', () {
     Future<void> openSheet(WidgetTester tester) async {
       await pumpForm(tester);
@@ -250,6 +348,45 @@ void main() {
   });
 
   group('Data de fi', () {
+    testWidgets('Permanent i data de fi se substitueixen al formulari', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tapVisible(tester, find.text('Tria la data i l’hora'));
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Sense data de fi'));
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+
+      await tapVisible(tester, find.text('Activitat permanent'));
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Sense data de fi'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byTooltip('Treu la data de fi'), findsNothing);
+      await tester.tap(find.text('Sense data de fi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fet'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Activitat permanent'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Fins que no hi ha inici no es pot triar', (tester) async {
       await pumpForm(tester);
 
@@ -330,4 +467,40 @@ void main() {
     expect(find.text('Introdueix una descripció.'), findsOneWidget);
     expect(find.text('Tria una categoria.'), findsOneWidget);
   });
+
+  testWidgets('«Publica» amb errors porta fins al primer error (Issue #385)', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    await tapVisible(tester, find.text('Publica'));
+    await tester.pumpAndSettle();
+
+    // Sense desplaçar-se a mà, el primer camp amb error és a la vista.
+    final viewport = tester.getRect(find.byType(Scrollable).first);
+    final error = tester.getRect(find.text('Introdueix el títol.'));
+    expect(viewport.contains(error.topLeft), isTrue);
+    expect(viewport.contains(error.bottomRight), isTrue);
+  });
+}
+
+/// PNG d'1 × 1 píxel, perquè la vista prèvia es pugui pintar.
+final _tinyPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+);
+
+class _FakeCoverSource implements ActivityCoverSource {
+  _FakeCoverSource({this.problem, this.bytes});
+
+  final ActivityCoverProblem? problem;
+  final List<int>? bytes;
+
+  @override
+  Future<ActivityCoverPhoto?> pickFromGallery() async {
+    if (problem != null) throw ActivityCoverException(problem!);
+    return ActivityCoverPhoto(bytes: bytes ?? _tinyPng, filename: 'meva.png');
+  }
+
+  @override
+  Future<ActivityCoverPhoto> loadTemplate(String asset) async =>
+      ActivityCoverPhoto(bytes: _tinyPng, filename: asset.split('/').last);
 }

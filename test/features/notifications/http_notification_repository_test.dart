@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/core/network/api_client.dart';
 import 'package:aprop/features/activities/data/activity_json_mapper.dart';
 import 'package:aprop/features/notifications/data/http_notification_repository.dart';
 import 'package:aprop/features/notifications/models/app_notification.dart';
+import 'package:aprop/features/notifications/presentation/formatters/notification_formatter.dart';
 import 'package:aprop/features/profile/data/http_friendship_repository.dart';
+import 'package:aprop/features/profile/models/user_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -76,6 +80,8 @@ void main() {
     expect(notice.person!.id, backendOtherUserId);
     expect(notice.requestId, isNull);
     expect(notice.requestStatus, isNull);
+    // #311: the backend's text, with the username, reaches the card.
+    expect(notice.text, "Marc ha acceptat la teva sol·licitud d'amistat");
   });
 
   test(
@@ -112,7 +118,8 @@ void main() {
         NotificationCategory.recommendations,
         NotificationCategory.social,
       ]);
-      expect(notices.last.type, NotificationType.socialUpdate);
+      // A Social notice with a friend and an activity is a friend joining it.
+      expect(notices.last.type, NotificationType.friendEnrolled);
       expect(notices.last.requestStatus, isNull);
       expect(notices.last.person!.name, 'Laia Soler');
       expect(activities.requestedIds, ['7']);
@@ -125,6 +132,104 @@ void main() {
       expect(() => notices.clear(), throwsUnsupportedError);
     },
   );
+
+  group('A friend joining an activity (#17)', () {
+    Future<List<AppNotification>> inbox(
+      Map<String, Object?> notice, {
+      bool activityExists = true,
+    }) {
+      if (!activityExists) activities.findActivity = (_) async => null;
+      return repository((request) async {
+        switch (request.url.path) {
+          case '/users/me':
+            return json(backendOwnProfile());
+          case '/notifications/user/$backendUserId':
+            return json([notice]);
+          case '/notificationtypes':
+            return json(backendNotificationTypes);
+          case '/users/$backendOtherUserId':
+            return json({'id': backendOtherUserId, 'name': 'Laia Soler'});
+          default:
+            throw StateError('Unexpected endpoint ${request.url}');
+        }
+      }).getNotifications(firebaseAccountId);
+    }
+
+    Map<String, Object?> signup(String text) => {
+      ...backendNotification(5, type: 41, event: 12),
+      'friend-id': backendOtherUserId,
+      'text': text,
+    };
+
+    test('becomes a card with the friend and the activity to open', () async {
+      final notice = (await inbox(signup("laia s'ha apuntat a Activitat 12")))
+          .single;
+      expect(notice.type, NotificationType.friendEnrolled);
+      expect(notice.category, NotificationCategory.social);
+      expect(notice.person!.id, backendOtherUserId);
+      expect(notice.person!.name, 'Laia Soler');
+      expect(notice.activity!.id, '12');
+      expect(notice.canOpenActivity, isTrue);
+      expect(notice.isRead, isFalse);
+    });
+
+    test('a friend leaving the activity is not shown as joining', () async {
+      final notice = (await inbox(
+        signup("laia s'ha desapuntat de Activitat 12"),
+      )).single;
+      expect(notice.type, NotificationType.socialUpdate);
+      expect(notice.activityId, '12');
+    });
+
+    test('without the activity it stays a generic Social notice', () async {
+      final notice = (await inbox(
+        signup("laia s'ha apuntat a Activitat 12"),
+        activityExists: false,
+      )).single;
+      expect(notice.type, NotificationType.socialUpdate);
+      expect(notice.activityUnavailable, isTrue);
+    });
+  });
+
+  group('Level-up notice (#66, DP-091)', () {
+    Future<AppNotification> notice(String text) async {
+      final notices = await repository((request) async {
+        switch (request.url.path) {
+          case '/users/me':
+            return json(backendOwnProfile());
+          case '/notifications/user/$backendUserId':
+            return json([
+              {...backendNotification(9, type: 64, event: null), 'text': text},
+            ]);
+          case '/notificationtypes':
+            return json([
+              ...backendNotificationTypes,
+              {'id': 64, 'name': 'Nivell'},
+            ]);
+          default:
+            throw StateError('Unexpected endpoint ${request.url}');
+        }
+      }).getNotifications(firebaseAccountId);
+      return notices.single;
+    }
+
+    test('reads the new level from the backend text', () async {
+      final level = await notice(
+        'Has assolit el nivell "Aventurer/a cultural". Enhorabona!',
+      );
+      expect(level.type, NotificationType.levelUp);
+      expect(level.level, ProfileLevel.adventurer);
+      expect(level.category, isNull);
+      expect(level.isRead, isFalse);
+    });
+
+    test('an unknown level keeps the backend text', () async {
+      final level = await notice('Has assolit el nivell "Mestre/a".');
+      expect(level.type, NotificationType.levelUp);
+      expect(level.level, isNull);
+      expect(level.text, 'Has assolit el nivell "Mestre/a".');
+    });
+  });
 
   test('A genuine empty inbox needs no type/context lookups', () async {
     final paths = <String>[];
@@ -468,5 +573,145 @@ void main() {
       throwsUnsupportedError,
     );
     expect(calls, 0);
+  });
+
+  test(
+    'A backend rating reminder (#207) becomes the card to rate the activity',
+    () async {
+      final repo = repository(
+        (request) async => switch (request.url.path) {
+          '/users/me' => json(backendOwnProfile()),
+          '/notifications/user/$backendUserId' => json([
+            {
+              ...backendNotification(31, type: 57, event: 7),
+              'text': "No t'oblidis de valorar l'esdeveniment Jazz al parc!",
+            },
+            backendNotification(32, type: 19, event: 7),
+          ]),
+          '/notificationtypes' => json([
+            ...backendNotificationTypes,
+            {'id': 57, 'name': 'Valoracio'},
+          ]),
+          _ => throw StateError('Unexpected endpoint ${request.url}'),
+        },
+      );
+      final notices = await repo.getNotifications(firebaseAccountId);
+      final rate = notices.singleWhere((n) => n.id == '31');
+      expect(rate.type, NotificationType.ratingReminder);
+      expect(rate.category, NotificationCategory.reminders);
+      expect(rate.activity!.id, '7');
+      expect(
+        notices.singleWhere((n) => n.id == '32').type,
+        NotificationType.reminder,
+      );
+    },
+  );
+
+  test('#355: structured fields and ?lang= localize notifications in es/en even with Catalan text', () async {
+    final previous = LocaleController.active;
+    try {
+      LocaleController.active = const Locale('en');
+      final seenLangByPath = <String, String?>{};
+      final repo = HttpNotificationRepository(
+        apiClient: ApiClient(
+          idToken: () async => 'test-token',
+          language: () => 'en',
+          client: MockClient((request) async {
+            seenLangByPath[request.url.path] =
+                request.url.queryParameters['lang'];
+            switch (request.url.path) {
+              case '/users/me':
+                return json(backendOwnProfile());
+              case '/notificationtypes':
+                return json(backendNotificationTypes);
+              case '/users/$backendOtherUserId':
+                // Simulate unavailable user profile to verify fallback to
+                // structured friend-name / friend-username.
+                return json({'error': 'not found'}, 404);
+              case '/notifications/user/$backendUserId':
+                return json([
+                  {
+                    ...backendNotification(40, type: 41, event: null),
+                    'friend-id': backendOtherUserId,
+                    'type-name': 'Social',
+                    'action': 'friend-accepted',
+                    'friend-username': 'marc_v',
+                    'friend-name': 'Marc Vidal',
+                    'text': "marc_v ha acceptat la teva sol·licitud d'amistat",
+                  },
+                  {
+                    ...backendNotification(41, type: 41, event: 7),
+                    'friend-id': backendOtherUserId,
+                    'type-name': 'Social',
+                    'action': 'friend-unenroll',
+                    'friend-username': 'marc_v',
+                    'friend-name': 'Marc Vidal',
+                    'event-title': 'Jazz in the Park',
+                    'text': "marc_v s'ha desapuntat de Jazz al parc",
+                  },
+                  {
+                    ...backendNotification(42, type: 41, event: 7),
+                    'friend-id': backendOtherUserId,
+                    'type-name': 'Social',
+                    'action': 'event-published',
+                    'friend-username': 'marc_v',
+                    'friend-name': 'Marc Vidal',
+                    'event-title': 'Jazz in the Park',
+                    'text': 'marc_v ha publicat Jazz al parc',
+                  },
+                  {
+                    ...backendNotification(43, type: 19, event: 7),
+                    'type-name': 'Recordatori',
+                    'action': 'reminder',
+                    'event-title': 'Jazz in the Park',
+                    'text': 'Jazz al parc comença aviat. No hi faltis!',
+                  },
+                ]);
+              default:
+                throw StateError('Unexpected endpoint ${request.url}');
+            }
+          }),
+        ),
+        activityRepository: activities,
+      );
+
+      final notices = await repo.getNotifications(firebaseAccountId);
+      expect(seenLangByPath['/notifications/user/$backendUserId'], 'en');
+      expect(seenLangByPath['/notificationtypes'], isNull);
+
+      final accepted = notices.singleWhere((n) => n.id == '40');
+      expect(accepted.type, NotificationType.friendRequestAccepted);
+      expect(accepted.action, NotificationAction.friendAccepted);
+      expect(accepted.person?.name, 'Marc Vidal');
+      expect(
+        notificationMessage(accepted),
+        '@marc_v accepted your friend request.',
+      );
+
+      final unenrolled = notices.singleWhere((n) => n.id == '41');
+      expect(unenrolled.type, NotificationType.socialUpdate);
+      expect(unenrolled.action, NotificationAction.friendUnenroll);
+      expect(unenrolled.eventTitle, 'Jazz in the Park');
+      expect(
+        notificationMessage(unenrolled),
+        '@marc_v left “Jazz in the Park”.',
+      );
+
+      final published = notices.singleWhere((n) => n.id == '42');
+      expect(published.type, NotificationType.activityPublished);
+      expect(published.action, NotificationAction.eventPublished);
+      expect(
+        notificationMessage(published),
+        '@marc_v published “Jazz in the Park”.',
+      );
+
+      final reminder = notices.singleWhere((n) => n.id == '43');
+      expect(reminder.type, NotificationType.reminder);
+      expect(reminder.action, NotificationAction.reminder);
+      expect(reminder.eventTitle, 'Jazz in the Park');
+      expect(notificationMessage(reminder), '“Jazz in the Park” starts soon.');
+    } finally {
+      LocaleController.active = previous;
+    }
   });
 }

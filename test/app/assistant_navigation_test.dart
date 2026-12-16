@@ -5,14 +5,15 @@ import 'package:aprop/features/assistant/models/assistant_message.dart';
 import 'package:aprop/features/auth/data/demo_auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/assistant/fake_assistant_repository.dart';
-import 'app_navigation.dart';
 
 Future<DemoAuthRepository> _pumpApp(
   WidgetTester tester, {
   FakeAssistantRepository? assistant,
 }) async {
+  SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -23,7 +24,6 @@ Future<DemoAuthRepository> _pumpApp(
     APropApp(authRepository: auth, assistantRepository: assistant),
   );
   await tester.pumpAndSettle();
-  await openMapTab(tester);
   return auth;
 }
 
@@ -47,12 +47,9 @@ Future<void> _sendQuery(WidgetTester tester) async {
 void main() {
   for (final systemBack in [false, true]) {
     testWidgets(
-      'Chat hides navigation and restores the map with ${systemBack ? 'system' : 'toolbar'} back',
+      'Chat hides navigation and restores Inici with ${systemBack ? 'system' : 'toolbar'} back',
       (tester) async {
         await _pumpApp(tester);
-        // Una targeta oberta al mapa ha de continuar oberta en tornar.
-        await tapMarker(tester, 'demo-jazz');
-        expect(find.byTooltip('Tancar'), findsOneWidget);
         expect(find.byType(NavigationBar), findsOneWidget);
 
         await _openAssistant(tester);
@@ -90,10 +87,9 @@ void main() {
           tester
               .widget<NavigationBar>(find.byType(NavigationBar))
               .selectedIndex,
-          2, // Mapa
+          0, // Inici
         );
-        expect(find.byTooltip('Tancar'), findsOneWidget);
-        expect(find.text('Jazz al parc'), findsOneWidget);
+        expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
         await _openAssistant(tester);
         expect(tester.takeException(), isNull);
       },

@@ -9,6 +9,7 @@ import '../models/auth_failure.dart';
 /// confondria.
 AuthFailure? authFailureFromFirebaseCode(String code) {
   return switch (code) {
+    'user-disabled' => AuthFailure.accountDeactivated,
     'email-already-in-use' => AuthFailure.emailAlreadyInUse,
     'network-request-failed' => AuthFailure.network,
     'too-many-requests' => AuthFailure.tooManyRequests,
@@ -26,8 +27,7 @@ AuthFailure? signInFailureFromFirebaseCode(String code) {
     'invalid-credential' ||
     'wrong-password' ||
     'user-not-found' ||
-    'invalid-email' ||
-    'user-disabled' => AuthFailure.invalidCredentials,
+    'invalid-email' => AuthFailure.invalidCredentials,
     _ => authFailureFromFirebaseCode(code),
   };
 }

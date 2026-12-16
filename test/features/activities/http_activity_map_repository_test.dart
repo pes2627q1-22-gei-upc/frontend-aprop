@@ -58,6 +58,27 @@ void main() {
     headers: {'content-type': 'application/json'},
   );
 
+  test(
+    'Mostra les activitats permanents sense data d\'inici (start-date null)',
+    () async {
+      final activities = await repository(
+        (_) => json([
+          event({
+            'id': 1279,
+            'permanent': true,
+            'start-date': null,
+            'end-date': null,
+          }),
+          event({'id': 1283}),
+        ]),
+      ).getActivitiesInArea(area);
+
+      expect(activities.map((a) => a.id), ['1279', '1283']);
+      // Sense data d'inici, startsAt és la data zero (any 1), com la resta de
+      // l'app ja l'entén.
+      expect(activities.first.startsAt.year, 1);
+    },
+  );
   test('Demana la zona visible i en llegeix les activitats', () async {
     final activities = await repository((_) => json([event()]))
         .getActivitiesInArea(area);
@@ -162,8 +183,21 @@ void main() {
       await municipality('agenda:ubicacions/lleida/alt-urgell/la-seu-d-urgell'),
       'La Seu d’Urgell',
     );
-    // Sense municipi, es mostra el lloc.
-    expect(await municipality(''), 'Sala Salamandra');
+    expect(
+      await municipality('agenda:ubicacions/lleida/urgell/tarrega'),
+      'Tàrrega',
+    );
+    expect(
+      await municipality('agenda:ubicacions/girona/alt-emporda/cadaques'),
+      'Cadaqués',
+    );
+    expect(
+      await municipality('agenda:ubicacions/tarragona/tarragones'),
+      'Tarragonès',
+    );
+    // Sense municipi, el lloc (Sala Salamandra) no es mostra com a municipi (#356).
+    expect(await municipality(''), isEmpty);
+    expect(await municipality(null), isEmpty);
   });
 
   test('Una activitat d’usuari sense coordenades ni preu', () async {
@@ -190,6 +224,25 @@ void main() {
       repository((_) => json({'error': 'boom'}, 500)).getActivitiesInArea(area),
       throwsA(isA<StateError>()),
     );
+  });
+
+  test('Una activitat sense data d’inici no buida la llista', () async {
+    final activities = await repository(
+      (_) => json([
+        event({'id': 1279, 'start-date': null, 'end-date': null}),
+        event({
+          'id': 1280,
+          'start-date': null,
+          'end-date': null,
+          'permanent': true,
+        }),
+        event({'id': 1283}),
+      ]),
+    ).getActivitiesInArea(area);
+
+    // Com amb la data zero: la puntual es dona per acabada i la permanent
+    // es mostra amb la data desconeguda.
+    expect(activities.map((a) => a.id), ['1280', '1283']);
   });
 
   group('Fitxa', () {

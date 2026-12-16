@@ -1,4 +1,5 @@
 import '../models/activity.dart';
+import '../models/activity_cover_photo.dart';
 import '../models/activity_filters.dart';
 import '../models/activity_page.dart';
 import '../models/geo_point.dart';
@@ -145,6 +146,14 @@ class DemoActivityRepository implements ActivityRepository {
     _cancelled.add(id);
   }
 
+  /// La demostració no té on desar fotos: es fan servir les plantilles.
+  @override
+  bool get canUploadCover => false;
+
+  @override
+  Future<void> uploadCover(String id, ActivityCoverPhoto photo) =>
+      throw UnsupportedError('Demo activities keep their template cover.');
+
   @override
   Future<Activity> updateActivity(String id, NewActivity activity) async {
     final index = _activities.indexWhere((stored) => stored.id == id);
@@ -158,6 +167,7 @@ class DemoActivityRepository implements ActivityRepository {
       startsAt: activity.startsAt,
       endsAt: activity.endsAt,
       source: stored.source,
+      state: stored.state,
       imageAsset: activity.imageAsset,
       creator: stored.creator,
       description: activity.description,

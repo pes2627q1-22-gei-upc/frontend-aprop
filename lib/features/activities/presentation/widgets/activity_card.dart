@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../formatters/activity_date_formatter.dart';
+import '../formatters/activity_location_formatter.dart';
 import 'activity_badges.dart';
 import 'activity_image.dart';
 import 'activity_information_row.dart';
+import 'activity_source_label.dart';
 
 class ActivityCard extends StatelessWidget {
   const ActivityCard({
@@ -28,6 +30,7 @@ class ActivityCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final creator = activity.creator;
+    final location = activityLocationLabel(activity);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -50,34 +53,39 @@ class ActivityCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (creator != null) ...[
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    ClipOval(
-                      // Sense foto (qui crea una activitat no en té) es mostra
-                      // la mateixa icona que si la foto no es pot carregar.
-                      child: switch (creator.avatarAsset) {
-                        final avatar? => Image.asset(
-                          avatar,
-                          width: 32,
-                          height: 32,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const _AvatarPlaceholder(),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipOval(
+                          // Sense foto (qui crea una activitat no en té) es mostra
+                          // la mateixa icona que si la foto no es pot carregar.
+                          child: switch (creator.avatarAsset) {
+                            final avatar? => Image.asset(
+                              avatar,
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const _AvatarPlaceholder(),
+                            ),
+                            null => const _AvatarPlaceholder(),
+                          },
                         ),
-                        null => const _AvatarPlaceholder(),
-                      },
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            context.l10n.actPublishedByName(creator.name),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        context.l10n.actPublishedByName(creator.name),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    if (creator.isFriend) ...[
-                      const SizedBox(width: 8),
-                      const FriendshipBadge(),
-                    ],
+                    if (creator.isFriend) const FriendshipBadge(),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -132,30 +140,30 @@ class ActivityCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        if (activity.municipality.isNotEmpty) ...[
+                        if (location.isNotEmpty) ...[
                           ActivityInformationRow(
                             icon: Icons.location_on_outlined,
-                            text: activity.municipality,
+                            text: location,
                           ),
                           const SizedBox(height: 6),
                         ],
                         ActivityInformationRow(
                           icon: Icons.calendar_today_outlined,
-                          text: formatActivityWhen(activity),
+                          // Amb la data i no només el dia de la setmana
+                          // (#288): «Diumenge» podria ser qualsevol diumenge.
+                          text: formatActivityWhen(
+                            activity,
+                            includeDayMonth: true,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              if (activity.source == ActivitySource.culturalAgenda) ...[
+              if (activity.source != ActivitySource.community) ...[
                 const SizedBox(height: 12),
-                Text(
-                  context.l10n.agendaSourceOfficial,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
+                ActivitySourceLabel(activity: activity),
               ],
               if (participationAction != null) ...[
                 const SizedBox(height: 12),

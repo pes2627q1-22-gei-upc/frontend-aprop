@@ -18,7 +18,7 @@ git diff --stat                    # què canvia
 ```
 
 - Proposa quins fitxers entren al commit (llista). Exclou `.env`, `build/`, fitxers generats i canvis aliens a la tasca.
-- Si hi ha codi Dart, comprova `dart format --output=none --set-exit-if-changed lib test` i `flutter analyze`.
+- Si hi ha codi Dart, comprova `dart format --output=none --set-exit-if-changed lib test integration_test` i `flutter analyze`.
 
 ## 2. Missatge
 
@@ -26,7 +26,7 @@ git diff --stat                    # què canvia
 Tasca #<ID> <Títol exacte de la tasca a Taiga>: <què canvia, en català, ≤ 1 línia>
 ```
 
-- Demana l'ID i el títol si no són a `docs/ai/estat.md`.
+- Demana l'ID i el títol de Taiga si l'usuari no els ha indicat.
 - La descripció diu **què** canvia de cara a qui revisa (no «canvis», ni «fix»).
 - Comprova que segueix el format `Tasca #<ID> <Títol>: <descripció>`.
 
@@ -50,9 +50,5 @@ Cos: omple `.github/pull_request_template.md`:
   captures si hi ha UI.
 - Checklist de la DoD.
 
-Si l'usuari ho autoritza i té `gh` (a WSL): `gh pr create --base develop --title "…" --body-file <fitxer>`.
+Si l'usuari ho autoritza i té `gh`: `gh pr create --base develop --title "…" --body-file <fitxer>`.
 Si no, dona-li el text per enganxar-lo.
-
-## 4. Després
-
-Actualitza `docs/ai/estat.md` (estat: «PR oberta #n»).

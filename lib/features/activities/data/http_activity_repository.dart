@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../models/activity.dart';
+import '../models/activity_cover_photo.dart';
 import '../models/activity_category.dart';
 import '../models/activity_category_labels.dart';
 import '../models/activity_filters.dart';
@@ -207,13 +208,18 @@ class HttpActivityRepository
       municipality: parsed.municipality.isNotEmpty
           ? parsed.municipality
           : activity.municipality,
-      startsAt: parsed.startsAt,
+      // El temps zero de Go (any 1) vol dir que la resposta no porta data.
+      // Es conserva la que s'acaba d'enviar, amb l'hora triada.
+      startsAt: _isUnsetDate(parsed.startsAt)
+          ? activity.startsAt
+          : parsed.startsAt,
       endsAt: parsed.endsAt,
       imageAsset: parsed.imageAsset.isNotEmpty
           ? parsed.imageAsset
           : activity.imageAsset,
       imageUrl: parsed.imageUrl,
       source: ActivitySource.community,
+      state: parsed.state,
       creator: activity.creator,
       description: parsed.description ?? activity.description,
       directions: parsed.directions ?? activity.directions,
@@ -229,6 +235,19 @@ class HttpActivityRepository
       ticketsUrl: parsed.ticketsUrl,
     );
   }
+
+  @override
+  bool get canUploadCover => true;
+
+  /// La portada triada al formulari (#321). El servidor la desa a S3 i la
+  /// torna a `images`, així que la veuen totes les persones.
+  @override
+  Future<void> uploadCover(String id, ActivityCoverPhoto photo) =>
+      uploadEventImage(
+        eventId: id,
+        bytes: photo.bytes,
+        filename: photo.filename,
+      );
 
   /// Puja una imatge per a un esdeveniment (`POST /events/{id}/image`).
   Future<String?> uploadEventImage({
@@ -247,6 +266,11 @@ class HttpActivityRepository
     }
     return null;
   }
+
+  /// Any 1, mes 1, dia 1: el valor zero de `time.Time` quan el servidor no
+  /// té data d'inici.
+  bool _isUnsetDate(DateTime date) =>
+      date.year == 1 && date.month == 1 && date.day == 1;
 
   /// Obté la llista de categories del catàleg (`GET /categories`).
   Future<List<({int id, String name})>> getCategories() =>

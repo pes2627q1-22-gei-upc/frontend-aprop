@@ -1,3 +1,5 @@
+import '../../models/activity.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -10,19 +12,29 @@ const unenrollUndoDelay = Duration(seconds: 5);
 
 /// One presentation state per signed-in user, shared by list and details.
 class EnrollmentViewModel extends ChangeNotifier {
-  EnrollmentViewModel({required this.userId, required this._repository});
+  EnrollmentViewModel({
+    required this.userId,
+    required this._repository,
+    this.onEnrolled,
+    this.onUnenrolled,
+  });
 
   final String userId;
   final EnrollmentRepository _repository;
+
+  /// Optional non-blocking hook called after an enrolment is confirmed.
+  final Future<void> Function(String activityId)? onEnrolled;
+
+  /// Optional non-blocking hook called after an unenrolment is confirmed.
+  final Future<void> Function(String activityId)? onUnenrolled;
   StreamSubscription<Set<String>>? _subscription;
   Set<String> _enrolledActivityIds = const {};
   final Set<String> _pendingActivityIds = {};
   final Set<String> _unenrollingActivityIds = {};
 
-  /// Activitats cancel·lades durant aquesta sessió (#46).
-  // TODO(DP-069): l'API no diu si una activitat està cancel·lada; en tornar
-  // a obrir l'app es torna a veure com si no ho estigués.
-  final Set<String> _cancelledActivityIds = {};
+  /// Confirmed terminal states learned from details, received notice context
+  /// or a signup refusal. Signup IDs remain independent and are not deleted.
+  final Map<String, ActivityState> _terminalStates = {};
   final Map<String, String> _errors = {};
   final Map<String, String> _unenrollErrors = {};
 
@@ -54,12 +66,46 @@ class EnrollmentViewModel extends ChangeNotifier {
   String? errorFor(String id) => _errors[id] ?? _unenrollErrors[id];
 
   /// Cancel·lada per qui l'ha creada: ja no s'hi pot apuntar ningú.
-  bool isCancelled(String id) => _cancelledActivityIds.contains(id);
+  bool isCancelled(String id) => _terminalStates[id] == ActivityState.cancelled;
+  bool isWithdrawn(String id) => _terminalStates[id] == ActivityState.withdrawn;
+  bool isUnavailable(String id) => _terminalStates.containsKey(id);
+  Set<String> get withdrawnActivityIds => Set.unmodifiable(
+    _terminalStates.entries
+        .where((e) => e.value == ActivityState.withdrawn)
+        .map((e) => e.key),
+  );
+
+  ActivityState stateFor(
+    String id, {
+    ActivityState fallback = ActivityState.active,
+  }) {
+    if (isWithdrawn(id) || fallback == ActivityState.withdrawn) {
+      return ActivityState.withdrawn;
+    }
+    if (isCancelled(id) || fallback == ActivityState.cancelled) {
+      return ActivityState.cancelled;
+    }
+    return ActivityState.active;
+  }
+
+  void markWithdrawn(String id) => _markState(id, ActivityState.withdrawn);
+
+  void _markState(String id, ActivityState state) {
+    if (_isDisposed ||
+        _terminalStates[id] == state ||
+        (isWithdrawn(id) && state == ActivityState.cancelled)) {
+      return;
+    }
+    _terminalStates[id] = state;
+    // Keep the confirmed signup/history; a pending removal is not a request
+    // to change enrollment once the activity has become unavailable.
+    _deferredUnenrolls.remove(id)?.cancel();
+    notifyListeners();
+  }
 
   /// Marca l'activitat com a cancel·lada a totes les pantalles.
   void markCancelled(String id) {
-    if (_isDisposed || !_cancelledActivityIds.add(id)) return;
-    notifyListeners();
+    _markState(id, ActivityState.cancelled);
   }
 
   Future<void> load() async {
@@ -103,7 +149,14 @@ class EnrollmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> enroll(String activityId) async {
+  Future<void> enroll(
+    String activityId, {
+    ActivityState state = ActivityState.active,
+  }) async {
+    if (_isDisposed ||
+        stateFor(activityId, fallback: state) != ActivityState.active) {
+      return;
+    }
     // Joining again while «Desfer» is still possible is the same as undoing:
     // the backend never heard about the removal.
     if (isUnenrollDeferred(activityId)) {
@@ -111,7 +164,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       return;
     }
     if (_isDisposed ||
-        isCancelled(activityId) ||
+        isUnavailable(activityId) ||
         !_hasLoaded ||
         _isLoading ||
         _loadError != null ||
@@ -132,6 +185,14 @@ class EnrollmentViewModel extends ChangeNotifier {
         activityId,
       });
       _errors.remove(activityId);
+      unawaited(_notifyEnrolled(activityId));
+    } on ActivityWithdrawnFailure {
+      if (_isDisposed) return;
+      _markState(activityId, ActivityState.withdrawn);
+    } on ActivityCancelledFailure {
+      // Cancel·lada mentre es mirava: totes les pantalles la marquen.
+      if (_isDisposed) return;
+      _markState(activityId, ActivityState.cancelled);
     } catch (_) {
       if (_isDisposed) return;
       _errors[activityId] = currentL10n.enrollSignUpError;
@@ -194,6 +255,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       !_isDisposed &&
       _hasLoaded &&
       !_isLoading &&
+      !isUnavailable(activityId) &&
       _loadError == null &&
       isEnrolled(activityId) &&
       !isEnrolling(activityId) &&
@@ -206,9 +268,32 @@ class EnrollmentViewModel extends ChangeNotifier {
       _enrolledActivityIds = Set.unmodifiable(
         _enrolledActivityIds.where((id) => id != activityId),
       );
+      unawaited(_notifyUnenrolled(activityId));
     } catch (_) {
       if (_isDisposed) return;
       _unenrollErrors[activityId] = currentL10n.enrollLeaveError;
+    }
+  }
+
+  Future<void> _notifyEnrolled(String activityId) async {
+    final callback = onEnrolled;
+    if (callback == null) return;
+    try {
+      await callback(activityId);
+    } catch (_) {
+      // Side effects (such as automatic calendar sync) must never disrupt
+      // confirmed enrolments.
+    }
+  }
+
+  Future<void> _notifyUnenrolled(String activityId) async {
+    final callback = onUnenrolled;
+    if (callback == null) return;
+    try {
+      await callback(activityId);
+    } catch (_) {
+      // Side effects (such as automatic calendar sync) must never disrupt
+      // confirmed unenrolments.
     }
   }
 
@@ -223,6 +308,7 @@ class EnrollmentViewModel extends ChangeNotifier {
       unawaited(
         _repository
             .unenroll(userId: userId, activityId: activityId)
+            .then((_) => _notifyUnenrolled(activityId))
             .catchError((Object _) {}),
       );
     }

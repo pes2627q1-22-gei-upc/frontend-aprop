@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../../../core/l10n/pending_language.dart';
+import '../../../../core/calendar_export/google_calendar_export.dart';
+import '../../../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../../../core/theme/theme_mode_controller.dart';
 import '../../models/profile_settings.dart';
 import '../../models/notification_preferences.dart';
 import '../../repositories/profile_settings_repository.dart';
@@ -16,8 +20,12 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     required this.onSignOut,
     this.onDeleteAccount,
     this.localeController,
+    this.themeModeController,
     this.blockingRepository,
+    this.googleCalendarExport,
   }) {
+    googleCalendarExport?.addListener(_onGoogleCalendarExportChanged);
+    themeModeController?.addListener(_onThemeModeChanged);
     _blockChanges = blockingRepository?.watchBlocks(userId).listen((_) {
       if (!_isDisposed) notifyListeners();
     });
@@ -48,12 +56,20 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   }
 
   final LocaleController? localeController;
+
+  /// Tema de l'app (#29): es guarda al dispositiu i s'aplica a l'instant.
+  final ThemeModeController? themeModeController;
   final String userId;
   final ProfileSettingsRepository repository;
   final Future<void> Function() onSignOut;
 
   /// Esborra el compte i tanca la sessió (#10). Sense, l'opció és pendent.
   final Future<void> Function()? onDeleteAccount;
+
+  /// Exporta l'agenda personal a Google Calendar (#201). Sense, l'opció és
+  /// pendent.
+  /// Owned by the caller and shared with the Agenda; not disposed here.
+  final GoogleCalendarExportViewModel? googleCalendarExport;
   ProfileSettings? _settings;
   NotificationPreferences? _notifications;
   bool _isLoadingNotifications = false;
@@ -62,10 +78,13 @@ class ProfileSettingsViewModel extends ChangeNotifier {
   bool _isSigningOut = false;
   bool _isDeletingAccount = false;
   bool _isDisposed = false;
-  int _languageWrites = 0;
   ProfilePreference? _savingPreference;
+  bool _savingAdvanceDays = false;
+  String? _advanceDaysError;
+  int? _failedAdvanceDays;
   String? _errorMessage;
   String? _actionError;
+  String? _languageError;
   String? _preferenceError;
   ({ProfilePreference preference, bool enabled})? _failedPreferenceChange;
 
@@ -84,18 +103,50 @@ class ProfileSettingsViewModel extends ChangeNotifier {
       : _notifications!.valueOf(preference);
   bool get persistsPreferences => repository.persistsPreferences;
   bool get hasLocaleController => localeController != null;
+  bool get hasThemeModeController => themeModeController != null;
+  ThemeMode get themeMode => themeModeController?.mode ?? ThemeMode.system;
   bool get isLoading => _isLoading;
   bool get isSigningOut => _isSigningOut;
   bool get canDeleteAccount => onDeleteAccount != null;
   bool get isDeletingAccount => _isDeletingAccount;
-  bool get isBusy =>
+  bool get canExportGoogleCalendar => googleCalendarExport != null;
+  bool get isExportingGoogleCalendar =>
+      googleCalendarExport?.isExporting ?? false;
+  bool get isGoogleCalendarAutoSyncEnabled =>
+      googleCalendarExport?.isAutoSyncEnabled ?? false;
+  bool get isUpdatingGoogleCalendarAutoSync =>
+      googleCalendarExport?.isUpdatingAutoSync ?? false;
+  bool get googleCalendarNeedsReauthorization =>
+      googleCalendarExport?.needsReauthorization ?? false;
+  // Language sync runs in the background; it does not own other controls.
+  bool get _isBusyExceptCalendarExport =>
       _savingPreference != null ||
+      _savingAdvanceDays ||
       _isSigningOut ||
-      _isDeletingAccount ||
-      _languageWrites > 0;
+      _isDeletingAccount;
+  bool get isBusy =>
+      _isBusyExceptCalendarExport ||
+      isExportingGoogleCalendar ||
+      isUpdatingGoogleCalendarAutoSync;
   ProfilePreference? get savingPreference => _savingPreference;
+
+  /// Confirmed days of notice, or null when unknown (control not offered).
+  int? get advanceDays => _notifications?.advanceDays;
+  bool get isSavingAdvanceDays => _savingAdvanceDays;
+  String? get advanceDaysError => _advanceDaysError;
+  bool get canRetryAdvanceDays =>
+      _failedAdvanceDays != null && canUpdateAdvanceDays(_failedAdvanceDays!);
+
+  bool canUpdateAdvanceDays(int days) =>
+      !_isDisposed &&
+      !isBusy &&
+      !_isLoadingNotifications &&
+      advanceDays != null &&
+      days >= NotificationPreferences.minAdvanceDays &&
+      days <= NotificationPreferences.maxAdvanceDays;
   String? get errorMessage => _errorMessage;
-  String? get actionError => _actionError;
+  // A background sync result must not hide a sign-out/deletion failure.
+  String? get actionError => _actionError ?? _languageError;
   String? get preferenceError => _preferenceError;
   ProfilePreference? get failedPreference =>
       _failedPreferenceChange?.preference;
@@ -127,6 +178,8 @@ class ProfileSettingsViewModel extends ChangeNotifier {
       final result = await repository.getNotificationPreferences(userId);
       if (_isDisposed) return;
       _notifications = result;
+      _advanceDaysError = null;
+      _failedAdvanceDays = null;
       if (_failedPreferenceChange?.preference !=
           ProfilePreference.showMyPlans) {
         _preferenceError = null;
@@ -224,11 +277,60 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     }
   }
 
+  /// Saves the days of notice. The shown value stays the confirmed one until
+  /// the server confirms; a failure keeps it and allows a retry.
+  Future<void> updateAdvanceDays(int days) async {
+    if (!canUpdateAdvanceDays(days) || days == advanceDays) return;
+    _savingAdvanceDays = true;
+    _advanceDaysError = null;
+    _failedAdvanceDays = null;
+    notifyListeners();
+    try {
+      final result = await repository.updateAdvanceDays(
+        userId: userId,
+        days: days,
+      );
+      if (result.advanceDays != days) {
+        throw StateError('The requested advance days were not confirmed');
+      }
+      if (!_isDisposed) {
+        _notifications = result;
+        _notificationsError = null;
+      }
+    } catch (_) {
+      if (!_isDisposed) {
+        _advanceDaysError = currentL10n.settingsSaveError;
+        _failedAdvanceDays = days;
+      }
+    } finally {
+      if (!_isDisposed) {
+        _savingAdvanceDays = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> retryAdvanceDays() async {
+    final days = _failedAdvanceDays;
+    if (days == null || !canRetryAdvanceDays) return;
+    await updateAdvanceDays(days);
+  }
+
   /// Repeats the failed intent, without inverting the last confirmed value.
   Future<void> retryPreference() async {
     final change = _failedPreferenceChange;
     if (change == null || !canRetryPreference) return;
     await updatePreference(change.preference, change.enabled);
+  }
+
+  /// Applies the theme to the whole app at once and stores it on the device.
+  Future<void> changeThemeMode(ThemeMode mode) async {
+    if (_isDisposed || _isSigningOut || _isDeletingAccount) return;
+    await themeModeController?.setMode(mode);
+  }
+
+  void _onThemeModeChanged() {
+    if (!_isDisposed) notifyListeners();
   }
 
   /// Applies the language to the whole app at once (and stores it locally),
@@ -241,16 +343,18 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     if (_isDisposed ||
         controller == null ||
         _savingPreference != null ||
+        _savingAdvanceDays ||
         _isSigningOut ||
-        _isDeletingAccount) {
+        _isDeletingAccount ||
+        isExportingGoogleCalendar ||
+        isUpdatingGoogleCalendarAutoSync) {
       return;
     }
     final request = ++_languageRequest;
     final previousWrite = _languageQueue;
     final completed = Completer<void>();
     _languageQueue = completed.future;
-    _languageWrites++;
-    _actionError = null;
+    _languageError = null;
     notifyListeners();
     try {
       await controller.setLocale(locale);
@@ -272,10 +376,9 @@ class ProfileSettingsViewModel extends ChangeNotifier {
         error = currentL10n.settingsLanguageSyncError;
       }
       // A newer change owns the result; an older one must not overwrite it.
-      if (!_isDisposed && request == _languageRequest) _actionError = error;
+      if (!_isDisposed && request == _languageRequest) _languageError = error;
     } finally {
       completed.complete();
-      _languageWrites--;
       if (!_isDisposed) notifyListeners();
     }
   }
@@ -322,9 +425,36 @@ class ProfileSettingsViewModel extends ChangeNotifier {
     }
   }
 
+  /// Exporta les inscripcions de l'Agenda cap a Google Calendar (#201).
+  /// Si falla Google Calendar API, la resta de Configuració continua operativa.
+  Future<GoogleCalendarExportOutcome> exportToGoogleCalendar() {
+    final exporter = googleCalendarExport;
+    if (_isDisposed || exporter == null || _isBusyExceptCalendarExport) {
+      return Future.value(const GoogleCalendarExportIgnored());
+    }
+    return exporter.exportToGoogleCalendar();
+  }
+
+  /// Activa o desactiva la sincronització automàtica amb Google Calendar (#375).
+  Future<GoogleCalendarExportOutcome> setGoogleCalendarAutoSyncEnabled(
+    bool enabled,
+  ) {
+    final exporter = googleCalendarExport;
+    if (_isDisposed || exporter == null || _isBusyExceptCalendarExport) {
+      return Future.value(const GoogleCalendarExportIgnored());
+    }
+    return exporter.setAutoSyncEnabled(enabled);
+  }
+
+  void _onGoogleCalendarExportChanged() {
+    if (!_isDisposed) notifyListeners();
+  }
+
   @override
   void dispose() {
     _isDisposed = true;
+    googleCalendarExport?.removeListener(_onGoogleCalendarExportChanged);
+    themeModeController?.removeListener(_onThemeModeChanged);
     unawaited(_blockChanges?.cancel());
     super.dispose();
   }

@@ -8,7 +8,7 @@ import '../view_models/notifications_view_model.dart';
 import '../widgets/notification_card.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
-/// Section content; MainShell owns the AppBar and bottom navigation.
+/// Section content with its own header; MainShell owns the bottom navigation.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({
     super.key,
@@ -16,8 +16,10 @@ class NotificationsScreen extends StatefulWidget {
     required this.repository,
     required this.onActivitySelected,
     this.onPersonSelected,
+    this.onOwnProfileSelected,
     this.friendshipRepository,
     this.onActivitiesCancelled,
+    this.onActivitiesWithdrawn,
     this.reload,
     this.now,
   });
@@ -29,9 +31,13 @@ class NotificationsScreen extends StatefulWidget {
   // App composition supplies the profile destination; responding is independent.
   final ValueChanged<String>? onPersonSelected;
 
+  /// Opens the person's own profile, for a level-up notice (#66).
+  final VoidCallback? onOwnProfileSelected;
+
   /// Activities that the received notices say were cancelled (#47): the app
   /// shows them as cancelled everywhere.
   final ValueChanged<Set<String>>? onActivitiesCancelled;
+  final ValueChanged<Set<String>>? onActivitiesWithdrawn;
   final DateTime Function()? now;
 
   /// Notifies when the inbox has to be read again (a push arrived, #265).
@@ -64,17 +70,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _viewModel.load();
   }
 
-  // TODO(DP-069): the notices are the only way the people who joined learn
-  // that an activity was cancelled; the activities do not say it.
+  // The activities also say it (`state`, #320); the notice marks it at once,
+  // before the Agenda or the details are loaded again.
   void _reportCancelled() {
-    final report = widget.onActivitiesCancelled;
-    if (report == null) return;
-    final ids = {
-      for (final notice in _viewModel.notifications)
-        if (notice.type == NotificationType.activityCancelled)
+    final notices = _viewModel.notifications;
+    final withdrawn = {
+      for (final notice in notices)
+        if (notice.activity?.isWithdrawn == true) ?notice.activityId,
+    };
+    final cancelled = {
+      for (final notice in notices)
+        if (notice.type == NotificationType.activityCancelled &&
+            notice.activity?.isWithdrawn != true)
           ?notice.activityId,
     };
-    if (ids.isNotEmpty) report(ids);
+    if (withdrawn.isNotEmpty) widget.onActivitiesWithdrawn?.call(withdrawn);
+    if (cancelled.isNotEmpty) widget.onActivitiesCancelled?.call(cancelled);
   }
 
   @override
@@ -105,7 +116,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           !(ModalRoute.of(context)?.isCurrent ?? true)) {
         return;
       }
-      if (notice.canOpenActivity) {
+      if (notice.type == NotificationType.levelUp) {
+        widget.onOwnProfileSelected?.call();
+      } else if (notice.canOpenActivity) {
         widget.onActivitySelected(notice.activityId!);
       } else if (notice.activityId == null && notice.person != null) {
         widget.onPersonSelected?.call(notice.person!.id);
@@ -122,6 +135,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     super.dispose();
   }
 
+  Widget _markAllButton(BuildContext context) {
+    final visible = _viewModel.hasUnreadVisible || _viewModel.isMarkingAll;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(scale: animation, child: child),
+      ),
+      child: visible
+          ? IconButton.filledTonal(
+              key: const ValueKey('notifications-mark-all-read'),
+              tooltip: context.l10n.notifMarkAllRead,
+              onPressed: _viewModel.isMarkingAll || _viewModel.isLoading
+                  ? null
+                  : _viewModel.markAllAsRead,
+              icon: _viewModel.isMarkingAll
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.done_all),
+            )
+          : const SizedBox.shrink(key: ValueKey('notifications-all-read')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _viewModel,
@@ -131,6 +170,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Own header, like the map: the round «mark all as read» button sits
+          // at the top right, as «create activity» does on Inici (Issue #373).
+          AppBar(
+            primary: false,
+            title: Text(context.l10n.navNotifications),
+            centerTitle: false,
+            actions: [_markAllButton(context), const SizedBox(width: 8)],
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -168,6 +215,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ],
             ),
           ),
+          if (_viewModel.markAllError case final error?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(error, style: TextStyle(color: colors.error)),
+              ),
+            ),
           if (_viewModel.isLoading && _viewModel.hasLoaded)
             const LinearProgressIndicator(),
           if (_viewModel.errorMessage != null && _viewModel.hasLoaded)
@@ -286,6 +341,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   onRespond: (accept) =>
                       _viewModel.respond(notice.id, accept: accept),
                   profileAvailable: widget.onPersonSelected != null,
+                  ownProfileAvailable: widget.onOwnProfileSelected != null,
                   reading: _viewModel.isReading(notice.id),
                   responding:
                       notice.requestId != null &&

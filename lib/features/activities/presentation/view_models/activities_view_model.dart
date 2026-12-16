@@ -31,6 +31,10 @@ class ActivitiesViewModel extends ChangeNotifier {
   String? _categoriesError;
 
   List<Activity> get activities => _activities;
+
+  /// Everything loaded, before the filters that only the app applies (the
+  /// municipalities, DP-104).
+  List<Activity> get loadedActivities => _catalogue;
   ActivityFilters get filters => _filters;
   int get missingCategoryCount => _filters.missingCategoryCount(_catalogue);
   bool get isLoading => _isLoading;
@@ -46,6 +50,14 @@ class ActivitiesViewModel extends ChangeNotifier {
 
   Future<void> applyFilters(ActivityFilters filters) async {
     if (_isDisposed || filters == _filters) return;
+    // TODO(DP-104): the server does not filter by municipality. Changing only
+    // them reuses what is already loaded instead of asking again.
+    if (_hasLoaded && filters.differsOnlyInMunicipalities(_filters)) {
+      _filters = filters;
+      _activities = _filters.applyTo(_catalogue);
+      notifyListeners();
+      return;
+    }
     _filters = filters;
     // A new query owns its own pages. Never show the previous query's cards
     // under the new filter labels, even while loading or after an error.

@@ -1,138 +1,166 @@
-# AProp! · Frontend
+<div align="center">
 
-Aplicació mòbil per descobrir i planificar activitats culturals a Catalunya. Projecte de FiveGuys per a PES, FIB–UPC.
+# AProp! — Frontend (`frontend-aprop`)
 
-## Estat actual
+**App mòbil Flutter per descobrir, planificar i compartir activitats culturals a Catalunya.**
 
-Preferències d’avisos (**Taiga #132**): Configuració mostra Recordatoris, Avisos socials,
-Recomanacions i Cancel·lacions segons els tipus reals del servidor. Càrrega independent, confirmació
-per lectura, progrés i reintent al mateix control; els avisos rebuts es conserven. La persistència
-real necessita corregir el retorn anticipat de `UpdateSettings` al backend (DP-084).
-[Contracte, proves i missatge per al backend](docs/notification-settings.md).
+Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-gei-upc/api-aprop): agenda cultural oficial de la Generalitat (Dades Obertes), esdeveniments de Talaia, activitats d'usuaris, inscripcions, xat, amistats, XP i assistent cultural amb IA (text i veu). Inclou també la web d'administració i moderació.
 
-Visibilitat dels plans (**Taiga #199**): Configuració conserva el valor confirmat de «Mostrar els meus
-plans» mentre desa, mostra l’estat de compartició i permet reintentar un error al mateix control.
-Consulta i PATCH autenticats, sense superposar escriptures d’idioma i privacitat. El perfil aliè només
-carrega plans quan `plans-visible` ho permet. [Flux, proves i pendent del backend](docs/plan-visibility.md).
+<p>
+  <img src="https://img.shields.io/badge/Flutter-3.47-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3.47" />
+  <img src="https://img.shields.io/badge/Dart-3.13-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart 3.13" />
+  <img src="https://img.shields.io/badge/Plataformes-Android%20%C2%B7%20iOS%20%C2%B7%20Web%20(dev%20%26%20admin)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android, iOS i Web" />
+  <img src="https://img.shields.io/badge/Firebase-Auth%20%26%20FCM-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase Auth & FCM" />
+  <img src="https://img.shields.io/badge/Google%20Maps-SDK-4285F4?style=for-the-badge&logo=googlemaps&logoColor=white" alt="Google Maps" />
+  <img src="https://img.shields.io/badge/i18n-ca%20%C2%B7%20es%20%C2%B7%20en-111827?style=for-the-badge" alt="Idiomes ca, es, en" />
+  <img src="https://img.shields.io/badge/Arquitectura-MVVM-6BA539?style=for-the-badge" alt="MVVM" />
+</p>
 
-Cerca de persones (**Taiga #162**): el selector «Activitats / Persones» del cercador compartit consulta `GET /users` amb autenticació, paginació, total real, càrrega, buit i error/reintent. Cada fila obre el perfil públic existent; tornar conserva consulta, mode, resultats, pàgines i desplaçament. Accessible des d’Inici i Mapa després de #273/#274. Interfície en ca/es/en, sense paquets nous ni canvis al backend. [Contracte, arquitectura i proves](docs/user-search.md).
+[Descripció](#-descripció) ·
+[Funcionalitats](#-funcionalitats-principals) ·
+[Stack](#-stack-tecnològic) ·
+[Arquitectura](#-arquitectura) ·
+[Instal·lació](#-instal·lació-i-posada-en-marxa) ·
+[Web admin](#-web-dadministració) ·
+[Qualitat i CI](#-desenvolupament-i-qualitat) ·
+[Documentació](#-documentació)
 
-Logotip (**Taiga #262**): Inici i l’accés comparteixen `APropLogo`, amb un PNG transparent que s’integra
-amb el fons crema, conserva la composició de la marca i evita el rectangle de la imatge original.
-Detalls i comprovacions a [la guia de marca](docs/branding.md).
+</div>
 
-Base Flutter amb tema compartit, accés amb compte i navegació inferior entre Inici, Agenda, Descobreix, Avisos i Perfil. L'aplicació s'obre amb l'inici de sessió, que permet entrar o crear un compte (a Firebase, amb correu o Google; al mode demo, també amb nom d'usuari). Fins que no es verifica el correu, l'aplicació mostra la pantalla de verificació en lloc del contingut. Un cop dins, Inici mostra una capçalera fixa amb el logotip, els controls i la vista «Llista» seleccionada, seguida d'una llista paginada d'activitats del backend, o del repositori de demostració quan s'injecta. Inclou estats de càrrega, error amb reintent i llista buida. Perfil mostra el perfil propi i dona accés a Configuració.
+---
 
-A Android i web l'accés utilitza Firebase Auth, amb correu i Google; cal generar els fitxers locals de configuració abans de compilar (vegeu [la guia de Firebase](docs/firebase-auth.md)). El primer accés amb Google demana un nom d'usuari. A iOS i a les proves injectades amb `DemoAuthRepository`, l'accés és de demostració en memòria: `laiasoler` o `laia@aprop.cat`, contrasenya `Aprop2026!`. Aquest compte és fictici i no és una credencial de Firebase. La sincronització amb el backend necessita `API_BASE_URL`; sense URL es fa servir l'adaptador local descrit a la guia.
+## 📖 Descripció
 
-La llista d'Inici consumeix pàgines del backend des de la pàgina 0, amb «Carregar més activitats», actualització arrossegant, reintents sense perdre targetes i fotos remotes a llista/fitxa/previsualització del mapa. Dates i Categories es passen al servidor abans de paginar; la selecció múltiple combina consultes amb IDs de `/categories`. L'ordre estable, les dates desconegudes i la verificació en producció tenen límits explícits a DP-037/DP-038. Vegeu [la guia d'integració de la llista](docs/inici-list-backend.md) i [la dels filtres al servidor](docs/inici-server-filters.md).
+**AProp!** és la plataforma cultural de l'equip **FiveGuys** (PES, FIB–UPC). Aquest repositori conté el **client Flutter**: l'app mòbil (Android i iOS) i la web d'administració. El backend Go és a [`api-aprop`](https://github.com/pes2627q1-22-gei-upc/api-aprop).
 
-Event details (**Taiga #75**) open when an event image or title is tapped. The screen loads the selected event by ID, shows its description and source or creator, and handles loading, missing events and errors with retry. Bottom navigation remains available; each section keeps its navigation history and returning to the list preserves its scroll position.
+- **Fonts unificades:** activitats oficials de la Generalitat, esdeveniments astronòmics importats de Talaia («Extern») i activitats creades per usuaris.
+- **Descobriment i cerca:** «Per a tu», «Destacats», mapa interactiu amb filtres (dates, categories i municipis), cerca d'activitats i de persones, i test d'interessos.
+- **Cicle social i gamificació:** inscripcions («M'hi apunto»), agenda mensual, exportació i sincronització amb Google Calendar, xat per activitat, assistència, valoracions, amistats, bloquejos, XP i insígnies.
+- **Protecció i moderació:** accés amb Firebase, denúncies, comptes desactivats i panell web de moderació amb alertes de text i classificador local d'imatges.
 
-Enrollment (**Taiga #82**) works from list cards and event details: «M’hi apunto» → «Apuntant…» → «Apuntat ✓». Both views share the same state, duplicate taps are ignored, and failed requests display an error and allow retry. Demo enrollments are isolated by account and survive sign-out/sign-in during the same app run; they are lost when the application restarts. The shared repository exposes confirmed activity IDs to the calendar.
+> **Idioma i tema:** UI en català per defecte (`ca`, `es`, `en` a `lib/l10n/`). Tema clar i fosc centralitzats a `lib/app/theme/app_theme.dart`.
 
-Agenda (**Taiga #39 / #84**) shows a monthly calendar of the user's own plans: a dot on days with plans, today outlined and the selected day in green. Selecting a day lists its plans immediately, with a specific message for empty days and loading/error states with retry; a plan's image or title opens its details inside Agenda.
+---
 
-Descobreix i cerca (**Taiga #96**) consulta `/events/recommended` per a «Per a tu», `/events/popular` per a «Destacats» i `/events/search` per a la cerca paginada des de 0, amb total real i «Carregar més activitats». Preferències buides es diferencien dels errors i no bloquegen els destacats. Un refresc fallit conserva les seccions/resultats confirmats, amb avís i reintent. Les targetes, detall i inscripcions continuen compartits amb Inici/Agenda. Demo conserva les seleccions dels mockups. «Persones» s’incorpora a #162; el test d’interessos té el seu flux separat. Contracte i límits de ranking a DP-041/DP-024 i [la guia HTTP](docs/discovery-backend.md).
+## ✨ Funcionalitats principals
 
-Avisos (**Taiga #86**) consumeix la bústia HTTP del UUID real retornat pel perfil autenticat. Conserva els filtres «Tots», «Social», «Recordatoris» i «Recomanacions», ordre cronològic i agrupació per data. Els tipus es consulten a `/notificationtypes`, sense deduir-los d’IDs fixos. Obrir un avís confirma la lectura al servidor abans de navegar al detall compartit, sense apuntar-hi l’usuari. Inclou càrrega, buit global/per filtre, error, reintent i actualització. Un avís no desapareix si la seva activitat o persona ja no està disponible; els tipus desconeguts es conserven a «Tots». A l’Sprint 2, **#164** permet acceptar sol·licituds des de la targeta social o el perfil aliè. Un repositori d’amistat compartit confirma la resposta al servidor, reconcilia Avisos i recarrega els comptadors reals dels perfils; el distintiu diu «Amiga/Amic». Les sol·licituds pendents es consulten també amb `/users/me/friend-requests`, perquè enviar-les encara no genera un avís automàtic al backend. Vegeu [el flux d’amistat](docs/friend-requests.md) i DP-066. Generació automàtica, push, autorització per destinatari i política de zona horària necessiten confirmació/backend; Render no ha respost durant la verificació (DP-039). Vegeu [la integració d’Avisos](docs/notifications-backend.md) i [el traspàs al backend](docs/notifications-backend-handoff.md).
+| Àmbit | Capacitats |
+|---|---|
+| 🏠 **Inici i descobriment** | «Per a tu» i «Destacats», cerca paginada d'activitats i de persones, test d'interessos. |
+| 🗺️ **Mapa i filtres** | Mapa a pantalla completa amb Google Maps, 4 tipus de marcadors agrupats, ubicació i filtres per dates, categories i municipis (amb llista paginada alternativa). |
+| 📅 **Agenda i inscripcions** | Calendari mensual compartit, inscripció/baixa, confirmació d'assistència («Com va anar?»), valoracions i exportació/sincronització amb Google Calendar. |
+| ➕ **Crear i editar activitat** | Formulari amb categoria, data/hora, ubicació al mapa, preu opcional i portada; edició i cancel·lació d'activitats pròpies. |
+| 🤖 **Assistent cultural** | Xat a pantalla completa (text i dictat per veu), suggeriments, targetes d'activitats amb inscripció directa i valoració de respostes. |
+| 💬 **Xat d'activitat** | Missatges paginats entre les persones apuntades amb refresc periòdic. |
+| 👥 **Perfil i social** | Perfil propi i públic, edició amb avatar, amistats, bloquejos, historial d'XP, nivells/insígnies i Configuració (idioma, tema, privacitat i avisos). |
+| 🔔 **Avisos i push** | Bústia amb filtres, accions d'amistat, preferències per tipus i dies d'antelació, i notificacions push FCM (Android). |
+| 🛡️ **Moderació** | Denúncies a l'app; web admin (`lib/main_admin.dart`) amb Alertes, Backlog, Usuaris i Denúncies. |
 
-Targeta de sol·licitud (**Taiga #168**): `NotificationsScreen` conserva el flux compartit de #164/#193 i reutilitza un component de presentació amb Acceptar/Rebutjar, progrés visible, resultat amb icona/text i errors amb reintent. Controls accessibles amb el nom del remitent i disposició adaptable a text ampliat en ca/es/en. Vegeu [el renderitzat i els estats](docs/notification-request-card.md).
+Detall a [`docs/features.md`](docs/features.md) i [`docs/admin-web.md`](docs/admin-web.md).
 
-Avís d’amistat acceptada (**Taiga #170**): la targeta del model `friendRequestAccepted` mostra la persona i «Veure perfil», sense accions per respondre. Confirma la lectura abans de navegar i conserva l’estat d’Avisos en tornar. Interfície i proves amb Demo/HTTP simulat; identificar aquestes acceptacions a la bústia HTTP real continua pendent d’un subtipus estructurat del backend (DP-070). Vegeu [abast i traspàs](docs/accepted-friendship-notification.md).
+---
 
-Rebuig d’amistat (**Taiga #193**, sobre la #164): «Rebutjar» a Avisos i al perfil, confirmació HTTP compartida i feedback «Sol·licitud rebutjada». Les dues accions de la petició queden desactivades durant l’enviament; si falla es poden reintentar. Rebutjar no canvia comptadors, no bloqueja la persona ni fa públics els plans. Textos ca/es/en i proves d’estat, HTTP, pantalla i navegació. Vegeu [el flux i la dependència de branca](docs/friend-requests.md), DP-067.
+## 🧰 Stack tecnològic
 
-Eliminar una amistat (**Taiga #195**, història #53): acció a la llista pròpia d’amics i al menú del perfil aliè, amb el mateix diàleg de confirmació. `POST /users/{id}/unfriend` confirma l’eliminació; el repositori compartit reconcilia llista, distintiu i recàrrega de comptadors, sense recuperar plans privats des de respostes antigues. Errors amb reintent, controls ca/es/en i cap gestió de les amistats d’altres persones. Vegeu [flux, contracte i proves](docs/remove-friend.md), DP-076.
+| Capa | Tecnologia | Ús al projecte |
+|---|---|---|
+| **Framework** | Flutter `3.47` · Dart `^3.13` | App mòbil (Android/iOS) i web (desenvolupament i admin). |
+| **Arquitectura** | MVVM amb `ChangeNotifier` | Sense gestor d'estat extern; ViewModels desacoblats de `BuildContext`. |
+| **Xarxa** | `http` | `ApiClient` centralitzat (Bearer, `lang`, timeout 60 s, multipart) i adaptadors `Http*` / `Demo*`. |
+| **Autenticació i push** | `firebase_core`, `firebase_auth`, `firebase_messaging`, `google_sign_in` | Correu i Google (Android/iOS/web); push FCM a Android. |
+| **Mapes i ubicació** | `google_maps_flutter`, `geolocator` | Mapa d'activitats, agrupació de marcadors i selector d'ubicació. |
+| **Veu i mitjans** | `speech_to_text`, `image_picker`, `url_launcher`, `shared_preferences`, `intl`, `crypto` | Dictat de l'assistent, avatars/portades, enllaços, preferències locals i l10n. |
+| **Classificador admin** | NSFWJS + TensorFlow.js (`tool/admin_image_scan/`) | Inferència local d'imatges en Web Worker per al panell admin. |
+| **Qualitat i CI** | `flutter_test`, `integration_test`, `flutter_lints`, GitHub Actions, SonarQube Cloud | Format, l10n, anàlisi, proves amb cobertura, builds Android/Web i prova de fum. |
 
-Bloqueig personal (**Taiga #179**, història #45): menú del perfil amb Bloquejar/Desbloquejar i gestió a Configuració → Usuaris bloquejats, amb recompte carregat, confirmació, progrés, buit i error/reintent. Usa els endpoints existents de bloqueig i la mateixa font d’amistat; bloquejar elimina la relació i invalida peticions, desbloquejar no les restaura. No promet ocultar activitats, xats ni avisos. Vegeu [contracte, abast i dependència de #195](docs/user-blocking.md), DP-077.
+---
 
-Perfil i Configuració (**Taiga #230**) consulten el compte autenticat amb `GET /users/me`, editen nom/nom d’usuari/biografia amb `PATCH /users/me`, pugen l’avatar de la galeria amb `POST /users/me/avatar` i consulten `GET /users/me/created-events`. «Mostrar els meus plans» es desa al servidor; la resta de preferències d’avisos es mostren pendents. Les operacions esperen confirmació i els errors de les activitats creades no amaguen el perfil. El mode HTTP mostra comptadors i XP reals, sense deduir assistència ni nivells/llindars del mockup. Historial confirmat, municipi, llistes d’amistats, Calendar, test, idioma/tema i eliminació continuen pendents. #164 integra l’acceptació d’amistat i l’actualització dels comptadors del perfil. El mode Demo conserva els exemples i l’edició local. Vegeu [la integració de Perfil](docs/profile-backend.md), [els mockups](docs/profile.md) i DP-040.
+## 🏗️ Arquitectura
 
-Date and category filters (**Taiga #87**) work in Inici with draft selection, Apply/Clear, inclusive day ranges and multiple categories. Applying a new selection requests page zero with those filters; further pages and refresh retain them. Category options come from the repository, with loading/error/retry states. The applied selection is shared by Map/List and survives returning from details or switching sections. The map still filters locally because its endpoint lacks filter parameters and category metadata; unknown categories are reported with an action to open the filtered list (DP-029/DP-038). See [the filtering guide](docs/activity-filters.md). Location filtering and voice input inside the assistant remain disabled. The map/list selector is available. Tapping «Apuntat» opens an unenrollment confirmation (DP-027). Event chat, creator profiles and original-source links remain unavailable. With API configuration, main.dart injects HTTP adapters for catalogue, enrollment and assistant. Demo adapters remain available; contract gaps and production verification are tracked separately (DP-010, DP-016, DP-037).
-
-L’assistent cultural («Assistent», fig. 10) s’obre des del botó flotant d’Inici. La tasca **#261** amaga la barra de navegació inferior durant el flux del xat: l’espai queda disponible per als missatges i el camp de consulta. La fletxa i el retorn del sistema recuperen Inici amb la barra, els filtres i el desplaçament conservats. Les dreceres a altres seccions també restauren la barra. La conversa i les inscripcions continuen als ViewModels compartits, inclòs el retorn de la fitxa d’una recomanació. Les fitxes obertes des del xat mantenen aquest flux sense barra (DP-048); les obertes des de les seccions habituals conserven el menú. Detall a [l’arquitectura](docs/architecture.md).
-
-Crear activitat (**Taiga #31**): el botó «Crear activitat» d'Inici obre un formulari per publicar una activitat no oficial amb títol, descripció, una categoria, data i hora d'inici, municipi, indicacions i preu opcionals, i una imatge de portada (una plantilla per defecte que es pot canviar). En publicar s'obre la fitxa, la persona creadora hi queda apuntada i l'activitat surt a la llista amb «Publicat per». Funciona amb dades de demostració; consulta [la guia](docs/create-activity.md).
-
-Mapa (**Taiga #21**, pestanya Mapa a pantalla completa des de la #274): mostra les activitats en un mapa de Google, amb la cerca i els filtres en xips a sobre, amb marcadors diferents per a les oficials, les d'usuaris i les d'amistats, agrupats amb un número quan són a prop. Tocar-ne un mostra una targeta amb «Veure activitat». Sense clau de Google Maps el mapa surt en gris; consulta [la guia](docs/inici-map.md).
-
-See [the event details guide](docs/activity-details.md), [the enrollment walkthrough](docs/event-enrollment.md) and [the calendar guide](docs/calendar.md) for the implementation flows.
-
-Vegeu també la [guia d'Avisos](docs/notifications.md), amb el flux del codi, les proves i els límits de la demostració.
-
-## Estructura
+El client s'organitza **per funcionalitats** (`lib/features/<f>/`) amb **MVVM**. Cada funcionalitat separa `models/`, `repositories/` (contractes en Dart pur), `data/` (adaptadors HTTP/Firebase/Demo) i `presentation/` (`screens/`, `view_models/`, `widgets/`, `formatters/`).
 
 ```text
 lib/
-  main.dart
-  app/
-    aprop_app.dart
-    navigation/
-    theme/
-  core/
-    widgets/
-  features/
-    activities/
-      models/
-      repositories/
-      data/
-      presentation/
-        screens/
-        view_models/
-        widgets/
-    assistant/
-      (mateixes capes que activities/)
-    auth/
-      (mateixes capes que activities/)
-    notifications/
-      (mateixes capes que activities/)
-assets/
-  images/
-  branding/
-  icons/
-test/
-  widget_test.dart
-  app/
-  features/
-    activities/
-    assistant/
-    auth/
-    notifications/
-docs/
-  architecture.md
+├── main.dart                  # Arrencada mòbil (HTTP/Firebase o Demo)
+├── main_admin.dart            # Arrencada de la web d'administració
+├── app/                       # APropApp, navegació (AuthGate, MainShell), admin/ i AppTheme
+├── core/                      # ApiConfig, ApiClient, l10n, tema, validació, exportació, widgets
+├── l10n/                      # ARB ca/es/en i codi generat per flutter gen-l10n
+└── features/                  # activities, activity_chat, admin, agenda, assistant, attendance,
+                               # auth, interest_test, notifications, profile, push, ratings, reports
 ```
 
-Llegeix [les regles d’arquitectura](docs/architecture.md) abans d’afegir codi. Els fitxers `.gitkeep` permeten conservar les carpetes encara buides a Git i es poden retirar quan hi hagi fitxers reals.
+El detall complet de capes, fluxos i regles de dependència és a [`docs/architecture.md`](docs/architecture.md).
 
-## Desenvolupament
+---
 
-Executa les ordres des de l’arrel del repositori, on hi ha `pubspec.yaml`:
+## 🚀 Instal·lació i posada en marxa
 
 ```bash
+git clone git@github.com:pes2627q1-22-gei-upc/frontend-aprop.git
+cd frontend-aprop
 flutter pub get
-flutter devices
-flutter run -d ID_DEL_DISPOSITIU
 ```
 
-Substitueix `ID_DEL_DISPOSITIU` per l’identificador del teu Android. Per revisar la interfície ràpidament al navegador:
+1. **Firebase local (obligatori per compilar):** genera `lib/firebase_options.dart`, `android/app/google-services.json` i (per a iOS) `ios/Runner/GoogleService-Info.plist` amb `flutterfire configure` (passos i SHA-1 a [`docs/auth.md`](docs/auth.md)).
+2. **Claus de Google Maps (opcionals per arrencar, necessàries per veure el mapa):** configura `MAPS_API_KEY` a `android/local.properties`, `web/maps_key.js` o `ios/Flutter/Maps.xcconfig` ([`docs/setup-and-ci.md`](docs/setup-and-ci.md)).
+3. **Executa o compila:**
 
 ```bash
-flutter run -d chrome
+flutter run -d <ID_DISPOSITIU>                                        # Android o iOS
+flutter run -d <ID_DISPOSITIU> --dart-define=API_BASE_URL=http://10.0.2.2:8080
+flutter run -d chrome --web-port 5000                                 # revisió ràpida de UI
+flutter build apk --debug
 ```
 
-Els mapes necessiten una clau de Google Maps: a Android, a `android/local.properties`; a la web, a `web/maps_key.js` (executa amb `--web-port 5000`). Sense clau el mapa no es veu. Vegeu [Google Maps](docs/google-maps.md).
+Per defecte `API_BASE_URL` apunta a `https://api-aprop.onrender.com` (vegeu [`docs/api-consumption.md`](docs/api-consumption.md)). Mai versionis claus, `.env` ni fitxers de Firebase.
 
-Android i iOS són els objectius mòbils. La web és una eina de desenvolupament i no substitueix la comprovació en mòbil.
+---
 
-Abans de publicar una PR:
+## 🖥️ Web d'administració
+
+El panell de moderació s'arrenca amb `lib/main_admin.dart` i es compila de forma independent a `build/admin/` amb `sh tool/build_admin_web.sh`. Cobreix Alertes (text i classificador local d'imatges), Backlog, Usuaris i Denúncies, amb autorització verificada contra `GET /admin/me`. Vegeu [`docs/admin-web.md`](docs/admin-web.md).
+
+---
+
+## 🧪 Desenvolupament i qualitat
 
 ```bash
-dart format --output=none --set-exit-if-changed lib test
+flutter gen-l10n                                                      # en canviar lib/l10n/*.arb
+dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze
-flutter test
+flutter test                                                          # o: flutter test --coverage
+python3 -m unittest discover -s tool -p 'test_build_ios.py' -v
 ```
 
-## Col·laboració
+El pipeline [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa 7 treballs: **Format, l10n & Analyze**, **Tests & Coverage**, **SonarQube Cloud**, **Build Android APK**, **Build Web** (app + admin), **Admin local image classifier** (unit + Playwright) i **Android Integration Smoke Test** (`integration_test/app_smoke_test.dart`). Detall a [`docs/setup-and-ci.md`](docs/setup-and-ci.md).
 
-Treballa en una branca de funcionalitat i obre la PR cap a `develop`, amb revisió d’un altre membre. Utilitza el número real de Taiga; per a la llista, **#77**. Explica quines parts funcionen amb dades de demostració i quina integració continua pendent. La carpeta creada no implica que la funcionalitat estigui implementada.
+---
+
+## 🤝 Contribució
+
+- **Gitflow:** `master` i `develop` estan protegides. Treballa en `feature/<nom>` des de `develop` (o `hotfix/<nom>` des de `master`) i obre PR cap a `develop` amb ≥ 1 revisió i CI verda.
+- **Commits:** `Tasca #<ID> <Títol>: <descripció concisa>`. Segueix [la plantilla de PR](.github/pull_request_template.md).
+- **Decisions pendents:** registra qualsevol supòsit sense confirmar a [`docs/decisions-pendents.md`](docs/decisions-pendents.md) (`DP-NNN`) i marca el codi amb `TODO(DP-NNN)`.
+
+---
+
+## 📚 Documentació
+
+L'índex complet és a [`docs/README.md`](docs/README.md):
+
+- [`docs/architecture.md`](docs/architecture.md) — Arquitectura MVVM, composició, regles, tema i proves.
+- [`docs/features.md`](docs/features.md) — Funcionalitats de l'app mòbil.
+- [`docs/admin-web.md`](docs/admin-web.md) — Panell web d'administració i classificador d'imatges.
+- [`docs/api-consumption.md`](docs/api-consumption.md) — `ApiClient` i endpoints consumits.
+- [`docs/auth.md`](docs/auth.md) — Firebase Auth, `AuthGate` i compte desactivat.
+- [`docs/notifications-and-push.md`](docs/notifications-and-push.md) — Bústia d'Avisos, preferències i push FCM.
+- [`docs/setup-and-ci.md`](docs/setup-and-ci.md) — Configuració, Google Maps, iOS, l10n i CI.
+- [`docs/requirements.md`](docs/requirements.md) · [`docs/glossary.md`](docs/glossary.md) · [`docs/decisions/`](docs/decisions/) · [`docs/decisions-pendents.md`](docs/decisions-pendents.md).
+- [`AGENTS.md`](AGENTS.md) — Convencions i límits per als assistents de codi.
+
+---
+
+## 📄 Context del projecte
+
+Projecte acadèmic desenvolupat per l'equip **FiveGuys** dins l'assignatura **Projecte d'Enginyeria del Software (PES)** de la **Facultat d'Informàtica de Barcelona (FIB–UPC)**. El repositori no inclou un fitxer `LICENSE` separat.

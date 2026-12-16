@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../activities/models/activity.dart';
 import '../../../activities/presentation/formatters/activity_date_formatter.dart';
+import '../../../activities/presentation/formatters/activity_location_formatter.dart';
 import '../../../activities/presentation/widgets/activity_image.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
@@ -89,7 +90,7 @@ class AssistantActivityTile extends StatelessWidget {
                       ),
                     ),
                     if ([
-                          activity.municipality,
+                          activityLocationLabel(activity),
                           formatActivityWhen(activity),
                         ].where((t) => t.isNotEmpty).join(' · ')
                         case final details when details.isNotEmpty)

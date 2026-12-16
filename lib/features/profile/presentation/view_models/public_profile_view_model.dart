@@ -301,7 +301,10 @@ class PublicProfileViewModel extends ChangeNotifier {
     }
     if (result == null || _isDisposed || revision != _revision) return;
     // Never keep plans from before the person made them private.
-    if (!(_profile?.plansVisible ?? false)) _plans.items = null;
+    if (!(_profile?.plansVisible ?? false)) {
+      _plans.items = null;
+      _plans.error = null;
+    }
     await Future.wait([
       loadCreatedActivities(),
       if (_profile?.plansVisible ?? false) loadPastPlans(),

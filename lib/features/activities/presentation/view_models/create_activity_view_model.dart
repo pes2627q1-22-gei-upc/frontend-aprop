@@ -5,10 +5,12 @@ import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity.dart';
 import '../../models/activity_category.dart';
 import '../../models/activity_category_labels.dart';
+import '../../models/activity_cover_photo.dart';
 import '../../models/activity_options.dart';
 import '../../models/geo_point.dart';
 import '../../models/new_activity.dart';
 import '../../repositories/activity_category_repository.dart';
+import '../../repositories/activity_cover_source.dart';
 import '../../repositories/activity_repository.dart';
 import '../../repositories/location_repository.dart';
 
@@ -39,6 +41,7 @@ class CreateActivityViewModel extends ChangeNotifier {
     required this._locationRepository,
     required this._creator,
     this._categoryRepository,
+    this._coverSource,
     this._now = DateTime.now,
     this.editing,
   }) : _categories = _categoryRepository == null
@@ -53,21 +56,27 @@ class CreateActivityViewModel extends ChangeNotifier {
     _selectedCategories = List.of(activity.categories);
     _matchEditedCategories();
     _modality = activity.modality ?? ActivityModality.inPerson;
-    _isPermanent = activity.isPermanent;
-    // El backend només desa el dia (DP-029): l'hora es recupera de l'«Horari»
-    // que es va generar en crear-la.
+    // Les dades antigues poden contenir tots dos valors: la fi explícita
+    // preval, com en el càlcul d'activitat acabada.
+    _isPermanent = activity.isPermanent && activity.endsAt == null;
+    // Mitjanit vol dir que l'hora no va amb la data (DP-029): es recupera de
+    // l'«Horari». Una hora real a l'inici es conserva.
     final time = parseActivityScheduleTime(activity.schedule ?? '');
     _startsAt = _atScheduleTime(activity.startsAt, time?.start);
     final end = _atScheduleTime(
       activity.endsAt ?? activity.startsAt,
       time?.end,
     );
-    _endsAt = time?.end != null && end.isAfter(_startsAt!)
-        ? end
-        : activity.endsAt;
+    if (!_isPermanent) {
+      _endsAt = time?.end != null && end.isAfter(_startsAt!)
+          ? end
+          : activity.endsAt;
+    }
     if (activityImageTemplates.contains(activity.imageAsset)) {
       _imageAsset = activity.imageAsset;
     }
+    // La portada que ja té al servidor es manté si no se'n tria cap altra.
+    _currentCoverUrl = activity.imageUrl;
     _location = activity.location;
     // El lloc ja estava triat: escriure el municipi no el mou.
     _locationAdjusted = activity.location != null;
@@ -103,6 +112,21 @@ class CreateActivityViewModel extends ChangeNotifier {
   /// Sempre n'hi ha una: per defecte, la primera plantilla.
   String _imageAsset = activityImageTemplates.first;
 
+  /// D'on surten les fotos que es pugen (#321). Sense, no se'n pugen.
+  final ActivityCoverSource? _coverSource;
+
+  /// Foto de la galeria triada com a portada; nul si és una plantilla.
+  ActivityCoverPhoto? _coverPhoto;
+
+  /// En editar, la portada que ja té al servidor.
+  String? _currentCoverUrl;
+
+  /// La portada s'ha de pujar: en crear, sempre; en editar, només si s'ha
+  /// canviat.
+  bool _coverChanged = false;
+  bool _isPickingCover = false;
+  bool _coverUploadFailed = false;
+
   /// Punt del marcador al mapa. Es posa al centre del municipi quan se'l
   /// troba, i l'usuari el pot ajustar.
   GeoPoint? _location;
@@ -129,8 +153,14 @@ class CreateActivityViewModel extends ChangeNotifier {
   /// h»), perquè el formulari el torni a mostrar.
   String get initialScheduleNote {
     final schedule = editing?.schedule?.trim() ?? '';
+    final parsed = parseActivityScheduleTime(schedule);
+    if (parsed != null) return parsed.note;
+    final serverMatch = _serverSchedulePattern.firstMatch(schedule);
+    if (serverMatch != null) {
+      return schedule.substring(serverMatch.end).trim();
+    }
     // Un horari escrit d'una altra manera es conserva sencer com a nota.
-    return parseActivityScheduleTime(schedule)?.note ?? schedule;
+    return schedule;
   }
 
   List<ActivityCategory> get categories => _categories;
@@ -139,6 +169,19 @@ class CreateActivityViewModel extends ChangeNotifier {
   DateTime? get startsAt => _startsAt;
   DateTime? get endsAt => _endsAt;
   String get imageAsset => _imageAsset;
+
+  /// Es poden pujar fotos de la galeria (#321).
+  bool get canPickCoverPhoto => _coverSource != null;
+
+  /// La foto de la galeria triada, si n'hi ha.
+  ActivityCoverPhoto? get coverPhoto => _coverPhoto;
+
+  /// En editar, la portada que ja té, mentre no se'n triï una altra.
+  String? get currentCoverUrl => _coverChanged ? null : _currentCoverUrl;
+  bool get isPickingCover => _isPickingCover;
+
+  /// L'activitat s'ha desat però la portada no s'ha pogut pujar.
+  bool get coverUploadFailed => _coverUploadFailed;
   GeoPoint? get location => _location;
 
   /// `true` si el marcador és al centre del municipi trobat i encara no
@@ -236,6 +279,11 @@ class CreateActivityViewModel extends ChangeNotifier {
 
   void setPermanent(bool isPermanent) {
     _isPermanent = isPermanent;
+    if (isPermanent) {
+      _endsAt = null;
+      _fieldErrors.remove(CreateActivityField.endsAt);
+    }
+    _errorMessage = null;
     notifyListeners();
   }
 
@@ -246,9 +294,11 @@ class CreateActivityViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// La data de fi és opcional: amb `null` es treu.
+  /// La data de fi és opcional: amb `null` es treu. Una fi explícita
+  /// substitueix l'opció permanent.
   void setEndsAt(DateTime? endsAt) {
     _endsAt = endsAt;
+    if (endsAt != null) _isPermanent = false;
     _fieldErrors.remove(CreateActivityField.endsAt);
     _errorMessage = null;
     notifyListeners();
@@ -256,7 +306,34 @@ class CreateActivityViewModel extends ChangeNotifier {
 
   void setImageAsset(String imageAsset) {
     _imageAsset = imageAsset;
+    _coverPhoto = null;
+    _coverChanged = true;
     notifyListeners();
+  }
+
+  /// Obre la galeria i, si se'n tria una foto vàlida, en fa la portada.
+  /// Torna per què no s'ha pogut fer servir, o nul si ha anat bé o no se
+  /// n'ha triat cap.
+  Future<ActivityCoverProblem?> pickCoverPhoto() async {
+    final source = _coverSource;
+    if (source == null || _isPickingCover || _isDisposed) return null;
+    _isPickingCover = true;
+    notifyListeners();
+    try {
+      final photo = await source.pickFromGallery();
+      if (photo != null && !_isDisposed) {
+        _coverPhoto = photo;
+        _coverChanged = true;
+      }
+      return null;
+    } on ActivityCoverException catch (error) {
+      return error.problem;
+    } finally {
+      if (!_isDisposed) {
+        _isPickingCover = false;
+        notifyListeners();
+      }
+    }
   }
 
   /// Busca el municipi escrit per centrar-hi el mapa. Si el troba i és un
@@ -369,10 +446,12 @@ class CreateActivityViewModel extends ChangeNotifier {
         isPermanent: _isPermanent,
         onlineUrl: isOnline && link.isNotEmpty ? link : null,
       );
-      return await switch (editing) {
+      final saved = await switch (editing) {
         final edited? => _repository.updateActivity(edited.id, activity),
         null => _repository.createActivity(activity),
       };
+      await _uploadCover(saved.id);
+      return saved;
     } catch (_) {
       _errorMessage = isEditing
           ? updateActivityErrorMessage
@@ -383,6 +462,21 @@ class CreateActivityViewModel extends ChangeNotifier {
         _isPublishing = false;
         notifyListeners();
       }
+    }
+  }
+
+  /// Puja la portada després de desar l'activitat (el servidor necessita
+  /// l'ID). Si falla, l'activitat ja està desada: es diu, però no es perd.
+  Future<void> _uploadCover(String id) async {
+    _coverUploadFailed = false;
+    final source = _coverSource;
+    if (source == null || !_repository.canUploadCover) return;
+    if (isEditing && !_coverChanged) return;
+    try {
+      final photo = _coverPhoto ?? await source.loadTemplate(_imageAsset);
+      await _repository.uploadCover(id, photo);
+    } catch (_) {
+      _coverUploadFailed = true;
     }
   }
 
@@ -430,10 +524,29 @@ class CreateActivityViewModel extends ChangeNotifier {
   }
 
   /// L'«Horari» que es desa: l'hora de les rodes i, si n'hi ha, la nota.
-  /// El backend no desa l'hora de l'inici (DP-029).
-  // TODO(DP-059): l'hora es guarda dins de l'«Horari» en text.
-  static String _scheduleFor(DateTime start, DateTime? end, String note) {
-    final time = activityScheduleTime(start, end);
+  /// El text es conserva per a l'agenda oficial i les activitats antigues.
+  // TODO(DP-059): l'hora també es repeteix dins de l'«Horari» en text.
+  String _scheduleFor(DateTime start, DateTime? end, String note) {
+    var scheduleEnd = end;
+    final original = editing;
+    if (_isPermanent &&
+        original != null &&
+        original.isPermanent &&
+        original.endsAt == null) {
+      // L'horari diari d'una permanent no és una data de fi de l'activitat.
+      // Es conserva només per al text, sense afegir-lo a NewActivity.endsAt.
+      final dailyEnd = _dailyScheduleEnd(original.schedule ?? '');
+      if (dailyEnd != null) {
+        scheduleEnd = DateTime(
+          start.year,
+          start.month,
+          start.day,
+          dailyEnd.hour,
+          dailyEnd.minute,
+        );
+      }
+    }
+    final time = activityScheduleTime(start, scheduleEnd);
     final extra = note.trim();
     return extra.isEmpty ? time : '$time$_scheduleSeparator$extra';
   }
@@ -486,6 +599,41 @@ final _scheduleTimePattern = RegExp(
   r'^(\d{1,2})[.:](\d{2})(?:\s*h)?'
   r'(?:\s*[–-]\s*(\d{1,2})[.:](\d{2})(?:\s*h)?)?'
   r'(?:\s*·\s*|$)',
+);
+
+const _serverTime = r'(?:[01]\d|2[0-3]):[0-5]\d';
+const _serverDate = r'(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])/\d{4}';
+
+/// A daily closing time is schedule information, not an event end date.
+/// Accept both the client format and the server's Catalan/Spanish/English range.
+({int hour, int minute})? _dailyScheduleEnd(String schedule) {
+  final clientEnd = parseActivityScheduleTime(schedule)?.end;
+  if (clientEnd != null) return clientEnd;
+  final end = _serverDailySchedulePattern.firstMatch(schedule.trim())?.group(1);
+  if (end == null) return null;
+  final parts = end.split(':');
+  return (hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+}
+
+final _serverDailySchedulePattern = RegExp(
+  '^(?:De $_serverTime a|From $_serverTime to) ($_serverTime)'
+  r'(?:\s*·\s*|$)',
+);
+
+/// Horari generat pel backend (`formatUnofficialSchedule`, en català,
+/// castellà o anglès), opcionalment seguit del separador `·` i una nota.
+final _serverSchedulePattern = RegExp(
+  '^('
+  '(?:A l[ae]s|At) $_serverTime'
+  '|De $_serverTime a $_serverTime'
+  '|From $_serverTime to $_serverTime'
+  '|Des del dia $_serverDate a les $_serverTime '
+  'fins [ae]l $_serverDate a les $_serverTime'
+  '|Desde el $_serverDate a las $_serverTime '
+  'hasta el $_serverDate a las $_serverTime'
+  '|From $_serverDate at $_serverTime '
+  'to $_serverDate at $_serverTime'
+  r')(?:\s*·\s*|$)',
 );
 
 /// [date] a l'hora [time] si no en tenia (mitjanit, DP-029).

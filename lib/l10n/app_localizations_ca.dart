@@ -41,6 +41,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get profileCreatedLoading => 'Carregant les activitats creades';
 
   @override
+  String get profileCompletedLoading => 'Carregant els plans fets';
+
+  @override
   String get profileNoCompletedPlans => 'Encara no tens plans fets';
 
   @override
@@ -68,6 +71,10 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get profileCreatedLoadError =>
       'No hem pogut carregar les activitats creades.';
+
+  @override
+  String get profileCompletedLoadError =>
+      'No hem pogut carregar els plans fets.';
 
   @override
   String get publicProfileLoadError => 'No hem pogut carregar el perfil.';
@@ -175,7 +182,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get profileUsernameInvalid =>
-      'Fes servir entre 3 i 30 lletres, números o guions baixos.';
+      'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.';
 
   @override
   String get profileUsernameTaken =>
@@ -388,7 +395,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get themeDark => 'Fosc';
 
   @override
-  String get settingsDarkThemeSoon => 'Tema fosc disponible properament';
+  String get themeSystem => 'Automàtic';
 
   @override
   String get settingsGroupPrivacy => 'PRIVACITAT';
@@ -444,6 +451,30 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsRemindersHint => 'Avisos dels plans de la teva agenda';
 
   @override
+  String get settingsAdvanceDays => 'Antelació dels recordatoris';
+
+  @override
+  String get settingsAdvanceDaysHint =>
+      'Quants dies abans d’una activitat vols rebre el recordatori';
+
+  @override
+  String settingsAdvanceDaysValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dies',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAdvanceDaysDecrease => 'Un dia menys';
+
+  @override
+  String get settingsAdvanceDaysIncrease => 'Un dia més';
+
+  @override
   String get settingsFriendActivity => 'Activitat dels amics';
 
   @override
@@ -471,6 +502,17 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsGoogleCalendarHint => 'Exportació disponible properament';
+
+  @override
+  String get settingsGoogleCalendarExportTitle =>
+      'Vols exportar a Google Calendar?';
+
+  @override
+  String get settingsGoogleCalendarExportBody =>
+      'S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.';
+
+  @override
+  String get settingsGoogleCalendarExportConfirm => 'Exportar';
 
   @override
   String get settingsNotConnected => 'No connectat';
@@ -553,7 +595,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get authUsernameHelper =>
-      'Minúscules, números, punt o guió baix (3-20).';
+      'Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.';
 
   @override
   String get authContinue => 'Continua';
@@ -711,7 +753,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get authUsernameRules =>
-      'Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.';
+      'Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.';
 
   @override
   String get authPasswordRequired => 'Introdueix una contrasenya.';
@@ -824,7 +866,38 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get assistantVoiceSoon => 'Entrada per veu disponible properament';
+  String get assistantVoiceStart => 'Dictar consulta';
+
+  @override
+  String get assistantVoiceStop => 'Aturar dictat';
+
+  @override
+  String get assistantVoiceCancel => 'Cancel·lar dictat';
+
+  @override
+  String get assistantVoiceDenied => 'Permís de micròfon denegat';
+
+  @override
+  String get assistantVoicePermissionDenied =>
+      'Cal permetre l\'accés al micròfon per dictar.';
+
+  @override
+  String get assistantVoicePermanentPermissionDenied =>
+      'El permís del micròfon està bloquejat. Activa\'l a la configuració de l\'app.';
+
+  @override
+  String get assistantVoiceNoMatch => 'No t\'hem entès. Torna-ho a provar.';
+
+  @override
+  String get assistantVoiceUnavailable =>
+      'No hem pogut iniciar el dictat. Torna-ho a provar.';
+
+  @override
+  String get assistantVoiceListening => 'T\'estic escoltant…';
+
+  @override
+  String get assistantVoiceRecognized =>
+      'Revisa la transcripció abans d\'enviar-la.';
 
   @override
   String get assistantInputHint => 'Escriu una consulta…';
@@ -1037,6 +1110,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get notifMessageReminder => 'Tens un recordatori cultural.';
 
   @override
+  String notifMessageReminderFor(String title) {
+    return '“$title” comença aviat.';
+  }
+
+  @override
   String get notifMessageRecommendation => 'Tens una recomanació cultural.';
 
   @override
@@ -1078,6 +1156,23 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get notifMessageRateReminderGeneric =>
+      'Tens una activitat per valorar.';
+
+  @override
+  String notifMessageRateReminder(String title) {
+    return 'Com va anar “$title”? Valora-la.';
+  }
+
+  @override
+  String get notifRateAction => 'Valorar';
+
+  @override
+  String notifMessageLevelUp(String level) {
+    return 'Has pujat de nivell! Ara ets $level.';
+  }
+
+  @override
   String notifMessageEnrolled(String name, String title) {
     return '$name s’ha apuntat a “$title”.';
   }
@@ -1090,6 +1185,21 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String notifMessageFriendAccepted(String name) {
     return '$name ha acceptat la teva sol·licitud d’amistat.';
+  }
+
+  @override
+  String notifMessageFriendRejected(String name) {
+    return '$name ha rebutjat la teva sol·licitud d’amistat.';
+  }
+
+  @override
+  String notifMessageFriendRemoved(String name) {
+    return '$name ha eliminat l’amistat amb tu.';
+  }
+
+  @override
+  String notifMessageFriendUnenrolled(String name, String title) {
+    return '$name s’ha desapuntat de “$title”.';
   }
 
   @override
@@ -1133,6 +1243,13 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get notifMarkReadError =>
       'No hem pogut marcar l’avís com a llegit. Torna-ho a provar.';
+
+  @override
+  String get notifMarkAllRead => 'Marca-ho tot com a llegit';
+
+  @override
+  String get notifMarkAllReadError =>
+      'No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.';
 
   @override
   String get notifRespondError =>
@@ -1410,7 +1527,18 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String attendancePending(int count) {
+    return '$count pendents';
+  }
+
+  @override
   String get attendanceShowLess => 'Veure’n menys';
+
+  @override
+  String get attendanceCollapse => 'Plegar «Com va anar?»';
+
+  @override
+  String get attendanceExpand => 'Desplegar «Com va anar?»';
 
   @override
   String attendanceThanksYes(String title) {
@@ -1466,6 +1594,9 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get actFilterCategories => 'Categories';
+
+  @override
+  String get actFilterMunicipalities => 'Municipis';
 
   @override
   String get actClearAllFilters => 'Netejar tots els filtres';
@@ -1671,8 +1802,8 @@ class AppLocalizationsCa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count activitats no tenen ubicació i només surten a la llista.',
-      one: '1 activitat no té ubicació i només surt a la llista.',
+      other: '$count activitats no tenen ubicació i no surten al mapa.',
+      one: '1 activitat no té ubicació i no surt al mapa.',
     );
     return '$_temp0';
   }
@@ -1722,7 +1853,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get actViewActivity => 'Veure activitat';
 
   @override
-  String get actFriendBadge => 'Amiga';
+  String get actFriendBadge => 'Amistat';
 
   @override
   String get actCategoriesTitle => 'Categories';
@@ -1750,6 +1881,61 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get actCategoriesEmpty =>
       'No hi ha categories disponibles. Pots consultar totes les activitats.';
+
+  @override
+  String get actCategoriesSearch => 'Cerca una categoria';
+
+  @override
+  String get actCategoriesNoMatch => 'Cap categoria coincideix amb la cerca.';
+
+  @override
+  String get actMunicipalitiesTitle => 'Municipis';
+
+  @override
+  String get actMunicipalitiesSubtitle =>
+      'Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.';
+
+  @override
+  String get actMunicipalitiesSearch => 'Cerca un municipi';
+
+  @override
+  String get actMunicipalitiesEmpty =>
+      'No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.';
+
+  @override
+  String get actMunicipalitiesNoMatch =>
+      'Cap municipi coincideix amb la cerca.';
+
+  @override
+  String actMunicipalitiesShowMore(int count) {
+    return 'Mostra\'n $count més';
+  }
+
+  @override
+  String actMunicipalityActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activitats',
+      one: '1 activitat',
+      zero: 'cap activitat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get municipalitiesAll => 'Tots els municipis';
+
+  @override
+  String municipalitiesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count municipis seleccionats',
+      one: '1 municipi seleccionat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get actDatesTitle => 'Dates';
@@ -2091,6 +2277,19 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get createOrPickOurs => 'O tria una de les nostres';
+
+  @override
+  String get createUploadPhoto => 'Puja una foto';
+
+  @override
+  String get createCoverTooBig => 'La foto és massa gran: com a màxim, 5 MB.';
+
+  @override
+  String get createCoverWrongFormat => 'Tria una foto JPG, PNG o WebP.';
+
+  @override
+  String get createCoverUploadError =>
+      'S’ha desat l’activitat, però no s’ha pogut pujar la portada. Torna-ho a provar editant-la.';
 
   @override
   String createImageOption(int number) {
@@ -2435,4 +2634,990 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get userBlockedState => 'Has bloquejat aquest usuari.';
+
+  @override
+  String get agendaExportGoogleCalendar => 'Exportar a Google Calendar';
+
+  @override
+  String get agendaExportingGoogleCalendar => 'Exportant a Google Calendar…';
+
+  @override
+  String get googleCalendarExportEmpty =>
+      'No tens cap pla pendent d’exportar a Google Calendar.';
+
+  @override
+  String googleCalendarExportAllSkipped(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other:
+          'Tots els plans ja s’havien exportat a Google Calendar ($skipped omesos).',
+      one: 'El pla ja s’havia exportat a Google Calendar (1 omès).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSuccess(int exported) {
+    String _temp0 = intl.Intl.pluralLogic(
+      exported,
+      locale: localeName,
+      other: 'S’han exportat $exported plans a Google Calendar.',
+      one: 'S’ha exportat 1 pla a Google Calendar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSkippedCount(int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped omesos',
+      one: '1 omès',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String googleCalendarExportSuccessWithSkipped(
+    int exported,
+    String skippedText,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      exported,
+      locale: localeName,
+      other: 'S’han exportat $exported plans a Google Calendar ($skippedText).',
+      one: 'S’ha exportat 1 pla a Google Calendar ($skippedText).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarExportCancelled =>
+      'S’ha cancel·lat l’exportació a Google Calendar.';
+
+  @override
+  String get googleCalendarExportInvalidRequest =>
+      'El permís de Google Calendar no és vàlid. Torna-ho a provar.';
+
+  @override
+  String get googleCalendarExportUnauthorized =>
+      'Cal tornar a donar permís a Google Calendar.';
+
+  @override
+  String get googleCalendarExportSessionExpired =>
+      'La sessió ha caducat. Torna a iniciar sessió.';
+
+  @override
+  String googleCalendarExportPartialFailure(
+    int failed,
+    int exported,
+    int skipped,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other:
+          'No s’han pogut exportar $failed plans a Google Calendar. Exportats: $exported. Omesos: $skipped.',
+      one:
+          'No s’ha pogut exportar 1 pla a Google Calendar. Exportats: $exported. Omesos: $skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarExportGoogleUnavailable =>
+      'Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.';
+
+  @override
+  String get googleCalendarExportNetworkError =>
+      'No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get googleCalendarExportAuthError =>
+      'No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get googleCalendarExportUnavailable =>
+      'L’exportació a Google Calendar no està configurada en aquesta plataforma.';
+
+  @override
+  String get googleCalendarExportUnexpectedError =>
+      'No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.';
+
+  @override
+  String get settingsGoogleCalendarAutoSync => 'Sincronització automàtica';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncHint =>
+      'Afegeix i treu els plans a Google Calendar automàticament en apuntar-t’hi o desapuntar-te’n.';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncActive => 'Activa';
+
+  @override
+  String get settingsGoogleCalendarAutoSyncInactive => 'Desactivada';
+
+  @override
+  String get googleCalendarAutoSyncActive =>
+      'Sincronització automàtica amb Google Calendar activa';
+
+  @override
+  String get googleCalendarAutoSyncDisabled =>
+      'S’ha desactivat la sincronització automàtica amb Google Calendar.';
+
+  @override
+  String get googleCalendarAutoSyncNeedsAuth =>
+      'Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.';
+
+  @override
+  String get settingsGoogleCalendarReauthorize => 'Tornar a autoritzar';
+
+  @override
+  String get profileDecorate => 'Decora';
+
+  @override
+  String get profileBadgeSheetTitle => 'Decora el teu perfil';
+
+  @override
+  String get profileBadgeSheetHint =>
+      'Tria el distintiu, el marc i el títol que es veuen al teu perfil. Cada nivell en desbloqueja un de nou.';
+
+  @override
+  String get profileBadgeAutomatic => 'El del meu nivell';
+
+  @override
+  String get profileBadgeAutomaticHint => 'Canvia sol quan puges de nivell';
+
+  @override
+  String get frameGreen => 'Marc verd';
+
+  @override
+  String get frameRed => 'Marc vermell';
+
+  @override
+  String get frameBlue => 'Marc blau';
+
+  @override
+  String get framePurple => 'Marc lila';
+
+  @override
+  String get frameGold => 'Marc daurat';
+
+  @override
+  String badgeLockedAt(String level) {
+    return 'S\'aconsegueix en ser $level';
+  }
+
+  @override
+  String get profileCulturalPath => 'El teu camí cultural';
+
+  @override
+  String get profileYouAreHere => 'Ets aquí';
+
+  @override
+  String profileLevelNumbered(String number, String name) {
+    return 'Nivell $number · $name';
+  }
+
+  @override
+  String profileRewardShort(String frame) {
+    return 'Recompensa: $frame';
+  }
+
+  @override
+  String get profileBadgeSaveError =>
+      'No s\'ha pogut canviar el distintiu. Torna-ho a provar.';
+
+  @override
+  String get profileBadgeLocked =>
+      'Encara no has desbloquejat aquest distintiu.';
+
+  @override
+  String get settingsRatingReminders => 'Recordatoris per valorar';
+
+  @override
+  String get settingsRatingRemindersHint =>
+      'Després d\'anar a una activitat, et recordem que la valoris';
+
+  @override
+  String dateWeekdayNoYear(String weekday, int day, String monthOf) {
+    return '$weekday $day $monthOf';
+  }
+
+  @override
+  String get adminTitle => 'AProp! · Administració';
+
+  @override
+  String get adminLoginBody => 'Entra amb el teu compte de moderador.';
+
+  @override
+  String get adminRestrictedNote =>
+      'Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.';
+
+  @override
+  String get adminCheckingTitle => 'Comprovant l’accés';
+
+  @override
+  String get adminCheckingBody =>
+      'Estem comprovant els permisos amb el servidor.';
+
+  @override
+  String get adminForbiddenTitle => '403 · Accés denegat';
+
+  @override
+  String get adminForbiddenBody =>
+      'Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.';
+
+  @override
+  String get adminAccessErrorTitle => 'No hem pogut verificar l’accés';
+
+  @override
+  String get adminSessionExpired =>
+      'La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.';
+
+  @override
+  String get adminServiceUnavailable =>
+      'El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.';
+
+  @override
+  String get adminInvalidResponse =>
+      'El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.';
+
+  @override
+  String get adminSetupErrorTitle => 'No s’ha pogut iniciar el panell';
+
+  @override
+  String get adminSetupErrorBody =>
+      'Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.';
+
+  @override
+  String get adminAlerts => 'Alertes';
+
+  @override
+  String get adminBacklog => 'Backlog';
+
+  @override
+  String get adminUsers => 'Usuaris';
+
+  @override
+  String get adminReports => 'Denúncies';
+
+  @override
+  String get adminSectionPending => 'Funcionalitat pendent';
+
+  @override
+  String get adminAlertsPending =>
+      'Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.';
+
+  @override
+  String get adminBacklogPending =>
+      'Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.';
+
+  @override
+  String get adminUsersPending =>
+      'Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.';
+
+  @override
+  String get adminReportsPending =>
+      'Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.';
+
+  @override
+  String get xpHistoryTitle => 'Historial d’experiència';
+
+  @override
+  String get xpHistoryLoading => 'Carregant l’historial d’experiència';
+
+  @override
+  String get xpHistoryEmpty => 'Encara no tens historial d’experiència';
+
+  @override
+  String get xpHistoryEmptyDetail =>
+      'Aquí veuràs els punts que guanyis amb les teves accions a AProp!.';
+
+  @override
+  String get xpHistoryLoadError =>
+      'No hem pogut carregar l’historial d’experiència.';
+
+  @override
+  String get xpHistoryMoreError => 'No hem pogut carregar més registres.';
+
+  @override
+  String get xpHistoryLoadMore => 'Carregar més registres';
+
+  @override
+  String get xpHistoryInterestTest => 'Test d’interessos completat';
+
+  @override
+  String get xpHistoryAttendance => 'Assistència confirmada';
+
+  @override
+  String get xpHistoryRating => 'Activitat valorada';
+
+  @override
+  String get xpHistoryEventCreation => 'Activitat publicada';
+
+  @override
+  String get xpHistoryOther => 'Altres accions';
+
+  @override
+  String xpHistoryPoints(int points) {
+    return '+$points XP';
+  }
+
+  @override
+  String get actExternalBadge => 'Extern';
+
+  @override
+  String get actSourceTalaia => 'Font: Talaia';
+
+  @override
+  String get actLegendExternal => 'Extern · Talaia';
+
+  @override
+  String get adminBacklogTitle => 'Revisió d’activitats no oficials';
+
+  @override
+  String get adminSearchHint => 'Títol, nom d’usuari o correu del creador';
+
+  @override
+  String get adminSearch => 'Cercar';
+
+  @override
+  String get adminReviewFilter => 'Estat de revisió';
+
+  @override
+  String get adminPending => 'Pendents';
+
+  @override
+  String get adminApproved => 'Revisades';
+
+  @override
+  String get adminWithdrawn => 'Retirades';
+
+  @override
+  String get adminAllStates => 'Tots els estats';
+
+  @override
+  String get adminAlertFilter => 'Alertes de contingut';
+
+  @override
+  String get adminAllAlerts => 'Amb i sense alertes';
+
+  @override
+  String get adminWithAlerts => 'Amb alertes';
+
+  @override
+  String get adminWithoutAlerts => 'Sense alertes';
+
+  @override
+  String get adminRefresh => 'Actualitzar';
+
+  @override
+  String get adminBacklogEmpty => 'No hi ha activitats amb aquests filtres.';
+
+  @override
+  String get adminScanContinue =>
+      'Encara no s’han trobat coincidències a les pàgines consultades. Pots continuar carregant.';
+
+  @override
+  String get adminLoadMore => 'Carregar més activitats';
+
+  @override
+  String adminBacklogCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activitats pendents de revisió en total',
+      one: '1 activitat pendent de revisió en total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultats amb aquests filtres',
+      one: '1 resultat amb aquests filtres',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminViewEvent => 'Veure activitat';
+
+  @override
+  String get adminBackToBacklog => 'Tornar al backlog';
+
+  @override
+  String get adminReviewPending => 'Pendent de revisió';
+
+  @override
+  String get adminReviewApproved => 'Revisada';
+
+  @override
+  String get adminReviewWithdrawn => 'Retirada';
+
+  @override
+  String get adminStateActive => 'Activa';
+
+  @override
+  String get adminStateCancelled => 'Cancel·lada';
+
+  @override
+  String get adminStateWithdrawn => 'Retirada per moderació';
+
+  @override
+  String get adminTextAlert => 'Alerta de text';
+
+  @override
+  String get adminImageAlert => 'Alerta d’imatge';
+
+  @override
+  String get adminAlertsUnknown => 'Anàlisi d’alertes no disponible';
+
+  @override
+  String get adminNoAlerts => 'Sense alertes registrades';
+
+  @override
+  String adminReportsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count denúncies pendents',
+      one: '1 denúncia pendent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCreator => 'Creador/a';
+
+  @override
+  String get adminCreatedAt => 'Publicada';
+
+  @override
+  String get adminSchedule => 'Dates de l’activitat';
+
+  @override
+  String get adminDescription => 'Descripció';
+
+  @override
+  String get adminLocation => 'Ubicació';
+
+  @override
+  String get adminReportsTitle => 'Denúncies de l’activitat';
+
+  @override
+  String get adminNoReports => 'No s’han rebut denúncies d’aquesta activitat.';
+
+  @override
+  String get adminReportsStale =>
+      'Actualitza la fitxa per consultar les denúncies després del canvi.';
+
+  @override
+  String get adminReportPending => 'Pendent';
+
+  @override
+  String get adminReportAccepted => 'Acceptada';
+
+  @override
+  String get adminReportRejected => 'Rebutjada';
+
+  @override
+  String get adminExOfficio => 'Denúncia d’ofici';
+
+  @override
+  String get adminDeletedReporter => 'Compte eliminat';
+
+  @override
+  String get adminReviewedBy => 'Revisada per';
+
+  @override
+  String get adminOwnEvent =>
+      'No pots aprovar ni retirar una activitat creada per tu.';
+
+  @override
+  String get adminApprove => 'Aprovar';
+
+  @override
+  String get adminWithdraw => 'Retirar activitat';
+
+  @override
+  String get adminWithdrawalTitle => 'Retirar aquesta activitat?';
+
+  @override
+  String get adminWithdrawalBody =>
+      'L’activitat deixarà d’estar disponible. El servidor registrarà el motiu i avisarà les persones afectades.';
+
+  @override
+  String get adminReason => 'Motiu de la retirada';
+
+  @override
+  String get adminReasonInvalid =>
+      'Escriu un motiu d’entre 1 i 1000 caràcters.';
+
+  @override
+  String get adminApproveDone => 'Activitat aprovada.';
+
+  @override
+  String get adminWithdrawDone => 'Activitat retirada.';
+
+  @override
+  String get adminModerationNotFound => 'L’activitat ja no està disponible.';
+
+  @override
+  String get adminModerationConflict =>
+      'L’activitat ha canviat o ja s’ha retirat. Actualitza la fitxa abans de continuar.';
+
+  @override
+  String get adminModerationInvalid =>
+      'La petició no és vàlida per a aquesta activitat. Actualitza la fitxa i revisa les dades.';
+
+  @override
+  String get adminModerationNetwork =>
+      'No hem pogut confirmar la resposta del servidor. Actualitza abans de repetir una acció.';
+
+  @override
+  String get adminAlertsUnavailable =>
+      'El servidor encara no retorna les dades d’alertes necessàries per a aquest filtre.';
+
+  @override
+  String get adminModerationError =>
+      'No hem pogut completar l’operació. Torna-ho a provar.';
+
+  @override
+  String get adminImageUnavailable => 'Imatge no disponible';
+
+  @override
+  String get adminNoDescription => 'Sense descripció';
+
+  @override
+  String get adminNoLocation => 'Sense ubicació indicada';
+
+  @override
+  String get adminResolution => 'Resolució';
+
+  @override
+  String get adminAccountState => 'Estat del compte';
+
+  @override
+  String get adminAccountActive => 'Actiu';
+
+  @override
+  String get adminAccountDeactivated => 'Desactivat';
+
+  @override
+  String get adminSelfModeration =>
+      'No pots desactivar ni reactivar el teu propi compte.';
+
+  @override
+  String get adminProtectedModerator =>
+      'No es pot desactivar un altre moderador. Primer cal retirar-li el rol.';
+
+  @override
+  String get adminModerator => 'Moderador/a';
+
+  @override
+  String get adminUserSearchHint => 'Cerca per usuari, nom o correu';
+
+  @override
+  String get adminUsersReported => 'Amb denúncies pendents';
+
+  @override
+  String get adminUsersEmpty => 'No hi ha usuaris amb aquests filtres.';
+
+  @override
+  String get adminViewUser => 'Veure usuari';
+
+  @override
+  String get adminBackToUsers => 'Tornar a usuaris';
+
+  @override
+  String get adminRegisteredAt => 'Data de registre';
+
+  @override
+  String adminUserEventsCount(int count) {
+    return 'Esdeveniments no oficials: $count';
+  }
+
+  @override
+  String adminAcceptedReportsCount(int count) {
+    return 'Denúncies d’usuari acceptades: $count';
+  }
+
+  @override
+  String get adminDeactivation => 'Desactivació del compte';
+
+  @override
+  String get adminDeactivate => 'Desactivar compte';
+
+  @override
+  String get adminReactivate => 'Reactivar compte';
+
+  @override
+  String get adminDeactivateBody =>
+      'Es desactivarà el compte i es retiraran els seus esdeveniments no oficials. El servidor registrarà el motiu i notificarà les persones afectades.';
+
+  @override
+  String get adminReactivateBody =>
+      'Es reactivarà el compte i es restauraran els esdeveniments que el servidor hagi retirat per aquesta desactivació. Vols continuar?';
+
+  @override
+  String adminDeactivateDone(int count) {
+    return 'Compte desactivat. Esdeveniments retirats: $count.';
+  }
+
+  @override
+  String adminReactivateDone(int count) {
+    return 'Compte reactivat. Esdeveniments restaurats: $count.';
+  }
+
+  @override
+  String get adminFirebaseSyncPending =>
+      'El canvi s’ha desat, però no s’ha pogut sincronitzar l’accés amb Firebase. Cal que l’equip revisi aquesta sincronització.';
+
+  @override
+  String get adminUserRelatedStale =>
+      'El canvi s’ha confirmat. Actualitza la fitxa per tornar a consultar els esdeveniments i les denúncies.';
+
+  @override
+  String get adminUserEvents => 'Esdeveniments no oficials de l’usuari';
+
+  @override
+  String get adminUserNoEvents =>
+      'Aquest usuari no té esdeveniments no oficials.';
+
+  @override
+  String get adminUserReports =>
+      'Denúncies de l’usuari i dels seus esdeveniments';
+
+  @override
+  String get adminReportAgainstEvent => 'Denúncia d’esdeveniment';
+
+  @override
+  String get adminReportAgainstUser => 'Denúncia d’usuari';
+
+  @override
+  String get adminUserRelatedLimit =>
+      'La fitxa mostra com a màxim 50 esdeveniments i 50 denúncies. Pot haver-hi més registres.';
+
+  @override
+  String get adminReporter => 'Denunciant';
+
+  @override
+  String get adminUserNotFound => 'Aquest usuari ja no està disponible.';
+
+  @override
+  String get adminUserConflict =>
+      'L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.';
+
+  @override
+  String get adminUserInvalid =>
+      'La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.';
+
+  @override
+  String get adminUserReason => 'Motiu de la desactivació';
+
+  @override
+  String get activityWithdrawnBadge => 'Retirat';
+
+  @override
+  String get activityWithdrawnInfo =>
+      'Aquesta activitat ha estat retirada i ja no està disponible.';
+
+  @override
+  String get activityWithdrawnChat =>
+      'El xat no està disponible perquè l’activitat ha estat retirada.';
+
+  @override
+  String notifMessageWithdrawnFor(String title) {
+    return 'S’ha retirat «$title».';
+  }
+
+  @override
+  String get authAccountDeactivatedTitle => 'Compte desactivat';
+
+  @override
+  String get authAccountDeactivatedBody =>
+      'El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.';
+
+  @override
+  String get authClosingSession => 'Tancant la sessió…';
+
+  @override
+  String get authDeactivatedSignOutFailed =>
+      'No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.';
+
+  @override
+  String get authRetrySignOut => 'Tornar a tancar la sessió';
+
+  @override
+  String get authReturnToLogin => 'Tornar a iniciar sessió';
+
+  @override
+  String get apiSessionChanged =>
+      'La sessió ha canviat. Torna a carregar les dades.';
+
+  @override
+  String get adminPriorityAlerts => 'Alertes prioritàries';
+
+  @override
+  String get adminPriorityHelp =>
+      'Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.';
+
+  @override
+  String get adminPendingImages => 'Imatges pendents';
+
+  @override
+  String get adminPendingImagesHelp =>
+      'Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.';
+
+  @override
+  String get adminImageScan => 'Analitzar imatge';
+
+  @override
+  String get adminImageRescan => 'Tornar a analitzar';
+
+  @override
+  String get adminImageAnalyzing => 'Analitzant al navegador…';
+
+  @override
+  String get adminImageSaving => 'Desant resultat…';
+
+  @override
+  String get adminImageScanSaved => 'Resultat confirmat pel servidor.';
+
+  @override
+  String get adminImageNotScanned => 'Imatge sense analitzar';
+
+  @override
+  String get adminImageNoWarning => 'Imatge analitzada sense alerta';
+
+  @override
+  String get adminRevealImage => 'Mostrar imatge';
+
+  @override
+  String get adminHideImage => 'Ocultar imatge';
+
+  @override
+  String get adminImageHidden => 'Imatge oculta durant la revisió';
+
+  @override
+  String get adminImageScanUnavailable =>
+      'No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageModelUnavailable =>
+      'No s’ha pogut carregar o executar el model local. Torna-ho a provar.';
+
+  @override
+  String get adminImageScanTimeout =>
+      'L’anàlisi ha trigat massa. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageScanUnsupported =>
+      'L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.';
+
+  @override
+  String get adminImageScanInvalid =>
+      'El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.';
+
+  @override
+  String get adminImageScanConflict =>
+      'La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.';
+
+  @override
+  String get adminImageSaveError =>
+      'No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.';
+
+  @override
+  String get adminAlertsEmpty => 'No hi ha activitats en aquesta cua.';
+
+  @override
+  String get adminTextReviewTitle => 'Revisió automàtica del text';
+
+  @override
+  String get adminTextReasonTitle => 'Motiu de l’alerta';
+
+  @override
+  String get adminTextReasonMissing =>
+      'El servidor no ha proporcionat el motiu de l’alerta.';
+
+  @override
+  String get adminTextReviewHint =>
+      'És un avís automàtic. Revisa el context abans de moderar l’activitat.';
+
+  @override
+  String get adminTextCheckPending => 'Text pendent d’anàlisi.';
+
+  @override
+  String get adminTextCheckUnknown =>
+      'L’estat d’anàlisi del text no està disponible.';
+
+  @override
+  String get adminTextWarningStale =>
+      'Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.';
+
+  @override
+  String get adminTextNoAlert => 'Text analitzat sense alerta.';
+
+  @override
+  String adminTextRiskScore(String score) {
+    return 'Puntuació de risc: $score / 1';
+  }
+
+  @override
+  String adminTextCheckedAt(String date) {
+    return 'Analitzat: $date';
+  }
+
+  @override
+  String get reportUser => 'Denunciar usuari';
+
+  @override
+  String get reportActivity => 'Denunciar activitat';
+
+  @override
+  String get reportOptions => 'Més opcions';
+
+  @override
+  String get reportReason => 'Motiu de la denúncia';
+
+  @override
+  String get reportReasonHint =>
+      'Explica què ha passat i per què ho vols denunciar.';
+
+  @override
+  String get reportExplanation =>
+      'Descriu el motiu perquè l’equip pugui revisar la denúncia. Enviar-la no bloqueja la persona ni retira l’activitat automàticament.';
+
+  @override
+  String get reportSubmit => 'Enviar denúncia';
+
+  @override
+  String get reportSending => 'Enviant denúncia…';
+
+  @override
+  String get reportSubmitted => 'Denúncia enviada per revisar.';
+
+  @override
+  String get reportReasonTooLong =>
+      'El motiu no pot superar els 1000 caràcters.';
+
+  @override
+  String get reportReasonLimit => 'Motiu obligatori · màxim 1000 caràcters';
+
+  @override
+  String get reportAlreadyPending =>
+      'Ja tens una denúncia pendent de revisió sobre aquest contingut.';
+
+  @override
+  String get reportTargetMissing =>
+      'Aquest perfil o activitat ja no està disponible.';
+
+  @override
+  String get reportNotAllowed => 'No pots denunciar aquest perfil o activitat.';
+
+  @override
+  String get reportReasonInvalid =>
+      'Escriu un motiu d’entre 1 i 1000 caràcters.';
+
+  @override
+  String get reportSessionExpired =>
+      'La sessió ha canviat. Torna a iniciar sessió abans d’enviar la denúncia.';
+
+  @override
+  String get reportUncertain =>
+      'No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent.';
+
+  @override
+  String get adminReportOwn =>
+      'No pots resoldre denúncies contra tu o contra activitats creades per tu.';
+
+  @override
+  String get adminReportMissing => 'Aquesta denúncia ja no està disponible.';
+
+  @override
+  String get adminReportConflict =>
+      'La denúncia ja s’ha resolt o ha canviat. Actualitza abans de continuar.';
+
+  @override
+  String get adminReportStatusFilter => 'Estat de la denúncia';
+
+  @override
+  String get adminReportTypeFilter => 'Tipus';
+
+  @override
+  String get adminReportAllTypes => 'Tots els tipus';
+
+  @override
+  String get adminReportEvents => 'Activitats';
+
+  @override
+  String get adminReportsEmpty => 'No hi ha denúncies amb aquests filtres.';
+
+  @override
+  String adminReportTotal(int count) {
+    return 'Denúncies en total: $count';
+  }
+
+  @override
+  String adminReportNumber(int id) {
+    return 'Denúncia #$id';
+  }
+
+  @override
+  String get adminReportTargetMissing =>
+      'El contingut denunciat ja no està disponible o falta informació per moderar-lo.';
+
+  @override
+  String get adminReportsMore => 'Carregar més denúncies';
+
+  @override
+  String get adminBackToReports => 'Tornar a denúncies';
+
+  @override
+  String get adminReportTarget => 'Contingut denunciat';
+
+  @override
+  String get adminReportOpenTarget => 'Veure fitxa completa';
+
+  @override
+  String get adminReportResolved => 'Resolució confirmada pel servidor.';
+
+  @override
+  String get adminReportAccept => 'Acceptar denúncia';
+
+  @override
+  String get adminReportReject => 'Rebutjar denúncia';
+
+  @override
+  String get adminReportRejectBody =>
+      'La denúncia quedarà rebutjada. Aquesta decisió no retirarà l’activitat ni desactivarà el compte.';
+
+  @override
+  String get adminReportAcceptUserBody =>
+      'Acceptar la denúncia deixarà aquest compte desactivat i les seves activitats no oficials retirades.';
+
+  @override
+  String get adminReportAcceptEventBody =>
+      'Acceptar la denúncia deixarà aquesta activitat retirada.';
+
+  @override
+  String get agendaChooseDay => 'Triar dia';
+
+  @override
+  String get agendaChangeDay => 'Canviar dia';
+
+  @override
+  String get agendaChooseDayHelp => 'Tria quin dia hi vols anar';
+
+  @override
+  String agendaChooseDayTooltip(String title) {
+    return 'Triar el dia previst per a $title';
+  }
 }

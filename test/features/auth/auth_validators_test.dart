@@ -11,12 +11,22 @@ void main() {
   });
 
   test("Valida el nom d'usuari", () {
+    expect(AuthValidators.username('pepe.garcia'), isNull);
+    expect(AuthValidators.username('pepe-garcia'), isNull);
     expect(AuthValidators.username('laia.soler_92'), isNull);
+    expect(AuthValidators.username('LaiaSoler'), isNull);
     expect(AuthValidators.username('abc'), isNull);
+    expect(AuthValidators.username('a' * 30), isNull);
+
+    expect(AuthValidators.username(''), isNotNull);
     expect(AuthValidators.username('ab'), isNotNull);
-    expect(AuthValidators.username('a' * 21), isNotNull);
-    expect(AuthValidators.username('LaiaSoler'), isNotNull);
-    expect(AuthValidators.username('laia soler'), isNotNull);
+    expect(AuthValidators.username('a' * 31), isNotNull);
+    expect(AuthValidators.username('.pepe'), isNotNull);
+    expect(AuthValidators.username('pepe.'), isNotNull);
+    expect(AuthValidators.username('pepe..garcia'), isNotNull);
+    expect(AuthValidators.username('pepe garcia'), isNotNull);
+    expect(AuthValidators.username('pepe@mail'), isNotNull);
+    expect(AuthValidators.username('pépé'), isNotNull);
   });
 
   test('Exigeix 8 caràcters, majúscula, minúscula, número i especial', () {

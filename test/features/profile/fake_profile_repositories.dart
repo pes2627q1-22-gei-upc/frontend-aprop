@@ -52,10 +52,20 @@ class FakeProfileRepository implements ProfileRepository {
           String? username,
         })
       >[];
+  Future<List<CompletedPlan>> Function(AppUser)? onCompletedPlans;
+  final completedPlanUsers = <String>[];
   Future<List<Activity>> Function(AppUser)? onCreated;
   final createdUsers = <String>[];
   Future<UserProfile> Function(ProfileAvatar)? onUpload;
   final uploads = <ProfileAvatar>[];
+
+  @override
+  Future<List<CompletedPlan>> getCompletedPlans(AppUser user) async {
+    completedPlanUsers.add(user.id);
+    return onCompletedPlans == null
+        ? profile.completedPlans
+        : await onCompletedPlans!(user);
+  }
 
   @override
   Future<List<Activity>> getCreatedActivities(AppUser user) async {
@@ -72,6 +82,20 @@ class FakeProfileRepository implements ProfileRepository {
   }) async {
     uploads.add(avatar);
     return onUpload == null ? profile : await onUpload!(avatar);
+  }
+
+  Future<UserProfile> Function(ProfileLevel? badge)? onSetBadge;
+  final badges = <ProfileLevel?>[];
+
+  @override
+  Future<UserProfile> setActiveBadge({
+    required AppUser user,
+    required ProfileLevel? badge,
+  }) async {
+    badges.add(badge);
+    if (onSetBadge != null) return onSetBadge!(badge);
+    profile = profile.withProgress(profile.progress.withActiveBadge(badge));
+    return profile;
   }
 
   @override
@@ -116,9 +140,24 @@ class FakeProfileSettingsRepository implements ProfileSettingsRepository {
     ProfilePreference.reminders: true,
     ProfilePreference.social: true,
     ProfilePreference.recommendations: false,
+    ProfilePreference.ratingReminders: true,
     ProfilePreference.cancellations: true,
-  });
+  }, advanceDays: 3);
   Future<NotificationPreferences> Function(String)? onGetNotifications;
+  Future<NotificationPreferences> Function(String, int)? onUpdateAdvanceDays;
+  final advanceDaysUpdates = <({String userId, int days})>[];
+
+  @override
+  Future<NotificationPreferences> updateAdvanceDays({
+    required String userId,
+    required int days,
+  }) {
+    advanceDaysUpdates.add((userId: userId, days: days));
+    if (onUpdateAdvanceDays != null) return onUpdateAdvanceDays!(userId, days);
+    notifications = notifications.withAdvanceDays(days);
+    return Future.value(notifications);
+  }
+
   Future<NotificationPreferences> Function(String, ProfilePreference, bool)?
   onUpdateNotification;
   final notificationUsers = <String>[];

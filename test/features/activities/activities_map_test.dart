@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:aprop/app/theme/app_theme.dart';
+import 'package:aprop/features/activities/data/activity_json_mapper.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/activities/models/geo_bounds.dart';
@@ -9,9 +12,9 @@ import 'package:aprop/features/activities/presentation/view_models/activities_ma
 import 'package:aprop/features/activities/presentation/view_models/activities_view_model.dart';
 import 'package:aprop/features/activities/presentation/view_models/enrollment_view_model.dart';
 import 'package:aprop/features/activities/presentation/view_models/user_location_view_model.dart';
-import 'package:aprop/features/activities/repositories/user_location_repository.dart';
 import 'package:aprop/features/activities/presentation/widgets/activities_map.dart';
 import 'package:aprop/features/activities/presentation/widgets/activity_map_groups.dart';
+import 'package:aprop/features/activities/repositories/user_location_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -20,6 +23,7 @@ import 'fake_activity_map_repository.dart';
 import 'fake_activity_repository.dart';
 import 'fake_enrollment_repository.dart';
 import 'fake_user_location_repository.dart';
+import 'talaia_event_fixture.dart';
 
 void main() {
   late List<String> opened;
@@ -33,6 +37,8 @@ void main() {
     UserLocationViewModel? userLocation,
     Set<String> enrolled = const {},
     bool googleMapsAvailable = true,
+    ValueNotifier<bool>? tabVisible,
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -55,17 +61,23 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         home: Scaffold(
-          body: ActivitiesScreen(
-            viewModel: viewModel,
-            enrollmentViewModel: enrollments,
-            onActivitySelected: opened.add,
-            onMapOverlayChanged: overlays.add,
-            mapViewModel: mapViewModel,
-            onMapActivitySelected: openedFromMap.add,
-            userLocationViewModel: userLocation,
-            googleMapsAvailable: googleMapsAvailable,
+          // Com una pestanya de MainShell: amagada, té els tickers aturats.
+          body: ValueListenableBuilder<bool>(
+            valueListenable: tabVisible ?? ValueNotifier(true),
+            builder: (context, visible, child) =>
+                TickerMode(enabled: visible, child: child!),
+            child: ActivitiesScreen(
+              viewModel: viewModel,
+              enrollmentViewModel: enrollments,
+              onActivitySelected: opened.add,
+              onMapOverlayChanged: overlays.add,
+              mapViewModel: mapViewModel,
+              onMapActivitySelected: openedFromMap.add,
+              userLocationViewModel: userLocation,
+              googleMapsAvailable: googleMapsAvailable,
+            ),
           ),
         ),
       ),
@@ -94,6 +106,26 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'Amb la pestanya amagada no es crea el mapa de Google fins que es veu (DP-109)',
+    (tester) async {
+      final visible = ValueNotifier(false);
+      addTearDown(visible.dispose);
+      await pumpInici(tester, tabVisible: visible);
+
+      expect(find.byType(GoogleMap), findsNothing);
+
+      visible.value = true;
+      await tester.pumpAndSettle();
+      expect(find.byType(GoogleMap), findsOneWidget);
+
+      // Tornar a amagar la pestanya no el destrueix: conserva on era.
+      visible.value = false;
+      await tester.pumpAndSettle();
+      expect(find.byType(GoogleMap), findsOneWidget);
+    },
+  );
 
   testWidgets('Sense Google Maps, en lloc del mapa surt la llista (CA3)', (
     tester,
@@ -135,6 +167,89 @@ void main() {
     expect(asset('demo-theatre'), 'assets/icons/marker_friend.png');
   });
 
+  testWidgets('#111: Talaia has a star pin, source preview and legend', (
+    tester,
+  ) async {
+    final external = activityFromJson(talaiaEvent());
+    await pumpInici(tester, activities: [external]);
+    expect(activityMarkerKind(external), ActivityMarkerKind.external);
+    expect(
+      (marker(tester, external.id).icon as AssetMapBitmap).assetName,
+      'assets/icons/marker_external.png',
+    );
+    marker(tester, external.id).onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text('Extern'), findsOneWidget);
+    expect(find.text('Font: Talaia'), findsOneWidget);
+    expect(find.text('Barcelona'), findsOneWidget);
+    expect(find.textContaining('Generalitat'), findsNothing);
+    await tester.tap(find.byTooltip('Tancar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Llegenda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Extern · Talaia'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('#111: a mixed same-place cluster keeps both activities', (
+    tester,
+  ) async {
+    final external = activityFromJson(talaiaEvent());
+    final official = activityFromJson({
+      ...talaiaEvent(id: 402),
+      'categories': ['agenda:categories/musica'],
+      'title': 'Concert de prova',
+    });
+    await pumpInici(tester, activities: [external, official]);
+    expect(map(tester).markers, hasLength(1));
+    map(tester).markers.single.onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text(external.title), findsOneWidget);
+    expect(find.text(official.title), findsOneWidget);
+    await tester.tap(find.text(external.title));
+    await tester.pumpAndSettle();
+    expect(opened, [external.id]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('#315: la llegenda deixa a la vista el logotip de Google', (
+    tester,
+  ) async {
+    await pumpInici(tester);
+
+    // Google posa el logotip a baix a l'esquerra, on hi ha la llegenda: el
+    // botó ha de quedar per sobre (el logotip i el seu marge fan uns 30 px).
+    final mapBottom = tester.getBottomLeft(find.byType(GoogleMap)).dy;
+    final legend = find.ancestor(
+      of: find.text('Llegenda'),
+      matching: find.byType(ActionChip),
+    );
+    expect(
+      mapBottom - tester.getBottomLeft(legend).dy,
+      greaterThanOrEqualTo(36),
+    );
+  });
+
+  testWidgets('#315: en una pantalla petita, la llegenda es pot desplaçar', (
+    tester,
+  ) async {
+    await pumpInici(tester);
+    // Un mòbil petit o amb la lletra gran: la llegenda no hi cap sencera.
+    tester.view.physicalSize = const Size(390, 560);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Llegenda'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // L'última fila no es queda tallada: s'hi arriba desplaçant el panell.
+    final last = find.text('Diverses activitats a prop: toca per veure-les');
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(last).dy, lessThanOrEqualTo(560));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Tocar un marcador mostra la targeta, que obre la fitxa', (
     tester,
   ) async {
@@ -145,7 +260,7 @@ void main() {
 
     expect(find.text('Teatre sota les estrelles'), findsOneWidget);
     expect(find.text('Publicat per Laia Soler'), findsOneWidget);
-    expect(find.text('Amiga'), findsOneWidget);
+    expect(find.text('Amistat'), findsOneWidget);
 
     // El mapa avisa de quant ocupa la targeta, per apartar-hi els botons, i
     // la llegenda queda per sobre de la targeta.
@@ -265,6 +380,37 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('La targeta mostra el dia i el mes, no només el dia de la '
+      'setmana (#344)', (tester) async {
+    await pumpInici(tester);
+
+    marker(tester, 'demo-jazz').onTap!();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(Card).last,
+        matching: find.textContaining('Dissabte 26 de setembre'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Amb el tema fosc el mapa també és fosc; amb el clar, el de '
+      'Google (#347)', (tester) async {
+    await pumpInici(tester);
+    expect(map(tester).style, isNull);
+
+    await pumpInici(tester, theme: AppTheme.dark);
+    final style = map(tester).style;
+    expect(style, isNotNull);
+    final rules = (jsonDecode(style!) as List).cast<Map<String, Object?>>();
+    expect(rules.firstWhere((rule) => rule['featureType'] == null)['stylers'], [
+      {'color': '#3a4044'},
+    ]);
+    expect(rules.any((rule) => rule['featureType'] == 'water'), isTrue);
   });
 
   testWidgets('Tocar el mapa tanca la targeta', (tester) async {
@@ -456,9 +602,222 @@ void main() {
     expect(find.text('Activitat de l’Agenda Cultural'), findsOneWidget);
     expect(find.text('Publicada per una amistat'), findsOneWidget);
     expect(
-      find.text('1 activitat no té ubicació i només surt a la llista.'),
+      find.text('1 activitat no té ubicació i no surt al mapa.'),
       findsOneWidget,
     );
+  });
+
+  group('Filtre de municipis (DP-104)', () {
+    Future<void> openMunicipalities(WidgetTester tester) async {
+      // La fila de xips es desplaça: en un mòbil estret, és l'últim.
+      final chip = find.byKey(
+        const ValueKey('activities-filter-municipalities'),
+      );
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    Finder option(String name) =>
+        find.byKey(ValueKey('activity-filter-municipality-$name'));
+
+    testWidgets('Triar un municipi deixa al mapa només les seves activitats', (
+      tester,
+    ) async {
+      await pumpInici(tester);
+      expect(find.text('Municipis'), findsOneWidget);
+
+      await openMunicipalities(tester);
+      for (final name in ['Barcelona', 'Girona', 'Tarragona']) {
+        expect(option(name), findsOneWidget);
+      }
+      // Cadascun amb les activitats que té a la zona.
+      expect(find.text('1 activitat'), findsNWidgets(3));
+      await tester.tap(option('Girona'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 municipi seleccionat'), findsOneWidget);
+      await tester.tap(find.text('Aplicar'));
+      await tester.pumpAndSettle();
+
+      expect(map(tester).markers.map((m) => m.markerId.value), [
+        'demo-exhibition',
+      ]);
+      // El xip diu quin municipi hi ha triat.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('activities-filter-municipalities')),
+          matching: find.text('Girona'),
+        ),
+        findsOneWidget,
+      );
+
+      // Amb la fila desplaçada fins al final, el botó de netejar es veu sencer.
+      final clear = tester.getRect(
+        find.byKey(const ValueKey('activities-filter-clear')),
+      );
+      expect(clear.left, greaterThanOrEqualTo(0));
+      expect(clear.right, lessThanOrEqualTo(390));
+
+      // En tornar-lo a obrir, el triat continua marcat i es pot treure.
+      await openMunicipalities(tester);
+      expect(tester.widget<CheckboxListTile>(option('Girona')).value, isTrue);
+      await tester.tap(find.text('Netejar'));
+      await tester.tap(find.text('Aplicar'));
+      await tester.pumpAndSettle();
+      expect(map(tester).markers, hasLength(3));
+    });
+
+    testWidgets('La cerca deixa només els municipis que hi coincideixen', (
+      tester,
+    ) async {
+      await pumpInici(tester);
+      await openMunicipalities(tester);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('activity-filter-municipality-search')),
+        'TÀRR',
+      );
+      await tester.pumpAndSettle();
+      expect(option('Tarragona'), findsOneWidget);
+      expect(option('Girona'), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('activity-filter-municipality-search')),
+        'Lleida',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Cap municipi coincideix amb la cerca.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Amb molts municipis, primer els que tenen més activitats', (
+      tester,
+    ) async {
+      Activity at(String id, String municipality) => Activity(
+        id: id,
+        title: id,
+        category: 'Activitat',
+        municipality: municipality,
+        startsAt: DateTime(2026, 11, 7),
+        imageAsset: '',
+        source: ActivitySource.culturalAgenda,
+        location: const GeoPoint(latitude: 41.39, longitude: 2.17),
+      );
+      final towns = [for (var i = 1; i <= 10; i++) 'Poble $i'];
+      final repository = FakeActivityMapRepository()
+        ..activities = [
+          for (final town in towns) at(town, town),
+          // Badalona en té tres: surt la primera.
+          for (var i = 0; i < 3; i++) at('badalona-$i', 'Badalona'),
+        ];
+      final mapViewModel = ActivitiesMapViewModel(repository: repository);
+      addTearDown(mapViewModel.dispose);
+      await pumpInici(tester, mapViewModel: mapViewModel);
+      await mapViewModel.loadArea(
+        const GeoBounds(
+          southWest: GeoPoint(latitude: 41.3, longitude: 2.0),
+          northEast: GeoPoint(latitude: 41.5, longitude: 2.3),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openMunicipalities(tester);
+
+      final shown = find.byWidgetPredicate(
+        (widget) =>
+            widget is CheckboxListTile &&
+            '${widget.key}'.contains('activity-filter-municipality-'),
+      );
+      // Els 8 primers: Badalona i, empatats, per ordre de nom.
+      expect(shown, findsNWidgets(8));
+      expect(
+        tester.getTopLeft(option('Badalona')).dy,
+        lessThan(tester.getTopLeft(option('Poble 1')).dy),
+      );
+      expect(find.text('3 activitats'), findsOneWidget);
+      expect(option('Poble 9'), findsNothing);
+
+      // La cerca troba també els que no es veuen.
+      final search = find.byKey(
+        const ValueKey('activity-filter-municipality-search'),
+      );
+      await tester.enterText(search, 'poble 9');
+      await tester.pumpAndSettle();
+      expect(option('Poble 9'), findsOneWidget);
+      await tester.tap(option('Poble 9'));
+      await tester.enterText(search, '');
+      await tester.pumpAndSettle();
+      // El triat continua a la vista encara que no sigui dels primers.
+      expect(option('Poble 9'), findsOneWidget);
+      expect(shown, findsNWidgets(9));
+
+      final more = find.byKey(
+        const ValueKey('activity-filter-municipality-more'),
+      );
+      await tester.ensureVisible(more);
+      await tester.pumpAndSettle();
+      expect(find.text("Mostra'n 2 més"), findsOneWidget);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(more, findsNothing);
+      expect(shown, findsNWidgets(11));
+    });
+
+    testWidgets('Amb el backend, surten els municipis de la zona carregada', (
+      tester,
+    ) async {
+      Activity at(String id, String municipality) => Activity(
+        id: id,
+        title: id,
+        category: 'Activitat',
+        municipality: municipality,
+        startsAt: DateTime(2026, 11, 7),
+        imageAsset: '',
+        source: ActivitySource.culturalAgenda,
+        location: const GeoPoint(latitude: 41.39, longitude: 2.17),
+      );
+      final repository = FakeActivityMapRepository()
+        ..activities = [
+          at('bcn', 'Barcelona'),
+          at('badalona', 'Badalona'),
+          at('sense', ''),
+        ];
+      final mapViewModel = ActivitiesMapViewModel(repository: repository);
+      addTearDown(mapViewModel.dispose);
+      await pumpInici(tester, mapViewModel: mapViewModel);
+
+      // Abans de carregar cap zona no n'hi ha cap.
+      await openMunicipalities(tester);
+      expect(
+        find.text(
+          'No hi ha municipis a la zona del mapa. '
+          'Mou-lo o allunya’l per veure’n més.',
+        ),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await mapViewModel.loadArea(
+        const GeoBounds(
+          southWest: GeoPoint(latitude: 41.3, longitude: 2.0),
+          northEast: GeoPoint(latitude: 41.5, longitude: 2.3),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openMunicipalities(tester);
+      expect(option('Badalona'), findsOneWidget);
+      expect(option('Barcelona'), findsOneWidget);
+      await tester.tap(option('Badalona'));
+      await tester.tap(find.text('Aplicar'));
+      await tester.pumpAndSettle();
+
+      expect(map(tester).markers.map((m) => m.markerId.value), ['badalona']);
+      // Filtrar per municipi no torna a demanar la zona.
+      expect(repository.requestedAreas, hasLength(1));
+    });
   });
 
   group('Amb el backend', () {
@@ -563,6 +922,25 @@ void main() {
       expect(find.byTooltip('La meva ubicació'), findsNothing);
     });
 
+    testWidgets('El botó puja per sobre de la targeta i després torna a baix', (
+      tester,
+    ) async {
+      await pumpWithLocation(tester);
+      final button = find.byTooltip('La meva ubicació');
+      final mapBottom = tester.getBottomLeft(find.byType(GoogleMap)).dy;
+      final resting = tester.getBottomLeft(button).dy;
+      expect(resting, lessThan(mapBottom));
+
+      marker(tester, 'demo-jazz').onTap!();
+      await tester.pumpAndSettle();
+      final cardTop = tester.getTopLeft(find.byType(Card).last).dy;
+      expect(tester.getBottomLeft(button).dy, lessThan(cardTop));
+
+      await tester.tap(find.byTooltip('Tancar'));
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(button).dy, resting);
+    });
+
     testWidgets('El mapa no deixa allunyar-se més enllà del món sencer', (
       tester,
     ) async {
@@ -601,6 +979,30 @@ void main() {
       await tester.tap(find.text('Llegenda'));
       await tester.pumpAndSettle();
       expect(find.text('On ets tu'), findsOneWidget);
+    });
+
+    testWidgets('#313: el punt «ets aquí» no tapa els grups ni els marcadors', (
+      tester,
+    ) async {
+      await pumpWithLocation(tester, access: LocationAccess.granted);
+      repository.positions.add(here);
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+
+      // Al mapa, el marcador de més amunt és el que rep el toc: el punt ha
+      // de quedar per sota perquè el grup on és la persona es pugui obrir.
+      final markers = map(tester).markers;
+      final user = markers.singleWhere(
+        (m) => m.markerId.value == userLocationMarkerId,
+      );
+      final others = markers.where((m) => m != user);
+      expect(others, isNotEmpty);
+      for (final marker in others) {
+        expect(user.zIndexInt, lessThan(marker.zIndexInt));
+      }
     });
 
     testWidgets('Si en obrir el mapa es denega, el botó ho torna a demanar', (

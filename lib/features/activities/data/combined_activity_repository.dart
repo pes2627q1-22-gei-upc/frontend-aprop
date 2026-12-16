@@ -1,4 +1,5 @@
 import '../models/activity.dart';
+import '../models/activity_cover_photo.dart';
 import '../models/activity_filters.dart';
 import '../models/activity_page.dart';
 import '../models/new_activity.dart';
@@ -55,4 +56,11 @@ class CombinedActivityRepository implements ActivityRepository {
 
   @override
   Future<void> cancelActivity(String id) => catalogue.cancelActivity(id);
+
+  @override
+  bool get canUploadCover => catalogue.canUploadCover;
+
+  @override
+  Future<void> uploadCover(String id, ActivityCoverPhoto photo) =>
+      catalogue.uploadCover(id, photo);
 }

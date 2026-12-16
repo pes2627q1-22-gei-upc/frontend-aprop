@@ -61,7 +61,7 @@ void main() {
     expect(labels, ['Inici', 'Agenda', 'Mapa', 'Avisos', 'Perfil']);
   });
 
-  testWidgets('El mapa té la seva pestanya, amb l’assistent i sense «+»', (
+  testWidgets('El mapa té la seva pestanya, sense l’assistent ni el «+»', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -72,7 +72,8 @@ void main() {
     expect(find.byType(MapFilterBar), findsOneWidget);
     expect(find.byKey(const ValueKey('map-search')), findsOneWidget);
     expect(markerIds(tester), contains('demo-jazz'));
-    expect(find.text('Assistent'), findsOneWidget);
+    // #317: al Mapa el botó «Assistent» tapava els marcadors.
+    expect(find.text('Assistent'), findsNothing);
     expect(find.byTooltip('Crear activitat'), findsNothing);
   });
 
@@ -84,6 +85,58 @@ void main() {
 
     expect(find.widgetWithText(AppBar, 'Cerca'), findsOneWidget);
     expect(navigationBar(tester).selectedIndex, 0);
+  });
+
+  group('#300: la barra inferior respon des de la Cerca', () {
+    Future<void> openSearch(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('discover-search')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsOneWidget);
+    }
+
+    Future<void> tapTab(WidgetTester tester, String label) async {
+      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Tocar una altra pestanya hi porta', (tester) async {
+      await pumpApp(tester);
+      await openSearch(tester);
+
+      await tapTab(tester, 'Mapa');
+      expect(navigationBar(tester).selectedIndex, 2);
+      expect(find.byType(MapFilterBar), findsOneWidget);
+
+      await tapTab(tester, 'Avisos');
+      expect(navigationBar(tester).selectedIndex, 3);
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsNothing);
+    });
+
+    testWidgets('Tocar Inici des de la Cerca torna a Inici', (tester) async {
+      await pumpApp(tester);
+      await openSearch(tester);
+
+      await tapTab(tester, 'Inici');
+
+      expect(navigationBar(tester).selectedIndex, 0);
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsNothing);
+      expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
+    });
+
+    testWidgets('Una pestanya conserva la Cerca fins que es torna a tocar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openSearch(tester);
+      await tapTab(tester, 'Mapa');
+
+      await tapTab(tester, 'Inici');
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsOneWidget);
+
+      await tapTab(tester, 'Inici');
+      expect(find.widgetWithText(AppBar, 'Cerca'), findsNothing);
+      expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
+    });
   });
 
   testWidgets('La barra del mapa obre la cerca a la mateixa pestanya', (
@@ -147,7 +200,7 @@ void main() {
   });
 
   testWidgets(
-    'Un enllaç a Descobreix des de l’assistent del Mapa porta a Inici',
+    'Un enllaç a Descobreix des de l’assistent porta a l’arrel d’Inici',
     (tester) async {
       final assistant = FakeAssistantRepository()
         ..onSendMessage = (_) async => AssistantMessage.assistant(
@@ -157,7 +210,6 @@ void main() {
           action: AssistantScreenTarget.discover,
         );
       await pumpApp(tester, assistant: assistant);
-      await openMapTab(tester);
       await openAssistant(tester);
       await tester.enterText(
         find.byKey(const ValueKey('assistant-query-field')),
@@ -176,12 +228,7 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Assistent'), findsNothing);
       expect(navigationBar(tester).selectedIndex, 0);
       expect(find.byKey(const ValueKey('discover-search')), findsOneWidget);
-
-      // El Mapa queda a l'arrel, sense la ruta de l'assistent.
-      await openMapTab(tester);
-      expect(find.widgetWithText(AppBar, 'Assistent'), findsNothing);
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(MapFilterBar), findsOneWidget);
     },
   );
 }

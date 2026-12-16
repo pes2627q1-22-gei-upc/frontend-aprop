@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../view_models/profile_view_model.dart';
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../../core/validation/username_validator.dart';
 
 class EditProfileSheet extends StatefulWidget {
   const EditProfileSheet({super.key, required this.viewModel});
@@ -91,11 +92,18 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       controller: _username,
                       enabled: !saving,
                       autocorrect: false,
-                      validator: ProfileViewModel.validateUsername,
-                      maxLength: 30,
+                      // Like the server, keep a legacy username that is unchanged.
+                      validator: (value) =>
+                          value?.trim() == widget.viewModel.profile!.username
+                          ? null
+                          : ProfileViewModel.validateUsername(value),
+                      maxLength: UsernameValidator.maxLength,
                       onChanged: (_) => widget.viewModel.clearSaveError(),
                       decoration: InputDecoration(
                         labelText: context.l10n.fieldUsername,
+                        helperText: context.l10n.authUsernameHelper,
+                        helperMaxLines: 10,
+                        errorMaxLines: 10,
                       ),
                     ),
                     const SizedBox(height: 12),

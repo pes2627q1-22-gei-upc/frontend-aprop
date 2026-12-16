@@ -1,6 +1,9 @@
 import 'geo_point.dart';
 
-enum ActivitySource { culturalAgenda, community }
+enum ActivitySource { culturalAgenda, community, external }
+
+/// Authoritative state of a community activity, distinct from enrollment.
+enum ActivityState { active, cancelled, withdrawn }
 
 /// Si l'activitat es fa en un lloc, en línia o de les dues maneres.
 enum ActivityModality { inPerson, online, mixed }
@@ -55,6 +58,7 @@ class Activity {
     this.schedule,
     this.modality,
     this.isPermanent = false,
+    this.state = ActivityState.active,
     this.onlineUrl,
     this.website,
     Iterable<ActivityLink> links = const [],
@@ -96,8 +100,9 @@ class Activity {
   /// En euros. `0` vol dir gratuïta; nul vol dir que no se sap.
   final double? price;
 
-  /// L'«Horari» tal com es publica: «19 h», «A les 10 h. Durada: 1 h»... El
-  /// backend només desa el dia de l'inici (DP-029): l'hora és aquí.
+  /// L'«Horari» tal com es publica: «19 h», «A les 10 h. Durada: 1 h»...
+  /// Si [startsAt] és mitjanit, l'hora coneguda és aquí (agenda oficial i
+  /// activitats antigues, DP-029). Una hora real ja és a [startsAt].
   final String? schedule;
 
   /// Nul si no se sap.
@@ -105,6 +110,13 @@ class Activity {
 
   /// Activitat sense data de fi, com una exposició fixa.
   final bool isPermanent;
+
+  /// State returned by the backend: creator cancellation and administrative
+  /// withdrawal are distinct; neither permits further participation (#323).
+  final ActivityState state;
+  bool get isCancelled => state == ActivityState.cancelled;
+  bool get isWithdrawn => state == ActivityState.withdrawn;
+  bool get isUnavailable => state != ActivityState.active;
 
   /// On es connecta qui la segueix en línia.
   final String? onlineUrl;

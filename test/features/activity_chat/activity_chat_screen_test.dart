@@ -11,14 +11,14 @@ import 'fake_activity_chat_repository.dart';
 void main() {
   late FakeActivityChatRepository repository;
 
-  Future<void> pumpChat(WidgetTester tester) async {
+  Future<void> pumpChat(WidgetTester tester, {ThemeData? theme}) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         home: ActivityChatScreen(
           activityId: '1282',
           activityTitle: 'Jazz al parc',
@@ -55,6 +55,35 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Jo també')).dy),
     );
   });
+
+  for (final (name, theme) in [
+    ('clar', AppTheme.light),
+    ('fosc', AppTheme.dark),
+  ]) {
+    testWidgets('Tema $name: el camp no perd el contorn en tocar-lo '
+        '(Issue #383)', (tester) async {
+      await pumpChat(tester, theme: theme);
+      final decorator = find.descendant(
+        of: find.byType(TextField),
+        matching: find.byType(InputDecorator),
+      );
+      final idle = tester.widget<InputDecorator>(decorator).decoration;
+
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+
+      final focused = tester.widget<InputDecorator>(decorator);
+      expect(focused.isFocused, isTrue);
+      final border = focused.decoration.focusedBorder! as OutlineInputBorder;
+      final enabled = idle.enabledBorder! as OutlineInputBorder;
+      expect(border.borderSide.style, BorderStyle.solid);
+      expect(border.borderSide.width, greaterThan(0));
+      expect(border.borderSide.color, theme.colorScheme.primary);
+      // Same pill shape before and after focusing.
+      expect(border.borderRadius, enabled.borderRadius);
+      expect(enabled.borderSide.style, BorderStyle.solid);
+    });
+  }
 
   testWidgets('Un xat buit convida a començar', (tester) async {
     await pumpChat(tester);
@@ -234,4 +263,66 @@ void main() {
     expect(text, '👍🏽' * (maxActivityMessageLength ~/ 2));
     expect(find.text('1000/1000'), findsOneWidget);
   });
+
+  testWidgets(
+    'La tecla del teclat amaga si el camp és buit i envia si hi ha text',
+    (tester) async {
+      await pumpChat(tester);
+      final field = find.byType(TextField);
+
+      TextField textField() => tester.widget<TextField>(field);
+      EditableTextState editable() => tester.state<EditableTextState>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      );
+
+      expect(textField().textInputAction, TextInputAction.done);
+
+      await tester.showKeyboard(field);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(editable().widget.focusNode.hasFocus, isFalse);
+      expect(repository.sent, isEmpty);
+
+      await tester.enterText(field, '   ');
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.done);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(repository.sent, isEmpty);
+      expect(editable().widget.focusNode.hasFocus, isFalse);
+
+      await tester.showKeyboard(field);
+      textField().controller!.value = const TextEditingValue(
+        text: 'Hola',
+        selection: TextSelection(baseOffset: 1, extentOffset: 3),
+      );
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.send);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+      expect(
+        textField().controller!.selection,
+        const TextSelection(baseOffset: 1, extentOffset: 3),
+      );
+
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(repository.sent, ['Hola']);
+
+      await tester.showKeyboard(field);
+      await tester.enterText(field, 'A');
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.send);
+      textField().controller!.value = const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+      await tester.pump();
+      expect(textField().textInputAction, TextInputAction.done);
+      expect(editable().widget.focusNode.hasFocus, isTrue);
+      expect(repository.sent, ['Hola']);
+    },
+  );
 }

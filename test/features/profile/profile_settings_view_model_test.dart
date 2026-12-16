@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:aprop/core/l10n/locale_controller.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export.dart';
+import 'package:aprop/core/calendar_export/google_calendar_export_view_model.dart';
 import 'package:aprop/features/profile/models/profile_settings.dart';
 import 'package:aprop/features/profile/presentation/view_models/profile_settings_view_model.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../agenda/fake_google_calendar_export_repository.dart';
 import 'fake_profile_repositories.dart';
 
 void main() {
@@ -217,7 +220,7 @@ void main() {
   );
 
   test(
-    'Language and privacy writes do not overlap in either direction',
+    'Language syncing does not block privacy; privacy writes keep their guard',
     () async {
       SharedPreferences.setMockInitialValues({});
       final controller = LocaleController();
@@ -232,23 +235,55 @@ void main() {
       final language = Completer<void>();
       repository.onUpdateLanguage = (_) => language.future;
       final changingLanguage = localised.changeLanguage(const Locale('ca'));
+      expect(localised.isBusy, isFalse);
       await localised.updatePreference(ProfilePreference.showMyPlans, true);
-      expect(repository.updates, isEmpty);
+      expect(repository.updates, hasLength(1));
+      expect(localised.settings!.showMyPlans, isTrue);
       language.complete();
       await changingLanguage;
       final privacy = Completer<ProfileSettings>();
       repository.onUpdate = (_, _, _) => privacy.future;
       final changingPrivacy = localised.updatePreference(
         ProfilePreference.showMyPlans,
-        true,
+        false,
       );
       await localised.changeLanguage(const Locale('es'));
       expect(repository.languages, ['ca']);
-      privacy.complete(const ProfileSettings(showMyPlans: true));
+      privacy.complete(const ProfileSettings(showMyPlans: false));
       await changingPrivacy;
       expect(localised.isBusy, isFalse);
     },
   );
+
+  test('A late language result does not clear a sign-out error', () async {
+    SharedPreferences.setMockInitialValues({});
+    final language = Completer<void>();
+    final started = Completer<void>();
+    repository.onUpdateLanguage = (_) {
+      started.complete();
+      return language.future;
+    };
+    var signOuts = 0;
+    final localised = ProfileSettingsViewModel(
+      userId: 'user-a',
+      repository: repository,
+      localeController: LocaleController(),
+      onSignOut: () async {
+        signOuts++;
+        throw StateError('Offline');
+      },
+    );
+    addTearDown(localised.dispose);
+    final changing = localised.changeLanguage(const Locale('en'));
+    await started.future;
+    await localised.signOut();
+    expect(signOuts, 1);
+    final error = localised.actionError;
+    expect(error, isNotNull);
+    language.complete();
+    await changing;
+    expect(localised.actionError, error);
+  });
 
   test('Sign-out is awaited, deduplicated and errors allow retry', () async {
     final pending = Completer<void>();
@@ -302,5 +337,90 @@ void main() {
     expect(disposable.settings!.showMyPlans, isFalse);
     await disposable.updatePreference(ProfilePreference.showMyPlans, true);
     expect(repository.updates, hasLength(1));
+  });
+
+  test(
+    'Google Calendar export blocks other actions, cancel, and dispose',
+    () async {
+      final exporter = FakeGoogleCalendarExportRepository();
+      var signOuts = 0;
+      final shared = GoogleCalendarExportViewModel(repository: exporter);
+      final calendar = ProfileSettingsViewModel(
+        userId: 'user-a',
+        repository: repository,
+        googleCalendarExport: shared,
+        onSignOut: () async => signOuts++,
+      );
+      var disposed = false;
+      void disposeOnce() {
+        if (disposed) return;
+        disposed = true;
+        calendar.dispose();
+        shared.dispose();
+      }
+
+      addTearDown(disposeOnce);
+      await calendar.load();
+
+      final pending = Completer<GoogleCalendarExportResult?>();
+      exporter.onExport = () => pending.future;
+      var notifications = 0;
+      calendar.addListener(() => notifications++);
+
+      final first = calendar.exportToGoogleCalendar();
+      expect(calendar.isExportingGoogleCalendar, isTrue);
+      expect(calendar.isBusy, isTrue);
+
+      final second = await calendar.exportToGoogleCalendar();
+      await calendar.signOut();
+      await calendar.updatePreference(ProfilePreference.showMyPlans, true);
+      expect(second, isA<GoogleCalendarExportIgnored>());
+      expect(signOuts, 0);
+      expect(repository.updates, isEmpty);
+      expect(exporter.exportCalls, 1);
+
+      pending.complete(null);
+      expect(await first, isA<GoogleCalendarExportCancelled>());
+      expect(calendar.isExportingGoogleCalendar, isFalse);
+      expect(calendar.isBusy, isFalse);
+
+      final late = Completer<GoogleCalendarExportResult?>();
+      exporter.onExport = () => late.future;
+      final running = calendar.exportToGoogleCalendar();
+      final beforeDispose = notifications;
+      disposeOnce();
+      late.complete(const GoogleCalendarExportResult(exported: 1, skipped: 0));
+      expect(await running, isA<GoogleCalendarExportIgnored>());
+      expect(notifications, beforeDispose);
+    },
+  );
+
+  test('An export started from the Agenda also blocks Configuració', () async {
+    final exporter = FakeGoogleCalendarExportRepository();
+    final shared = GoogleCalendarExportViewModel(repository: exporter);
+    final settings = ProfileSettingsViewModel(
+      userId: 'user-a',
+      repository: repository,
+      googleCalendarExport: shared,
+      onSignOut: () async {},
+    );
+    addTearDown(() {
+      settings.dispose();
+      shared.dispose();
+    });
+    final pending = Completer<GoogleCalendarExportResult?>();
+    exporter.onExport = () => pending.future;
+
+    final fromAgenda = shared.exportToGoogleCalendar();
+    expect(settings.isExportingGoogleCalendar, isTrue);
+    expect(
+      await settings.exportToGoogleCalendar(),
+      isA<GoogleCalendarExportIgnored>(),
+    );
+    expect(exporter.exportCalls, 1);
+
+    pending.complete(null);
+    await fromAgenda;
+    expect(settings.isExportingGoogleCalendar, isFalse);
   });
 }

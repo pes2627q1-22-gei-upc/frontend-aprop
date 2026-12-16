@@ -52,7 +52,6 @@ void main() {
           child: child!,
         ),
         home: Scaffold(
-          appBar: AppBar(title: const Text('Avisos')),
           body: NotificationsScreen(
             userId: 'user-a',
             repository: repository,
@@ -74,6 +73,57 @@ void main() {
     await tester.tap(filter(name));
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'A friend joining an activity shows who and where, under Social, and opens the activity',
+    (tester) async {
+      repository.inboxes['user-a'] = [
+        eventNotice(id: 'friend-joined', type: NotificationType.friendEnrolled),
+      ];
+      await pumpScreen(tester);
+      expect(
+        find.text('Marc Vidal s’ha apuntat a “Jazz al parc”.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+
+      await select(tester, 'reminders');
+      expect(find.textContaining('Marc Vidal'), findsNothing);
+      await select(tester, 'social');
+      expect(find.textContaining('Marc Vidal'), findsOneWidget);
+
+      await tester.tap(find.textContaining('Marc Vidal'));
+      await tester.pumpAndSettle();
+      expect(activities, ['demo-jazz']);
+      expect(people, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'A reminder to rate goes under Reminders and its button opens the activity to rate it',
+    (tester) async {
+      repository.inboxes['user-a'] = [
+        eventNotice(id: 'rate-jazz', type: NotificationType.ratingReminder),
+      ];
+      await pumpScreen(tester);
+      expect(
+        find.text('Com va anar “Jazz al parc”? Valora-la.'),
+        findsOneWidget,
+      );
+
+      await select(tester, 'social');
+      expect(find.textContaining('Jazz al parc'), findsNothing);
+      await select(tester, 'reminders');
+      expect(find.textContaining('Jazz al parc'), findsWidgets);
+
+      await tester.tap(
+        find.byKey(const ValueKey('notification-rate-rate-jazz')),
+      );
+      await tester.pumpAndSettle();
+      expect(activities, ['demo-jazz']);
+      expect(repository.reads, contains('user-a/rate-jazz'));
+    },
+  );
 
   testWidgets(
     'Each filter starts at its own position and retains it when returning',
@@ -401,6 +451,22 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     pending.complete();
     await tester.pumpAndSettle();
+    expect(activities, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('«Marca-ho tot com a llegit» buida els no llegits i '
+      'desapareix (Issue #373)', (tester) async {
+    await pumpScreen(tester);
+    final button = find.byKey(const ValueKey('notifications-mark-all-read'));
+    expect(button, findsOneWidget);
+    expect(find.byTooltip('Marca-ho tot com a llegit'), findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(repository.inboxes['user-a']!.every((n) => n.isRead), isTrue);
+    expect(button, findsNothing);
     expect(activities, isEmpty);
     expect(tester.takeException(), isNull);
   });

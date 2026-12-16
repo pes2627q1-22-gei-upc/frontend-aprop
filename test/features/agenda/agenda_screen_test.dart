@@ -1,6 +1,8 @@
 import 'package:aprop/app/theme/app_theme.dart';
 import 'package:aprop/core/l10n/locale_controller.dart';
+import 'package:aprop/features/activities/models/activity.dart';
 import 'package:aprop/features/agenda/presentation/screens/agenda_screen.dart';
+import 'package:aprop/features/agenda/repositories/planned_day_repository.dart';
 import 'package:aprop/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +11,35 @@ import 'package:flutter_test/flutter_test.dart';
 import '../activities/fake_activity_repository.dart';
 import '../activities/fake_enrollment_repository.dart';
 import 'agenda_test_data.dart';
+
+class _InMemoryPlannedDayRepository implements PlannedDayRepository {
+  final Map<String, Map<String, DateTime>> _byUser = {};
+
+  @override
+  Future<Map<String, DateTime>> loadPlannedDays(String userId) async =>
+      Map.unmodifiable(_byUser[userId] ?? const {});
+
+  @override
+  Future<void> savePlannedDay({
+    required String userId,
+    required String activityId,
+    required DateTime day,
+  }) async {
+    _byUser.putIfAbsent(userId, () => {})[activityId] = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    );
+  }
+
+  @override
+  Future<void> clearPlannedDay({
+    required String userId,
+    required String activityId,
+  }) async {
+    _byUser[userId]?.remove(activityId);
+  }
+}
 
 void main() {
   late FakeEnrollmentRepository enrollments;
@@ -27,6 +58,8 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(390, 844),
     Listenable? activitiesChanged,
+    PlannedDayRepository? plannedDayRepository,
+    ThemeData? theme,
     Locale locale = LocaleController.defaultLocale,
   }) async {
     final previousLocale = LocaleController.active;
@@ -38,7 +71,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
@@ -52,6 +85,7 @@ void main() {
             userId: agendaUserId,
             enrollmentRepository: enrollments,
             activityRepository: activities,
+            plannedDayRepository: plannedDayRepository,
             onActivitySelected: selectedActivities.add,
             activitiesChanged: activitiesChanged,
             now: agendaToday,
@@ -503,6 +537,161 @@ void main() {
         find.descendant(of: daySheet(), matching: find.text('Jazz')),
         findsOneWidget,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Unselected days with plans show a tinted highlight and 7x7 indicator dot in light and dark themes',
+    (tester) async {
+      enrollments.emit(agendaUserId, {'jazz', 'theatre'});
+      for (final theme in [AppTheme.light, AppTheme.dark]) {
+        await pumpAgenda(tester, theme: theme);
+
+        // Sep 27 has a plan and is not selected: tinted fill + 7x7 dot.
+        final highlight = find.descendant(
+          of: day(9, 27),
+          matching: find.byKey(const ValueKey('agenda-plan-highlight')),
+        );
+        expect(highlight, findsOneWidget);
+        final highlightBox = tester.widget<Container>(highlight);
+        final decoration = highlightBox.decoration! as BoxDecoration;
+        expect(decoration.color, theme.colorScheme.secondaryContainer);
+
+        expect(tester.getSize(dotOn(9, 27)), const Size(7, 7));
+        expect(tester.getSize(dotOn(9, 26)), const Size(7, 7));
+
+        // Sep 28 has no plans: neither highlight nor dot.
+        expect(
+          find.descendant(
+            of: day(9, 28),
+            matching: find.byKey(const ValueKey('agenda-plan-highlight')),
+          ),
+          findsNothing,
+        );
+        expect(dotOn(9, 28), findsNothing);
+      }
+    },
+  );
+
+  testWidgets(
+    'Long-duration exhibition defaults to today and lets the user choose and change its visit day',
+    (tester) async {
+      final plannedDays = _InMemoryPlannedDayRepository();
+      final expo = Activity(
+        id: 'expo-long',
+        title: 'Exposició de tardor',
+        category: 'Exposicions',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2025, 11, 25),
+        endsAt: DateTime(2026, 10, 15),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      activities.findActivity = (id) async =>
+          id == 'expo-long' ? expo : agendaCatalogue[id];
+      enrollments.emit(agendaUserId, {'expo-long'});
+
+      await pumpAgenda(
+        tester,
+        size: const Size(390, 1000),
+        plannedDayRepository: plannedDays,
+      );
+
+      // Placed on today (Sep 26) instead of Nov 25, 2025.
+      expect(dotOn(9, 26), findsOneWidget);
+      expect(find.text('Dissabte, 26 de setembre'), findsOneWidget);
+      expect(find.text('Exposició de tardor'), findsOneWidget);
+      expect(find.text('Fins al 15 d’octubre'), findsOneWidget);
+      expect(find.text('Triar dia'), findsOneWidget);
+
+      // Tapping «Triar dia» opens the date picker without opening activity details.
+      await tester.tap(
+        find.byKey(const ValueKey('agenda-choose-day-expo-long')),
+      );
+      await tester.pumpAndSettle();
+      expect(selectedActivities, isEmpty);
+      expect(find.text('Tria quin dia hi vols anar'), findsOneWidget);
+
+      // Pick Sep 29 inside the picker dialog and confirm.
+      final dialog = find.byType(DatePickerDialog);
+      await tester.tap(find.descendant(of: dialog, matching: find.text('29')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: dialog, matching: find.byType(TextButton).last),
+      );
+      await tester.pumpAndSettle();
+
+      // Plan moved to Sep 29 on both calendar and upcoming list, and persisted.
+      expect(dotOn(9, 26), findsNothing);
+      expect(dotOn(9, 29), findsOneWidget);
+      expect(find.text('Dimarts, 29 de setembre'), findsOneWidget);
+      expect(find.text('Canviar dia'), findsOneWidget);
+      expect(await plannedDays.loadPlannedDays(agendaUserId), {
+        'expo-long': DateTime(2026, 9, 29),
+      });
+
+      // Changing the day from the sheet moves the plan and closes the sheet,
+      // so it does not stay open on a day that no longer has that plan.
+      await tester.tap(day(9, 29));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: daySheet(),
+          matching: find.byKey(const ValueKey('agenda-choose-day-expo-long')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final changeDialog = find.byType(DatePickerDialog);
+      await tester.tap(
+        find.descendant(of: changeDialog, matching: find.text('30')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: changeDialog,
+          matching: find.byType(TextButton).last,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(daySheet(), findsNothing);
+      expect(dotOn(9, 29), findsNothing);
+      expect(dotOn(9, 30), findsOneWidget);
+      expect(find.text('Dimecres, 30 de setembre'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Localizes choose/change day labels in Spanish and English without overflow at 2x text',
+    (tester) async {
+      final expo = Activity(
+        id: 'expo-i18n',
+        title: 'Exposició llarga',
+        category: 'Exposicions',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2025, 11, 25),
+        endsAt: DateTime(2026, 10, 15),
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+      activities.findActivity = (id) async =>
+          id == 'expo-i18n' ? expo : agendaCatalogue[id];
+      enrollments.emit(agendaUserId, {'expo-i18n'});
+
+      await pumpAgenda(tester, locale: const Locale('es'));
+      expect(find.text('Elegir día'), findsOneWidget);
+
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpAgenda(
+        tester,
+        size: const Size(320, 640),
+        locale: const Locale('en'),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(find.text('Choose day'), 200);
+      expect(find.text('Choose day'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

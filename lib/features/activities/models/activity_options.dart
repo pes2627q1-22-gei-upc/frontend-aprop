@@ -5,9 +5,9 @@
 // TODO(DP-018): llista provisional fins que l'equip tanqui les categories.
 const activityCategories = ['Música', 'Teatre', 'Exposicions'];
 
-/// Imatges que l'usuari pot triar mentre no es poden pujar fotos pròpies
-/// (Taiga #94). De moment són les fotografies de demostració.
-// TODO(DP-019): plantilles provisionals; la pujada de fotos és la tasca #94.
+/// Plantilles de portada, a més de pujar una foto pròpia (#321). En publicar,
+/// la triada també es puja al servidor perquè la vegin totes les persones.
+// TODO(DP-019): plantilles provisionals (fotografies de demostració).
 const activityImageTemplates = [
   'assets/images/jazz_al_parc.jpg',
   'assets/images/teatre_sota_les_estrelles.jpg',

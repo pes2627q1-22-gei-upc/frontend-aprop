@@ -2,7 +2,9 @@ import '../../../core/network/api_client.dart';
 import '../../activities/models/activity.dart';
 import '../../activities/repositories/activity_details_repository.dart';
 import '../models/app_notification.dart';
+import '../../profile/data/profile_json_mapper.dart' show profileLevelFromName;
 import '../../profile/models/received_friend_request.dart';
+import '../../profile/models/user_profile.dart' show ProfileLevel;
 import '../../profile/repositories/friendship_repository.dart';
 import '../repositories/notification_repository.dart';
 import 'notification_json_mapper.dart';
@@ -19,22 +21,23 @@ class HttpNotificationRepository implements NotificationRepository {
   final ApiClient apiClient;
   final ActivityDetailsRepository activityRepository;
 
-  Future<({String id, Map<String, String> headers})> _sessionFor(
+  Future<({String id, ApiRequestContext requestContext})> _sessionFor(
     String accountId,
   ) async {
     if (accountId.isEmpty) throw ArgumentError.value(accountId, 'userId');
     // Freeze one authenticated context for this operation. A response from a
     // different signed-in account cannot resolve this caller's inbox.
-    final headers = Map<String, String>.unmodifiable(
-      await apiClient.buildHeaders(),
-    );
+    final requestContext = await apiClient.captureContext();
+    final headers = requestContext.headers;
     if (!RegExp(r'^Bearer \S+$').hasMatch(headers['Authorization'] ?? '')) {
       throw ApiException(
         'Cal iniciar sessió per consultar els avisos.',
         statusCode: 401,
       );
     }
-    final profile = await apiClient.getJson('users/me', headers: headers);
+    final profile = await apiClient.getOwnProfile(
+      requestContext: requestContext,
+    );
     if (profile is! Map<String, Object?>) {
       throw const FormatException('Expected the authenticated user profile');
     }
@@ -46,7 +49,7 @@ class HttpNotificationRepository implements NotificationRepository {
         statusCode: 401,
       );
     }
-    return (id: id, headers: headers);
+    return (id: id, requestContext: requestContext);
   }
 
   @override
@@ -54,7 +57,7 @@ class HttpNotificationRepository implements NotificationRepository {
     final session = await _sessionFor(userId);
     final decoded = await apiClient.getJson(
       'notifications/user/${session.id}',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! List<Object?>) {
       throw const FormatException('Expected a notification list');
@@ -85,7 +88,7 @@ class HttpNotificationRepository implements NotificationRepository {
         : notificationTypesFromJson(
             await apiClient.getJson(
               'notificationtypes',
-              headers: session.headers,
+              requestContext: session.requestContext,
             ),
           );
     final activities = <String, ({Activity? activity, bool missing})>{};
@@ -103,17 +106,24 @@ class HttpNotificationRepository implements NotificationRepository {
         },
       for (final id in {
         ...records
-            .where((r) => types[r.typeId] == NotificationType.socialUpdate)
+            .where(
+              (r) => _recordType(r, types) == NotificationType.socialUpdate,
+            )
             .map((r) => r.personId)
             .nonNulls,
         ...known.values.map((r) => r.senderId),
       })
         () async {
-          var name = 'Una persona';
+          final fallbackName = records
+              .where((r) => r.personId == id)
+              .map((r) => r.friendName ?? r.friendUsername)
+              .nonNulls
+              .firstOrNull;
+          var name = fallbackName ?? 'Una persona';
           try {
             final profile = await apiClient.getJson(
               'users/$id',
-              headers: session.headers,
+              requestContext: session.requestContext,
             );
             if (profile is Map<String, Object?> &&
                 notificationUserId(profile['id']) == id) {
@@ -139,10 +149,29 @@ class HttpNotificationRepository implements NotificationRepository {
     final matched = <String>{};
     final result = <AppNotification>[];
     for (final record in records) {
-      final request = types[record.typeId] == NotificationType.socialUpdate
+      final recordType = _recordType(record, types);
+      final request = recordType == NotificationType.friendRequest
+          ? known.values
+                    .where(
+                      (r) =>
+                          !matched.contains(r.id) &&
+                          r.senderId == record.personId &&
+                          (record.requestDate == null ||
+                              r.sentAt == record.requestDate),
+                    )
+                    .firstOrNull ??
+                known.values
+                    .where(
+                      (r) =>
+                          !matched.contains(r.id) &&
+                          r.senderId == record.personId,
+                    )
+                    .firstOrNull
+          : recordType == NotificationType.socialUpdate
           ? known.values
                 .where(
                   (r) =>
+                      !matched.contains(r.id) &&
                       r.senderId == record.personId &&
                       r.sentAt == record.requestDate,
                 )
@@ -157,31 +186,116 @@ class HttpNotificationRepository implements NotificationRepository {
             people[request.senderId]!,
             id: record.id,
             isRead: record.isRead,
+            typeName: record.typeName,
+            action: record.action,
+            friendName: record.friendName,
+            friendUsername: record.friendUsername,
+            text: record.text,
+          ),
+        );
+      } else if (recordType == NotificationType.friendRequest) {
+        // A persisted request notice is actionable only while the matching
+        // request remains pending in the canonical friend-requests response.
+        continue;
+      } else if (recordType == NotificationType.socialUpdate &&
+          record.action == NotificationAction.friendAccepted &&
+          people[record.personId] != null) {
+        result.add(
+          AppNotification.friendRequestAccepted(
+            id: record.id,
+            receivedAt: record.receivedAt,
+            person: people[record.personId]!,
+            isRead: record.isRead,
+            typeName: record.typeName,
+            action: record.action,
+            friendName: record.friendName,
+            friendUsername: record.friendUsername,
+            text: record.text,
+          ),
+        );
+      } else if (recordType == NotificationType.socialUpdate &&
+          record.isFriendSignup &&
+          activities[record.activityId]?.activity != null &&
+          people[record.personId] != null) {
+        // #17: a friend joined an activity. Without the activity or the
+        // friend it stays a generic Social notice below.
+        result.add(
+          AppNotification.activity(
+            id: record.id,
+            type: NotificationType.friendEnrolled,
+            receivedAt: record.receivedAt,
+            isRead: record.isRead,
+            activity: activities[record.activityId]!.activity!,
+            person: people[record.personId],
+            typeName: record.typeName,
+            action: record.action,
+            friendName: record.friendName,
+            friendUsername: record.friendUsername,
+            eventTitle: record.eventTitle,
+            text: record.text,
+          ),
+        );
+      } else if (recordType == NotificationType.socialUpdate &&
+          record.action == NotificationAction.eventPublished &&
+          activities[record.activityId]?.activity != null &&
+          people[record.personId] != null) {
+        result.add(
+          AppNotification.activity(
+            id: record.id,
+            type: NotificationType.activityPublished,
+            receivedAt: record.receivedAt,
+            isRead: record.isRead,
+            activity: activities[record.activityId]!.activity!,
+            person: people[record.personId],
+            typeName: record.typeName,
+            action: record.action,
+            friendName: record.friendName,
+            friendUsername: record.friendUsername,
+            eventTitle: record.eventTitle,
+            text: record.text,
+          ),
+        );
+      } else if (recordType == NotificationType.levelUp &&
+          _levelFromText(record.text) != null) {
+        result.add(
+          AppNotification.levelUp(
+            id: record.id,
+            receivedAt: record.receivedAt,
+            isRead: record.isRead,
+            level: _levelFromText(record.text)!,
           ),
         );
       } else {
-        // TODO(DP-070): Social has no structured acceptance subtype. Keep it
-        // generic; neither free text nor current friendship proves this event.
+        // Social without a structured `action` (older notices) has no acceptance
+        // subtype. Keep it generic; neither free text nor current friendship
+        // proves this event.
+        final allowActor =
+            recordType == NotificationType.socialUpdate ||
+            recordType == NotificationType.other;
         result.add(
           AppNotification.received(
             id: record.id,
             receivedAt: record.receivedAt,
             isRead: record.isRead,
-            type: types[record.typeId] ?? NotificationType.other,
+            type: recordType,
             activityId: record.activityId,
             activity: activities[record.activityId]?.activity,
             activityUnavailable:
                 activities[record.activityId]?.missing ?? false,
-            person: types[record.typeId] == NotificationType.socialUpdate
+            person: recordType == NotificationType.socialUpdate
                 ? people[record.personId]
                 : null,
+            text: record.text,
+            typeName: record.typeName,
+            action: record.action,
+            friendName: allowActor ? record.friendName : null,
+            friendUsername: allowActor ? record.friendUsername : null,
+            eventTitle: record.eventTitle,
           ),
         );
       }
     }
-    // TODO(DP-066): sending a request currently creates no DB notification.
-    // These cards come from the received-requests API. They have no persisted
-    // unread receipt and must never call /notifications/{id}/read.
+    // Requests without a persisted notification retain the API-backed card.
     for (final request in known.values.where((r) => !matched.contains(r.id))) {
       result.add(
         _requestNotice(
@@ -196,12 +310,32 @@ class HttpNotificationRepository implements NotificationRepository {
     return List.unmodifiable(result);
   }
 
+  NotificationType _recordType(
+    NotificationRecord record,
+    Map<String, NotificationType> types,
+  ) {
+    final fromCatalog = types[record.typeId];
+    if (fromCatalog != null && fromCatalog != NotificationType.other) {
+      return fromCatalog;
+    }
+    if (record.typeName case final typeName?) {
+      final fromName = notificationTypeFromName(typeName);
+      if (fromName != NotificationType.other) return fromName;
+    }
+    return fromCatalog ?? NotificationType.other;
+  }
+
   AppNotification _requestNotice(
     ReceivedFriendRequest request,
     List<FriendRequestResolution> resolutions,
     NotificationPerson person, {
     required String id,
     required bool isRead,
+    String? typeName,
+    NotificationAction? action,
+    String? friendName,
+    String? friendUsername,
+    String? text,
   }) => AppNotification.friendRequest(
     id: id,
     receivedAt: request.sentAt,
@@ -214,6 +348,11 @@ class HttpNotificationRepository implements NotificationRepository {
             ?.status ??
         FriendRequestStatus.pending,
     isRead: isRead,
+    typeName: typeName,
+    action: action,
+    friendName: friendName,
+    friendUsername: friendUsername,
+    text: text,
   );
 
   @override
@@ -230,7 +369,7 @@ class HttpNotificationRepository implements NotificationRepository {
     // check prevents accidental writes but does not replace server security.
     final decoded = await apiClient.getJson(
       'notifications/$id',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
     if (decoded is! Map<String, Object?>) {
       throw const FormatException('Expected a notification object');
@@ -242,7 +381,7 @@ class HttpNotificationRepository implements NotificationRepository {
     if (notice.isRead) return;
     await apiClient.postJson(
       'notifications/$id/read',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
   }
 
@@ -250,7 +389,7 @@ class HttpNotificationRepository implements NotificationRepository {
     final session = await _sessionFor(userId);
     await apiClient.postJson(
       'notifications/user/${session.id}/read',
-      headers: session.headers,
+      requestContext: session.requestContext,
     );
   }
 
@@ -270,4 +409,12 @@ class HttpNotificationRepository implements NotificationRepository {
       accept: accept,
     )).status;
   }
+}
+
+// TODO(DP-091): the level is only in the text
+// («Has assolit el nivell "Explorador/a". Enhorabona!»). If it cannot be read,
+// the notice keeps the backend text and still opens the profile.
+ProfileLevel? _levelFromText(String? text) {
+  final name = RegExp(r'"([^"]+)"').firstMatch(text ?? '')?.group(1);
+  return profileLevelFromName(name?.trim());
 }

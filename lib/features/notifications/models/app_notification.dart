@@ -1,9 +1,43 @@
 import '../../activities/models/activity.dart';
+import '../../profile/models/user_profile.dart' show ProfileLevel;
 import '../../profile/models/received_friend_request.dart';
 export '../../profile/models/received_friend_request.dart'
     show FriendRequestStatus;
 
 enum NotificationCategory { social, reminders, recommendations }
+
+/// Structured action reported by the backend (`action` JSON field, #355).
+enum NotificationAction {
+  reminder,
+  ratingReminder,
+  recommendation,
+  eventCancelled,
+  friendRequest,
+  friendAccepted,
+  friendRejected,
+  friendRemoved,
+  friendSignup,
+  friendUnenroll,
+  eventPublished;
+
+  static NotificationAction? fromWire(Object? value) {
+    if (value is! String) return null;
+    return switch (value.trim().toLowerCase()) {
+      'reminder' => reminder,
+      'rating-reminder' => ratingReminder,
+      'recommendation' => recommendation,
+      'event-cancelled' => eventCancelled,
+      'friend-request' => friendRequest,
+      'friend-accepted' => friendAccepted,
+      'friend-rejected' => friendRejected,
+      'friend-removed' => friendRemoved,
+      'friend-signup' => friendSignup,
+      'friend-unenroll' => friendUnenroll,
+      'event-published' => eventPublished,
+      _ => null,
+    };
+  }
+}
 
 /// Client inbox projection, not a declaration of backend/UML enum values.
 enum NotificationType {
@@ -17,14 +51,23 @@ enum NotificationType {
 
   /// An activity the person joined was cancelled by its creator (#47).
   activityCancelled,
+
+  /// The person went to an activity and has not rated it yet (#62).
+  ratingReminder,
+
+  /// The person reached a new experience level (#66).
+  levelUp,
   other;
 
   NotificationCategory? get category => switch (this) {
     // TODO(DP-071): no filter of the mockup is for cancellations; they are
     // about the person's plans, like the reminders.
-    reminder || activityCancelled => NotificationCategory.reminders,
+    reminder ||
+    activityCancelled ||
+    ratingReminder => NotificationCategory.reminders,
     recommendation => NotificationCategory.recommendations,
-    other => null,
+    // DP-091: no filter of the mockup is about levels; only in «Tots».
+    other || levelUp => null,
     _ => NotificationCategory.social,
   };
 }
@@ -54,6 +97,13 @@ class AppNotification {
     this.requestStatus,
     this.relatedActivityId,
     this.activityUnavailable = false,
+    this.text,
+    this.level,
+    this.typeName,
+    this.action,
+    this.friendUsername,
+    this.friendName,
+    this.eventTitle,
   });
 
   factory AppNotification.activity({
@@ -63,6 +113,12 @@ class AppNotification {
     required Activity activity,
     NotificationPerson? person,
     bool isRead = false,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? eventTitle,
+    String? text,
   }) {
     if (type == NotificationType.friendRequest ||
         type == NotificationType.friendRequestAccepted ||
@@ -83,6 +139,12 @@ class AppNotification {
       activity: activity,
       person: person,
       isRead: isRead,
+      typeName: _trimOrNull(typeName),
+      action: action,
+      friendUsername: _trimOrNull(friendUsername),
+      friendName: _trimOrNull(friendName),
+      eventTitle: _trimOrNull(eventTitle),
+      text: _trimOrNull(text),
     );
   }
 
@@ -93,6 +155,11 @@ class AppNotification {
     required String requestId,
     FriendRequestStatus status = FriendRequestStatus.pending,
     bool isRead = false,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? text,
   }) => AppNotification._(
     id: id,
     type: NotificationType.friendRequest,
@@ -101,6 +168,11 @@ class AppNotification {
     requestId: requestId,
     requestStatus: status,
     isRead: isRead,
+    typeName: _trimOrNull(typeName),
+    action: action,
+    friendUsername: _trimOrNull(friendUsername),
+    friendName: _trimOrNull(friendName),
+    text: _trimOrNull(text),
   );
 
   factory AppNotification.friendRequestAccepted({
@@ -108,12 +180,36 @@ class AppNotification {
     required DateTime receivedAt,
     required NotificationPerson person,
     bool isRead = false,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? text,
   }) => AppNotification._(
     id: id,
     type: NotificationType.friendRequestAccepted,
     receivedAt: receivedAt,
     person: person,
     isRead: isRead,
+    typeName: _trimOrNull(typeName),
+    action: action,
+    friendUsername: _trimOrNull(friendUsername),
+    friendName: _trimOrNull(friendName),
+    text: _trimOrNull(text),
+  );
+
+  /// The person reached [level]; opening it shows their own profile.
+  factory AppNotification.levelUp({
+    required String id,
+    required DateTime receivedAt,
+    required ProfileLevel level,
+    bool isRead = false,
+  }) => AppNotification._(
+    id: id,
+    type: NotificationType.levelUp,
+    receivedAt: receivedAt,
+    isRead: isRead,
+    level: level,
   );
 
   /// A received backend notice. A broad social category does not imply a
@@ -127,12 +223,21 @@ class AppNotification {
     String? activityId,
     NotificationPerson? person,
     bool activityUnavailable = false,
+    String? text,
+    String? typeName,
+    NotificationAction? action,
+    String? friendUsername,
+    String? friendName,
+    String? eventTitle,
   }) {
     if (!{
       NotificationType.reminder,
       NotificationType.recommendation,
       NotificationType.socialUpdate,
       NotificationType.activityCancelled,
+      NotificationType.ratingReminder,
+      // DP-091: a level notice whose level the app cannot read.
+      NotificationType.levelUp,
       NotificationType.other,
     }.contains(type)) {
       throw ArgumentError(
@@ -146,7 +251,8 @@ class AppNotification {
     }
     if ((type == NotificationType.reminder ||
             type == NotificationType.recommendation ||
-            type == NotificationType.activityCancelled) &&
+            type == NotificationType.activityCancelled ||
+            type == NotificationType.ratingReminder) &&
         person != null) {
       throw ArgumentError(
         'Reminders and recommendations do not have an actor.',
@@ -166,8 +272,19 @@ class AppNotification {
       relatedActivityId: activityId,
       activityUnavailable: activityUnavailable,
       person: person,
+      text: _trimOrNull(text),
+      typeName: _trimOrNull(typeName),
+      action: action,
+      friendUsername: _trimOrNull(friendUsername),
+      friendName: _trimOrNull(friendName),
+      eventTitle: _trimOrNull(eventTitle),
     );
   }
+
+  static String? _trimOrNull(String? value) => switch (value?.trim()) {
+    final trimmed? when trimmed.isNotEmpty => trimmed,
+    _ => null,
+  };
 
   final String id;
   final NotificationType type;
@@ -177,6 +294,9 @@ class AppNotification {
   final String? relatedActivityId;
   final bool activityUnavailable;
 
+  /// New level of a [NotificationType.levelUp] notice.
+  final ProfileLevel? level;
+
   String? get activityId => activity?.id ?? relatedActivityId;
   bool get canOpenActivity => activityId != null && !activityUnavailable;
 
@@ -185,6 +305,17 @@ class AppNotification {
   final NotificationPerson? person;
   final String? requestId;
   final FriendRequestStatus? requestStatus;
+
+  /// Legacy free text written by the backend (in Catalan). Used only as a
+  /// fallback when neither [action] nor structured context is available (#355).
+  final String? text;
+
+  /// Optional structured fields returned by the backend (#355).
+  final String? typeName;
+  final NotificationAction? action;
+  final String? friendUsername;
+  final String? friendName;
+  final String? eventTitle;
 
   NotificationCategory? get category => type.category;
 
@@ -213,5 +344,12 @@ class AppNotification {
         requestStatus: requestStatus ?? this.requestStatus,
         relatedActivityId: relatedActivityId,
         activityUnavailable: activityUnavailable,
+        text: text,
+        level: level,
+        typeName: typeName,
+        action: action,
+        friendUsername: friendUsername,
+        friendName: friendName,
+        eventTitle: eventTitle,
       );
 }

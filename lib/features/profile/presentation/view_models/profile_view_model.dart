@@ -14,6 +14,7 @@ import '../../models/received_friend_request.dart';
 import '../../models/friendship_removal.dart';
 import '../../models/profile_failure.dart';
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../../core/validation/username_validator.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
@@ -47,6 +48,7 @@ class ProfileViewModel extends ChangeNotifier {
         !_refreshPending ||
         _isLoading ||
         _isLoadingCreated ||
+        _isLoadingCompletedPlans ||
         isSaving) {
       return;
     }
@@ -61,31 +63,61 @@ class ProfileViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _isSavingDetails = false;
   bool _isChangingAvatar = false;
+  bool _isSavingBadge = false;
   bool _isLoadingCreated = false;
   bool _hasLoadedCreated = false;
+  bool _isLoadingCompletedPlans = false;
+  bool _hasLoadedCompletedPlans = false;
   bool _isDisposed = false;
   bool _checkedRecovery = false;
   int _avatarAction = 0;
   String? _errorMessage;
   String? _saveError;
   String? _createdError;
+  String? _completedPlansError;
   String? _avatarError;
+  String? _badgeError;
 
   UserProfile? get profile => _profile;
   ProfileCapabilities get capabilities => repository.capabilities;
   bool get isLoading => _isLoading;
-  bool get isSaving => _isSavingDetails || _isChangingAvatar;
+  bool get isSaving => _isSavingDetails || _isChangingAvatar || _isSavingBadge;
+  bool get isSavingBadge => _isSavingBadge;
+  String? get badgeError => _badgeError;
   bool get isChangingAvatar => _isChangingAvatar;
   bool get canChangeAvatar => capabilities.uploadAvatar && _imagePicker != null;
   bool get isLoadingCreated => _isLoadingCreated;
   bool get hasLoadedCreated => _hasLoadedCreated;
+  bool get isLoadingCompletedPlans => _isLoadingCompletedPlans;
+  bool get hasLoadedCompletedPlans => _hasLoadedCompletedPlans;
   String? get errorMessage => _errorMessage;
   String? get saveError => _saveError;
   String? get createdError => _createdError;
+  String? get completedPlansError => _completedPlansError;
   String? get avatarError => _avatarError;
 
+  UserProfile _preserveCollections(UserProfile next) {
+    final current = _profile;
+    if (current == null) return next;
+    return next
+        .withCompletedPlans(
+          current.completedPlans,
+          // The listed plans keep setting «Plans» while they reload.
+          planCount: _hasLoadedCompletedPlans
+              ? current.completedPlans.length
+              : null,
+        )
+        .withCreatedActivities(current.createdActivities);
+  }
+
   Future<void> load() async {
-    if (_isDisposed || _isLoading || _isLoadingCreated || isSaving) return;
+    if (_isDisposed ||
+        _isLoading ||
+        _isLoadingCreated ||
+        _isLoadingCompletedPlans ||
+        isSaving) {
+      return;
+    }
     final revision = _friendRevision;
     _isLoading = true;
     _errorMessage = null;
@@ -96,9 +128,7 @@ class ProfileViewModel extends ChangeNotifier {
       if (_isDisposed) return;
       if (result.userId != user.id) throw StateError('Profile account changed');
       if (revision != _friendRevision) return;
-      _profile = _profile == null
-          ? result
-          : result.withCreatedActivities(_profile!.createdActivities);
+      _profile = _profile == null ? result : _preserveCollections(result);
       received = true;
     } catch (_) {
       if (!_isDisposed) {
@@ -111,7 +141,44 @@ class ProfileViewModel extends ChangeNotifier {
         _flushFriendRefresh();
       }
     }
-    if (received) await loadCreatedActivities();
+    if (received) {
+      await Future.wait([
+        if (capabilities.completedPlans) loadCompletedPlans(),
+        loadCreatedActivities(),
+      ]);
+    }
+  }
+
+  Future<void> loadCompletedPlans() async {
+    if (_isDisposed ||
+        !capabilities.completedPlans ||
+        _profile == null ||
+        _isLoadingCompletedPlans ||
+        _isLoading) {
+      return;
+    }
+    _isLoadingCompletedPlans = true;
+    _completedPlansError = null;
+    notifyListeners();
+    try {
+      final result = await repository.getCompletedPlans(user);
+      if (_isDisposed) return;
+      // «Plans» counts the same plans as «Plans fets»: the server's count
+      // also includes ended plans the user did not confirm (Issue #372).
+      // TODO(DP-040): use the server's count if it counts confirmed ones.
+      _profile = _profile!.withCompletedPlans(result, planCount: result.length);
+      _hasLoadedCompletedPlans = true;
+    } catch (_) {
+      if (!_isDisposed) {
+        _completedPlansError = currentL10n.profileCompletedLoadError;
+      }
+    } finally {
+      if (!_isDisposed) {
+        _isLoadingCompletedPlans = false;
+        notifyListeners();
+        _flushFriendRefresh();
+      }
+    }
   }
 
   Future<void> loadCreatedActivities() async {
@@ -158,10 +225,10 @@ class ProfileViewModel extends ChangeNotifier {
       : utf8.encode(value!.trim()).length > 100
       ? currentL10n.profileNameTooLong
       : null;
-  static String? validateUsername(String? value) =>
-      RegExp(r'^[A-Za-z0-9_]{3,30}$').hasMatch(value?.trim() ?? '')
-      ? null
-      : currentL10n.profileUsernameInvalid;
+  static String? validateUsername(String? value) => UsernameValidator.validate(
+    value,
+    invalidMessage: currentL10n.profileUsernameInvalid,
+  );
 
   Future<bool> saveDetails({
     required String biography,
@@ -178,7 +245,9 @@ class ProfileViewModel extends ChangeNotifier {
         (capabilities.editIdentity && name != null
             ? validateName(name)
             : null) ??
-        (capabilities.editIdentity && username != null
+        (capabilities.editIdentity &&
+                username != null &&
+                username.trim() != _profile!.username
             ? validateUsername(username)
             : null);
     if (_saveError != null) {
@@ -197,7 +266,7 @@ class ProfileViewModel extends ChangeNotifier {
       );
       if (_isDisposed) return false;
       if (result.userId != user.id) throw StateError('Profile account changed');
-      _profile = result.withCreatedActivities(_profile!.createdActivities);
+      _profile = _preserveCollections(result);
       return true;
     } catch (error) {
       if (!_isDisposed) {
@@ -209,6 +278,47 @@ class ProfileViewModel extends ChangeNotifier {
     } finally {
       if (!_isDisposed) {
         _isSavingDetails = false;
+        notifyListeners();
+        _flushFriendRefresh();
+      }
+    }
+  }
+
+  void clearBadgeError() {
+    if (_isDisposed || _badgeError == null) return;
+    _badgeError = null;
+    notifyListeners();
+  }
+
+  /// Shows [badge] on the profile (#67); null follows the current level.
+  /// Only reached levels can be chosen; the server has the last word.
+  Future<bool> selectBadge(ProfileLevel? badge) async {
+    final current = _profile;
+    if (_isDisposed || current == null || _isLoading || isSaving) return false;
+    if (badge != null && !current.progress.isLevelReached(badge)) {
+      _badgeError = currentL10n.profileBadgeLocked;
+      notifyListeners();
+      return false;
+    }
+    _isSavingBadge = true;
+    _badgeError = null;
+    notifyListeners();
+    try {
+      final result = await repository.setActiveBadge(user: user, badge: badge);
+      if (_isDisposed) return false;
+      if (result.userId != user.id) throw StateError('Profile account changed');
+      _profile = _preserveCollections(result);
+      return true;
+    } catch (error) {
+      if (!_isDisposed) {
+        _badgeError = error == ProfileFailure.badgeLocked
+            ? currentL10n.profileBadgeLocked
+            : currentL10n.profileBadgeSaveError;
+      }
+      return false;
+    } finally {
+      if (!_isDisposed) {
+        _isSavingBadge = false;
         notifyListeners();
         _flushFriendRefresh();
       }
@@ -236,7 +346,7 @@ class ProfileViewModel extends ChangeNotifier {
       );
       if (_isDisposed) return false;
       if (result.userId != user.id) throw StateError('Profile account changed');
-      _profile = result.withCreatedActivities(_profile!.createdActivities);
+      _profile = _preserveCollections(result);
       return true;
     } on AvatarSelectionException catch (error) {
       if (!_isDisposed) {

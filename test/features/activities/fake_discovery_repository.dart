@@ -9,6 +9,9 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   Future<DiscoveryFeed> Function(String userId)? onFeed;
   Future<List<Activity>> Function(String query)? onSearch;
   Future<ActivitySearchPage> Function(String query, int page)? onPage;
+  Future<DiscoverySectionPage> Function(DiscoverySection section, int page)?
+  onSectionPage;
+  final sectionPages = <({DiscoverySection section, int page})>[];
   final pages = <({String query, int page})>[];
   final users = <String>[];
   final queries = <String>[];
@@ -17,6 +20,16 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   Future<DiscoveryFeed> getFeed({required String userId}) {
     users.add(userId);
     return onFeed?.call(userId) ?? Future.value(feed);
+  }
+
+  @override
+  Future<DiscoverySectionPage> getSectionPage(
+    DiscoverySection section, {
+    required int page,
+  }) {
+    sectionPages.add((section: section, page: page));
+    return onSectionPage?.call(section, page) ??
+        Future.value(DiscoverySectionPage(activities: const []));
   }
 
   @override

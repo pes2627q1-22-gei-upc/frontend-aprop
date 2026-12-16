@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/locale_controller.dart';
 import '../../core/widgets/aprop_logo.dart';
 import '../../features/activities/data/demo_location_repository.dart';
+import '../../features/activities/data/gallery_activity_cover_source.dart';
 import '../../features/activities/models/activity.dart';
 import '../../features/activities/models/activity_start.dart';
 import '../../features/activities/presentation/screens/activities_screen.dart';
@@ -14,9 +15,9 @@ import '../../features/activities/presentation/view_models/activities_map_view_m
 import '../../features/activities/presentation/view_models/activities_view_model.dart';
 import '../../features/activities/presentation/view_models/enrollment_view_model.dart';
 import '../../features/activities/presentation/view_models/user_location_view_model.dart';
-import '../../features/activities/presentation/widgets/activities_map.dart';
 import '../../features/activities/presentation/widgets/enrollment_action.dart';
 import '../../features/activities/repositories/activity_category_repository.dart';
+import '../../features/activities/repositories/activity_cover_source.dart';
 import '../../features/activities/repositories/activity_details_repository.dart';
 import '../../features/activities/repositories/activity_map_repository.dart';
 import '../../features/activities/repositories/activity_repository.dart';
@@ -26,7 +27,14 @@ import '../../features/activities/repositories/user_location_repository.dart';
 import '../../features/activity_chat/data/demo_activity_chat_repository.dart';
 import '../../features/activity_chat/presentation/screens/activity_chat_screen.dart';
 import '../../features/activity_chat/repositories/activity_chat_repository.dart';
+import '../../features/agenda/data/shared_preferences_planned_day_repository.dart';
 import '../../features/agenda/presentation/screens/agenda_screen.dart';
+import '../../features/agenda/repositories/planned_day_repository.dart';
+import '../../core/calendar_export/google_calendar_export.dart';
+import '../../core/calendar_export/google_calendar_export_repository.dart';
+import '../../core/calendar_export/google_calendar_export_view_model.dart';
+import '../../core/calendar_export/shared_preferences_google_calendar_link_storage.dart';
+import '../../features/assistant/data/device_speech_recognizer.dart';
 import '../../features/assistant/models/assistant_message.dart';
 import '../../features/assistant/presentation/screens/assistant_screen.dart';
 import '../../features/assistant/presentation/view_models/assistant_view_model.dart';
@@ -43,6 +51,7 @@ import '../../features/profile/data/gallery_profile_image_picker.dart';
 import '../../features/profile/presentation/screens/blocked_users_screen.dart';
 import '../../features/profile/presentation/screens/friends_list_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/xp_history_screen.dart';
 import '../../features/profile/presentation/screens/profile_settings_screen.dart';
 import '../../features/profile/presentation/screens/public_profile_screen.dart';
 import '../../features/profile/presentation/view_models/profile_view_model.dart';
@@ -52,6 +61,7 @@ import '../../features/profile/repositories/profile_repository.dart';
 import '../../features/profile/repositories/profile_settings_repository.dart';
 import '../../features/profile/repositories/public_profile_repository.dart';
 import '../../features/profile/repositories/user_search_repository.dart';
+import '../../features/profile/repositories/xp_history_repository.dart';
 import '../../features/push/models/push_message.dart';
 import '../../features/push/presentation/view_models/push_view_model.dart';
 import '../../features/push/repositories/push_repository.dart';
@@ -59,6 +69,9 @@ import '../../features/ratings/presentation/view_models/rating_view_model.dart';
 import '../../features/ratings/presentation/widgets/activity_rating.dart';
 import '../../features/ratings/repositories/rating_repository.dart';
 import 'activity_details_route.dart';
+import '../../features/reports/models/report_target.dart';
+import '../../features/reports/presentation/screens/report_screen.dart';
+import '../../features/reports/repositories/report_repository.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -80,6 +93,7 @@ class MainShell extends StatefulWidget {
     this.friendshipRepository,
     this.userSearchRepository,
     this.friendsRepository,
+    this.xpHistoryRepository,
     this.attendanceRepository,
     this.pushMessaging,
     this.pushDeviceRepository,
@@ -87,13 +101,27 @@ class MainShell extends StatefulWidget {
     this.activityCategoryRepository,
     this.userLocationRepository,
     this.activityChatRepository,
+    this.googleCalendarExportRepository,
+    this.googleCalendarLinkStorage,
+    this.plannedDayRepository,
+    this.reportRepository,
     this.now,
   });
 
   final AppUser user;
+  final PlannedDayRepository? plannedDayRepository;
+  final ReportRepository? reportRepository;
 
   /// Xat de les activitats. Si no hi és, se'n fa servir un de demostració.
   final ActivityChatRepository? activityChatRepository;
+
+  /// Exportació unidireccional i sincronització automàtica amb Google
+  /// Calendar (#201, #375).
+  final GoogleCalendarExportRepository? googleCalendarExportRepository;
+
+  /// Emmagatzematge local per compte de l'estat vinculat de Google Calendar
+  /// (#375).
+  final GoogleCalendarLinkStorage? googleCalendarLinkStorage;
 
   /// On és la persona, per al mapa. Sense, el mapa no la mostra.
   final UserLocationRepository? userLocationRepository;
@@ -119,6 +147,7 @@ class MainShell extends StatefulWidget {
   /// Llistes d'amics (#54). Si no hi és, el comptador «Amics» és només un
   /// número.
   final FriendsRepository? friendsRepository;
+  final XpHistoryRepository? xpHistoryRepository;
 
   /// Respostes a «Com va anar?» (#64). Si no hi és, es fa servir una
   /// memòria de demostració.
@@ -147,6 +176,18 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  // One instance for Agenda and Configuració so the two entries block each other.
+  late final GoogleCalendarExportViewModel? _googleCalendarExport =
+      switch (widget.googleCalendarExportRepository) {
+        final repository? => GoogleCalendarExportViewModel(
+          repository: repository,
+          userId: _enrollmentUserId,
+          linkStorage:
+              widget.googleCalendarLinkStorage ??
+              const SharedPreferencesGoogleCalendarLinkStorage(),
+        ),
+        null => null,
+      };
   int _selectedIndex = 0;
   bool _isAssistantOpen = false;
 
@@ -155,18 +196,46 @@ class _MainShellState extends State<MainShell> {
   /// servir el mateix, perquè comparteixen les inscripcions.
   String get _enrollmentUserId => widget.user.serverId ?? widget.user.id;
 
+  /// Backend user UUID required to compute deterministic Google Calendar event
+  /// IDs matching `POST /users/me/agenda/export-google`. Returns null when the
+  /// backend UUID is unknown so auto-sync is skipped instead of hashing a
+  /// Firebase UID.
+  String? get _calendarSyncUserId {
+    final serverId = widget.user.serverId?.trim();
+    if (serverId == null || serverId.isEmpty) return null;
+    return serverId;
+  }
+
   /// Quant ha de pujar el botó de l'assistent perquè no el tapi la targeta
   /// del mapa.
-  final _assistantButtonLift = ValueNotifier<double>(0);
 
   /// Avisa que una activitat ha canviat (s'ha editat), perquè les pantalles
   /// que en guarden una còpia, com l'Agenda, la tornin a carregar.
   final _activitiesChanged = ValueNotifier<int>(0);
+  final Set<String> _observedWithdrawals = {};
+
+  void _onWithdrawalChanged() {
+    final added = _enrollmentViewModel.withdrawnActivityIds.difference(
+      _observedWithdrawals,
+    );
+    if (added.isEmpty) return;
+    _observedWithdrawals.addAll(added);
+    _activitiesChanged.value++;
+    _activitiesMapViewModel?.refresh();
+  }
+
   final _sectionNavigatorKeys = List.generate(
     5,
     (_) => GlobalKey<NavigatorState>(),
   );
+  late final List<ValueNotifier<bool>> _tabActivated = List.generate(
+    5,
+    (index) => ValueNotifier<bool>(index == _homeTab),
+  );
   late final ActivityRepository _activityRepository;
+
+  /// Galeria per pujar portades (#321), només si hi ha servidor on desar-les.
+  late final ActivityCoverSource? _coverSource;
   late final ActivitiesViewModel _activitiesViewModel;
   ActivitiesMapViewModel? _activitiesMapViewModel;
   UserLocationViewModel? _userLocationViewModel;
@@ -185,6 +254,30 @@ class _MainShellState extends State<MainShell> {
   static const _homeTab = 0;
   static const _mapTab = 2;
   static const _profileTab = 4;
+  static const _agendaTab = 1;
+  static const _noticesTab = 3;
+
+  /// Back from the background, the visible tab is read again (Issue #396).
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => _refreshTab(_selectedIndex),
+  );
+
+  /// Reads again what a tab shows, so changes made elsewhere (on the server,
+  /// another device or another tab) appear without restarting (Issue #396).
+  /// Each tab keeps what it shows while it reloads.
+  void _refreshTab(int index) {
+    if (!mounted || !_tabActivated[index].value) return;
+    switch (index) {
+      case _agendaTab:
+        _activitiesChanged.value++;
+      case _noticesTab:
+        _noticesChanged.value++;
+      case _profileTab:
+        _profileViewModel.load();
+      case _mapTab:
+        _activitiesMapViewModel?.refresh();
+    }
+  }
 
   static String _title(BuildContext context, int index) => [
     context.l10n.appTitle,
@@ -198,8 +291,13 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     //flutter llama porque es la pantalla inicial de la app. Se crea el ViewModel y se carga la lista de actividades.
     super.initState();
+    // Created now so it listens from the start.
+    _lifecycle;
 
     _activityRepository = widget.activityRepository;
+    _coverSource = _activityRepository.canUploadCover
+        ? GalleryActivityCoverSource()
+        : null;
     _activitiesViewModel = ActivitiesViewModel(repository: _activityRepository);
     if (widget.activityMapRepository case final mapRepository?) {
       _activitiesMapViewModel = ActivitiesMapViewModel(
@@ -214,6 +312,8 @@ class _MainShellState extends State<MainShell> {
     _enrollmentViewModel = EnrollmentViewModel(
       userId: _enrollmentUserId,
       repository: widget.enrollmentRepository,
+      onEnrolled: _onActivityEnrolled,
+      onUnenrolled: _onActivityUnenrolled,
     );
     _ratingViewModel = RatingViewModel(
       userId: _enrollmentUserId,
@@ -222,9 +322,11 @@ class _MainShellState extends State<MainShell> {
     _attendanceViewModel = AttendanceViewModel(
       userId: _enrollmentUserId,
       repository: widget.attendanceRepository ?? DemoAttendanceRepository(),
+      canAnswer: (id) => !_enrollmentViewModel.isWithdrawn(id),
     );
     _assistantViewModel = AssistantViewModel(
       repository: widget.assistantRepository,
+      speechRecognizer: DeviceSpeechRecognizer(),
     );
     _profileViewModel = ProfileViewModel(
       user: widget.user,
@@ -233,13 +335,63 @@ class _MainShellState extends State<MainShell> {
       imagePicker: widget.profileRepository.capabilities.uploadAvatar
           ? GalleryProfileImagePicker()
           : null,
-    )..load();
+    );
+    _enrollmentViewModel.addListener(_onWithdrawalChanged);
     _profileViewModel.checkInterruptedAvatarSelection();
     // Després del primer frame: els pushes poden obrir pantalles i avisos.
     WidgetsBinding.instance.addPostFrameCallback((_) => _startPush());
+    _googleCalendarExport?.loadLinkState();
     _enrollmentViewModel.load();
+  }
 
-    _activitiesViewModel.load(); //mientras espera ésto flutter dibuja un indicador de carga. Cuando termina, el ViewModel notifica a la pantalla y ésta se redibuja con la lista de actividades.
+  Future<void> _onActivityEnrolled(String activityId) async {
+    final exporter = _googleCalendarExport;
+    final syncUserId = _calendarSyncUserId;
+    if (exporter == null || !exporter.isAutoSyncEnabled || syncUserId == null) {
+      return;
+    }
+    Activity? activity;
+    if (widget.enrollmentRepository case final EnrolledActivitiesCache cache) {
+      activity = cache.cachedEnrolledActivity(_enrollmentUserId, activityId);
+    }
+    activity ??= await _activityRepository.getActivityById(activityId);
+    if (!mounted || activity == null) return;
+    await exporter.syncEnrolledEvent(
+      _toCalendarEventData(activity, userId: syncUserId),
+    );
+  }
+
+  Future<void> _onActivityUnenrolled(String activityId) async {
+    if (!mounted) return;
+    final exporter = _googleCalendarExport;
+    final syncUserId = _calendarSyncUserId;
+    if (exporter == null || !exporter.isAutoSyncEnabled || syncUserId == null) {
+      return;
+    }
+    await exporter.syncUnenrolledEvent(
+      userId: syncUserId,
+      activityId: activityId,
+    );
+  }
+
+  GoogleCalendarEventData _toCalendarEventData(
+    Activity activity, {
+    required String userId,
+  }) {
+    final locationParts = <String>[
+      if (activity.directions != null && activity.directions!.trim().isNotEmpty)
+        activity.directions!.trim(),
+      if (activity.municipality.trim().isNotEmpty) activity.municipality.trim(),
+    ];
+    return GoogleCalendarEventData(
+      userId: userId,
+      activityId: activity.id,
+      title: activity.title,
+      startsAt: activity.startsAt,
+      endsAt: activity.endsAt,
+      description: activity.description,
+      location: locationParts.isEmpty ? null : locationParts.join(', '),
+    );
   }
 
   LocaleController? _localeController;
@@ -261,7 +413,7 @@ class _MainShellState extends State<MainShell> {
     final code = _localeController?.locale.languageCode;
     if (code == _languageCode) return;
     _languageCode = code;
-    _activitiesViewModel.load();
+    if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     _activitiesMapViewModel?.refresh();
     _activitiesChanged.value++; // Agenda
     _assistantViewModel.onLanguageChanged();
@@ -274,7 +426,9 @@ class _MainShellState extends State<MainShell> {
   @override
   void dispose() {
     _localeController?.removeListener(_onLocaleChanged);
-    _assistantButtonLift.dispose();
+    for (final active in _tabActivated) {
+      active.dispose();
+    }
     _activitiesChanged.dispose();
     _activitiesViewModel.dispose();
     _activitiesMapViewModel?.dispose();
@@ -286,13 +440,29 @@ class _MainShellState extends State<MainShell> {
     _noticesChanged.dispose();
     _assistantViewModel.dispose();
     _profileViewModel.dispose();
+    _googleCalendarExport?.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
   void _selectDestination(int index) {
-    if (index == _selectedIndex) return;
+    if (index == _selectedIndex) {
+      // Tocar la pestanya on ja s'és torna a la seva pantalla principal
+      // (#300): des de la Cerca o una fitxa, sense haver d'anar enrere.
+      _sectionNavigatorKeys[index].currentState?.popUntil(
+        (route) => route.isFirst,
+      );
+      return;
+    }
+    if (!_tabActivated[index].value) {
+      _tabActivated[index].value = true;
+      if (index == _mapTab) _activitiesViewModel.load();
+    }
     // Refresh ownership/history after changes made in another section.
-    if (index == 4) _profileViewModel.load();
+    if (index == _profileTab) _profileViewModel.load();
+    // Agenda and Avisos are read again on each visit, as the profile
+    // (Issue #396).
+    if (index == _agendaTab || index == _noticesTab) _refreshTab(index);
     // «Més tard» only lasts for one visit to the Agenda.
     if (index == 1) _attendanceViewModel.startVisit();
 
@@ -317,6 +487,8 @@ class _MainShellState extends State<MainShell> {
         enrollmentViewModel: _enrollmentViewModel,
         ratingBuilder: _buildRating,
         canEdit: _canEdit,
+        canReport: _canReportActivity,
+        onReport: _reportActivity,
         onEdit: _editActivity,
         onCancel: _cancelActivity,
         onOpenChat: _openActivityChat,
@@ -398,6 +570,8 @@ class _MainShellState extends State<MainShell> {
             creatorId != null &&
             (creatorId == widget.user.id || creatorId == widget.user.serverId);
         if (isOwn ||
+            activity.isWithdrawn ||
+            _enrollmentViewModel.isWithdrawn(activity.id) ||
             !_enrollmentViewModel.isEnrolled(activity.id) ||
             !activityHasStarted(activity, (widget.now ?? DateTime.now)()) ||
             !_attendanceViewModel.attended(activity.id)) {
@@ -425,18 +599,45 @@ class _MainShellState extends State<MainShell> {
   /// Xat de l'activitat (#26), a pantalla completa per sobre de la barra
   /// inferior, com el de l'Assistent (#261). «Enrere» torna a la fitxa.
   void _openActivityChat(Activity activity) {
+    if (activity.isWithdrawn || _enrollmentViewModel.isWithdrawn(activity.id)) {
+      return;
+    }
     Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         settings: RouteSettings(
           name: '/activities/${Uri.encodeComponent(activity.id)}/chat',
         ),
-        builder: (context) => ActivityChatScreen(
-          activityId: activity.id,
-          activityTitle: activity.title,
-          // Els missatges del backend porten l'UUID de l'usuari, com les
-          // inscripcions.
-          userId: _enrollmentUserId,
-          repository: _activityChatRepository,
+        builder: (context) => ListenableBuilder(
+          listenable: _enrollmentViewModel,
+          builder: (context, _) {
+            if (_enrollmentViewModel.isWithdrawn(activity.id)) {
+              // Dispose the chat and its polling timer, even if it was open
+              // when another screen confirmed the withdrawal.
+              // TODO(DP-096): the server must also reject chat access for
+              // Withdrawn events, even when enrollment is retained.
+              return Scaffold(
+                key: const ValueKey('withdrawn-activity-chat'),
+                appBar: AppBar(title: Text(context.l10n.actChat)),
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      context.l10n.activityWithdrawnChat,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              );
+            }
+            return ActivityChatScreen(
+              activityId: activity.id,
+              activityTitle: activity.title,
+              // Els missatges del backend porten l'UUID de l'usuari, com les
+              // inscripcions.
+              userId: _enrollmentUserId,
+              repository: _activityChatRepository,
+            );
+          },
         ),
       ),
     );
@@ -444,9 +645,7 @@ class _MainShellState extends State<MainShell> {
 
   /// Leaves the assistant and shows the screen one of its replies suggested.
   void _openAssistantTarget(AssistantScreenTarget target) {
-    _sectionNavigatorKeys[_assistantTab].currentState!.popUntil(
-      (r) => r.isFirst,
-    );
+    _sectionNavigatorKeys[_homeTab].currentState!.popUntil((r) => r.isFirst);
     final index = switch (target) {
       // Inici ja mostra el que era Descobreix (#273).
       // TODO(DP-060): cap enllaç de l'assistent no porta al Mapa.
@@ -489,13 +688,9 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  /// Pestanya des d'on s'ha obert l'assistent (Inici o Mapa).
-  int _assistantTab = _homeTab;
-
   Future<void> _openAssistant() async {
     final navigator = _sectionNavigatorKeys[_selectedIndex].currentState!;
     if (_isAssistantOpen || navigator.canPop()) return;
-    _assistantTab = _selectedIndex;
     // TODO(DP-048): Confirm that details opened from chat keep this full-body
     // flow. The section's history and shared ViewModels remain mounted.
     setState(() => _isAssistantOpen = true);
@@ -535,6 +730,8 @@ class _MainShellState extends State<MainShell> {
                   enrollmentViewModel: _enrollmentViewModel,
                   ratingBuilder: _buildRating,
                   canEdit: _canEdit,
+                  canReport: _canReportActivity,
+                  onReport: _reportActivity,
                   onEdit: _editActivity,
                   onCancel: _cancelActivity,
                   onOpenChat: _openActivityChat,
@@ -546,6 +743,7 @@ class _MainShellState extends State<MainShell> {
               viewModel: _enrollmentViewModel,
               activityId: activity.id,
               activityTitle: activity.title,
+              state: activity.state,
             ),
           ),
         ),
@@ -595,6 +793,8 @@ class _MainShellState extends State<MainShell> {
                 enrollmentViewModel: _enrollmentViewModel,
                 ratingBuilder: _buildRating,
                 canEdit: _canEdit,
+                canReport: _canReportActivity,
+                onReport: _reportActivity,
                 onEdit: _editActivity,
                 onCancel: _cancelActivity,
                 onOpenChat: _openActivityChat,
@@ -624,6 +824,7 @@ class _MainShellState extends State<MainShell> {
           repository: _activityRepository,
           locationRepository: const DemoLocationRepository(),
           categoryRepository: widget.activityCategoryRepository,
+          coverSource: _coverSource,
           creator: _currentCreator,
           onCreated: (activity) => _showCreatedActivity(navigator, activity),
         ),
@@ -640,7 +841,16 @@ class _MainShellState extends State<MainShell> {
         (creatorId == widget.user.serverId || creatorId == widget.user.id) &&
         activity.startsAt.isAfter(DateTime.now()) &&
         // Una activitat cancel·lada ja no es pot modificar (#46).
-        !_enrollmentViewModel.isCancelled(activity.id);
+        !activity.isUnavailable &&
+        !_enrollmentViewModel.isUnavailable(activity.id);
+  }
+
+  /// «Creats per mi» and the profile counters come from the profile view
+  /// model, which is only reloaded when its tab is selected. Changes made from
+  /// within the profile (create, edit, cancel) would otherwise stay stale until
+  /// the user left and came back (Issue #389).
+  void _refreshProfileAfterActivityChange() {
+    if (_profileViewModel.profile != null) _profileViewModel.load();
   }
 
   /// Cancel·la una activitat pròpia (#46): el servidor avisa les persones
@@ -667,6 +877,7 @@ class _MainShellState extends State<MainShell> {
       _enrollmentViewModel.markCancelled(activity.id);
       _activitiesMapViewModel?.refresh();
       _activitiesChanged.value++;
+      _refreshProfileAfterActivityChange();
     }
     messenger
       ..hideCurrentSnackBar()
@@ -688,6 +899,7 @@ class _MainShellState extends State<MainShell> {
           repository: _activityRepository,
           locationRepository: const DemoLocationRepository(),
           categoryRepository: widget.activityCategoryRepository,
+          coverSource: _coverSource,
           creator: _currentCreator,
           activity: activity,
           onCreated: (updated) => Navigator.of(context).pop(updated),
@@ -696,8 +908,9 @@ class _MainShellState extends State<MainShell> {
     );
     if (saved == null) return false;
     _activitiesMapViewModel?.refresh();
-    _activitiesViewModel.load();
+    if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     _activitiesChanged.value++;
+    _refreshProfileAfterActivityChange();
     // Les recomanacions d'Inici es tornen a carregar amb els canvis.
     setState(() => _discoverGeneration++);
     return true;
@@ -713,6 +926,7 @@ class _MainShellState extends State<MainShell> {
           user: widget.user,
           repository: widget.profileSettingsRepository,
           blockingRepository: widget.friendshipRepository,
+          googleCalendarExport: _googleCalendarExport,
           onOpenBlockedUsers: widget.friendshipRepository == null
               ? null
               : () {
@@ -766,6 +980,71 @@ class _MainShellState extends State<MainShell> {
     _shareProfile(username);
   }
 
+  Set<String> get _reporterIds => {widget.user.id, ?widget.user.serverId};
+  bool _reportOpen = false;
+
+  bool _canReportUser(String id) =>
+      widget.reportRepository != null &&
+      ReportTarget.user(id: id, name: id, currentUserIds: _reporterIds) != null;
+
+  bool _canReportActivity(Activity activity) =>
+      widget.reportRepository != null &&
+      !_enrollmentViewModel.isWithdrawn(activity.id) &&
+      ReportTarget.activity(activity, currentUserIds: _reporterIds) != null;
+
+  void _reportUser(String id, String name) {
+    if (!_canReportUser(id)) return;
+    final target = ReportTarget.user(
+      id: id,
+      name: name,
+      currentUserIds: _reporterIds,
+    );
+    if (target != null) _openReport(target);
+  }
+
+  void _reportActivity(Activity activity) {
+    if (!_canReportActivity(activity)) return;
+    final target = ReportTarget.activity(
+      activity,
+      currentUserIds: _reporterIds,
+    );
+    if (target != null) _openReport(target);
+  }
+
+  Future<void> _openReport(ReportTarget target) async {
+    final repository = widget.reportRepository;
+    if (_reportOpen || !mounted || repository == null) return;
+    final accountId = widget.user.id;
+    final section = _selectedIndex;
+    final navigator = _sectionNavigatorKeys[section].currentState!;
+    _reportOpen = true;
+    try {
+      final submitted = await navigator.push<bool>(
+        MaterialPageRoute<bool>(
+          settings: RouteSettings(
+            name:
+                '/reports/${target.kind.name}/${Uri.encodeComponent(target.id)}',
+          ),
+          builder: (context) => ReportScreen(
+            target: target,
+            repository: repository,
+            accountId: accountId,
+          ),
+        ),
+      );
+      if (!mounted ||
+          submitted != true ||
+          widget.user.id != accountId ||
+          _selectedIndex != section) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.reportSubmitted)));
+    } finally {
+      _reportOpen = false;
+    }
+  }
+
   /// «Veure perfil» de la fitxa; nul si no es poden obrir perfils.
   ValueChanged<String>? get _creatorProfileOpener =>
       widget.publicProfileRepository == null ? null : _openUserProfile;
@@ -788,6 +1067,8 @@ class _MainShellState extends State<MainShell> {
           repository: repository,
           friendshipRepository: widget.friendshipRepository,
           currentUserId: widget.user.id,
+          canReport: _canReportUser,
+          onReport: _reportUser,
           onSharePressed: _shareProfile,
           onFriendsPressed: widget.friendsRepository == null
               ? null
@@ -802,6 +1083,8 @@ class _MainShellState extends State<MainShell> {
                 enrollmentViewModel: _enrollmentViewModel,
                 ratingBuilder: _buildRating,
                 canEdit: _canEdit,
+                canReport: _canReportActivity,
+                onReport: _reportActivity,
                 onEdit: _editActivity,
                 onCancel: _cancelActivity,
                 onOpenChat: _openActivityChat,
@@ -810,6 +1093,25 @@ class _MainShellState extends State<MainShell> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// History belongs to the signed-in account and stays in the Perfil stack.
+  void _openXpHistory() {
+    final repository = widget.xpHistoryRepository;
+    final navigator = _sectionNavigatorKeys[4].currentState;
+    if (repository == null ||
+        _selectedIndex != 4 ||
+        navigator == null ||
+        navigator.canPop()) {
+      return;
+    }
+    navigator.push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/profile/xp-history'),
+        builder: (context) =>
+            XpHistoryScreen(userId: widget.user.id, repository: repository),
       ),
     );
   }
@@ -917,8 +1219,9 @@ class _MainShellState extends State<MainShell> {
     // Perquè l'activitat nova surti al mapa sense haver-lo de moure, i a les
     // recomanacions d'Inici si hi correspon.
     setState(() => _discoverGeneration++);
+    _refreshProfileAfterActivityChange();
     _activitiesMapViewModel?.refresh();
-    _activitiesViewModel.load();
+    if (_tabActivated[_mapTab].value) _activitiesViewModel.load();
     navigator.pushReplacement<void, void>(
       activityDetailsRoute(
         activityId: activity.id,
@@ -927,6 +1230,8 @@ class _MainShellState extends State<MainShell> {
         enrollmentViewModel: _enrollmentViewModel,
         ratingBuilder: _buildRating,
         canEdit: _canEdit,
+        canReport: _canReportActivity,
+        onReport: _reportActivity,
         onEdit: _editActivity,
         onCancel: _cancelActivity,
         onOpenChat: _openActivityChat,
@@ -949,8 +1254,14 @@ class _MainShellState extends State<MainShell> {
         },
         child: Navigator(
           key: key,
-          onGenerateRoute: (settings) =>
-              MaterialPageRoute<void>(settings: settings, builder: rootBuilder),
+          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (context) => ValueListenableBuilder<bool>(
+              valueListenable: _tabActivated[index],
+              builder: (context, active, _) =>
+                  active ? rootBuilder(context) : const SizedBox.shrink(),
+            ),
+          ),
         ),
       ),
     );
@@ -958,8 +1269,9 @@ class _MainShellState extends State<MainShell> {
 
   Widget _sectionRoot(int index, Widget child) {
     final appBar = switch (index) {
-      // El mapa porta la seva pròpia capçalera amb els filtres.
-      _mapTab => null,
+      // El mapa porta la seva pròpia capçalera amb els filtres, i Avisos la
+      // seva amb el botó de marcar-ho tot com a llegit (#373).
+      _mapTab || 3 => null,
       _homeTab => AppBar(
         leading: IconButton(
           onPressed: _openCreateActivity,
@@ -989,21 +1301,8 @@ class _MainShellState extends State<MainShell> {
     return Scaffold(
       appBar: appBar,
       body: child,
-      floatingActionButton: switch (index) {
-        _homeTab => assistantButton,
-        _mapTab => ValueListenableBuilder<double>(
-          valueListenable: _assistantButtonLift,
-          // Puja suaument fins a sobre de la targeta, en lloc de saltar.
-          builder: (context, lift, child) => AnimatedPadding(
-            duration: mapOverlayAnimationDuration,
-            curve: Curves.easeOutCubic,
-            padding: EdgeInsets.only(bottom: lift),
-            child: child,
-          ),
-          child: assistantButton,
-        ),
-        _ => null,
-      },
+      // Només a Inici (#317): al Mapa el botó tapava els marcadors.
+      floatingActionButton: index == _homeTab ? assistantButton : null,
     );
   }
 
@@ -1037,12 +1336,19 @@ class _MainShellState extends State<MainShell> {
                   userId: _enrollmentUserId,
                   enrollmentRepository: widget.enrollmentRepository,
                   activityRepository: _activityRepository,
+                  plannedDayRepository:
+                      widget.plannedDayRepository ??
+                      const SharedPreferencesPlannedDayRepository(),
+                  googleCalendarExport: _googleCalendarExport,
                   onActivitySelected: _openActivityDetails,
                   activitiesChanged: _activitiesChanged,
+                  activityStateChanges: _enrollmentViewModel,
+                  isActivityWithdrawn: _enrollmentViewModel.isWithdrawn,
                   participationActionBuilder: (activity) => EnrollmentAction(
                     viewModel: _enrollmentViewModel,
                     activityId: activity.id,
                     activityTitle: activity.title,
+                    state: activity.state,
                   ),
                   ratingBuilder: _buildRating,
                   attendanceViewModel: _attendanceViewModel,
@@ -1065,10 +1371,6 @@ class _MainShellState extends State<MainShell> {
                     activityId,
                     repository: widget.activityMapRepository,
                   ),
-                  // El botó ja té 16 de marge: amb 12 menys queda a 12 de la
-                  // targeta, com la llegenda.
-                  onMapOverlayChanged: (overlay) => _assistantButtonLift.value =
-                      overlay == 0 ? 0 : overlay - 4,
                 ),
               ),
             ),
@@ -1083,6 +1385,11 @@ class _MainShellState extends State<MainShell> {
                   reload: _noticesChanged,
                   // Qui s'hi havia apuntat sap per l'avís que s'ha cancel·lat
                   // (#47): ja no s'hi pot tornar a apuntar.
+                  onActivitiesWithdrawn: (ids) {
+                    for (final id in ids) {
+                      _enrollmentViewModel.markWithdrawn(id);
+                    }
+                  },
                   onActivitiesCancelled: (ids) {
                     for (final id in ids) {
                       _enrollmentViewModel.markCancelled(id);
@@ -1097,6 +1404,9 @@ class _MainShellState extends State<MainShell> {
                       : (id) {
                           if (_selectedIndex == 3) _openUserProfile(id);
                         },
+                  onOwnProfileSelected: () {
+                    if (_selectedIndex == 3) _selectDestination(_profileTab);
+                  },
                 ),
               ),
             ),
@@ -1110,6 +1420,9 @@ class _MainShellState extends State<MainShell> {
                     ? null
                     : () => _openDiscoverySearch(people: true),
                 onSettingsPressed: _openProfileSettings,
+                onXpHistoryPressed: widget.xpHistoryRepository == null
+                    ? null
+                    : _openXpHistory,
                 onSharePressed: widget.user.username?.isNotEmpty == true
                     ? _shareOwnProfile
                     : null,

@@ -5,6 +5,7 @@ import '../../../../core/widgets/content_image.dart';
 
 import '../../models/user_profile.dart';
 import '../formatters/profile_level_formatter.dart';
+import 'profile_level_arch.dart';
 import 'profile_palette.dart';
 import '../../../../core/l10n/locale_controller.dart';
 
@@ -21,6 +22,7 @@ class ProfileHeader extends StatelessWidget {
     this.primaryAction,
     this.secondaryAction,
     this.onFriendsPressed,
+    this.onDecorate,
   });
 
   final UserProfile profile;
@@ -43,6 +45,9 @@ class ProfileHeader extends StatelessWidget {
 
   /// Opens the friends list (#54); null leaves the counter as a number.
   final VoidCallback? onFriendsPressed;
+
+  /// Opens the badge picker (#67); null hides «Decora».
+  final VoidCallback? onDecorate;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +87,14 @@ class ProfileHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _ProfileAvatar(profile: profile),
+                if (onDecorate case final decorate?)
+                  TextButton.icon(
+                    key: const ValueKey('profile-decorate'),
+                    onPressed: decorate,
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                    icon: const Icon(Icons.brush_outlined),
+                    label: Text(context.l10n.profileDecorate),
+                  ),
                 if (showAvatarAction)
                   TextButton.icon(
                     onPressed: isChangingAvatar ? null : onChangeAvatar,
@@ -101,7 +114,7 @@ class ProfileHeader extends StatelessWidget {
               ],
             );
             if (constraints.maxWidth < 330 ||
-                MediaQuery.textScalerOf(context).scale(14) > 21) {
+                MediaQuery.textScalerOf(context).scale(14) >= 14 * 1.25) {
               return Column(
                 children: [
                   Center(child: avatar),
@@ -131,8 +144,9 @@ class ProfileHeader extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            if (profile.progress.level case final level?)
+            if (profile.progress.displayedBadge case final level?)
               DecoratedBox(
+                key: const ValueKey('profile-badge-title'),
                 decoration: BoxDecoration(
                   color: palette.goldSoft,
                   borderRadius: BorderRadius.circular(12),
@@ -302,7 +316,7 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final palette = Theme.of(context).extension<ProfilePalette>()!;
+    final badge = profile.progress.displayedBadge;
     return SizedBox(
       width: 96,
       height: 100,
@@ -314,7 +328,12 @@ class _ProfileAvatar extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: colors.primary, width: 2),
+              border: Border.all(
+                color: badge == null
+                    ? colors.primary
+                    : profileFrameColor(context, badge),
+                width: badge == null ? 2 : 4,
+              ),
             ),
             child: ClipOval(
               child: ContentImage(
@@ -325,31 +344,18 @@ class _ProfileAvatar extends StatelessWidget {
               ),
             ),
           ),
-          if (profile.progress.level case final level?)
+          if (badge case final level?)
             Positioned(
+              key: const ValueKey('profile-badge-icon'),
               right: 0,
               bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: palette.gold,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    width: 3,
-                  ),
-                ),
-                child: Icon(
-                  switch (level) {
-                    ProfileLevel.curious => Icons.visibility_outlined,
-                    ProfileLevel.explorer => Icons.explore_outlined,
-                    ProfileLevel.adventurer => Icons.hiking,
-                    ProfileLevel.discoverer => Icons.travel_explore,
-                    ProfileLevel.ambassador => Icons.workspace_premium_outlined,
-                  },
-                  size: 20,
-                  color: palette.goldInk,
-                ),
+              // The same arch as the cultural path (design B).
+              child: ProfileLevelArch(
+                level: level,
+                state: ProfileLevelArchState.reached,
+                width: 30,
+                showNumeral: false,
+                showCorner: false,
               ),
             ),
         ],

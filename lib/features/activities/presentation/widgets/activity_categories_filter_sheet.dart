@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/locale_controller.dart';
 import '../../models/activity_category_labels.dart';
+import '../../models/activity_filters.dart';
 import 'activity_filter_sheet.dart';
 
 class ActivityCategoriesFilterSheet extends StatefulWidget {
@@ -27,6 +28,13 @@ class ActivityCategoriesFilterSheet extends StatefulWidget {
 class _ActivityCategoriesFilterSheetState
     extends State<ActivityCategoriesFilterSheet> {
   late final Set<String> _selected = {...widget.initialCategories};
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   bool _isSelected(String canonicalKey) => _selected.any(
     (item) => canonicalActivityCategoryKey(item) == canonicalKey,
@@ -62,6 +70,14 @@ class _ActivityCategoriesFilterSheetState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final options = _options(context.l10n.localeName);
+    // TODO(DP-104): la cerca no és al mockup. Les triades que no hi
+    // coincideixen continuen triades.
+    final query = activityFilterSearchKey(_search.text);
+    final visible = options
+        .where(
+          (option) => activityFilterSearchKey(option.label).contains(query),
+        )
+        .toList();
     return ActivityFilterSheet(
       title: context.l10n.actCategoriesTitle,
       subtitle: context.l10n.actCategoriesSubtitle,
@@ -108,8 +124,31 @@ class _ActivityCategoriesFilterSheetState
                     child: Text(context.l10n.retry),
                   ),
               ],
+            )
+          else ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: TextField(
+                key: const ValueKey('activity-filter-category-search'),
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  labelText: context.l10n.actCategoriesSearch,
+                ),
+              ),
             ),
-          for (final option in options)
+            if (visible.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(context.l10n.actCategoriesNoMatch),
+                ),
+              ),
+          ],
+          for (final option in visible)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: ConstrainedBox(

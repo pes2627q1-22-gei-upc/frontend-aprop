@@ -29,9 +29,13 @@ void main() {
       find.byKey(const ValueKey('activities-filter-categories')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('activity-filter-category-Teatre')),
+    // Amb la cerca a dalt, pot quedar més avall de la llista.
+    final theatre = find.byKey(
+      const ValueKey('activity-filter-category-Teatre'),
     );
+    await tester.ensureVisible(theatre);
+    await tester.pumpAndSettle();
+    await tester.tap(theatre);
     await tester.pumpAndSettle();
   }
 

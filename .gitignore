@@ -52,16 +52,28 @@ app.*.map.json
 .env.*
 !.env.example
 
-# IA: text extret dels PDFs i configuració personal de les eines
-docs/source/*.txt
+# IA: configuració personal de les eines
 .cursor/hooks/logs/
 .agents/*.local.json
 __pycache__/
 
-# Clau de Google Maps per a la web (vegeu docs/google-maps.md).
+# Clau de Google Maps per a la web (vegeu docs/setup-and-ci.md).
 /web/maps_key.js
 
 # Configuració de Firebase amb la clau d'API: cada persona la genera amb
-# `flutterfire configure` (vegeu docs/firebase-auth.md i DP-004).
+# `flutterfire configure` (vegeu docs/auth.md i DP-004).
 /lib/firebase_options.dart
 /android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+/ios/Flutter/Firebase.xcconfig
+/ios/Flutter/Maps.xcconfig
+/ios/Flutter/Secrets.xcconfig
+/ios/Flutter/Signing.xcconfig
+
+# Local Apple signing and distribution material (#289).
+*.p12
+*.mobileprovision
+**/ExportOptions.plist
+
+# Reproducible, admin-only browser classifier.
+/tool/admin_image_scan/node_modules/

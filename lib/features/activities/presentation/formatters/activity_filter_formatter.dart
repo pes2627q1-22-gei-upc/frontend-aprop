@@ -43,3 +43,10 @@ String formatCategorySelection(Set<String> categories) =>
       ),
       final count => currentL10n.categoriesSelected(count),
     };
+
+String formatMunicipalitySelection(Set<String> municipalities) =>
+    switch (municipalities.length) {
+      0 => currentL10n.municipalitiesAll,
+      1 => municipalities.single,
+      final count => currentL10n.municipalitiesSelected(count),
+    };

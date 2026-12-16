@@ -15,3 +15,14 @@ extension ProfileLevelLabel on ProfileLevel {
     _ => currentL10n.levelCultural(label),
   };
 }
+
+/// Each level unlocks a frame for the profile photo (#67).
+extension ProfileLevelFrame on ProfileLevel {
+  String get frameLabel => switch (this) {
+    ProfileLevel.curious => currentL10n.frameGreen,
+    ProfileLevel.explorer => currentL10n.frameRed,
+    ProfileLevel.adventurer => currentL10n.frameBlue,
+    ProfileLevel.discoverer => currentL10n.framePurple,
+    ProfileLevel.ambassador => currentL10n.frameGold,
+  };
+}

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/auth/models/auth_failure.dart';
 import 'package:aprop/features/auth/presentation/view_models/auth_failure_message.dart';
 import 'package:aprop/features/auth/presentation/view_models/choose_username_view_model.dart';
@@ -28,14 +29,30 @@ void main() {
     expect(viewModel.isLoading, isFalse);
   });
 
-  test('No crida el repositori si el nom no és vàlid', () async {
-    expect(await viewModel.submit('J'), isFalse);
+  test("Accepta noms d'usuari amb punt com pepe.garcia", () async {
+    expect(await viewModel.submit('pepe.garcia'), isTrue);
+    expect(repository.lastCall, {'username': 'pepe.garcia'});
+    expect(viewModel.usernameError, isNull);
+  });
 
-    expect(
-      viewModel.usernameError,
-      'Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.',
-    );
-    expect(repository.lastCall, isNull);
+  test('No crida el repositori si el nom no és vàlid', () async {
+    for (final invalid in [
+      'J',
+      '.pepe',
+      'pepe.',
+      'pepe..garcia',
+      'pepe garcia',
+      'pepe@mail',
+      'a' * 31,
+    ]) {
+      expect(await viewModel.submit(invalid), isFalse, reason: invalid);
+      expect(
+        viewModel.usernameError,
+        currentL10n.authUsernameRules,
+        reason: invalid,
+      );
+      expect(repository.lastCall, isNull, reason: invalid);
+    }
   });
 
   test("Avisa si el nom d'usuari ja està agafat", () async {

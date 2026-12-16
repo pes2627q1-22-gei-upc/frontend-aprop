@@ -10,6 +10,7 @@
   "profileTabCompletedPlans": "Plans fets",
   "profileTabCreatedByMe": "Creats per mi",
   "profileCreatedLoading": "Carregant les activitats creades",
+  "profileCompletedLoading": "Carregant els plans fets",
   "profileNoCompletedPlans": "Encara no tens plans fets",
   "profileCompletedHistorySoon": "Historial d’assistència disponible properament",
   "profileNoCreated": "Encara no has creat cap activitat",
@@ -18,6 +19,7 @@
   "profileCreateHint": "Pots crear-ne una des d’Inici.",
   "profileLoadError": "No hem pogut carregar el perfil. Torna-ho a provar.",
   "profileCreatedLoadError": "No hem pogut carregar les activitats creades.",
+  "profileCompletedLoadError": "No hem pogut carregar els plans fets.",
   "publicProfileLoadError": "No hem pogut carregar el perfil.",
   "publicProfileNotFound": "Aquest perfil no existeix o ja no està disponible.",
   "publicProfileTabCreated": "Creats",
@@ -82,7 +84,7 @@
   "profileMunicipalityTooLong": "Escriu com a màxim 80 caràcters.",
   "profileNameRequired": "Escriu el teu nom.",
   "profileNameTooLong": "El nom és massa llarg.",
-  "profileUsernameInvalid": "Fes servir entre 3 i 30 lletres, números o guions baixos.",
+  "profileUsernameInvalid": "Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.",
   "profileUsernameTaken": "El nom d’usuari ja està ocupat. Tria’n un altre.",
   "profileSaveError": "No hem pogut desar el perfil. Torna-ho a provar.",
   "profileAvatarError": "No hem pogut canviar la foto. Torna-ho a provar.",
@@ -229,7 +231,7 @@
   "settingsTheme": "Tema",
   "themeLight": "Clar",
   "themeDark": "Fosc",
-  "settingsDarkThemeSoon": "Tema fosc disponible properament",
+  "themeSystem": "Automàtic",
   "settingsGroupPrivacy": "PRIVACITAT",
   "settingsShowMyPlans": "Mostrar els meus plans",
   "settingsShowMyPlansHint": "Els amics veuen a què t’apuntes",
@@ -246,6 +248,18 @@
   "settingsCancellationsHint": "Quan es cancel·la un pla de la teva agenda",
   "settingsReminders": "Recordatoris",
   "settingsRemindersHint": "Avisos dels plans de la teva agenda",
+  "settingsAdvanceDays": "Antelació dels recordatoris",
+  "settingsAdvanceDaysHint": "Quants dies abans d’una activitat vols rebre el recordatori",
+  "settingsAdvanceDaysValue": "{days, plural, =1{1 dia} other{{days} dies}}",
+  "@settingsAdvanceDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAdvanceDaysDecrease": "Un dia menys",
+  "settingsAdvanceDaysIncrease": "Un dia més",
   "settingsFriendActivity": "Activitat dels amics",
   "settingsFriendActivityHint": "Quan un amic s’apunta a un pla",
   "settingsRecommendations": "Recomanacions",
@@ -255,6 +269,9 @@
   "settingsGroupAccount": "COMPTE",
   "settingsGoogleCalendar": "Google Calendar",
   "settingsGoogleCalendarHint": "Exportació disponible properament",
+  "settingsGoogleCalendarExportTitle": "Vols exportar a Google Calendar?",
+  "settingsGoogleCalendarExportBody": "S’exportaran els plans pendents de la teva agenda al teu Google Calendar. Si encara no has donat permís, Google te’l demanarà.",
+  "settingsGoogleCalendarExportConfirm": "Exportar",
   "settingsNotConnected": "No connectat",
   "settingsRetakeInterestTest": "Tornar a fer el test d’interessos",
   "settingsSigningOut": "Tancant sessió…",
@@ -305,7 +322,7 @@
     }
   },
   "authUsernameLabel": "Nom d'usuari",
-  "authUsernameHelper": "Minúscules, números, punt o guió baix (3-20).",
+  "authUsernameHelper": "Entre 3 i 30 caràcters: lletres, números, punt, guionet o guió baix.",
   "authContinue": "Continua",
   "authNotYourAccount": "No és el teu compte?",
   "authSignOutLink": "Tanca la sessió",
@@ -366,7 +383,7 @@
   "forgotBackToLogin": "Torna a l’inici de sessió",
   "forgotSent": "Si hi ha un compte amb aquest correu, t’hi hem enviat un enllaç per triar una contrasenya nova. Si no el trobes, mira el correu brossa.",
   "authUsernameRequired": "Introdueix un nom d'usuari.",
-  "authUsernameRules": "Entre 3 i 20 caràcters: minúscules, números, punt o guió baix.",
+  "authUsernameRules": "Fes servir entre 3 i 30 caràcters (lletres sense accents, números, punt, guionet o guió baix), començant i acabant amb lletra o número i sense punts seguits.",
   "authPasswordRequired": "Introdueix una contrasenya.",
   "authPasswordMissingLength": "almenys {min} caràcters",
   "@authPasswordMissingLength": {
@@ -443,7 +460,16 @@
       }
     }
   },
-  "assistantVoiceSoon": "Entrada per veu disponible properament",
+  "assistantVoiceStart": "Dictar consulta",
+  "assistantVoiceStop": "Aturar dictat",
+  "assistantVoiceCancel": "Cancel·lar dictat",
+  "assistantVoiceDenied": "Permís de micròfon denegat",
+  "assistantVoicePermissionDenied": "Cal permetre l'accés al micròfon per dictar.",
+  "assistantVoicePermanentPermissionDenied": "El permís del micròfon està bloquejat. Activa'l a la configuració de l'app.",
+  "assistantVoiceNoMatch": "No t'hem entès. Torna-ho a provar.",
+  "assistantVoiceUnavailable": "No hem pogut iniciar el dictat. Torna-ho a provar.",
+  "assistantVoiceListening": "T'estic escoltant…",
+  "assistantVoiceRecognized": "Revisa la transcripció abans d'enviar-la.",
   "assistantInputHint": "Escriu una consulta…",
   "assistantSend": "Enviar",
   "assistantChipType": "Tipus: {value}",
@@ -650,6 +676,14 @@
   "notifFilterReminders": "Recordatoris",
   "notifFilterRecommendations": "Recomanacions",
   "notifMessageReminder": "Tens un recordatori cultural.",
+  "notifMessageReminderFor": "“{title}” comença aviat.",
+  "@notifMessageReminderFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notifMessageRecommendation": "Tens una recomanació cultural.",
   "notifMessageRecommendationFor": "“{title}” et pot interessar.",
   "@notifMessageRecommendationFor": {
@@ -698,6 +732,24 @@
       }
     }
   },
+  "notifMessageRateReminderGeneric": "Tens una activitat per valorar.",
+  "notifMessageRateReminder": "Com va anar “{title}”? Valora-la.",
+  "@notifMessageRateReminder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRateAction": "Valorar",
+  "notifMessageLevelUp": "Has pujat de nivell! Ara ets {level}.",
+  "@notifMessageLevelUp": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
   "notifMessageEnrolled": "{name} s’ha apuntat a “{title}”.",
   "@notifMessageEnrolled": {
     "placeholders": {
@@ -725,6 +777,33 @@
       }
     }
   },
+  "notifMessageFriendRejected": "{name} ha rebutjat la teva sol·licitud d’amistat.",
+  "@notifMessageFriendRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendRemoved": "{name} ha eliminat l’amistat amb tu.",
+  "@notifMessageFriendRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMessageFriendUnenrolled": "{name} s’ha desapuntat de “{title}”.",
+  "@notifMessageFriendUnenrolled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "notifLoading": "Carregant els avisos",
   "notifEmptyAll": "Encara no tens cap avís",
   "notifEmptySocial": "Encara no tens avisos socials",
@@ -737,6 +816,8 @@
   "notifSeeAll": "Veure tots els avisos",
   "notifLoadError": "No hem pogut carregar els avisos. Torna-ho a provar.",
   "notifMarkReadError": "No hem pogut marcar l’avís com a llegit. Torna-ho a provar.",
+  "notifMarkAllRead": "Marca-ho tot com a llegit",
+  "notifMarkAllReadError": "No hem pogut marcar tots els avisos com a llegits. Torna-ho a provar.",
   "notifRespondError": "No hem pogut respondre la sol·licitud. Torna-ho a provar.",
   "notifRead": "Llegit",
   "notifUnread": "Sense llegir",
@@ -901,7 +982,17 @@
       }
     }
   },
+  "attendancePending": "{count} pendents",
+  "@attendancePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "attendanceShowLess": "Veure’n menys",
+  "attendanceCollapse": "Plegar «Com va anar?»",
+  "attendanceExpand": "Desplegar «Com va anar?»",
   "attendanceThanksYes": "Gràcies! Ja pots valorar «{title}».",
   "@attendanceThanksYes": {
     "placeholders": {
@@ -933,6 +1024,7 @@
   "actLoadingZone": "Carregant les activitats de la zona",
   "actFilterDates": "Dates",
   "actFilterCategories": "Categories",
+  "actFilterMunicipalities": "Municipis",
   "actClearAllFilters": "Netejar tots els filtres",
   "actCreate": "Crear activitat",
   "actDetailsTitle": "Activitat",
@@ -1018,7 +1110,7 @@
   "actLegendCommunity": "Publicada per un usuari",
   "actLegendFriend": "Publicada per una amistat",
   "actLegendCluster": "Diverses activitats a prop: toca per veure-les",
-  "actWithoutLocation": "{count, plural, one{1 activitat no té ubicació i només surt a la llista.} other{{count} activitats no tenen ubicació i només surten a la llista.}}",
+  "actWithoutLocation": "{count, plural, one{1 activitat no té ubicació i no surt al mapa.} other{{count} activitats no tenen ubicació i no surten al mapa.}}",
   "@actWithoutLocation": {
     "placeholders": {
       "count": {
@@ -1052,7 +1144,7 @@
     }
   },
   "actViewActivity": "Veure activitat",
-  "actFriendBadge": "Amiga",
+  "actFriendBadge": "Amistat",
   "actCategoriesTitle": "Categories",
   "actCategoriesSubtitle": "Pots triar més d’una categoria",
   "categoriesAll": "Totes les categories",
@@ -1066,6 +1158,38 @@
   },
   "actCategoriesLoading": "Carregant categories",
   "actCategoriesEmpty": "No hi ha categories disponibles. Pots consultar totes les activitats.",
+  "actCategoriesSearch": "Cerca una categoria",
+  "actCategoriesNoMatch": "Cap categoria coincideix amb la cerca.",
+  "actMunicipalitiesTitle": "Municipis",
+  "actMunicipalitiesSubtitle": "Primer, els que tenen més activitats a la zona del mapa. Pots triar-ne més d’un.",
+  "actMunicipalitiesSearch": "Cerca un municipi",
+  "actMunicipalitiesEmpty": "No hi ha municipis a la zona del mapa. Mou-lo o allunya’l per veure’n més.",
+  "actMunicipalitiesNoMatch": "Cap municipi coincideix amb la cerca.",
+  "actMunicipalitiesShowMore": "Mostra'n {count} més",
+  "actMunicipalityActivityCount": "{count, plural, =0{cap activitat} one{1 activitat} other{{count} activitats}}",
+  "@actMunicipalitiesShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actMunicipalityActivityCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "municipalitiesAll": "Tots els municipis",
+  "municipalitiesSelected": "{count, plural, one{1 municipi seleccionat} other{{count} municipis seleccionats}}",
+  "@municipalitiesSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "actDatesTitle": "Dates",
   "actDatesSubtitle": "Tria un dia o un interval",
   "actPresetToday": "Avui",
@@ -1200,6 +1324,10 @@
   "createUploadSoonTooltip": "Pujar fotos estarà disponible properament",
   "createUploadSoon": "Puja una foto (properament)",
   "createOrPickOurs": "O tria una de les nostres",
+  "createUploadPhoto": "Puja una foto",
+  "createCoverTooBig": "La foto és massa gran: com a màxim, 5 MB.",
+  "createCoverWrongFormat": "Tria una foto JPG, PNG o WebP.",
+  "createCoverUploadError": "S’ha desat l’activitat, però no s’ha pogut pujar la portada. Torna-ho a provar editant-la.",
   "createImageOption": "Imatge {number}",
   "@createImageOption": {
     "placeholders": {
@@ -1416,5 +1544,445 @@
       }
     }
   },
-  "userBlockedState": "Has bloquejat aquest usuari."
+  "userBlockedState": "Has bloquejat aquest usuari.",
+  "agendaExportGoogleCalendar": "Exportar a Google Calendar",
+  "agendaExportingGoogleCalendar": "Exportant a Google Calendar…",
+  "googleCalendarExportEmpty": "No tens cap pla pendent d’exportar a Google Calendar.",
+  "googleCalendarExportAllSkipped": "{skipped, plural, =1{El pla ja s’havia exportat a Google Calendar (1 omès).} other{Tots els plans ja s’havien exportat a Google Calendar ({skipped} omesos).}}",
+  "@googleCalendarExportAllSkipped": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarExportSuccess": "{exported, plural, =1{S’ha exportat 1 pla a Google Calendar.} other{S’han exportat {exported} plans a Google Calendar.}}",
+  "@googleCalendarExportSuccess": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarExportSkippedCount": "{skipped, plural, =1{1 omès} other{{skipped} omesos}}",
+  "@googleCalendarExportSkippedCount": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarExportSuccessWithSkipped": "{exported, plural, =1{S’ha exportat 1 pla a Google Calendar ({skippedText}).} other{S’han exportat {exported} plans a Google Calendar ({skippedText}).}}",
+  "@googleCalendarExportSuccessWithSkipped": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      },
+      "skippedText": {
+        "type": "String"
+      }
+    }
+  },
+  "googleCalendarExportCancelled": "S’ha cancel·lat l’exportació a Google Calendar.",
+  "googleCalendarExportInvalidRequest": "El permís de Google Calendar no és vàlid. Torna-ho a provar.",
+  "googleCalendarExportUnauthorized": "Cal tornar a donar permís a Google Calendar.",
+  "googleCalendarExportSessionExpired": "La sessió ha caducat. Torna a iniciar sessió.",
+  "googleCalendarExportPartialFailure": "{failed, plural, =1{No s’ha pogut exportar 1 pla a Google Calendar. Exportats: {exported}. Omesos: {skipped}.} other{No s’han pogut exportar {failed} plans a Google Calendar. Exportats: {exported}. Omesos: {skipped}.}}",
+  "@googleCalendarExportPartialFailure": {
+    "placeholders": {
+      "failed": {"type": "int"},
+      "exported": {"type": "int"},
+      "skipped": {"type": "int"}
+    }
+  },
+  "googleCalendarExportGoogleUnavailable": "Google Calendar no està disponible ara mateix. La teva agenda d’AProp! continua funcionant amb normalitat.",
+  "googleCalendarExportNetworkError": "No s’ha pogut connectar per exportar a Google Calendar. Torna-ho a provar.",
+  "googleCalendarExportAuthError": "No hem pogut obtenir el permís de Google Calendar. Torna-ho a provar.",
+  "googleCalendarExportUnavailable": "L’exportació a Google Calendar no està configurada en aquesta plataforma.",
+  "googleCalendarExportUnexpectedError": "No hem pogut exportar els plans a Google Calendar. Torna-ho a provar.",
+  "settingsGoogleCalendarAutoSync": "Sincronització automàtica",
+  "settingsGoogleCalendarAutoSyncHint": "Afegeix i treu els plans a Google Calendar automàticament en apuntar-t’hi o desapuntar-te’n.",
+  "settingsGoogleCalendarAutoSyncActive": "Activa",
+  "settingsGoogleCalendarAutoSyncInactive": "Desactivada",
+  "googleCalendarAutoSyncActive": "Sincronització automàtica amb Google Calendar activa",
+  "googleCalendarAutoSyncDisabled": "S’ha desactivat la sincronització automàtica amb Google Calendar.",
+  "googleCalendarAutoSyncNeedsAuth": "Torna a autoritzar Google Calendar per continuar sincronitzant automàticament.",
+  "settingsGoogleCalendarReauthorize": "Tornar a autoritzar",
+  "profileDecorate": "Decora",
+  "profileBadgeSheetTitle": "Decora el teu perfil",
+  "profileBadgeSheetHint": "Tria el distintiu, el marc i el títol que es veuen al teu perfil. Cada nivell en desbloqueja un de nou.",
+  "profileBadgeAutomatic": "El del meu nivell",
+  "profileBadgeAutomaticHint": "Canvia sol quan puges de nivell",
+  "frameGreen": "Marc verd",
+  "frameRed": "Marc vermell",
+  "frameBlue": "Marc blau",
+  "framePurple": "Marc lila",
+  "frameGold": "Marc daurat",
+  "badgeLockedAt": "S'aconsegueix en ser {level}",
+  "@badgeLockedAt": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCulturalPath": "El teu camí cultural",
+  "profileYouAreHere": "Ets aquí",
+  "profileLevelNumbered": "Nivell {number} · {name}",
+  "@profileLevelNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRewardShort": "Recompensa: {frame}",
+  "@profileRewardShort": {
+    "placeholders": {
+      "frame": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeSaveError": "No s'ha pogut canviar el distintiu. Torna-ho a provar.",
+  "profileBadgeLocked": "Encara no has desbloquejat aquest distintiu.",
+  "settingsRatingReminders": "Recordatoris per valorar",
+  "settingsRatingRemindersHint": "Després d'anar a una activitat, et recordem que la valoris",
+  "dateWeekdayNoYear": "{weekday} {day} {monthOf}",
+  "@dateWeekdayNoYear": {
+    "description": "Data de les targetes de la llista (#288): «Diumenge 7 de desembre».",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "monthOf": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTitle": "AProp! · Administració",
+  "adminLoginBody": "Entra amb el teu compte de moderador.",
+  "adminRestrictedNote": "Accés restringit a moderadors autoritzats. Iniciar sessió no concedeix permisos d’administració.",
+  "adminCheckingTitle": "Comprovant l’accés",
+  "adminCheckingBody": "Estem comprovant els permisos amb el servidor.",
+  "adminForbiddenTitle": "403 · Accés denegat",
+  "adminForbiddenBody": "Aquest compte no té accés al panell d’administració. Contacta amb l’equip si necessites permisos o entra amb un altre compte.",
+  "adminAccessErrorTitle": "No hem pogut verificar l’accés",
+  "adminSessionExpired": "La sessió no és vàlida o el compte no està registrat al servidor. Tanca la sessió i torna a entrar amb un compte de moderador.",
+  "adminServiceUnavailable": "El servei d’administració encara no està disponible en aquest servidor. Torna-ho a provar més endavant.",
+  "adminInvalidResponse": "El servidor no ha retornat una autorització vàlida. No s’ha obert el panell.",
+  "adminSetupErrorTitle": "No s’ha pogut iniciar el panell",
+  "adminSetupErrorBody": "Comprova la connexió i la configuració de Firebase i de l’API. Aquest panell s’ha d’obrir en un navegador.",
+  "adminAlerts": "Alertes",
+  "adminBacklog": "Backlog",
+  "adminUsers": "Usuaris",
+  "adminReports": "Denúncies",
+  "adminSectionPending": "Funcionalitat pendent",
+  "adminAlertsPending": "Aquí es mostraran les activitats amb alertes de contingut que necessitin revisió. Les eines de moderació encara no estan disponibles.",
+  "adminBacklogPending": "Aquí es podran revisar les activitats no oficials pendents d’aprovació. Les eines de revisió encara no estan disponibles.",
+  "adminUsersPending": "Aquí es podran cercar usuaris i consultar-ne el compte. Les eines de moderació d’usuaris encara no estan disponibles.",
+  "adminReportsPending": "Aquí es podran consultar i resoldre les denúncies. Les eines de gestió de denúncies encara no estan disponibles.",
+  "xpHistoryTitle": "Historial d’experiència",
+  "xpHistoryLoading": "Carregant l’historial d’experiència",
+  "xpHistoryEmpty": "Encara no tens historial d’experiència",
+  "xpHistoryEmptyDetail": "Aquí veuràs els punts que guanyis amb les teves accions a AProp!.",
+  "xpHistoryLoadError": "No hem pogut carregar l’historial d’experiència.",
+  "xpHistoryMoreError": "No hem pogut carregar més registres.",
+  "xpHistoryLoadMore": "Carregar més registres",
+  "xpHistoryInterestTest": "Test d’interessos completat",
+  "xpHistoryAttendance": "Assistència confirmada",
+  "xpHistoryRating": "Activitat valorada",
+  "xpHistoryEventCreation": "Activitat publicada",
+  "xpHistoryOther": "Altres accions",
+  "xpHistoryPoints": "+{points} XP",
+  "@xpHistoryPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "actExternalBadge": "Extern",
+  "actSourceTalaia": "Font: Talaia",
+  "actLegendExternal": "Extern · Talaia",
+  "adminBacklogTitle": "Revisió d’activitats no oficials",
+  "adminSearchHint": "Títol, nom d’usuari o correu del creador",
+  "adminSearch": "Cercar",
+  "adminReviewFilter": "Estat de revisió",
+  "adminPending": "Pendents",
+  "adminApproved": "Revisades",
+  "adminWithdrawn": "Retirades",
+  "adminAllStates": "Tots els estats",
+  "adminAlertFilter": "Alertes de contingut",
+  "adminAllAlerts": "Amb i sense alertes",
+  "adminWithAlerts": "Amb alertes",
+  "adminWithoutAlerts": "Sense alertes",
+  "adminRefresh": "Actualitzar",
+  "adminBacklogEmpty": "No hi ha activitats amb aquests filtres.",
+  "adminScanContinue": "Encara no s’han trobat coincidències a les pàgines consultades. Pots continuar carregant.",
+  "adminLoadMore": "Carregar més activitats",
+  "adminBacklogCount": "{count, plural, =1{1 activitat pendent de revisió en total} other{{count} activitats pendents de revisió en total}}",
+  "adminResultsCount": "{count, plural, =1{1 resultat amb aquests filtres} other{{count} resultats amb aquests filtres}}",
+  "adminViewEvent": "Veure activitat",
+  "adminBackToBacklog": "Tornar al backlog",
+  "adminReviewPending": "Pendent de revisió",
+  "adminReviewApproved": "Revisada",
+  "adminReviewWithdrawn": "Retirada",
+  "adminStateActive": "Activa",
+  "adminStateCancelled": "Cancel·lada",
+  "adminStateWithdrawn": "Retirada per moderació",
+  "adminTextAlert": "Alerta de text",
+  "adminImageAlert": "Alerta d’imatge",
+  "adminAlertsUnknown": "Anàlisi d’alertes no disponible",
+  "adminNoAlerts": "Sense alertes registrades",
+  "adminReportsCount": "{count, plural, =1{1 denúncia pendent} other{{count} denúncies pendents}}",
+  "adminCreator": "Creador/a",
+  "adminCreatedAt": "Publicada",
+  "adminSchedule": "Dates de l’activitat",
+  "adminDescription": "Descripció",
+  "adminLocation": "Ubicació",
+  "adminReportsTitle": "Denúncies de l’activitat",
+  "adminNoReports": "No s’han rebut denúncies d’aquesta activitat.",
+  "adminReportsStale": "Actualitza la fitxa per consultar les denúncies després del canvi.",
+  "adminReportPending": "Pendent",
+  "adminReportAccepted": "Acceptada",
+  "adminReportRejected": "Rebutjada",
+  "adminExOfficio": "Denúncia d’ofici",
+  "adminDeletedReporter": "Compte eliminat",
+  "adminReviewedBy": "Revisada per",
+  "adminOwnEvent": "No pots aprovar ni retirar una activitat creada per tu.",
+  "adminApprove": "Aprovar",
+  "adminWithdraw": "Retirar activitat",
+  "adminWithdrawalTitle": "Retirar aquesta activitat?",
+  "adminWithdrawalBody": "L’activitat deixarà d’estar disponible. El servidor registrarà el motiu i avisarà les persones afectades.",
+  "adminReason": "Motiu de la retirada",
+  "adminReasonInvalid": "Escriu un motiu d’entre 1 i 1000 caràcters.",
+  "adminApproveDone": "Activitat aprovada.",
+  "adminWithdrawDone": "Activitat retirada.",
+  "adminModerationNotFound": "L’activitat ja no està disponible.",
+  "adminModerationConflict": "L’activitat ha canviat o ja s’ha retirat. Actualitza la fitxa abans de continuar.",
+  "adminModerationInvalid": "La petició no és vàlida per a aquesta activitat. Actualitza la fitxa i revisa les dades.",
+  "adminModerationNetwork": "No hem pogut confirmar la resposta del servidor. Actualitza abans de repetir una acció.",
+  "adminAlertsUnavailable": "El servidor encara no retorna les dades d’alertes necessàries per a aquest filtre.",
+  "adminModerationError": "No hem pogut completar l’operació. Torna-ho a provar.",
+  "adminImageUnavailable": "Imatge no disponible",
+  "adminNoDescription": "Sense descripció",
+  "adminNoLocation": "Sense ubicació indicada",
+  "adminResolution": "Resolució",
+  "adminAccountState": "Estat del compte",
+  "adminAccountActive": "Actiu",
+  "adminAccountDeactivated": "Desactivat",
+  "@adminBacklogCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@adminResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@adminReportsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSelfModeration": "No pots desactivar ni reactivar el teu propi compte.",
+  "adminProtectedModerator": "No es pot desactivar un altre moderador. Primer cal retirar-li el rol.",
+  "adminModerator": "Moderador/a",
+  "adminUserSearchHint": "Cerca per usuari, nom o correu",
+  "adminUsersReported": "Amb denúncies pendents",
+  "adminUsersEmpty": "No hi ha usuaris amb aquests filtres.",
+  "adminViewUser": "Veure usuari",
+  "adminBackToUsers": "Tornar a usuaris",
+  "adminRegisteredAt": "Data de registre",
+  "adminUserEventsCount": "Esdeveniments no oficials: {count}",
+  "@adminUserEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAcceptedReportsCount": "Denúncies d’usuari acceptades: {count}",
+  "@adminAcceptedReportsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDeactivation": "Desactivació del compte",
+  "adminDeactivate": "Desactivar compte",
+  "adminReactivate": "Reactivar compte",
+  "adminDeactivateBody": "Es desactivarà el compte i es retiraran els seus esdeveniments no oficials. El servidor registrarà el motiu i notificarà les persones afectades.",
+  "adminReactivateBody": "Es reactivarà el compte i es restauraran els esdeveniments que el servidor hagi retirat per aquesta desactivació. Vols continuar?",
+  "adminDeactivateDone": "Compte desactivat. Esdeveniments retirats: {count}.",
+  "@adminDeactivateDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminReactivateDone": "Compte reactivat. Esdeveniments restaurats: {count}.",
+  "@adminReactivateDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminFirebaseSyncPending": "El canvi s’ha desat, però no s’ha pogut sincronitzar l’accés amb Firebase. Cal que l’equip revisi aquesta sincronització.",
+  "adminUserRelatedStale": "El canvi s’ha confirmat. Actualitza la fitxa per tornar a consultar els esdeveniments i les denúncies.",
+  "adminUserEvents": "Esdeveniments no oficials de l’usuari",
+  "adminUserNoEvents": "Aquest usuari no té esdeveniments no oficials.",
+  "adminUserReports": "Denúncies de l’usuari i dels seus esdeveniments",
+  "adminReportAgainstEvent": "Denúncia d’esdeveniment",
+  "adminReportAgainstUser": "Denúncia d’usuari",
+  "adminUserRelatedLimit": "La fitxa mostra com a màxim 50 esdeveniments i 50 denúncies. Pot haver-hi més registres.",
+  "adminReporter": "Denunciant",
+  "adminUserNotFound": "Aquest usuari ja no està disponible.",
+  "adminUserConflict": "L’estat del compte ha canviat. Actualitza la fitxa abans de continuar.",
+  "adminUserInvalid": "La petició no és vàlida per a aquest compte. Actualitza la fitxa i revisa les dades.",
+  "adminUserReason": "Motiu de la desactivació",
+  "activityWithdrawnBadge": "Retirat",
+  "activityWithdrawnInfo": "Aquesta activitat ha estat retirada i ja no està disponible.",
+  "activityWithdrawnChat": "El xat no està disponible perquè l’activitat ha estat retirada.",
+  "notifMessageWithdrawnFor": "S’ha retirat «{title}».",
+  "@notifMessageWithdrawnFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "authAccountDeactivatedTitle": "Compte desactivat",
+  "authAccountDeactivatedBody": "El teu compte està desactivat i no pots accedir a AProp!. Si creus que és un error, contacta amb l’equip d’administració.",
+  "authClosingSession": "Tancant la sessió…",
+  "authDeactivatedSignOutFailed": "No hem pogut tancar la sessió. Torna-ho a provar. L’accés a l’app continua bloquejat.",
+  "authRetrySignOut": "Tornar a tancar la sessió",
+  "authReturnToLogin": "Tornar a iniciar sessió",
+  "apiSessionChanged": "La sessió ha canviat. Torna a carregar les dades.",
+  "adminPriorityAlerts": "Alertes prioritàries",
+  "adminPriorityHelp": "Esdeveniments pendents amb alerta automàtica, ordenats pel servidor. L’alerta orienta la revisió; no retira cap activitat.",
+  "adminPendingImages": "Imatges pendents",
+  "adminPendingImagesHelp": "Analitza les imatges pendents per detectar noves alertes. El procés es fa en aquest navegador.",
+  "adminImageScan": "Analitzar imatge",
+  "adminImageRescan": "Tornar a analitzar",
+  "adminImageAnalyzing": "Analitzant al navegador…",
+  "adminImageSaving": "Desant resultat…",
+  "adminImageScanSaved": "Resultat confirmat pel servidor.",
+  "adminImageNotScanned": "Imatge sense analitzar",
+  "adminImageNoWarning": "Imatge analitzada sense alerta",
+  "adminRevealImage": "Mostrar imatge",
+  "adminHideImage": "Ocultar imatge",
+  "adminImageHidden": "Imatge oculta durant la revisió",
+  "adminImageScanUnavailable": "No s’ha pogut llegir la imatge. Comprova que sigui accessible i torna-ho a provar. No s’ha desat cap resultat.",
+  "adminImageModelUnavailable": "No s’ha pogut carregar o executar el model local. Torna-ho a provar.",
+  "adminImageScanTimeout": "L’anàlisi ha trigat massa. No s’ha desat cap resultat.",
+  "adminImageScanUnsupported": "L’anàlisi requereix el panell web amb els recursos del classificador instal·lats.",
+  "adminImageScanInvalid": "El model no ha retornat un resultat vàlid. No s’ha desat cap resultat.",
+  "adminImageScanConflict": "La imatge o l’estat han canviat. Actualitza la llista abans de tornar-la a analitzar.",
+  "adminImageSaveError": "No s’ha pogut confirmar el desament. Actualitza per comprovar el resultat abans de repetir l’anàlisi.",
+  "adminAlertsEmpty": "No hi ha activitats en aquesta cua.",
+  "adminTextReviewTitle": "Revisió automàtica del text",
+  "adminTextReasonTitle": "Motiu de l’alerta",
+  "adminTextReasonMissing": "El servidor no ha proporcionat el motiu de l’alerta.",
+  "adminTextReviewHint": "És un avís automàtic. Revisa el context abans de moderar l’activitat.",
+  "adminTextCheckPending": "Text pendent d’anàlisi.",
+  "adminTextCheckUnknown": "L’estat d’anàlisi del text no està disponible.",
+  "adminTextWarningStale": "Hi ha una alerta de text, però falta una anàlisi vigent. Actualitza la informació abans de valorar-ne el motiu.",
+  "adminTextNoAlert": "Text analitzat sense alerta.",
+  "adminTextRiskScore": "Puntuació de risc: {score} / 1",
+  "adminTextCheckedAt": "Analitzat: {date}",
+  "@adminTextRiskScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "@adminTextCheckedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUser": "Denunciar usuari",
+  "reportActivity": "Denunciar activitat",
+  "reportOptions": "Més opcions",
+  "reportReason": "Motiu de la denúncia",
+  "reportReasonHint": "Explica què ha passat i per què ho vols denunciar.",
+  "reportExplanation": "Descriu el motiu perquè l’equip pugui revisar la denúncia. Enviar-la no bloqueja la persona ni retira l’activitat automàticament.",
+  "reportSubmit": "Enviar denúncia",
+  "reportSending": "Enviant denúncia…",
+  "reportSubmitted": "Denúncia enviada per revisar.",
+  "reportReasonTooLong": "El motiu no pot superar els 1000 caràcters.",
+  "reportReasonLimit": "Motiu obligatori · màxim 1000 caràcters",
+  "reportAlreadyPending": "Ja tens una denúncia pendent de revisió sobre aquest contingut.",
+  "reportTargetMissing": "Aquest perfil o activitat ja no està disponible.",
+  "reportNotAllowed": "No pots denunciar aquest perfil o activitat.",
+  "reportReasonInvalid": "Escriu un motiu d’entre 1 i 1000 caràcters.",
+  "reportSessionExpired": "La sessió ha canviat. Torna a iniciar sessió abans d’enviar la denúncia.",
+  "reportUncertain": "No hem pogut confirmar l’enviament. Conservem el motiu; si tornes a enviar-lo, el servidor comprovarà si ja hi ha una denúncia pendent.",
+  "adminReportOwn": "No pots resoldre denúncies contra tu o contra activitats creades per tu.",
+  "adminReportMissing": "Aquesta denúncia ja no està disponible.",
+  "adminReportConflict": "La denúncia ja s’ha resolt o ha canviat. Actualitza abans de continuar.",
+  "adminReportStatusFilter": "Estat de la denúncia",
+  "adminReportTypeFilter": "Tipus",
+  "adminReportAllTypes": "Tots els tipus",
+  "adminReportEvents": "Activitats",
+  "adminReportsEmpty": "No hi ha denúncies amb aquests filtres.",
+  "adminReportTotal": "Denúncies en total: {count}",
+  "adminReportNumber": "Denúncia #{id}",
+  "adminReportTargetMissing": "El contingut denunciat ja no està disponible o falta informació per moderar-lo.",
+  "adminReportsMore": "Carregar més denúncies",
+  "adminBackToReports": "Tornar a denúncies",
+  "adminReportTarget": "Contingut denunciat",
+  "adminReportOpenTarget": "Veure fitxa completa",
+  "adminReportResolved": "Resolució confirmada pel servidor.",
+  "adminReportAccept": "Acceptar denúncia",
+  "adminReportReject": "Rebutjar denúncia",
+  "adminReportRejectBody": "La denúncia quedarà rebutjada. Aquesta decisió no retirarà l’activitat ni desactivarà el compte.",
+  "adminReportAcceptUserBody": "Acceptar la denúncia deixarà aquest compte desactivat i les seves activitats no oficials retirades.",
+  "adminReportAcceptEventBody": "Acceptar la denúncia deixarà aquesta activitat retirada.",
+  "@adminReportTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@adminReportNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaChooseDay": "Triar dia",
+  "agendaChangeDay": "Canviar dia",
+  "agendaChooseDayHelp": "Tria quin dia hi vols anar",
+  "agendaChooseDayTooltip": "Triar el dia previst per a {title}",
+  "@agendaChooseDayTooltip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

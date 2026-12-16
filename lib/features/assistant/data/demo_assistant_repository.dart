@@ -3,7 +3,8 @@ import '../../activities/repositories/activity_repository.dart';
 import '../models/assistant_message.dart';
 import '../repositories/assistant_repository.dart';
 
-// TODO(DP-016): Replace with the backend assistant adapter once the Gemini endpoint contract is agreed.
+// Local assistant for runs without API_BASE_URL; with the backend the app uses
+// HttpAssistantRepository.
 class DemoAssistantRepository implements AssistantRepository {
   DemoAssistantRepository({
     required this._activityRepository,
@@ -41,7 +42,10 @@ class DemoAssistantRepository implements AssistantRepository {
   }) async {}
 
   @override
-  Future<AssistantMessage> sendMessage(String query) async {
+  Future<AssistantMessage> sendMessage(
+    String query, {
+    bool isVoice = false,
+  }) async {
     final catalogue = await _activityRepository.getActivities();
     final normalized = _normalize(query);
 
