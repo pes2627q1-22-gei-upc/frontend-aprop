@@ -2,6 +2,39 @@
 
 > Llegir a l’inici; detalls a les guies de cada funcionalitat.
 
+## Resolució de conflictes · Issue #376 (2026-12-16)
+
+- A `feature/fix-376-settings-language-sync`, integrat `origin/develop@7a7b549`
+  sense commit automàtic. Es conserven els registres de les dues branques.
+- ViewModel: idioma fora del bloqueig global, errors independents, antelació
+  d'avisos i guards d'exportació/sincronització automàtica de Calendar conservats.
+- Repositori: cua de Settings conservada; guardat d'antelació incorporat al
+  mateix torn serialitzat amb sessió fixada, lectura, PATCH i confirmació.
+- Regressió de solapament idioma/antelació reproduïda abans del canvi; proves
+  d'integració ampliades als quatre tipus d'escriptura.
+- Resultat integrat verificat: 2122 proves superades amb cobertura i una captura
+  opcional omesa; format de 609 fitxers, l10n, anàlisi i diff nets.
+- Revisió independent aprovada; DP-078 actualitzada, DP-079/113 conservades.
+  Resolució preparada a l'índex, pendent commit/push a la mateixa branca per
+  actualitzar la PR existent. CI remota i revisió humana pendents.
+
+## Tasca actual · Issue #376 (2026-12-15)
+
+- Branca `feature/fix-376-settings-language-sync`, des de `origin/develop@49be7de`.
+- La sincronització d'idioma no activa `isBusy`: continuen disponibles tema,
+  preferències, navegació i accions de compte. Es conserven els guards de les
+  altres operacions. L'última elecció d'idioma continua sent l'única que publica resultat.
+- Errors d'idioma separats dels de compte, amb prioritat de l'acció explícita.
+- `HttpProfileSettingsRepository` ordena idioma/privacitat/avisos: reserva el torn
+  abans de resoldre identitat, fixa sessió i manté el read-back dins del torn.
+  Una fallada allibera la cua sense permetre avançar una altra operació.
+- Regressions reproduïdes abans del canvi. Suite completa final: 1987 proves
+  superades i una captura opcional omesa, inclosos identitat/read-back i UI pendent.
+- Anàlisi neta i format de 599 fitxers sense canvis; revisió independent aprovada.
+- DP-078 actualitzada, sense DP nova. DP-079 continua limitant altres escriptors
+  i sincronitzacions d'inici de sessió; aquesta issue no canvia el backend.
+- Sense commit, push ni PR automàtics. Prova manual, CI i revisió humana pendents.
+
 ## Resolució de conflictes i CI · Issue #378 (2026-12-16)
 
 - A `feature/fix-378-neutral-friendship-badge`, integrat `origin/develop@247044a`

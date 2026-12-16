@@ -213,7 +213,7 @@ void main() {
     expect(other.preferenceValue(ProfilePreference.social), isTrue);
   });
 
-  test('Language syncing blocks notification writes and notification writes block language syncing', () async {
+  test('Language syncing allows notification writes; notification writes keep their guard', () async {
     SharedPreferences.setMockInitialValues({});
     final localised = ProfileSettingsViewModel(
       userId: 'a',
@@ -227,19 +227,17 @@ void main() {
     repository.onUpdateLanguage = (_) => language.future;
     final syncing = localised.changeLanguage(const Locale('ca'));
     await localised.updatePreference(ProfilePreference.social, false);
-    expect(repository.notificationUpdates, isEmpty);
+    expect(repository.notificationUpdates, hasLength(1));
+    expect(localised.preferenceValue(ProfilePreference.social), isFalse);
     language.complete();
     await syncing;
     final write = Completer<NotificationPreferences>();
     repository.onUpdateNotification = (_, _, _) => write.future;
-    final changing = localised.updatePreference(
-      ProfilePreference.social,
-      false,
-    );
+    final changing = localised.updatePreference(ProfilePreference.social, true);
     await localised.changeLanguage(const Locale('es'));
     expect(repository.languages, ['ca']);
     write.complete(
-      repository.notifications.withPreference(ProfilePreference.social, false),
+      repository.notifications.withPreference(ProfilePreference.social, true),
     );
     await changing;
     expect(localised.isBusy, isFalse);

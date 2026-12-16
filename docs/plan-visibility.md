@@ -27,8 +27,12 @@ mostra aquell valor quan el rep. Demo continua sent un exemple en memòria, amb 
 5. La resposta ha de pertànyer al mateix UUID real i confirmar el valor demanat. Un altre compte,
    un JSON invàlid o una resposta que ignora el canvi produeixen error, mai un èxit fictici.
 
-Preferències i idioma no s’escriuen simultàniament des de Configuració, perquè comparteixen dades
-de Settings al backend. Es mantenen els guards de càrrega, sessió, dispose i escriptures duplicades.
+Des de la issue #376, sincronitzar l'idioma no desactiva Configuració: es poden
+fer servir la privacitat, els avisos, el tema i la navegació mentre s'espera.
+L'adaptador HTTP ordena les escriptures d'idioma, privacitat, avisos i antelació, perquè el
+backend reemplaça el mateix snapshot de Settings. Captura la sessió abans
+d'esperar torn i allibera la cua també si hi ha errors. Es mantenen els guards
+de càrrega, sessió, dispose i escriptures duplicades de cada operació.
 Els errors d’una preferència no es confonen amb els d’idioma, tancament de sessió o eliminació.
 La interfície i els estats estan traduïts a ca/es/en i utilitzen el switch natiu, controls de 48 px i tema compartit.
 

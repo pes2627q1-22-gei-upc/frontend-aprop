@@ -333,7 +333,11 @@ un 200 de `UserProfile` amb la confirmació d’`allowed-notif-types`. Vegeu [la
 (els noms de Configuració al projecte), sense afegir pantalles paral·leles. `SettingsPreferenceTile`
 representa el valor confirmat, progrés textual i error amb reintent. La intenció fallida es guarda al
 ViewModel, no al widget; el reintent repeteix aquell valor. Els errors de preferència són independents
-dels d’idioma/compte, i les escriptures d’idioma no se superposen amb les de preferències.
+dels d’idioma/compte. Des de #376, l'idioma no activa el bloqueig global:
+el ViewModel conserva la cua d'última elecció i l'adaptador HTTP serialitza
+idioma, privacitat, avisos i antelació per no sobreescriure Settings al servidor.
+Cada torn fixa la sessió abans d'esperar i inclou lectura, escriptura i confirmació;
+també s'allibera si falla. La UI no crea cap cua ni fa peticions.
 `HttpProfileSettingsRepository` comprova identitat i valor retornats pel PATCH. L’accés a plans aliens
 continua depenent de `plans-visible` i de l’autorització del servidor, no del switch local d’un altre
 compte. Vegeu [el flux i els límits](plan-visibility.md), DP-078.
