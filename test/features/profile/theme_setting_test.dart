@@ -140,37 +140,29 @@ void main() {
     });
   });
 
-  testWidgets('in dark mode the logo sits on a light backdrop', (tester) async {
-    await tester.pumpWidget(
+  testWidgets('dark mode uses the light logo variant', (tester) async {
+    String logoAsset() {
+      final image = tester.widget<Image>(
+        find.descendant(
+          of: find.byType(APropLogo),
+          matching: find.byType(Image),
+        ),
+      );
+      return (image.image as AssetImage).assetName;
+    }
+
+    Future<void> pump(ThemeData theme) => tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: theme,
         home: const Scaffold(body: APropLogo(height: 40)),
       ),
-    );
-    final backdrop = tester.widget<DecoratedBox>(
-      find.descendant(
-        of: find.byType(APropLogo),
-        matching: find.byType(DecoratedBox),
-      ),
-    );
-    expect(
-      (backdrop.decoration as BoxDecoration).color,
-      AppTheme.dark.colorScheme.inverseSurface,
     );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: const Scaffold(body: APropLogo(height: 40)),
-      ),
-    );
+    await pump(AppTheme.dark);
+    expect(logoAsset(), 'assets/branding/aprop_logo_dark.png');
+
+    await pump(AppTheme.light);
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(APropLogo),
-        matching: find.byType(DecoratedBox),
-      ),
-      findsNothing,
-    );
+    expect(logoAsset(), 'assets/branding/aprop_logo_transparent.png');
   });
 }
