@@ -37,7 +37,6 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          appBar: AppBar(title: const Text('Avisos')),
           body: NotificationsScreen(
             userId: 'user-a',
             repository: repository,

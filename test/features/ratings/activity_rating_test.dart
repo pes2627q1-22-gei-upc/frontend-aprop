@@ -5,6 +5,21 @@ import 'package:aprop/features/ratings/presentation/widgets/activity_rating.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _RecordingRepository extends DemoRatingRepository {
+  final organizerFlags = <bool>[];
+
+  @override
+  Future<void> rate({
+    required String userId,
+    required String activityId,
+    required int score,
+    bool includeOrganizer = false,
+  }) {
+    organizerFlags.add(includeOrganizer);
+    return super.rate(userId: userId, activityId: activityId, score: score);
+  }
+}
+
 void main() {
   late RatingViewModel viewModel;
 
@@ -35,7 +50,7 @@ void main() {
 
     expect(viewModel.scoreFor('a1'), 4);
     expect(find.text('Ja has valorat aquesta activitat'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(4));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(4));
   });
 
   testWidgets('organizer is highlighted when given, generic copy otherwise', (
@@ -82,7 +97,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ja has valorat aquesta activitat'), findsOneWidget);
-    expect(find.byIcon(Icons.star_border), findsNothing);
+    expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
     expect(find.byKey(const ValueKey('star-1')), findsNothing);
   });
 
@@ -99,14 +114,14 @@ void main() {
     await tester.tap(find.text('Modifica'));
     await tester.pumpAndSettle();
     expect(find.text('Modifica la valoració'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(2));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('star-5')));
     await tester.pumpAndSettle();
 
     expect(viewModel.scoreFor('a1'), 5);
     expect(find.text('Ja has valorat aquesta activitat'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNWidgets(5));
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(5));
   });
 
   testWidgets('cancelling an edit keeps the rating', (tester) async {
@@ -145,7 +160,7 @@ void main() {
 
     expect(viewModel.hasRated('a1'), isFalse);
     expect(find.text('Com t’ha anat?'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsNothing);
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
   });
 
   testWidgets('a rating made earlier can still be edited', (tester) async {
@@ -162,5 +177,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(viewModel.scoreFor('a1'), 4);
+  });
+
+  testWidgets('Valorar una activitat amb organitzador/a el valora també '
+      '(Issue #374)', (tester) async {
+    final repository = _RecordingRepository();
+    final rating = RatingViewModel(userId: 'u', repository: repository);
+    addTearDown(rating.dispose);
+    Widget block({ActivityCreator? organizer}) => MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            ActivityRating(
+              viewModel: rating,
+              activityId: 'community',
+              organizer: const ActivityCreator(
+                name: 'Laia Soler',
+                isFriend: false,
+              ),
+            ),
+            ActivityRating(viewModel: rating, activityId: 'official'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(block());
+
+    await tester.tap(find.byKey(const ValueKey('star-4')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('star-5')).last);
+    await tester.pumpAndSettle();
+
+    expect(repository.organizerFlags, [true, false]);
   });
 }

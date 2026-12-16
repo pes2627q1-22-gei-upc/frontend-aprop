@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:aprop/core/l10n/locale_controller.dart';
 import 'package:aprop/features/activities/data/demo_activity_repository.dart';
 import 'package:aprop/features/activities/data/demo_location_repository.dart';
 import 'package:aprop/features/activities/models/activity.dart';
@@ -13,6 +14,7 @@ import 'package:aprop/features/activities/presentation/view_models/create_activi
 import 'package:aprop/features/activities/repositories/activity_category_repository.dart';
 import 'package:aprop/features/activities/repositories/activity_cover_source.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart' show Locale;
 
 import 'fake_activity_repository.dart';
 
@@ -608,6 +610,57 @@ void main() {
   });
 
   group('Modalitat i permanència', () {
+    test(
+      'Fer-la permanent treu la fi i el seu error abans de publicar',
+      () async {
+        viewModel.setEndsAt(DateTime(2026, 11, 1, 18));
+        await publishValid();
+        expect(viewModel.fieldError(CreateActivityField.endsAt), isNotNull);
+
+        viewModel.setPermanent(true);
+
+        expect(viewModel.isPermanent, isTrue);
+        expect(viewModel.endsAt, isNull);
+        expect(viewModel.fieldError(CreateActivityField.endsAt), isNull);
+        await publishValid();
+        final sent = repository.created.single;
+        expect(sent.isPermanent, isTrue);
+        expect(sent.endsAt, isNull);
+        expect(sent.schedule, '19.00 h');
+      },
+    );
+
+    test('Triar una fi desmarca permanent i desa la data', () async {
+      final end = DateTime(2026, 11, 1, 21);
+      viewModel
+        ..setPermanent(true)
+        ..setEndsAt(end);
+
+      expect(viewModel.isPermanent, isFalse);
+      expect(viewModel.endsAt, end);
+      await publishValid();
+      final sent = repository.created.single;
+      expect(sent.isPermanent, isFalse);
+      expect(sent.endsAt, end);
+      expect(sent.schedule, '19.00 h – 21.00 h');
+    });
+
+    test(
+      'Treure una fi buida conserva permanent; desmarcar-lo no la restaura',
+      () {
+        viewModel
+          ..setEndsAt(DateTime(2026, 11, 1, 21))
+          ..setPermanent(true)
+          ..setEndsAt(null);
+        expect(viewModel.isPermanent, isTrue);
+        expect(viewModel.endsAt, isNull);
+
+        viewModel.setPermanent(false);
+        expect(viewModel.isPermanent, isFalse);
+        expect(viewModel.endsAt, isNull);
+      },
+    );
+
     test('Per defecte és presencial i no permanent', () async {
       await publishValid();
 
@@ -714,9 +767,142 @@ void main() {
 
       expect(viewModel.selectedCategories, ['Música', 'Teatre']);
       expect(viewModel.modality, ActivityModality.mixed);
-      expect(viewModel.isPermanent, isTrue);
+      expect(viewModel.isPermanent, isFalse);
+      expect(viewModel.endsAt, existing.endsAt);
       expect(viewModel.initialScheduleNote, 'Porta cadira');
     });
+
+    test('Editar dades antigues amb permanent i fi desa només la fi', () async {
+      final viewModel = editing(existing);
+      await viewModel.publish(
+        title: existing.title,
+        description: 'Una xerrada',
+        price: '',
+        scheduleNote: viewModel.initialScheduleNote,
+      );
+
+      final (_, sent) = repository.updated.single;
+      expect(sent.isPermanent, isFalse);
+      expect(sent.endsAt, existing.endsAt);
+    });
+
+    for (final changeStart in [false, true]) {
+      test(
+        'Una permanent conserva l’horari sense data de fi (canvi: $changeStart)',
+        () async {
+          final viewModel = editing(
+            Activity(
+              id: 'permanent',
+              title: 'Exposició permanent',
+              category: 'Exposicions',
+              municipality: 'Vic',
+              startsAt: DateTime(2026, 11, 1),
+              imageAsset: jazzImage,
+              source: ActivitySource.community,
+              isPermanent: true,
+              schedule: '10.00 h – 18.00 h · Horari diari',
+            ),
+          );
+
+          expect(viewModel.isPermanent, isTrue);
+          expect(viewModel.endsAt, isNull);
+          expect(viewModel.startsAt, DateTime(2026, 11, 1, 10));
+          if (changeStart) {
+            viewModel.setStartsAt(DateTime(2026, 11, 2, 11));
+          }
+          await viewModel.publish(
+            title: 'Exposició permanent',
+            description: 'Una exposició',
+            price: '',
+            scheduleNote: changeStart
+                ? 'Només laborables'
+                : viewModel.initialScheduleNote,
+          );
+
+          final (_, sent) = repository.updated.single;
+          expect(sent.isPermanent, isTrue);
+          expect(sent.endsAt, isNull);
+          expect(
+            sent.schedule,
+            changeStart
+                ? '11.00 h – 18.00 h · Només laborables'
+                : '10.00 h – 18.00 h · Horari diari',
+          );
+        },
+      );
+    }
+
+    test(
+      'Fer permanent una activitat finita treu també l’hora final de l’horari',
+      () async {
+        final viewModel = editing(existing)..setPermanent(true);
+        await viewModel.publish(
+          title: existing.title,
+          description: 'Una xerrada',
+          price: '',
+          scheduleNote: viewModel.initialScheduleNote,
+        );
+
+        final (_, sent) = repository.updated.single;
+        expect(sent.isPermanent, isTrue);
+        expect(sent.endsAt, isNull);
+        expect(sent.schedule, '19.00 h · Porta cadira');
+      },
+    );
+
+    for (final (locale, schedule, note, expected) in [
+      (
+        'ca',
+        'De 10:00 a 18:00 · Horari diari',
+        'Horari diari',
+        '10.00 h – 18.00 h · Horari diari',
+      ),
+      (
+        'es',
+        'De 10:00 a 18:00 · Horario diario',
+        'Horario diario',
+        '10:00 h – 18:00 h · Horario diario',
+      ),
+      (
+        'en',
+        'From 10:00 to 18:00 · Daily opening hours',
+        'Daily opening hours',
+        '10:00 – 18:00 · Daily opening hours',
+      ),
+    ]) {
+      test(
+        'Una permanent conserva el rang diari del servidor en $locale',
+        () async {
+          final previousLocale = LocaleController.active;
+          LocaleController.active = Locale(locale);
+          addTearDown(() => LocaleController.active = previousLocale);
+          final viewModel = editing(
+            Activity(
+              id: 'permanent-server',
+              title: 'Museu',
+              category: 'Música',
+              municipality: 'Vic',
+              startsAt: DateTime(2026, 11, 1, 10),
+              imageAsset: jazzImage,
+              source: ActivitySource.community,
+              isPermanent: true,
+              schedule: schedule,
+            ),
+          );
+          expect(viewModel.initialScheduleNote, note);
+          await viewModel.publish(
+            title: 'Museu',
+            description: 'Una exposició',
+            price: '',
+            scheduleNote: viewModel.initialScheduleNote,
+          );
+          final (_, sent) = repository.updated.single;
+          expect(sent.endsAt, isNull);
+          expect(sent.isPermanent, isTrue);
+          expect(sent.schedule, expected);
+        },
+      );
+    }
 
     test('Un horari escrit d’una altra manera es conserva com a nota', () {
       final viewModel = editing(
@@ -830,6 +1016,126 @@ void main() {
 
       expect(viewModel.startsAt, DateTime(2026, 11, 1));
       expect(viewModel.initialScheduleNote, 'De dimarts a diumenge');
+    });
+
+    test(
+      'Els horaris generats pel servidor (ca/es/en) no passen a ser nota',
+      () {
+        const serverSchedules = [
+          // Català (incloent-hi el rang antic amb hora igual)
+          'A les 19:00',
+          'De 19:00 a 19:00',
+          'De 19:00 a 21:00',
+          'Des del dia 01/11/2026 a les 19:00 fins el 02/11/2026 a les 21:00',
+          // Castellà
+          'A las 19:00',
+          'Desde el 01/11/2026 a las 19:00 hasta el 02/11/2026 a las 21:00',
+          // Anglès
+          'At 19:00',
+          'From 19:00 to 21:00',
+          'From 01/11/2026 at 19:00 to 02/11/2026 at 21:00',
+        ];
+
+        for (final schedule in serverSchedules) {
+          final viewModel = editing(
+            Activity(
+              id: '508',
+              title: 'Concert',
+              category: 'Música',
+              municipality: 'Vic',
+              startsAt: DateTime(2026, 11, 1, 19),
+              imageAsset: jazzImage,
+              source: ActivitySource.community,
+              creator: creator,
+              schedule: schedule,
+            ),
+          );
+          expect(
+            viewModel.initialScheduleNote,
+            isEmpty,
+            reason: 'El format del servidor "$schedule" no ha de ser nota',
+          );
+        }
+      },
+    );
+
+    test('Extreu només la nota després del separador en horaris del servidor i del client', () {
+      const cases = [
+        ('A les 19:00 · Obertura de portes', 'Obertura de portes'),
+        ('A las 19:00 · Apertura de puertas', 'Apertura de puertas'),
+        ('At 19:00 · Doors open early', 'Doors open early'),
+        ('De 19:00 a 21:00 · Porta cadira', 'Porta cadira'),
+        ('From 19:00 to 21:00 · Bring a chair', 'Bring a chair'),
+        (
+          'Des del dia 01/11/2026 a les 19:00 fins el 02/11/2026 a les 21:00 · Accés lliure',
+          'Accés lliure',
+        ),
+        (
+          'Desde el 01/11/2026 a las 19:00 hasta el 02/11/2026 a las 21:00 · Entrada libre',
+          'Entrada libre',
+        ),
+        (
+          'From 01/11/2026 at 19:00 to 02/11/2026 at 21:00 · Free entry',
+          'Free entry',
+        ),
+        // Format construït pel client
+        ('19.00 h · Durada: 1 h', 'Durada: 1 h'),
+        // Text lliure: es conserva sencer
+        ('A les 19:00 obertura de portes', 'A les 19:00 obertura de portes'),
+        (
+          'De dimarts a diumenge, de 10 a 14 h',
+          'De dimarts a diumenge, de 10 a 14 h',
+        ),
+      ];
+
+      for (final (schedule, expected) in cases) {
+        final viewModel = editing(
+          Activity(
+            id: '509',
+            title: 'Concert',
+            category: 'Música',
+            municipality: 'Vic',
+            startsAt: DateTime(2026, 11, 1, 19),
+            imageAsset: jazzImage,
+            source: ActivitySource.community,
+            creator: creator,
+            schedule: schedule,
+          ),
+        );
+        expect(
+          viewModel.initialScheduleNote,
+          expected,
+          reason: 'Horari "$schedule"',
+        );
+      }
+    });
+
+    test('En desar un esdeveniment amb horari generat pel servidor no repeteix l’hora', () async {
+      final viewModel = editing(
+        Activity(
+          id: '510',
+          title: 'Concert',
+          category: 'Música',
+          municipality: 'Vic',
+          startsAt: DateTime(2026, 11, 1, 19),
+          imageAsset: jazzImage,
+          source: ActivitySource.community,
+          creator: creator,
+          schedule: 'De 19:00 a 19:00',
+        ),
+      );
+
+      expect(viewModel.initialScheduleNote, isEmpty);
+
+      await viewModel.publish(
+        title: 'Concert',
+        description: 'Música',
+        price: '',
+        scheduleNote: viewModel.initialScheduleNote,
+      );
+
+      final (_, sent) = repository.updated.single;
+      expect(sent.schedule, '19.00 h');
     });
   });
 

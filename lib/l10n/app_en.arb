@@ -127,6 +127,18 @@
   "settingsCancellationsHint": "When a plan in your agenda is cancelled",
   "settingsReminders": "Reminders",
   "settingsRemindersHint": "Alerts for the plans in your agenda",
+  "settingsAdvanceDays": "Reminder lead time",
+  "settingsAdvanceDaysHint": "How many days before an activity you want to get the reminder",
+  "settingsAdvanceDaysValue": "{days, plural, =1{1 day} other{{days} days}}",
+  "@settingsAdvanceDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAdvanceDaysDecrease": "One day less",
+  "settingsAdvanceDaysIncrease": "One day more",
   "settingsFriendActivity": "Friends’ activity",
   "settingsFriendActivityHint": "When a friend signs up for a plan",
   "settingsRecommendations": "Recommendations",
@@ -136,6 +148,9 @@
   "settingsGroupAccount": "ACCOUNT",
   "settingsGoogleCalendar": "Google Calendar",
   "settingsGoogleCalendarHint": "Export coming soon",
+  "settingsGoogleCalendarExportTitle": "Export to Google Calendar?",
+  "settingsGoogleCalendarExportBody": "Your pending agenda plans will be exported to your Google Calendar. If you haven’t granted permission yet, Google will ask for it.",
+  "settingsGoogleCalendarExportConfirm": "Export",
   "settingsNotConnected": "Not connected",
   "settingsRetakeInterestTest": "Retake the interests test",
   "settingsSigningOut": "Signing out…",
@@ -322,6 +337,8 @@
   "notifSeeAll": "See all alerts",
   "notifLoadError": "We couldn’t load your alerts. Please try again.",
   "notifMarkReadError": "We couldn’t mark the alert as read. Please try again.",
+  "notifMarkAllRead": "Mark all as read",
+  "notifMarkAllReadError": "We couldn’t mark all alerts as read. Please try again.",
   "notifRespondError": "We couldn’t answer the request. Please try again.",
   "notifRead": "Read",
   "notifUnread": "Unread",
@@ -834,6 +851,14 @@
   "googleCalendarExportAuthError": "Could not get permission for Google Calendar. Please try again.",
   "googleCalendarExportUnavailable": "Google Calendar export is not configured on this platform.",
   "googleCalendarExportUnexpectedError": "Could not export your plans to Google Calendar. Please try again.",
+  "settingsGoogleCalendarAutoSync": "Automatic sync",
+  "settingsGoogleCalendarAutoSyncHint": "Automatically add and remove plans in Google Calendar when you join or leave.",
+  "settingsGoogleCalendarAutoSyncActive": "On",
+  "settingsGoogleCalendarAutoSyncInactive": "Off",
+  "googleCalendarAutoSyncActive": "Automatic Google Calendar sync active",
+  "googleCalendarAutoSyncDisabled": "Automatic Google Calendar sync turned off.",
+  "googleCalendarAutoSyncNeedsAuth": "Re-authorize Google Calendar to keep syncing automatically.",
+  "settingsGoogleCalendarReauthorize": "Re-authorize",
   "profileDecorate": "Decorate",
   "profileBadgeSheetTitle": "Decorate your profile",
   "profileBadgeSheetHint": "Choose the badge, frame and title shown on your profile. Each level unlocks a new one.",

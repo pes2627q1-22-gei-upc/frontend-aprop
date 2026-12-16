@@ -52,7 +52,6 @@ void main() {
           child: child!,
         ),
         home: Scaffold(
-          appBar: AppBar(title: const Text('Avisos')),
           body: NotificationsScreen(
             userId: 'user-a',
             repository: repository,
@@ -452,6 +451,22 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     pending.complete();
     await tester.pumpAndSettle();
+    expect(activities, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('«Marca-ho tot com a llegit» buida els no llegits i '
+      'desapareix (Issue #373)', (tester) async {
+    await pumpScreen(tester);
+    final button = find.byKey(const ValueKey('notifications-mark-all-read'));
+    expect(button, findsOneWidget);
+    expect(find.byTooltip('Marca-ho tot com a llegit'), findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(repository.inboxes['user-a']!.every((n) => n.isRead), isTrue);
+    expect(button, findsNothing);
     expect(activities, isEmpty);
     expect(tester.takeException(), isNull);
   });

@@ -70,19 +70,24 @@ class ActivityFilterSheet extends StatelessWidget {
               child: SingleChildScrollView(
                 key: const ValueKey('activity-filter-scroll'),
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (largeText) ...[
-                      Text(subtitle, style: theme.textTheme.bodyMedium),
-                      const SizedBox(height: 12),
+                // Tile ink must be painted inside the viewport's clip, rather
+                // than on the sheet Material behind the fixed header/footer.
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (largeText) ...[
+                        Text(subtitle, style: theme.textTheme.bodyMedium),
+                        const SizedBox(height: 12),
+                      ],
+                      content,
+                      if (largeText) ...[
+                        const Divider(height: 24),
+                        Semantics(liveRegion: true, child: summary),
+                      ],
                     ],
-                    content,
-                    if (largeText) ...[
-                      const Divider(height: 24),
-                      Semantics(liveRegion: true, child: summary),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),

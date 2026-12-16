@@ -401,9 +401,28 @@ class _ChatInputBar extends StatelessWidget {
                           },
                           filled: true,
                           isDense: true,
+                          // Same pill in every state. Without its own
+                          // enabled and focused borders the field took the
+                          // theme's square outline and lost it on focus
+                          // (Issue #383).
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
+                            borderSide: BorderSide(
+                              color: colors.outlineVariant,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: colors.outlineVariant,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: colors.primary,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),

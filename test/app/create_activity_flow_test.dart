@@ -184,4 +184,91 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Editar des de «Creats per mi» actualitza la llista en tornar (Issue #389)',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = DemoAuthRepository();
+      await auth.signIn(usernameOrEmail: 'laiasoler', password: 'Aprop2026!');
+      final catalogue = DemoActivityRepository();
+      final soon = DateTime.now().add(const Duration(days: 3));
+      await catalogue.createActivity(
+        NewActivity(
+          title: 'Concert a la plaça',
+          description: 'Una nit de música',
+          categories: ['Música'],
+          startsAt: DateTime(soon.year, soon.month, soon.day, 19),
+          imageAsset: 'assets/images/jazz_al_parc.jpg',
+          creator: const ActivityCreator(
+            name: 'Laia Soler',
+            userId: 'demo-laiasoler',
+            isFriend: false,
+          ),
+          location: const GeoPoint(latitude: 41.9301, longitude: 2.2549),
+        ),
+      );
+      await tester.pumpWidget(
+        APropApp(authRepository: auth, activityRepository: catalogue),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Perfil'));
+      await tester.pumpAndSettle();
+      final profileScroll = find.descendant(
+        of: find.byKey(const PageStorageKey('profile-scroll')),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Creats per mi'),
+        200,
+        scrollable: profileScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Creats per mi'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Concert a la plaça'),
+        200,
+        scrollable: profileScroll,
+      );
+      await tester.tap(find.text('Concert a la plaça'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edita l’activitat'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Títol'),
+        'Concert al parc',
+      );
+      await tester.scrollUntilVisible(
+        find.text('Desa els canvis'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Desa els canvis'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Desa els canvis'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Tornar enrere'));
+      await tester.pumpAndSettle();
+
+      // De nou al perfil, sense canviar de pestanya: ja surt el títol nou.
+      await tester.scrollUntilVisible(
+        find.text('Concert al parc'),
+        200,
+        scrollable: profileScroll,
+      );
+      expect(find.text('Concert al parc'), findsOneWidget);
+      expect(find.text('Concert a la plaça'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

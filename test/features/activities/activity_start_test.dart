@@ -81,7 +81,7 @@ void main() {
       expect(activityHasEnded(festival, now), isFalse);
     });
 
-    test('Permanent plans never end', () {
+    test('Permanent plans without an end date never end', () {
       final permanent = Activity(
         id: 'p',
         title: 'Museu',
@@ -93,6 +93,28 @@ void main() {
         source: ActivitySource.culturalAgenda,
       );
       expect(activityHasEnded(permanent, now), isFalse);
+    });
+
+    test('An explicit end date takes precedence over the permanent flag', () {
+      final permanent = Activity(
+        id: 'p',
+        title: 'Museu',
+        category: 'Museus',
+        municipality: 'Barcelona',
+        startsAt: DateTime(2020, 1, 1),
+        endsAt: DateTime(2026, 11, 21, 18),
+        isPermanent: true,
+        imageAsset: 'assets/images/jazz_al_parc.jpg',
+        source: ActivitySource.culturalAgenda,
+      );
+
+      expect(activityHasEnded(permanent, now), isFalse);
+      expect(
+        activityHasEnded(permanent, DateTime(2026, 11, 21, 23, 59, 59)),
+        isFalse,
+      );
+      expect(activityHasEnded(permanent, DateTime(2026, 11, 22)), isTrue);
+      expect(activityHasEnded(permanent, DateTime(2026, 11, 23)), isTrue);
     });
   });
 

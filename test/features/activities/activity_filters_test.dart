@@ -21,6 +21,61 @@ void main() {
     );
   });
 
+  test('Dates keep activities still running in the range (Issue #379)', () {
+    final weekend = ActivityDateRange(
+      start: DateTime(2026, 12, 19),
+      end: DateTime(2026, 12, 20),
+    );
+    final source = [
+      event(
+        'ongoing',
+        DateTime(2026, 11, 1),
+        endsAt: DateTime(2027, 1, 31, 20),
+      ),
+      event('permanent', DateTime(2025, 3, 1), isPermanent: true),
+      event(
+        'ends-on-first-day',
+        DateTime(2026, 12, 1),
+        endsAt: DateTime(2026, 12, 19, 10),
+      ),
+      event('closed', DateTime(2026, 11, 1), endsAt: DateTime(2026, 12, 18)),
+      event('before', DateTime(2026, 12, 18)),
+      event('inside', DateTime(2026, 12, 20, 21)),
+      event('later', DateTime(2026, 12, 21), isPermanent: true),
+    ];
+    expect(ActivityFilters(dates: weekend).applyTo(source).map((a) => a.id), [
+      'ongoing',
+      'permanent',
+      'ends-on-first-day',
+      'inside',
+    ]);
+  });
+
+  test(
+    'Missing-category feedback also counts activities running in the range',
+    () {
+      final filters = ActivityFilters(
+        dates: ActivityDateRange(start: DateTime(2026, 12, 19)),
+        categories: ['Teatre'],
+      );
+      final source = [
+        event(
+          'ongoing-unknown',
+          DateTime(2026, 11, 1),
+          category: 'Activitat',
+          endsAt: DateTime(2027, 1, 31),
+        ),
+        event(
+          'closed-unknown',
+          DateTime(2026, 11, 1),
+          category: 'Activitat',
+          endsAt: DateTime(2026, 12, 18),
+        ),
+      ];
+      expect(filters.missingCategoryCount(source), 1);
+    },
+  );
+
   test('Category alternatives are OR and combine with dates using AND', () {
     final source = [
       event('music', DateTime(2026, 9, 26)),

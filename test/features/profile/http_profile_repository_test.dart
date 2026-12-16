@@ -31,6 +31,18 @@ void main() {
     client: MockClient(handle),
   );
 
+  test(
+    'Without completed-plans-count the plan count falls back to sign-ups',
+    () async {
+      final payload = backendProfile()..remove('completed-plans-count');
+      final repo = HttpProfileRepository(
+        apiClient: api((_) async => profileJson(payload)),
+      );
+      final profile = await repo.getProfile(profileUser);
+      expect(profile.displayedPlanCount, 9);
+    },
+  );
+
   test('Loads the authoritative profile without invented municipality or inline history', () async {
     final requests = <String>[];
     final repo = HttpProfileRepository(
@@ -46,7 +58,8 @@ void main() {
     expect(profile.displayName, 'Maria Soler');
     expect(profile.username, 'maria');
     expect(profile.avatarUrl, 'https://images.example.test/avatar.png');
-    expect(profile.displayedPlanCount, 9);
+    // Issue #372: completed plans (2), not every sign-up (9).
+    expect(profile.displayedPlanCount, 2);
     expect(profile.completedPlans, isEmpty);
     expect(profile.municipality, isEmpty);
     expect(profile.progress.experience, 340);
@@ -332,7 +345,8 @@ void main() {
     for (final payload in [
       null,
       {...backendProfile(), 'id': 7},
-      {...backendProfile(), 'plans-count': null},
+      {...backendProfile(), 'completed-plans-count': null},
+      {...backendProfile(), 'completed-plans-count': -1},
       {...backendProfile(), 'firebase-uid': 'another-account'},
       {...backendProfile(), 'experience': -1},
     ]) {
