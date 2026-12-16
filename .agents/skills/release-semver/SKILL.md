@@ -1,6 +1,6 @@
 ---
 name: release-semver
-description: Decideix el número de versió SemVer (MAJOR, MINOR o PATCH) d'una release a master, prepara el tag i el changelog i comprova el pipeline de desplegament (GitHub Actions, GHCR, EC2). Fes-la servir al final d'un sprint o quan es vulgui publicar una versió o un hotfix.
+description: Decideix el número de versió SemVer (MAJOR, MINOR o PATCH) d'una release a master, prepara el tag i el changelog i comprova el pipeline de CI/CD. Fes-la servir al final d'un sprint o quan es vulgui publicar una versió o un hotfix.
 disable-model-invocation: true
 metadata:
   repos: both
@@ -8,7 +8,7 @@ metadata:
 
 # Release SemVer
 
-Criteris complets a `docs/ai/60-metodologia-i-qualitat.md` § Versionat. **Cap tag ni push sense confirmació.**
+**Cap tag ni push sense confirmació.**
 
 ## 1. Punt de partida
 
@@ -50,16 +50,14 @@ git push origin vX.Y.Z
 
 Hotfix: `hotfix/<x>` → PR a `master` → tag PATCH → **merge també a `develop`**.
 
-## 5. Desplegament (backend)
+## 5. Comprovació de CI/CD
 
-El tag o release a `master` dispara GitHub Actions → imatge Docker → GHCR → EC2. Comprova-ho:
+Després de fusionar o etiquetar, comprova l'execució dels workflows a GitHub Actions:
 
 ```bash
-gh run list --branch master --limit 3          # a WSL
+gh run list --branch master --limit 3
 gh run view <id> --log-failed                # només si falla
 ```
-
-Estat actual: el workflow `go.yml` és incomplet (`TODO`, subagent `devops-ci`).
 
 ## Sortida
 

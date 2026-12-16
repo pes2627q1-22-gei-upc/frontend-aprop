@@ -15,7 +15,7 @@ case "$mode" in
 esac
 
 [ "$(uname -s)" = Darwin ] || fail 'iOS builds require macOS and full Xcode.'
-xcodebuild -version >/dev/null 2>&1 || fail 'Install and open full Xcode, then select its developer tools. See docs/ios-build.md.'
+xcodebuild -version >/dev/null 2>&1 || fail 'Install and open full Xcode, then select its developer tools. See docs/setup-and-ci.md.'
 xcrun --sdk iphoneos --show-sdk-path >/dev/null 2>&1 || fail 'Install iOS platform support in Xcode.'
 
 flutter_bin=${FLUTTER_BIN:-flutter}
@@ -45,9 +45,9 @@ fi
 
 cd "$(dirname "$0")/.."
 echo 'Toolchain available. This does not validate Apple signing or native service configuration.'
-echo 'Firebase, Google OAuth, Maps and signing require local setup and device validation. See docs/ios-build.md.'
+echo 'Firebase, Google OAuth, Maps and signing require local setup and device validation. See docs/setup-and-ci.md.'
 [ "$mode" != check ] || exit 0
-[ -f lib/firebase_options.dart ] || fail 'Generate the local Firebase configuration first; see docs/firebase-auth.md.'
+[ -f lib/firebase_options.dart ] || fail 'Generate the local Firebase configuration first; see docs/auth.md.'
 if [ "$mode" = ipa ]; then
   python3 tool/configure_ios_firebase.py --require-maps
 else

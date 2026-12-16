@@ -4,7 +4,7 @@
 
 **App mòbil Flutter per descobrir, planificar i compartir activitats culturals a Catalunya.**
 
-Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-gei-upc/api-aprop): agenda cultural oficial de la Generalitat (Dades Obertes), activitats d'usuaris, inscripcions, xat, amistats, XP i un assistent cultural amb IA. Inclou també la web d'administració i moderació.
+Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-gei-upc/api-aprop): agenda cultural oficial de la Generalitat (Dades Obertes), esdeveniments de Talaia, activitats d'usuaris, inscripcions, xat, amistats, XP i assistent cultural amb IA (text i veu). Inclou també la web d'administració i moderació.
 
 <p>
   <img src="https://img.shields.io/badge/Flutter-3.47-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter 3.47" />
@@ -21,7 +21,6 @@ Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-g
 [Stack](#-stack-tecnològic) ·
 [Arquitectura](#-arquitectura) ·
 [Instal·lació](#-instal·lació-i-posada-en-marxa) ·
-[Configuració](#-configuració) ·
 [Web admin](#-web-dadministració) ·
 [Qualitat i CI](#-desenvolupament-i-qualitat) ·
 [Documentació](#-documentació)
@@ -32,16 +31,14 @@ Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-g
 
 ## 📖 Descripció
 
-**AProp!** és la plataforma cultural de l'equip **FiveGuys** (PES, FIB–UPC). Aquest repositori conté el **client Flutter**: l'app mòbil (Android i iOS) i la web d'administració. El backend Go és un repositori a part ([`api-aprop`](https://github.com/pes2627q1-22-gei-upc/api-aprop)).
+**AProp!** és la plataforma cultural de l'equip **FiveGuys** (PES, FIB–UPC). Aquest repositori conté el **client Flutter**: l'app mòbil (Android i iOS) i la web d'administració. El backend Go és a [`api-aprop`](https://github.com/pes2627q1-22-gei-upc/api-aprop).
 
-### Què resol
+- **Fonts unificades:** activitats oficials de la Generalitat, esdeveniments astronòmics importats de Talaia («Extern») i activitats creades per usuaris.
+- **Descobriment i cerca:** «Per a tu», «Destacats», mapa interactiu amb filtres (dates, categories i municipis), cerca d'activitats i de persones, i test d'interessos.
+- **Cicle social i gamificació:** inscripcions («M'hi apunto»), agenda mensual, exportació i sincronització amb Google Calendar, xat per activitat, assistència, valoracions, amistats, bloquejos, XP i insígnies.
+- **Protecció i moderació:** accés amb Firebase, denúncies, comptes desactivats i panell web de moderació amb alertes de text i classificador local d'imatges.
 
-- 🔄 **Unifica fonts:** activitats oficials de la Generalitat, esdeveniments importats de Talaia (marcats com a «Extern») i activitats creades per les persones usuàries, en una sola llista, mapa i agenda.
-- 🎯 **Descobriment personalitzat:** «Per a tu» i «Destacats», cerca paginada d'activitats i de persones, filtres per dates i categories, i test d'interessos.
-- 💬 **Cicle social complet:** inscripcions («M'hi apunto»), agenda mensual, xat per a inscrits, valoracions, amistats, bloquejos, XP i insígnies.
-- 🛡️ **Protecció:** accés amb Firebase, denúncies d'usuaris i activitats, gestió de comptes desactivats i panell de moderació.
-
-> **Idioma de la UI:** català per defecte, amb castellà i anglès des dels fitxers ARB (`lib/l10n/`). El tema clar/fosc i els colors surten només de `lib/app/theme/app_theme.dart`.
+> **Idioma i tema:** UI en català per defecte (`ca`, `es`, `en` a `lib/l10n/`). Tema clar i fosc centralitzats a `lib/app/theme/app_theme.dart`.
 
 ---
 
@@ -49,17 +46,17 @@ Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-g
 
 | Àmbit | Capacitats |
 |---|---|
-| 🏠 **Inici i descobriment** | Llista paginada amb «Carregar més», refresc arrossegant, filtres de dates i categories al servidor, cerca d'activitats i de persones, «Per a tu» / «Destacats». |
-| 🗺️ **Mapa** | Pestanya a pantalla completa amb Google Maps, marcadors per a activitats oficials, d'usuaris, d'amistats i externes, agrupats quan són a prop, i targeta amb «Veure activitat». |
-| 📅 **Agenda i inscripcions** | Calendari mensual dels teus plans, inscripció/baixa compartida entre llista, fitxa i agenda, «Com va anar?» i exportació a Google Calendar. |
-| ➕ **Crear activitat** | Formulari amb categoria, data i hora, municipi, preu opcional i imatge de portada; la persona creadora hi queda apuntada. |
-| 🤖 **Assistent cultural** | Xat a pantalla completa que recomana activitats reals del catàleg i obre la fitxa compartida. |
-| 💬 **Xat d'activitat** | Missatges entre les persones apuntades, amb refresc periòdic i paginació. |
-| 👥 **Perfil i social** | Perfil propi i públic, edició amb avatar, amistats (sol·licituds, acceptar/rebutjar/eliminar), bloquejos, plans fets, historial d'XP, nivells i insígnies. |
-| 🔔 **Avisos i push** | Bústia amb filtres, preferències per tipus d'avís i notificacions push (FCM, només Android). |
-| 🛡️ **Moderació** | Denunciar usuaris i activitats a l'app; web admin amb denúncies, activitats no oficials, usuaris i alertes de text i d'imatge. |
+| 🏠 **Inici i descobriment** | «Per a tu» i «Destacats», cerca paginada d'activitats i de persones, test d'interessos. |
+| 🗺️ **Mapa i filtres** | Mapa a pantalla completa amb Google Maps, 4 tipus de marcadors agrupats, ubicació i filtres per dates, categories i municipis (amb llista paginada alternativa). |
+| 📅 **Agenda i inscripcions** | Calendari mensual compartit, inscripció/baixa, confirmació d'assistència («Com va anar?»), valoracions i exportació/sincronització amb Google Calendar. |
+| ➕ **Crear i editar activitat** | Formulari amb categoria, data/hora, ubicació al mapa, preu opcional i portada; edició i cancel·lació d'activitats pròpies. |
+| 🤖 **Assistent cultural** | Xat a pantalla completa (text i dictat per veu), suggeriments, targetes d'activitats amb inscripció directa i valoració de respostes. |
+| 💬 **Xat d'activitat** | Missatges paginats entre les persones apuntades amb refresc periòdic. |
+| 👥 **Perfil i social** | Perfil propi i públic, edició amb avatar, amistats, bloquejos, historial d'XP, nivells/insígnies i Configuració (idioma, tema, privacitat i avisos). |
+| 🔔 **Avisos i push** | Bústia amb filtres, accions d'amistat, preferències per tipus i dies d'antelació, i notificacions push FCM (Android). |
+| 🛡️ **Moderació** | Denúncies a l'app; web admin (`lib/main_admin.dart`) amb Alertes, Backlog, Usuaris i Denúncies. |
 
-> Les funcionalitats que encara depenen del backend o treballen amb dades de demostració estan marcades a la documentació de cada funcionalitat i al registre de decisions pendents ([`docs/decisions-pendents.md`](docs/decisions-pendents.md)).
+Detall a [`docs/features.md`](docs/features.md) i [`docs/admin-web.md`](docs/admin-web.md).
 
 ---
 
@@ -67,117 +64,37 @@ Client d'AProp! sobre l'API REST [`api-aprop`](https://github.com/pes2627q1-22-g
 
 | Capa | Tecnologia | Ús al projecte |
 |---|---|---|
-| **Framework** | Flutter `3.47` · Dart `^3.13` | Una sola base de codi per a Android, iOS i la web (desenvolupament i admin). |
-| **Estat i arquitectura** | MVVM amb `ChangeNotifier` | Sense gestor d'estat extern; ViewModels desacoblats de `BuildContext`. |
-| **Xarxa** | `http` | Adaptadors HTTP per funcionalitat contra l'API REST. |
-| **Autenticació i push** | `firebase_core`, `firebase_auth`, `firebase_messaging`, `google_sign_in` | Correu i Google a Android i web; push FCM a Android. |
-| **Mapes i ubicació** | `google_maps_flutter`, `geolocator` | Mapa d'activitats i selector de lloc en crear una activitat. |
-| **Altres** | `image_picker`, `url_launcher`, `shared_preferences`, `intl` | Avatar i cartells, enllaços externs, preferències locals i traduccions. |
-| **Proves i qualitat** | `flutter_test`, `integration_test`, `flutter_lints` | Proves unitàries, de widget i de fum a Android. |
-| **CI/CD** | GitHub Actions · SonarQube Cloud | Format, l10n, anàlisi, proves amb cobertura, builds Android i web. |
+| **Framework** | Flutter `3.47` · Dart `^3.13` | App mòbil (Android/iOS) i web (desenvolupament i admin). |
+| **Arquitectura** | MVVM amb `ChangeNotifier` | Sense gestor d'estat extern; ViewModels desacoblats de `BuildContext`. |
+| **Xarxa** | `http` | `ApiClient` centralitzat (Bearer, `lang`, timeout 60 s, multipart) i adaptadors `Http*` / `Demo*`. |
+| **Autenticació i push** | `firebase_core`, `firebase_auth`, `firebase_messaging`, `google_sign_in` | Correu i Google (Android/iOS/web); push FCM a Android. |
+| **Mapes i ubicació** | `google_maps_flutter`, `geolocator` | Mapa d'activitats, agrupació de marcadors i selector d'ubicació. |
+| **Veu i mitjans** | `speech_to_text`, `image_picker`, `url_launcher`, `shared_preferences`, `intl`, `crypto` | Dictat de l'assistent, avatars/portades, enllaços, preferències locals i l10n. |
+| **Classificador admin** | NSFWJS + TensorFlow.js (`tool/admin_image_scan/`) | Inferència local d'imatges en Web Worker per al panell admin. |
+| **Qualitat i CI** | `flutter_test`, `integration_test`, `flutter_lints`, GitHub Actions, SonarQube Cloud | Format, l10n, anàlisi, proves amb cobertura, builds Android/Web i prova de fum. |
 
 ---
 
 ## 🏗️ Arquitectura
 
-El client s'organitza **per funcionalitats** i amb **MVVM**. Cada funcionalitat separa models, contractes de repositori, implementacions i presentació; els contractes s'injecten per constructor i mai hi ha dades de demostració ni peticions HTTP als widgets. El detall és a [`docs/architecture.md`](docs/architecture.md).
-
-```mermaid
-flowchart LR
-  subgraph Presentation["presentation/ (per funcionalitat)"]
-    SCR["Screens i widgets"]
-    VM["ViewModels (ChangeNotifier)"]
-  end
-
-  subgraph Domain["Domini (sense Flutter)"]
-    MOD["models/"]
-    REPO["repositories/ (contractes)"]
-  end
-
-  subgraph Data["data/"]
-    HTTP["Repositoris HTTP"]
-    DEMO["Repositoris Demo"]
-  end
-
-  subgraph Ext["Serveis externs"]
-    API["api-aprop (REST)"]
-    FB["Firebase Auth & FCM"]
-    GM["Google Maps"]
-  end
-
-  SCR --> VM --> REPO
-  REPO -.implementat per.-> HTTP
-  REPO -.implementat per.-> DEMO
-  VM --> MOD
-  HTTP -->|HTTPS / JSON| API
-  HTTP --> FB
-  SCR --> GM
-```
-
-Regles principals:
-
-- `core/` només conté elements compartits i no depèn de `features/` ni d'`app/`; les funcionalitats no importen `app/`.
-- `lib/main.dart` tria els adaptadors (HTTP, Firebase o Demo) i `lib/app/aprop_app.dart` els passa a la navegació.
-- Una única font d'inscripcions compartida per llista, fitxa i agenda; no es duplica estat de negoci entre pantalles.
-- Codi i identificadors en anglès; el vocabulari del domini segueix [`docs/ai/70-glossari.md`](docs/ai/70-glossari.md).
-
-### Flux d'accés
-
-`AuthGate` decideix què es mostra: `LoginScreen` sense sessió, `VerifyEmailScreen` si el correu no està verificat i `MainShell` (barra inferior: Inici, Agenda, Mapa, Avisos i Perfil, cadascuna amb el seu navegador) quan tot és correcte.
-
----
-
-## 📁 Estructura del projecte
+El client s'organitza **per funcionalitats** (`lib/features/<f>/`) amb **MVVM**. Cada funcionalitat separa `models/`, `repositories/` (contractes en Dart pur), `data/` (adaptadors HTTP/Firebase/Demo) i `presentation/` (`screens/`, `view_models/`, `widgets/`, `formatters/`).
 
 ```text
-frontend-aprop/
-├── lib/
-│   ├── main.dart                  # Arrencada de l'app i triatge d'adaptadors (HTTP / Firebase / Demo)
-│   ├── main_admin.dart            # Arrencada de la web d'administració
-│   ├── firebase_options.dart      # Generat per flutterfire (no es versiona)
-│   ├── app/                       # AProp! app, navegació (AuthGate, MainShell) i tema
-│   ├── core/                      # Config, xarxa, auth, formatadors, validació, l10n, widgets compartits
-│   ├── l10n/                      # ARB ca/es/en i codi generat per gen-l10n
-│   └── features/
-│       ├── activities/            # Llista, fitxa, mapa, filtres, descobriment, crear activitat
-│       ├── activity_chat/         # Xat de l'activitat
-│       ├── agenda/                # Calendari i exportació a Google Calendar
-│       ├── assistant/             # Assistent cultural
-│       ├── attendance/            # «Com va anar?»
-│       ├── auth/                  # Accés, registre i sessió
-│       ├── interest_test/         # Test d'interessos
-│       ├── notifications/         # Bústia d'Avisos
-│       ├── profile/               # Perfil, amistats, bloquejos, XP i Configuració
-│       ├── push/                  # Registre de dispositius i notificacions push
-│       ├── ratings/               # Valoracions
-│       ├── reports/               # Denúncies d'usuaris i activitats
-│       └── admin/                 # Web d'administració i moderació
-│           (cada funcionalitat: models/ · repositories/ · data/ · presentation/{screens,view_models,widgets})
-├── test/                          # Proves per capa: app/, core/ i features/
-├── integration_test/              # Prova de fum a Android (app_smoke_test.dart)
-├── assets/                        # images/, branding/ i icons/
-├── android/ · ios/ · web/         # Projectes de plataforma
-├── docs/                          # Arquitectura, guies per funcionalitat, DP-NNN i docs/ai/
-├── .github/workflows/ci.yml       # Pipeline de CI
-├── sonar-project.properties       # Configuració de SonarQube Cloud
-├── l10n.yaml                      # Configuració de gen-l10n
-└── AGENTS.md                      # Convencions per als assistents de codi
+lib/
+├── main.dart                  # Arrencada mòbil (HTTP/Firebase o Demo)
+├── main_admin.dart            # Arrencada de la web d'administració
+├── app/                       # APropApp, navegació (AuthGate, MainShell), admin/ i AppTheme
+├── core/                      # ApiConfig, ApiClient, l10n, tema, validació, exportació, widgets
+├── l10n/                      # ARB ca/es/en i codi generat per flutter gen-l10n
+└── features/                  # activities, activity_chat, admin, agenda, assistant, attendance,
+                               # auth, interest_test, notifications, profile, push, ratings, reports
 ```
 
-Fitxers `.gitkeep` conserven carpetes inicials buides fins que tenen codi real.
+El detall complet de capes, fluxos i regles de dependència és a [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
 ## 🚀 Instal·lació i posada en marxa
-
-### Prerequisits
-
-- **Flutter `3.47`** (canal estable) amb **Dart `^3.13`** · executa `flutter doctor` per validar l'entorn.
-- **Android Studio / SDK d'Android** (i **Xcode** per a iOS) per executar en un dispositiu o emulador.
-- **Accés al projecte de Firebase** per generar els fitxers de configuració locals.
-- *(Opcional)* **Node.js** i `firebase-tools` per instal·lar `flutterfire_cli`.
-
-### 1. Clona el repositori i instal·la les dependències
 
 ```bash
 git clone git@github.com:pes2627q1-22-gei-upc/frontend-aprop.git
@@ -185,124 +102,62 @@ cd frontend-aprop
 flutter pub get
 ```
 
-### 2. Genera la configuració local de Firebase
-
-Sense `lib/firebase_options.dart` i `android/app/google-services.json` l'app **no compila**. Contenen la clau d'API, per això no es versionen (DP-004):
-
-```bash
-dart pub global activate flutterfire_cli
-dart pub global run flutterfire_cli:flutterfire configure --project=aprop-919ec --platforms=android,web --android-package-name=cat.fiveguys.aprop
-```
-
-Els passos complets (accés, `firebase login` i empremta SHA-1 per a l'accés amb Google) són a [`docs/firebase-auth.md`](docs/firebase-auth.md).
-
-### 3. Executa l'app
+1. **Firebase local (obligatori per compilar):** genera `lib/firebase_options.dart`, `android/app/google-services.json` i (per a iOS) `ios/Runner/GoogleService-Info.plist` amb `flutterfire configure` (passos i SHA-1 a [`docs/auth.md`](docs/auth.md)).
+2. **Claus de Google Maps (opcionals per arrencar, necessàries per veure el mapa):** configura `MAPS_API_KEY` a `android/local.properties`, `web/maps_key.js` o `ios/Flutter/Maps.xcconfig` ([`docs/setup-and-ci.md`](docs/setup-and-ci.md)).
+3. **Executa o compila:**
 
 ```bash
-flutter devices
-flutter run -d ID_DEL_DISPOSITIU        # Android o iOS
-flutter run -d chrome                   # només per revisar la UI ràpidament
+flutter run -d <ID_DISPOSITIU>                                        # Android o iOS
+flutter run -d <ID_DISPOSITIU> --dart-define=API_BASE_URL=http://10.0.2.2:8080
+flutter run -d chrome --web-port 5000                                 # revisió ràpida de UI
+flutter build apk --debug
 ```
 
-Android i iOS són els objectius mòbils; la web és una eina de desenvolupament i no substitueix la comprovació en mòbil. A iOS també s'utilitza Firebase, amb la configuració local de la [guia iOS](docs/ios-build.md). A les proves injectades amb `DemoAuthRepository`, l'accés és de demostració en memòria (`laiasoler` o `laia@aprop.cat`, contrasenya `Aprop2026!`; compte fictici, no és una credencial de Firebase).
-
-### 4. Compila
-
-```bash
-flutter build apk --debug               # mateixa comprovació que la CI
-flutter build apk --release
-flutter build web
-```
-
----
-
-## ⚙️ Configuració
-
-| Element | Per defecte / on es configura | Descripció |
-|---|---|---|
-| `API_BASE_URL` | `https://api-aprop.onrender.com` | URL del backend. Es sobreescriu amb `--dart-define`; el timeout de connexió és de 60 s per absorbir l'arrencada en fred de Render. |
-| `lib/firebase_options.dart` · `android/app/google-services.json` | Generats amb `flutterfire configure` | Configuració de Firebase (no es versionen). |
-| `MAPS_API_KEY` | `android/local.properties` | Clau de Google Maps per a Android. Sense clau el mapa surt en gris. |
-| `APROP_MAPS_WEB_KEY` | `web/maps_key.js` (copia de `web/maps_key.example.js`) | Clau de Google Maps per a la web; executa amb `--web-port 5000`. |
-
-Exemple per apuntar l'app a un backend local des d'un emulador Android:
-
-```bash
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
-```
-
-> 🔒 Mai no s'han de versionar claus, `.env` ni fitxers de configuració de Firebase. Vegeu [`docs/google-maps.md`](docs/google-maps.md) per crear i restringir les claus de Maps.
+Per defecte `API_BASE_URL` apunta a `https://api-aprop.onrender.com` (vegeu [`docs/api-consumption.md`](docs/api-consumption.md)). Mai versionis claus, `.env` ni fitxers de Firebase.
 
 ---
 
 ## 🖥️ Web d'administració
 
-El panell de moderació viu en aquest mateix repositori (Flutter Web, MVVM) amb el seu propi punt d'entrada, `lib/main_admin.dart`, i no comparteix la navegació de l'app mòbil. Cobreix denúncies, activitats no oficials i retirades, usuaris i alertes de text i d'imatge. L'ordre exacta d'execució i la configuració són a [`docs/admin-web.md`](docs/admin-web.md); els fluxos, a [`docs/admin-reports.md`](docs/admin-reports.md), [`docs/admin-users.md`](docs/admin-users.md), [`docs/admin-text-alerts.md`](docs/admin-text-alerts.md) i [`docs/admin-image-alerts.md`](docs/admin-image-alerts.md).
+El panell de moderació s'arrenca amb `lib/main_admin.dart` i es compila de forma independent a `build/admin/` amb `sh tool/build_admin_web.sh`. Cobreix Alertes (text i classificador local d'imatges), Backlog, Usuaris i Denúncies, amb autorització verificada contra `GET /admin/me`. Vegeu [`docs/admin-web.md`](docs/admin-web.md).
 
 ---
 
 ## 🧪 Desenvolupament i qualitat
 
-### Format, anàlisi i proves
-
 ```bash
+flutter gen-l10n                                                      # en canviar lib/l10n/*.arb
 dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze
-flutter test                                              # tota la suite
-flutter test test/features/<funcionalitat>/<fitxer>_test.dart   # una sola prova
-flutter test --coverage                                   # genera coverage/lcov.info
+flutter test                                                          # o: flutter test --coverage
+python3 -m unittest discover -s tool -p 'test_build_ios.py' -v
 ```
 
-Les proves verifiquen comportaments (estats de càrrega, buit i error, i interaccions), no detalls interns. La prova de fum d'Android és a `integration_test/app_smoke_test.dart`.
-
-### Traduccions (l10n)
-
-Els textos viuen a `lib/l10n/app_ca.arb`, `app_es.arb` i `app_en.arb`. Després de canviar-los, regenera el codi i comprova que els tres fitxers tenen les mateixes claus:
-
-```bash
-flutter gen-l10n
-```
-
-### Pipeline de CI
-
-El flux [`.github/workflows/ci.yml`](.github/workflows/ci.yml) s'executa en PR i en push cap a `develop` i `master`:
-
-| Treball | Què fa |
-|---|---|
-| **Format, l10n & Analyze** | `dart format`, `flutter gen-l10n` sense diferències, claus ARB sincronitzades i `flutter analyze`. |
-| **Tests & Coverage** | `flutter test --coverage` i resum de cobertura (sense l10n generat ni `firebase_options.dart`). |
-| **SonarQube Cloud** | Anàlisi estàtica amb la cobertura del treball anterior (no s'executa en PR de forks). |
-| **Build Android APK** | `flutter build apk --debug` (i `--release` en push i execució manual). |
-| **Build Web** | `flutter build web`. |
-| **Android Integration Smoke Test** | `integration_test` en emulador; en PR només amb l'etiqueta `run-e2e`. |
-
-La CI escriu fitxers de Firebase de mostra, sense claus reals, perquè les proves i els builds no es connectin a Firebase.
+El pipeline [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa 7 treballs: **Format, l10n & Analyze**, **Tests & Coverage**, **SonarQube Cloud**, **Build Android APK**, **Build Web** (app + admin), **Admin local image classifier** (unit + Playwright) i **Android Integration Smoke Test** (`integration_test/app_smoke_test.dart`). Detall a [`docs/setup-and-ci.md`](docs/setup-and-ci.md).
 
 ---
 
 ## 🤝 Contribució
 
-- **Flux Git (Gitflow):** `master` i `develop` estan protegides. Treballa en `feature/<nom>` des de `develop` (o `hotfix/<nom>` des de `master`) i obre la PR cap a `develop`, amb **almenys una revisió** d'algú que no l'ha implementada i CI en verd.
-- **Commits:** `Tasca #<ID> <Títol de la tasca>: <descripció concisa>` (o `Issue #<ID> ...`), amb el número real de Taiga.
-- **PR:** segueix [la plantilla](.github/pull_request_template.md): explica què funciona amb dades de demostració i quina integració continua pendent.
-- **Prohibit:** `push --force`, commits directes a `master`/`develop` i versionar `.env` o claus.
-- **Decisions pendents:** si fas un canvi sense estar-ne segur, registra'l a [`docs/decisions-pendents.md`](docs/decisions-pendents.md) (DP-NNN) i marca el codi amb `TODO(DP-NNN)`.
+- **Gitflow:** `master` i `develop` estan protegides. Treballa en `feature/<nom>` des de `develop` (o `hotfix/<nom>` des de `master`) i obre PR cap a `develop` amb ≥ 1 revisió i CI verda.
+- **Commits:** `Tasca #<ID> <Títol>: <descripció concisa>`. Segueix [la plantilla de PR](.github/pull_request_template.md).
+- **Decisions pendents:** registra qualsevol supòsit sense confirmar a [`docs/decisions-pendents.md`](docs/decisions-pendents.md) (`DP-NNN`) i marca el codi amb `TODO(DP-NNN)`.
 
 ---
 
 ## 📚 Documentació
 
-| Document | Contingut |
-|---|---|
-| [`docs/architecture.md`](docs/architecture.md) | Arquitectura detallada, responsabilitats per carpeta i fluxos de dades. |
-| [`docs/decisions-pendents.md`](docs/decisions-pendents.md) | Registre de decisions pendents (`DP-NNN`). |
-| [`docs/firebase-auth.md`](docs/firebase-auth.md) · [`docs/google-maps.md`](docs/google-maps.md) | Configuració local de Firebase i de les claus de Google Maps. |
-| [`docs/push-notifications.md`](docs/push-notifications.md) | Notificacions push (només Android). |
-| [`docs/admin-web.md`](docs/admin-web.md) | Web d'administració. |
-| [`docs/ai/`](docs/ai/README.md) | Resum del projecte, requisits, model de domini, API, mockups, glossari i metodologia. |
-| [`AGENTS.md`](AGENTS.md) | Convencions de desenvolupament i límits per als assistents de codi. |
+L'índex complet és a [`docs/README.md`](docs/README.md):
 
-**Guies per funcionalitat:** [llista](docs/inici-list-backend.md) · [filtres](docs/activity-filters.md) · [filtres al servidor](docs/inici-server-filters.md) · [mapa](docs/inici-map.md) · [fitxa](docs/activity-details.md) · [inscripcions](docs/event-enrollment.md) · [agenda](docs/calendar.md) · [crear activitat](docs/create-activity.md) · [descobriment](docs/discovery.md) · [descobriment al backend](docs/discovery-backend.md) · [Talaia](docs/talaia-events.md) · [xat d'activitat](docs/activity-chat.md) · [Avisos](docs/notifications.md) · [Avisos al backend](docs/notifications-backend.md) · [preferències d'avisos](docs/notification-settings.md) · [recomanacions](docs/recommendation-notifications.md) · [perfil](docs/profile.md) · [perfil al backend](docs/profile-backend.md) · [historial d'XP](docs/xp-history.md) · [visibilitat dels plans](docs/plan-visibility.md) · [cerca de persones](docs/user-search.md) · [sol·licituds d'amistat](docs/friend-requests.md) · [eliminar amistat](docs/remove-friend.md) · [bloqueig](docs/user-blocking.md) · [denúncies](docs/report-content.md) · [activitats retirades](docs/withdrawn-activities.md) · [compte desactivat](docs/deactivated-account.md) · [guia de marca](docs/branding.md).
+- [`docs/architecture.md`](docs/architecture.md) — Arquitectura MVVM, composició, regles, tema i proves.
+- [`docs/features.md`](docs/features.md) — Funcionalitats de l'app mòbil.
+- [`docs/admin-web.md`](docs/admin-web.md) — Panell web d'administració i classificador d'imatges.
+- [`docs/api-consumption.md`](docs/api-consumption.md) — `ApiClient` i endpoints consumits.
+- [`docs/auth.md`](docs/auth.md) — Firebase Auth, `AuthGate` i compte desactivat.
+- [`docs/notifications-and-push.md`](docs/notifications-and-push.md) — Bústia d'Avisos, preferències i push FCM.
+- [`docs/setup-and-ci.md`](docs/setup-and-ci.md) — Configuració, Google Maps, iOS, l10n i CI.
+- [`docs/requirements.md`](docs/requirements.md) · [`docs/glossary.md`](docs/glossary.md) · [`docs/decisions/`](docs/decisions/) · [`docs/decisions-pendents.md`](docs/decisions-pendents.md).
+- [`AGENTS.md`](AGENTS.md) — Convencions i límits per als assistents de codi.
 
 ---
 
